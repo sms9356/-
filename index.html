@@ -934,7 +934,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 1.9 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 1.9.1 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -4358,7 +4358,7 @@ const DIO = (() => {
   }
   function frame(now) {
     if (!host || host.hidden) { running = false; return; }
-    const t = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000); last = now;
+    const t = (now - t0) / 1000, dt = clamp((now - last) / 1000, 0, .05); last = now;
     cam.position.set(Math.sin(t * .22) * 1.1, 4.5 + Math.sin(t * .17) * .15, 17.2); cam.lookAt(Math.sin(t * .22) * .3, 2.7, 0);
     if (mode === 'end') { const j = Math.abs(Math.sin(t * 5)); me.position.y = j * .7; armL.rotation.z = -2.6 + Math.sin(t * 10) * .3; armR.rotation.z = 2.6 - Math.sin(t * 10) * .3; armL.rotation.x = armR.rotation.x = 0; legL.rotation.x = legR.rotation.x = 0; head.rotation.y = 0; head.rotation.x = -.15; }
     else { const s = Math.sin(t * 7); me.position.y = Math.abs(s) * .07; legL.rotation.x = s * .55; legR.rotation.x = -s * .55; armL.rotation.z = 0; armR.rotation.z = 0; armL.rotation.x = -s * .35; armR.rotation.x = s * .45; head.rotation.x = 0; head.rotation.y = Math.sin(t * .9) * .25; W.torso.rotation.z = s * .02; }
@@ -4504,7 +4504,7 @@ function burst(x, y, n) {
   if (!fxRaf) { fxLast = performance.now(); fxRaf = requestAnimationFrame(fxLoop); }
 }
 function fxLoop(now) {
-  const dt = Math.min(.05, (now - fxLast) / 1000); fxLast = now;
+  const dt = clamp((now - fxLast) / 1000, 0, .05); fxLast = now;
   fxc.clearRect(0, 0, 1280, 720);
   parts = parts.filter(p => (p.life -= dt) > 0);
   for (const p of parts) { p.vy += 1100 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; fxc.save(); fxc.translate(p.x, p.y); fxc.rotate(p.rot); fxc.globalAlpha = Math.min(1, p.life * 2); fxc.fillStyle = p.c; fxc.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); fxc.restore(); }
@@ -4589,7 +4589,8 @@ function makeCtx(limit) {
     dispose() { cancelAnimationFrame(raf); for (const t of timers) { clearTimeout(t); clearInterval(t); } timers.clear(); for (const f of cleanups) f(); cleanups.length = 0; }
   };
   function loop(now) {
-    const dt = Math.min(50, now - last); last = now;
+    /* a frame can carry a timestamp older than the moment the stage started (the browser was busy), so never let time run backwards */
+    const dt = clamp(now - last, 0, 50); last = now;
     if (!paused) {
       remaining -= dt; setClock(1 - remaining / limit);
       const whole = Math.ceil(remaining / 1000);
