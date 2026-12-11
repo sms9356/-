@@ -1,0 +1,9 @@
+{
+  "name": "bujang-toegun",
+  "productName": "BujangToegun",
+  "version": "0.6.0",
+  "description": "부장님, 퇴근하겠습니다",
+  "author": "Joseph Game Studio",
+  "main": "main.js",
+  "private": true
+}
