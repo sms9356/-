@@ -40,8 +40,8 @@ if ($LASTEXITCODE -ne 0) {
   if ($LASTEXITCODE -ne 0) { git remote add origin "https://github.com/$login/$repo.git" }
 }
 
-# Pages를 GitHub Actions 배포로 켭니다 (이미 켜져 있으면 409가 나오며 그대로 둡니다)
-gh api -X POST "repos/$login/$repo/pages" -f build_type=workflow 2>$null | Out-Null
+# Pages는 gh-pages 브랜치를 서비스합니다 (워크플로가 빌드 결과를 그 브랜치에 올립니다. 이미 켜져 있으면 그대로 둡니다)
+gh api -X POST "repos/$login/$repo/pages" -f "source[branch]=gh-pages" -f "source[path]=/" 2>$null | Out-Null
 
 git push -u origin main
 if ($LASTEXITCODE -ne 0) { Stop-Deploy 'push에 실패했습니다. 위 메시지를 확인하세요.' }
