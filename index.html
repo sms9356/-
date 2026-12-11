@@ -643,6 +643,12 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .mv-bar{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;height:36px;align-items:end;cursor:pointer;touch-action:none;outline-offset:4px}
 .mv-bar i{display:block;height:calc(34% + var(--k) * 7.3%);border:2px solid var(--ink);background:#e9dfcc;pointer-events:none}
 .mv-bar i.on{background:var(--go)}
+.tvol{display:flex;align-items:center;gap:6px;margin-right:2px}
+.top-r .tvol .btn{width:30px;padding:4px 0 6px;font:700 18px/1 var(--body)}
+.top-r .tvol .btn:disabled{opacity:.45;cursor:default}
+.tv-bar{width:68px;height:26px;gap:2px}
+.tv-bar i{border:0;background:rgba(251,243,228,.24)}
+.tv-bar i.on{background:var(--sun)}
 .m-vol b{font:400 20px var(--display);text-align:right;font-variant-numeric:tabular-nums}
 .m-note,.m-lead{margin:0 0 16px;color:var(--muted);font-size:15px;line-height:1.5}
 .m-lead{color:var(--ink);font-weight:600;text-align:center;font-size:17px}
@@ -934,7 +940,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 1.9.1 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 1.10 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -961,7 +967,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
         <button id="b-relax" class="btn" type="button" aria-pressed="false">타이머 완화 끔</button>
         <button id="b-full" class="btn" type="button">전체 화면</button>
       </div>
-      <p class="m-note">전체 음량은 효과음과 음악에 함께 적용됩니다. 타이머 완화를 켜면 모든 제한 시간이 1.5배가 됩니다.</p>
+      <p class="m-note">전체 음량은 효과음과 음악에 함께 적용되며, 플레이 중에는 화면 위쪽에서도 바꿀 수 있습니다. 타이머 완화를 켜면 모든 제한 시간이 1.5배가 됩니다.</p>
       <div class="m-row"><button class="btn m-close" type="button">닫기</button></div>
     </div></div>
     <div class="modal" id="brief" hidden><div class="m-card brief">
@@ -983,6 +989,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
       <div class="clock" id="clock"><small>금</small><span id="clock-t">PM 5:46:00</span></div>
       <div class="top-r">
         <span id="try"></span>
+        <div class="tvol" id="tvol" title="전체 음량"><button id="b-tvdn" class="btn" type="button" aria-label="음량 줄이기">−</button><div class="mv-bar tv-bar" id="tbar2" aria-hidden="true"></div><button id="b-tvup" class="btn" type="button" aria-label="음량 키우기">+</button></div>
         <button id="b-sound2" class="btn" type="button">효과음 켬</button>
         <button id="b-music2" class="btn" type="button">음악 켬</button>
         <button id="b-quit" class="btn" type="button">그만두기</button>
@@ -4517,11 +4524,15 @@ const S = { practice: false, order: [], idx: 0, ctx: null, runMs: 0, helped: 0, 
 function renderOpts() {
   for (const b of [$('#b-sound'), $('#b-sound2')]) { b.textContent = opt.muted ? '효과음 끔' : '효과음 켬'; b.setAttribute('aria-pressed', String(!opt.muted)); }
   for (const b of [$('#b-music'), $('#b-music2')]) { b.textContent = opt.musicOff ? '음악 끔' : '음악 켬'; b.setAttribute('aria-pressed', String(!opt.musicOff)); }
-  const vb = $('#vbar');
-  if (!vb.firstChild) for (let i = 0; i < 10; i++) { const seg = h('i'); seg.style.setProperty('--k', i); vb.append(seg); }
-  [...vb.children].forEach((seg, i) => seg.classList.toggle('on', i < opt.vol));
-  vb.setAttribute('aria-valuenow', opt.vol); vb.setAttribute('aria-valuetext', opt.vol ? opt.vol * 10 + '%' : '끔');
-  $('#vnum').textContent = opt.vol ? opt.vol * 10 + '%' : '끔'; $('#b-vdn').disabled = opt.vol <= 0; $('#b-vup').disabled = opt.vol >= 10;
+  const vtxt = opt.vol ? opt.vol * 10 + '%' : '끔';
+  for (const vb of [$('#vbar'), $('#tbar2')]) {
+    if (!vb.firstChild) for (let i = 0; i < 10; i++) { const seg = h('i'); seg.style.setProperty('--k', i); vb.append(seg); }
+    [...vb.children].forEach((seg, i) => seg.classList.toggle('on', i < opt.vol));
+  }
+  $('#vbar').setAttribute('aria-valuenow', opt.vol); $('#vbar').setAttribute('aria-valuetext', vtxt);
+  $('#vnum').textContent = vtxt; $('#tvol').title = '전체 음량 ' + vtxt;
+  for (const b of [$('#b-vdn'), $('#b-tvdn')]) b.disabled = opt.vol <= 0;
+  for (const b of [$('#b-vup'), $('#b-tvup')]) b.disabled = opt.vol >= 10;
   $('#b-relax').textContent = opt.relax ? '타이머 완화 켬' : '타이머 완화 끔'; $('#b-relax').setAttribute('aria-pressed', String(opt.relax));
 }
 function renderRecord() {
@@ -4734,12 +4745,19 @@ function setVol(v) {
 }
 $('#b-vdn').addEventListener('click', () => setVol(opt.vol - 1));
 $('#b-vup').addEventListener('click', () => setVol(opt.vol + 1));
-{
-  const vb = $('#vbar'); let drag = false;
+/* the play header copy: the buttons give focus straight back, so Space and the arrow keys keep going to the game */
+$('#b-tvdn').addEventListener('click', e => { setVol(opt.vol - 1); e.currentTarget.blur(); });
+$('#b-tvup').addEventListener('click', e => { setVol(opt.vol + 1); e.currentTarget.blur(); });
+const volDrag = vb => {
+  let drag = false;
   const at = e => { const r = vb.getBoundingClientRect(), k = (e.clientX - r.left) / r.width; setVol(k < .03 ? 0 : Math.ceil(k * 10)); };
   vb.addEventListener('pointerdown', e => { drag = true; try { vb.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
   vb.addEventListener('pointermove', e => { if (drag) at(e); });
   for (const t of ['pointerup', 'pointercancel']) vb.addEventListener(t, () => { drag = false; });
+};
+volDrag($('#tbar2'));
+{
+  const vb = $('#vbar'); volDrag(vb);
   vb.addEventListener('keydown', e => {
     const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
     if (d) setVol(opt.vol + d); else if (e.key === 'Home') setVol(0); else if (e.key === 'End') setVol(10); else return;
