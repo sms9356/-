@@ -636,6 +636,14 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .m-rules{margin:0 0 18px;padding-left:22px;display:grid;gap:8px;line-height:1.5;word-break:keep-all}
 .m-rules b{color:var(--warn)}
 .m-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.m-vol{display:grid;grid-template-columns:auto 50px 1fr 50px 58px;align-items:center;gap:10px;margin-bottom:12px;padding:12px 14px;border:3px solid var(--ink);background:var(--card);box-shadow:inset 0 -4px 0 rgba(36,28,26,.1)}
+.m-vol>span{font-weight:700}
+.m-vol .btn{padding:5px 0 7px;font:700 24px/1 var(--body)}
+.m-vol .btn:disabled{opacity:.45;cursor:default}
+.mv-bar{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;height:36px;align-items:end;cursor:pointer;touch-action:none;outline-offset:4px}
+.mv-bar i{display:block;height:calc(34% + var(--k) * 7.3%);border:2px solid var(--ink);background:#e9dfcc;pointer-events:none}
+.mv-bar i.on{background:var(--go)}
+.m-vol b{font:400 20px var(--display);text-align:right;font-variant-numeric:tabular-nums}
 .m-note,.m-lead{margin:0 0 16px;color:var(--muted);font-size:15px;line-height:1.5}
 .m-lead{color:var(--ink);font-weight:600;text-align:center;font-size:17px}
 .m-row{display:flex;gap:12px;justify-content:flex-end}
@@ -926,7 +934,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 1.8 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 1.9 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -946,13 +954,14 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
     </div></div>
     <div class="modal" id="d-set" hidden><div class="m-card">
       <h2>설정</h2>
+      <div class="m-vol"><span>전체 음량</span><button id="b-vdn" class="btn" type="button" aria-label="음량 줄이기">−</button><div class="mv-bar" id="vbar" role="slider" tabindex="0" aria-label="전체 음량" aria-valuemin="0" aria-valuemax="10"></div><button id="b-vup" class="btn" type="button" aria-label="음량 키우기">+</button><b id="vnum">80%</b></div>
       <div class="m-opts">
         <button id="b-sound" class="btn" type="button" aria-pressed="true">효과음 켬</button>
         <button id="b-music" class="btn" type="button" aria-pressed="true">음악 켬</button>
         <button id="b-relax" class="btn" type="button" aria-pressed="false">타이머 완화 끔</button>
         <button id="b-full" class="btn" type="button">전체 화면</button>
       </div>
-      <p class="m-note">타이머 완화를 켜면 모든 제한 시간이 1.5배가 됩니다.</p>
+      <p class="m-note">전체 음량은 효과음과 음악에 함께 적용됩니다. 타이머 완화를 켜면 모든 제한 시간이 1.5배가 됩니다.</p>
       <div class="m-row"><button class="btn m-close" type="button">닫기</button></div>
     </div></div>
     <div class="modal" id="brief" hidden><div class="m-card brief">
@@ -1178,14 +1187,20 @@ const CI = `<svg class="ci" viewBox="0 0 240 136" role="img" aria-label="지력�
 const pf = (nm, cls) => h('img', { class: 'pf' + (cls ? ' ' + cls : ''), src: FACES[nm], alt: nm, draggable: 'false' });
 
 /* ---------- sound ---------- */
-let actx = null;
+let actx = null, master = null;
+/* opt.vol is 0..10; 8 is the loudness the game always had, 10 is a little louder, 0 is silent */
+const volGain = () => { const v = opt.vol; return v <= 0 ? 0 : v <= 8 ? Math.pow(v / 8, 1.6) : 1 + (v - 8) * .15; };
+function out() {
+  if (!master) { try { master = actx.createGain(); master.gain.value = volGain(); master.connect(actx.destination); } catch (e) { master = null; return actx.destination; } }
+  return master;
+}
 function tone(freq, dur = 0.08, type = 'square', vol = 0.05, when = 0) {
   if (opt.muted || !actx) return;
   try {
     const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, t);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+    o.connect(g).connect(out()); o.start(t); o.stop(t + dur + 0.02);
   } catch (e) {}
 }
 const sfx = {
@@ -1262,7 +1277,7 @@ function musicTick() {
 function startMusic(name, bpm) {
   if (name) { music.want = name; music.bpm = bpm || TRACKS[name].bpm; }
   if (opt.musicOff || !actx) return;
-  if (!music.gain) { music.gain = actx.createGain(); music.gain.gain.value = .85; music.gain.connect(actx.destination); }
+  if (!music.gain) { music.gain = actx.createGain(); music.gain.gain.value = .85; music.gain.connect(out()); }
   if (music.cur !== music.want) { music.cur = music.want; music.step = 0; music.next = actx.currentTime + 0.06; }
   if (!music.timer) { music.step = 0; music.next = actx.currentTime + 0.06; music.timer = setInterval(musicTick, 50); }
 }
@@ -1276,7 +1291,7 @@ const store = {
 };
 const saved = store.get();
 const rec = { grade: saved.grade || '', tries: saved.tries || 0, far: saved.far || 0, best: saved.best || null, clears: saved.clears || 0, nick: typeof saved.nick === 'string' ? saved.nick : '', board: Array.isArray(saved.board) ? saved.board : [], together: !!saved.together, seen: Array.isArray(saved.seen) ? saved.seen : [] };
-const opt = { muted: !!saved.muted, relax: !!saved.relax, musicOff: !!saved.musicOff };
+const opt = { muted: !!saved.muted, relax: !!saved.relax, musicOff: !!saved.musicOff, vol: Number.isFinite(saved.vol) ? clamp(Math.round(saved.vol), 0, 10) : 8 };
 const save = () => store.set({ ...rec, ...opt });
 
 /* ---------- ranking ----------
@@ -4502,6 +4517,11 @@ const S = { practice: false, order: [], idx: 0, ctx: null, runMs: 0, helped: 0, 
 function renderOpts() {
   for (const b of [$('#b-sound'), $('#b-sound2')]) { b.textContent = opt.muted ? '효과음 끔' : '효과음 켬'; b.setAttribute('aria-pressed', String(!opt.muted)); }
   for (const b of [$('#b-music'), $('#b-music2')]) { b.textContent = opt.musicOff ? '음악 끔' : '음악 켬'; b.setAttribute('aria-pressed', String(!opt.musicOff)); }
+  const vb = $('#vbar');
+  if (!vb.firstChild) for (let i = 0; i < 10; i++) { const seg = h('i'); seg.style.setProperty('--k', i); vb.append(seg); }
+  [...vb.children].forEach((seg, i) => seg.classList.toggle('on', i < opt.vol));
+  vb.setAttribute('aria-valuenow', opt.vol); vb.setAttribute('aria-valuetext', opt.vol ? opt.vol * 10 + '%' : '끔');
+  $('#vnum').textContent = opt.vol ? opt.vol * 10 + '%' : '끔'; $('#b-vdn').disabled = opt.vol <= 0; $('#b-vup').disabled = opt.vol >= 10;
   $('#b-relax').textContent = opt.relax ? '타이머 완화 켬' : '타이머 완화 끔'; $('#b-relax').setAttribute('aria-pressed', String(opt.relax));
 }
 function renderRecord() {
@@ -4705,6 +4725,26 @@ const toggleSound = () => { opt.muted = !opt.muted; save(); renderOpts(); if (!o
 $('#b-sound').addEventListener('click', toggleSound); $('#b-sound2').addEventListener('click', toggleSound);
 const toggleMusic = () => { opt.musicOff = !opt.musicOff; save(); renderOpts(); if (opt.musicOff) stopMusic(); else { initAudio(); startMusic(); } };
 $('#b-music').addEventListener('click', toggleMusic); $('#b-music2').addEventListener('click', toggleMusic);
+function setVol(v) {
+  v = clamp(Math.round(v), 0, 10); if (v === opt.vol) return;
+  opt.vol = v; save(); renderOpts(); initAudio();
+  if (master) { try { master.gain.cancelScheduledValues(actx.currentTime); master.gain.setTargetAtTime(volGain(), actx.currentTime, .012); } catch (e) { master.gain.value = volGain(); } }
+  sfx.tap();
+}
+$('#b-vdn').addEventListener('click', () => setVol(opt.vol - 1));
+$('#b-vup').addEventListener('click', () => setVol(opt.vol + 1));
+{
+  const vb = $('#vbar'); let drag = false;
+  const at = e => { const r = vb.getBoundingClientRect(), k = (e.clientX - r.left) / r.width; setVol(k < .03 ? 0 : Math.ceil(k * 10)); };
+  vb.addEventListener('pointerdown', e => { drag = true; try { vb.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
+  vb.addEventListener('pointermove', e => { if (drag) at(e); });
+  for (const t of ['pointerup', 'pointercancel']) vb.addEventListener(t, () => { drag = false; });
+  vb.addEventListener('keydown', e => {
+    const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (d) setVol(opt.vol + d); else if (e.key === 'Home') setVol(0); else if (e.key === 'End') setVol(10); else return;
+    e.preventDefault(); e.stopPropagation();
+  });
+}
 $('#b-practice').addEventListener('click', openPractice);
 $('#b-full').addEventListener('click', () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} });
 $('#b-pr-close').addEventListener('click', () => { $('#practice').hidden = true; });
@@ -4717,7 +4757,7 @@ addEventListener('keydown', e => {
 });
 
 /* test hook: play one minigame directly */
-window.__toegun = { ids: Object.keys(G), music, order: makeOrder, end(ms) { stopAll(); S.practice = false; S.order = makeOrder(); S.idx = TOTAL; S.runMs = ms || 200000; S.helped = 1; victory(); }, play(id) { stopAll(); initAudio(); S.practice = false; S.order = makeOrder(); S.idx = S.order.indexOf(G[id]); if (S.idx < 0) { S.order[0] = G[id]; S.idx = 0; } S.sos = new Set(); S.playing = true; show('play'); runStage(); }, state: S };
+window.__toegun = { ids: Object.keys(G), music, get vol() { return { v: opt.vol, gain: master ? master.gain.value : null, want: volGain() }; }, order: makeOrder, end(ms) { stopAll(); S.practice = false; S.order = makeOrder(); S.idx = TOTAL; S.runMs = ms || 200000; S.helped = 1; victory(); }, play(id) { stopAll(); initAudio(); S.practice = false; S.order = makeOrder(); S.idx = S.order.indexOf(G[id]); if (S.idx < 0) { S.order[0] = G[id]; S.idx = 0; } S.sos = new Set(); S.playing = true; show('play'); runStage(); }, state: S };
 
 /* browsers only allow sound after a first click or key press: start the title theme then */
 const firstTouch = () => { removeEventListener('pointerdown', firstTouch, true); removeEventListener('keydown', firstTouch, true); initAudio(); if (!S.playing && music.want === 'title') startMusic('title'); };
