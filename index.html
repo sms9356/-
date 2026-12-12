@@ -96,7 +96,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .w-cmd strong{font:400 22px/1 var(--display);white-space:nowrap}
 .w-cmd span{font-size:14px;color:#4a3a22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage-wrap{position:relative;flex:1}
-.stage{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;background:var(--paper)}
+.stage{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;background:var(--grain,none) 0 0/160px 160px,var(--paper)}
 .stage.done{pointer-events:none}
 .banner{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px;background:var(--night);color:var(--paper)}
 .banner small{font-weight:700;font-size:18px;color:var(--sun);font-variant-numeric:tabular-nums}
@@ -1026,8 +1026,8 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 /* ==== V3 CSS END ==== */
 /* ==== V4: 텍스처 · 보스전 · 사내 메신저 · 실시간 랭킹 ==== */
 /* texture: one dither grain per dot pixel on every dot stage, a fine grain over every stage */
-.lowres-fx{background:var(--pxn,none) 0 0/256px 256px,radial-gradient(120% 95% at 50% 44%,transparent 52%,rgba(21,16,24,.42) 100%),linear-gradient(rgba(255,240,210,.1),transparent 30%);image-rendering:pixelated}
-#grain{position:absolute;inset:0;z-index:20;pointer-events:none;background:var(--grain,none) 0 0/160px 160px}
+.lowres-fx{background:radial-gradient(120% 95% at 50% 44%,transparent 54%,rgba(21,16,24,.4) 100%),linear-gradient(rgba(255,240,210,.1),transparent 30%)}
+#grain{display:none}
 
 /* final boss: 지부장 rides his desk over the roof of 지력상사 */
 .bf-rig{position:absolute;left:0;top:22px;width:230px;height:236px;will-change:transform;z-index:1}
@@ -1126,7 +1126,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 2.3.1 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 2.4 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -2550,7 +2550,20 @@ const dots = root => { const cv = h('canvas', { class: 'lowres', width: 213, hei
 /* dot toolkit: bevelled blocks, pre-rendered backdrops, pixel sparks, a dusk window */
 const DOT = {
   bev(g, x, y, w, hh, base, hi, lo) { g.fillStyle = '#241C1A'; g.fillRect(x, y, w, hh); g.fillStyle = base; g.fillRect(x + 1, y + 1, w - 2, hh - 2); g.fillStyle = hi || 'rgba(255,255,255,.35)'; g.fillRect(x + 1, y + 1, w - 2, 1); g.fillRect(x + 1, y + 1, 1, hh - 2); g.fillStyle = lo || 'rgba(0,0,0,.25)'; g.fillRect(x + 1, y + hh - 2, w - 2, 1); g.fillRect(x + w - 2, y + 1, 1, hh - 2); },
-  pre(draw, w, hh) { const cn = document.createElement('canvas'); cn.width = w || 213; cn.height = hh || 137; draw(cn.getContext('2d')); return cn; },
+  pre(draw, w, hh) { const cn = document.createElement('canvas'); cn.width = w || 213; cn.height = hh || 137; const q = cn.getContext('2d'); draw(q); if (cn.width >= 160 && cn.height >= 100) DOT.grainy(q, cn.width, cn.height); return cn; },
+  /* backdrops only: a material grain (fine speckle + soft blotches + short horizontal streaks) baked into the picture,
+     scaled by brightness so night skies stay calm. Sprites, text and HUD are drawn on top and stay clean. */
+  grainy(q, w, hh) {
+    let im; try { im = q.getImageData(0, 0, w, hh); } catch (e) { return; }
+    const d = im.data, hs = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
+    for (let y = 0, i = 0; y < hh; y++) for (let x = 0; x < w; x++, i += 4) {
+      if (d[i + 3] < 255) continue;
+      const lum = (d[i] * .3 + d[i + 1] * .6 + d[i + 2] * .1) / 255;
+      const v = ((hs(x, y) - .5) * 13 + (hs(x >> 2, (y >> 2) + 911) - .5) * 8 + (hs(x >> 3, y + 4099) - .5) * 6) * (.4 + .6 * lum);
+      d[i] += v; d[i + 1] += v; d[i + 2] += v * .9;
+    }
+    q.putImageData(im, 0, 0);
+  },
   fx() { const ps = []; return {
     add(x, y, col, n, sp) { for (let i = 0; i < (n || 6); i++) { const a = rand(0, 6.28), v = rand(.3, 1) * (sp || 50); ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, t: rand(.25, .5), col: Array.isArray(col) ? pick(col) : col }); } },
     draw(g, dt) { for (let i = ps.length - 1; i >= 0; i--) { const p = ps[i]; p.t -= dt; if (p.t <= 0) { ps.splice(i, 1); continue; } p.vy += 160 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.fillStyle = p.col; const s = p.t > .18 ? 2 : 1; g.fillRect(Math.round(p.x), Math.round(p.y), s, s); } } }; },
