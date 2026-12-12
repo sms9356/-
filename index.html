@@ -952,6 +952,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 .w-chips{margin-left:auto;display:flex;gap:6px;align-items:center}
 .w-chips i{font-style:normal;font-size:12px;line-height:1;padding:4px 8px 5px;background:var(--sun);color:var(--ink);border:2px solid var(--ink);white-space:nowrap}
 .w-chips i.c-shield{background:#cfe8ff}
+.w-chips i.c-last{background:#ffd9cf}
 .w-chips i.c-combo{background:#ffd9cf}
 .w-chips i.c-boost{background:#e7dcf0}
 .stage-wrap.ev-dark::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(8,10,24,0) 26%,rgba(8,10,24,.78) 100%),rgba(10,12,36,.26);animation:evflick 6s steps(1) infinite}
@@ -1021,6 +1022,80 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 @keyframes react{0%{transform:translateY(10px) scale(.94)}}
 @media (prefers-reduced-motion: reduce){#flash,.flydoc{display:none}.work.low #lowfx{animation:none;opacity:.7}.banner.ok.fast,.banner.intro.boss::before,.banner.intro.boss::after,.w-chips i.c-combo,.banner.intro.boss small{animation:none}}
 /* ==== V3 CSS END ==== */
+/* ==== V4: 텍스처 · 보스전 · 사내 메신저 · 실시간 랭킹 ==== */
+/* texture: one dither grain per dot pixel on every dot stage, a fine grain over every stage */
+.lowres-fx{background:var(--pxn,none) 0 0/256px 256px,radial-gradient(120% 95% at 50% 44%,transparent 52%,rgba(21,16,24,.42) 100%),linear-gradient(rgba(255,240,210,.1),transparent 30%);image-rendering:pixelated}
+#grain{position:absolute;inset:0;z-index:20;pointer-events:none;background:var(--grain,none) 0 0/160px 160px}
+
+/* final boss: 지부장 rides his desk over the roof of 지력상사 */
+.bf-rig{position:absolute;left:0;top:22px;width:230px;height:236px;will-change:transform;z-index:1}
+.bf-rig .bf-boss{left:40px;top:14px}
+.bf-rig.hit{filter:brightness(1.6)}
+.bf-chair{position:absolute;left:44px;top:4px;width:142px;height:160px;box-sizing:border-box;border:4px solid var(--ink);border-radius:28px 28px 6px 6px;background:linear-gradient(90deg,#33241f,#5a4137 28%,#6a4e42 50%,#5a4137 72%,#33241f);box-shadow:inset 0 0 0 4px rgba(255,255,255,.07)}
+.bf-chair::before{content:"";position:absolute;left:14px;right:14px;top:12px;height:10px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 4px,transparent 4px 22px)}
+.bf-desk{position:absolute;left:6px;top:148px;width:218px;height:52px;box-sizing:border-box;border:4px solid var(--ink);background:repeating-linear-gradient(90deg,rgba(70,45,28,.2) 0 2px,transparent 2px 54px),linear-gradient(#b98a5e,#9c7049)}
+.bf-desk::before{content:"";position:absolute;left:-14px;right:-14px;top:-16px;height:12px;border:4px solid var(--ink);background:linear-gradient(#e0b684,#cda273)}
+.bf-desk::after{content:"";position:absolute;left:10px;right:10px;bottom:5px;height:4px;background:rgba(36,28,26,.28)}
+.bf-desk b{position:absolute;left:50%;top:7px;transform:translateX(-50%);padding:0 14px;border:3px solid var(--ink);background:var(--sun);color:var(--ink);font:400 15px/22px var(--display);white-space:nowrap}
+.bf-pile{position:absolute;left:8px;top:-44px;width:40px;height:26px;box-sizing:border-box;border:3px solid var(--ink);background:repeating-linear-gradient(#fffdf8 0 4px,#cfc4b0 4px 5px)}
+.bf-mon{position:absolute;right:10px;top:-52px;width:50px;height:34px;box-sizing:border-box;border:3px solid var(--ink);background:linear-gradient(135deg,#8fb3d9,#2B3A55 70%)}
+.bf-mon::after{content:"";position:absolute;left:50%;top:100%;width:10px;height:5px;margin-left:-5px;background:var(--ink)}
+.bf-jet{position:absolute;left:50%;top:200px;width:120px;height:26px;margin-left:-60px;background:radial-gradient(50% 100% at 50% 0,#fff3c8,#F2BB66 42%,rgba(189,122,95,0) 74%);transform-origin:50% 0;animation:bfjet .12s steps(2) infinite alternate}
+@keyframes bfjet{to{transform:scale(.88,.6);opacity:.7}}
+.bf-warn{position:absolute;left:8px;top:26px;width:28px;height:28px;box-sizing:border-box;border:3px solid var(--ink);border-radius:50%;background:var(--sun);color:var(--warn);font:400 20px/20px var(--display);font-style:normal;text-align:center;display:none;z-index:2}
+.bf-rig.warn .bf-warn{display:block}
+.bf-rig.ko{animation:bfko 1.25s ease-in forwards}
+.bf-shadow{position:absolute;left:0;bottom:40px;width:180px;height:14px;border-radius:50%;background:rgba(10,8,14,.42);will-change:transform;pointer-events:none}
+.bf-sign{position:absolute;left:34px;bottom:146px;padding:3px 14px;border:4px solid var(--ink);background:#1d2233;color:var(--sun);font:400 26px/1.25 var(--display);text-shadow:0 0 10px rgba(242,187,102,.9);box-shadow:0 0 24px rgba(242,187,102,.28)}
+.bf-sign::before,.bf-sign::after{content:"";position:absolute;top:calc(100% + 4px);width:6px;height:42px;background:var(--ink)}
+.bf-sign::before{left:16px}
+.bf-sign::after{right:16px}
+.bf-door{position:absolute;right:36px;bottom:58px;width:128px;height:156px;box-sizing:border-box;border:4px solid var(--ink);background:linear-gradient(90deg,rgba(0,0,0,.14),transparent 22%,transparent 78%,rgba(0,0,0,.18)),linear-gradient(#636a7a,#474d5b)}
+.bf-door::before{content:"";position:absolute;left:-10px;right:-10px;top:-12px;height:8px;border:4px solid var(--ink);background:#757c8c}
+.bf-door b{position:absolute;left:50%;top:8px;transform:translateX(-50%);padding:0 10px;border:3px solid var(--ink);background:#2c6b52;color:#eafff1;font:400 15px/20px var(--display);box-shadow:0 0 12px rgba(61,117,93,.9);white-space:nowrap}
+.bf-door i{position:absolute;left:26px;right:26px;top:42px;bottom:0;border:4px solid var(--ink);border-bottom:0;background:linear-gradient(90deg,#2a3040 48%,#1b2030 48%,#1b2030 52%,#2a3040 52%);transition:background .5s,box-shadow .5s}
+.bf-door span{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);padding:0 7px;border:3px solid var(--ink);background:var(--warn);color:#fff;font:700 12px/18px var(--body);white-space:nowrap}
+.bf-door.open i{background:#fff3c8;box-shadow:0 0 44px 12px rgba(255,236,170,.8)}
+.bf-door.open span{display:none}
+.bf-floor{background:linear-gradient(rgba(255,255,255,.09),transparent 34%),repeating-linear-gradient(90deg,#3f4553 0 46px,#2b303c 46px 48px)}
+.bf-shot{box-shadow:3px 3px 0 rgba(10,8,14,.4)}
+.stage.p3 .bf-shot{background:#8f2218}
+.bf-my{box-shadow:0 0 0 2px rgba(234,255,241,.35),0 6px 10px -4px rgba(61,117,93,.9)}
+.bf-cup{position:absolute;left:0;top:0;width:52px;height:34px;box-sizing:border-box;border:3px solid var(--ink);border-radius:4px 4px 14px 14px;background:#fffdf8;color:#7a4a2a;font:700 13px/28px var(--body);text-align:center;z-index:1;will-change:transform;box-shadow:0 0 0 3px rgba(242,187,102,.6),0 0 18px rgba(242,187,102,.75)}
+.bf-cup::after{content:"";position:absolute;left:100%;top:5px;width:8px;height:12px;border:3px solid var(--ink);border-left:0;border-radius:0 8px 8px 0}
+.bf-cup.spill{opacity:0;transition:opacity .35s}
+
+/* 사내 메신저: the staff chat that keeps going while you work */
+.msgr{margin:auto 0 0;display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 8px;border:2px solid #d9cbb2;background:#fffaf0}
+.msgr .pf{flex:none;width:30px;height:30px;border:2px solid var(--ink)}
+.msgr p{margin:0;min-width:0;font-size:12.5px;line-height:1.28;color:var(--ink)}
+.msgr b{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.msgr span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}
+.msgr.in{animation:msgin .32s steps(4)}
+.msgr.news{border-color:var(--go);background:#eef8f1}
+@keyframes msgin{from{transform:translateY(8px);opacity:0}}
+
+/* 단톡방 알림 폭주: notices pile up in the corner of the job */
+.kk{position:absolute;right:10px;top:10px;z-index:22;width:236px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:5px 8px;border:3px solid var(--ink);background:#fff6c9;color:var(--ink);font-size:13px;line-height:1.25;font-weight:600;pointer-events:none;opacity:.94;animation:kkin 2.6s steps(26) forwards}
+.kk .pf{flex:none;width:28px;height:28px;border:2px solid var(--ink)}
+.kk b{display:block;font-size:11px;color:var(--muted)}
+@keyframes kkin{0%{transform:translateX(40px);opacity:0}8%{transform:none;opacity:.94}82%{opacity:.94}100%{opacity:0}}
+
+/* nickname + live ranking */
+.m-nick{display:grid;grid-template-columns:auto 170px 1fr;align-items:center;gap:10px;margin-bottom:12px;padding:10px 14px;border:3px solid var(--ink);background:var(--card);box-shadow:inset 0 -4px 0 rgba(36,28,26,.1);font-weight:700}
+.m-nick input{padding:6px 8px;border:3px solid var(--ink);border-radius:0;background:#fff;font:700 16px var(--body);color:var(--ink);min-width:0}
+.m-nick small{font-size:12px;color:var(--muted);font-weight:600}
+.rk-row label{font-weight:700;font-size:15px}
+.rk-live{margin:0 0 6px;text-align:center;font-size:13px;font-weight:700;color:var(--go)}
+.rk-live:empty{display:none}
+.rk-live::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#e2483d;animation:rklive 1s steps(2) infinite}
+@keyframes rklive{50%{opacity:.25}}
+#s-title .t-live{position:absolute;right:26px;top:18px;margin:0;padding:5px 12px;border:2px solid rgba(242,187,102,.65);background:rgba(21,16,24,.78);font-size:13px;font-weight:700;color:#ffe3a3;z-index:3}
+#s-title .t-live::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#e2483d;animation:rklive 1s steps(2) infinite}
+#s-title .t-live:empty{display:none}
+#rank-list li.rk-new{animation:rknew 1.6s steps(8)}
+@keyframes rknew{0%,40%{background:#d8f3e1}}
+@media (prefers-reduced-motion:reduce){.bf-jet,.msgr.in,.rk-live::before{animation:none}}
 </style>
 </head>
 <body>
@@ -1034,6 +1109,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
     <p class="eyebrow t2-eyebrow">지력상사 · 금요일 PM 5:46 · 업무 마감까지 14분</p>
     <h1 class="t2-logo"><i>부</i><i>장</i><i>님</i><i>,</i><i class="gap s">퇴</i><i class="s">근</i><i>하</i><i>겠</i><i>습</i><i>니</i><i>다</i></h1>
     <p class="t-rec" id="rec"></p>
+    <p class="t-live" id="t-live"></p>
     <div class="t-bubble">김사원, 가기 전에 이것만 좀 하고 가지. 열네 개뿐이야.</div>
     <div class="t-boss" data-mood="smug" id="t-boss"></div>
     <div class="t2-floor"></div>
@@ -1048,7 +1124,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 2.1 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 2.3 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -1060,9 +1136,9 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
       <ol class="m-rules">
         <li>금요일 PM 5:46. 6시 전에 업무 <b>14개</b>를 끝내야 퇴근합니다.</li>
         <li>업무는 100종 중에서 매번 <b>무작위</b>로 떨어집니다. 무엇이 나올지는 그때 가 봐야 알고, 마지막은 항상 <b>지부장</b>입니다.</li>
-        <li>틀리거나 시간이 다 되면 <b>제1호 업무부터 다시</b> 시작합니다.</li>
+        <li>틀리거나 시간이 다 되면 <b>제1호 업무부터 다시</b> 시작합니다. 마지막 지부장만은 <b>기회가 세 번</b>입니다.</li>
         <li>라무 반장의 부탁을 들어주면 2초가 줄어듭니다. 그래도 세 번 도우면 좋은 일이 생깁니다.</li>
-        <li>가끔 <b>돌발 상황</b>이 생깁니다. 커피·칼퇴 찬스·실수 면제권처럼 돕는 것도, 급한 결재처럼 재촉하는 것도 있습니다. 일곱 번째 업무를 넘기면 한아련 비서가 선물을 하나 줍니다.</li>
+        <li>가끔 <b>돌발 상황</b>이 생깁니다. 커피·칼퇴 찬스·실수 면제권처럼 돕는 것도, 급한 결재·단톡방 알림처럼 재촉하는 것도 있습니다. 일곱 번째 업무를 넘기면 한아련 비서가 선물을 하나 줍니다.</li>
         <li>마우스나 터치로 조작합니다. 방향키·스페이스를 쓰는 업무는 모바일에서 화면 오른쪽 버튼으로 누릅니다.</li>
       </ol>
       <div class="m-row"><button class="btn m-close" type="button">닫기</button></div>
@@ -1070,6 +1146,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
     <div class="modal" id="d-set" hidden><div class="m-card">
       <h2>설정</h2>
       <div class="m-vol"><span>전체 음량</span><button id="b-vdn" class="btn" type="button" aria-label="음량 줄이기">−</button><div class="mv-bar" id="vbar" role="slider" tabindex="0" aria-label="전체 음량" aria-valuemin="0" aria-valuemax="10"></div><button id="b-vup" class="btn" type="button" aria-label="음량 키우기">+</button><b id="vnum">80%</b></div>
+      <div class="m-nick"><span>닉네임</span><input id="nick" type="text" maxlength="8" placeholder="김사원" aria-label="닉네임" autocomplete="off"><small>퇴근에 성공하면 이 이름으로 랭킹에 오릅니다.</small></div>
       <div class="m-opts">
         <button id="b-sound" class="btn" type="button" aria-pressed="true">효과음 켬</button>
         <button id="b-music" class="btn" type="button" aria-pressed="true">음악 켬</button>
@@ -1113,7 +1190,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
       <div class="w-cmd"><strong id="cmd"></strong><span id="hint"></span></div>
       <div class="stage-wrap">
         <div class="stage" id="stage"></div>
-        <i id="lowfx"></i><i id="flash"></i>
+        <i id="grain"></i><i id="lowfx"></i><i id="flash"></i>
         <div class="banner" id="banner" hidden><i id="bn-i"></i><small id="bn-s"></small><strong id="bn-t"></strong><b class="bn-ev" id="bn-ev" hidden></b><em class="stamp">결재<br>완료</em></div>
       </div>
     </div>
@@ -1130,7 +1207,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <h2>퇴근까지 <small id="todo-n"></small></h2>
         <canvas id="way" class="way" width="84" height="40"></canvas>
         <ol id="todo" class="pips"></ol>
-        <p class="way-note">다음 업무는 그때 가 봐야 압니다</p>
+        <div class="msgr" id="msgr"><p><b>사내 메신저</b><span>다음 업무는 그때 가 봐야 압니다</span></p></div>
       </div>
       <div class="tpad" id="pad" hidden><div class="tpad-h"><b>퇴근까지</b><span id="pad-n"></span></div><button type="button" data-k="u" tabindex="-1" aria-label="위">▲</button><button type="button" data-k="x" tabindex="-1" aria-label="다시 하기">다시</button><button type="button" data-k="l" tabindex="-1" aria-label="왼쪽">◀</button><button type="button" data-k="d" tabindex="-1" aria-label="아래">▼</button><button type="button" data-k="r" tabindex="-1" aria-label="오른쪽">▶</button><button type="button" data-k="a" tabindex="-1" aria-label="누르기">누르기<small>스페이스</small></button></div>
       <button class="btn leave" id="b-leave" type="button">퇴근하기 <small id="leave-n"></small></button>
@@ -1153,6 +1230,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
   </div>
   <div class="modal" id="d-rank" hidden><div class="m-card rkcard">
     <h2>전체 랭킹</h2>
+    <p class="rk-live" id="rank-live"></p>
     <p class="m-lead" id="rank-note"></p>
     <ol class="rank-list" id="rank-list"></ol>
     <div class="m-row"><button class="btn m-close" type="button">닫기</button></div>
@@ -1426,26 +1504,35 @@ const store = {
   set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
 };
 const saved = store.get();
-const rec = { grade: saved.grade || '', tries: saved.tries || 0, far: saved.far || 0, best: saved.best || null, clears: saved.clears || 0, nick: typeof saved.nick === 'string' ? saved.nick : '', board: Array.isArray(saved.board) ? saved.board : [], together: !!saved.together, seen: Array.isArray(saved.seen) ? saved.seen : [] };
+const rec = { grade: saved.grade || '', tries: saved.tries || 0, far: saved.far || 0, best: saved.best || null, clears: saved.clears || 0, nick: typeof saved.nick === 'string' ? saved.nick : '', board: Array.isArray(saved.board) ? saved.board : [], pend: Array.isArray(saved.pend) ? saved.pend.slice(-10) : [], together: !!saved.together, seen: Array.isArray(saved.seen) ? saved.seen : [] };
 const opt = { muted: !!saved.muted, relax: !!saved.relax, musicOff: !!saved.musicOff, vol: Number.isFinite(saved.vol) ? clamp(Math.round(saved.vol), 0, 10) : 8, pad: saved.pad === 'on' || saved.pad === 'off' ? saved.pad : 'auto' };
 const save = () => store.set({ ...rec, ...opt });
 
 /* ---------- ranking ----------
    every cleared run can be registered under a name. the board is always kept on this PC;
    when RANK_URL holds a Firebase Realtime Database address (https://<project>.firebaseio.com) the scores are shared by every player. */
-const RANK_URL = '';
+const RANK_URL = 'https://good-game-44666-default-rtdb.firebaseio.com';
 const rankSort = a => a.slice().sort((x, y) => y.score - x.score || x.ms - y.ms);
 const rankClean = j => rankSort(Object.values(j || {}).filter(e => e && typeof e.score === 'number' && typeof e.name === 'string').map(e => ({ name: e.name.slice(0, 8), score: Math.round(e.score), ms: Math.round(Number(e.ms) || 0), grade: String(e.grade || '').slice(0, 1), at: Number(e.at) || 0 })));
+const rankFetch = (url, o) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 7000); return fetch(url, { ...(o || {}), signal: c.signal }).finally(() => clearTimeout(t)); };
 async function rankLoad() {
   if (!RANK_URL) return null;
   for (const q of ['?orderBy=%22score%22&limitToLast=100', '']) {
-    try { const r = await fetch(`${RANK_URL}/scores.json${q}`); if (!r.ok) continue; const j = await r.json(); if (j && j.error) continue; return rankClean(j); } catch (e) {}
+    try { const r = await rankFetch(`${RANK_URL}/scores.json${q}`); if (!r.ok) continue; const j = await r.json(); if (j && j.error) continue; return rankClean(j); } catch (e) {}
   }
   return null;
 }
 function rankPost(e) {
   if (!RANK_URL) return Promise.resolve(false);
-  return fetch(`${RANK_URL}/scores.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(e) }).then(r => r.ok, () => false);
+  const body = { name: String(e.name).slice(0, 8), score: clamp(Math.round(e.score), 0, 30000), ms: Math.round(e.ms), grade: String(e.grade).slice(0, 1), at: e.at };
+  return rankFetch(`${RANK_URL}/scores.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.ok, () => false);
+}
+/* records that could not reach the server wait here and go out the next time the board is opened */
+let rankBusy = false;
+async function rankFlush() {
+  if (!RANK_URL || rankBusy || !rec.pend.length) return;
+  rankBusy = true;
+  try { for (const e of rec.pend.slice()) { if (!(await rankPost(e))) break; rec.pend = rec.pend.filter(x => x !== e); save(); } if (!rec.pend.length && $('.rk-msg')) $('.rk-msg').textContent = '전체 랭킹에 등록했습니다.'; } finally { rankBusy = false; }
 }
 function renderRank(list, me, note) {
   const rows = rankSort(list).slice(0, 20);
@@ -1458,26 +1545,31 @@ async function openRank(me) {
   $('#d-rank').hidden = false;
   renderRank(rec.board, me, RANK_URL ? '전체 랭킹을 불러오는 중…' : '이 PC에서 퇴근에 성공한 기록입니다 · 점수가 높은 순');
   if (!RANK_URL) return;
+  if (me) LIVE.me = me;
+  rankLiveStart(); rankLiveShow();
+  await rankFlush();
   const on = await rankLoad();
-  if ($('#d-rank').hidden) return;
-  if (on) renderRank(on, me, '전체 랭킹 · 점수가 높은 순 · 상위 20명'); else $('#rank-note').textContent = '랭킹 서버에 연결하지 못해 이 PC의 기록을 보여 줍니다.';
+  if ($('#d-rank').hidden || LIVE.ready) return;
+  const mine = me && on ? on.findIndex(e => e.at === me.at && e.name === me.name) + 1 : 0;
+  if (on) renderRank(on, me, mine ? `전체 랭킹 · 내 순위 ${mine}위 · 상위 20명 표시` : '전체 랭킹 · 점수가 높은 순 · 상위 20명'); else $('#rank-note').textContent = '랭킹 서버에 연결하지 못해 이 PC의 기록을 보여 줍니다.';
 }
 /* name field + register button shown on the ending card */
 function rankForm(score, grade) {
   if (opt.relax) return h('p', { class: 'hint' }, '타이머 완화로 퇴근한 기록은 랭킹에 오르지 않습니다.');
   const entry = { name: '', score, ms: Math.round(S.runMs), grade, at: Date.now() };
-  const input = h('input', { class: 'rk-in', type: 'text', maxlength: '8', value: rec.nick || '', placeholder: '이름 (8자까지)', 'aria-label': '랭킹에 올릴 이름' }), msg = h('span', { class: 'rk-msg' }, '이름을 적고 랭킹에 올리세요.');
+  const input = h('input', { class: 'rk-in', type: 'text', maxlength: '8', value: rec.nick || '', placeholder: '닉네임 (8자까지)', 'aria-label': '랭킹에 올릴 닉네임' }), msg = h('span', { class: 'rk-msg' }, '닉네임을 정하고 랭킹에 올리세요.');
   const btn = h('button', { class: 'btn sun', type: 'button', onclick: async () => {
     if (btn.disabled) return;
-    entry.name = input.value.replace(/[<>\s]+/g, ' ').trim().slice(0, 8) || '김사원'; rec.nick = entry.name;
+    entry.name = input.value.replace(/[<>\s]+/g, ' ').trim().slice(0, 8) || '김사원'; rec.nick = entry.name; if ($('#nick')) $('#nick').value = entry.name; LIVE.me = entry;
     rec.board = rankSort(rec.board.concat(entry)).slice(0, 50); save();
     btn.disabled = true; input.disabled = true; msg.textContent = '등록 중…';
     const ok = await rankPost(entry), place = rec.board.indexOf(entry) + 1;
-    msg.textContent = RANK_URL ? (ok ? '전체 랭킹에 등록했습니다.' : '서버에 연결하지 못해 이 PC에만 저장했습니다.') : (place ? `이 PC 랭킹 ${place}위!` : '등록했습니다.');
+    if (RANK_URL && !ok) { rec.pend = rec.pend.concat(entry).slice(-10); save(); }
+    msg.textContent = RANK_URL ? (ok ? '전체 랭킹에 등록했습니다.' : '서버에 연결하지 못했습니다. 이 기기에 저장해 두고 다음에 다시 보냅니다.') : (place ? `이 PC 랭킹 ${place}위!` : '등록했습니다.');
     openRank(entry);
   } }, '랭킹 등록');
   input.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing) btn.click(); });
-  return h('div', { class: 'rk-row' }, input, btn, msg);
+  return h('div', { class: 'rk-row' }, h('label', null, '닉네임'), input, btn, msg);
 }
 
 /* ---------- data ---------- */
@@ -2140,46 +2232,57 @@ G.stack = { id: 'stack', name: '결재서류 쌓기', cmd: '결재 서류 10장�
     });
   } };
 
-G.bossfight = { id: 'bossfight', name: '최종 보스 · 지부장', cmd: '부장님을 쓰러뜨리고 퇴근하라', hint: '마우스나 ← → 로 이동 · 퇴근 도장은 자동 발사 · 정신력 3칸', boss: '나를 넘어야 퇴근이네, 김사원!', time: 50,
+G.bossfight = { id: 'bossfight', name: '최종 보스 · 지부장', cmd: '부장님을 쓰러뜨리고 퇴근하라', hint: '마우스나 ← → 로 이동 · 퇴근 도장은 자동 발사 · 정신력 3칸 · 커피를 받으면 회복', boss: '나를 넘어야 퇴근이네, 김사원!', time: 50,
   setup(root, c) {
-    const W = root.clientWidth, H = root.clientHeight, maxHp = c.relax ? 28 : 40, words = ['야근', '회식', '보고서', '주말 출근', '한 번만 더', '회의', '재작성'];
-    let hp = maxHp, life = 3, inv = 0, t = 0, fire = 0, atk = 0.2, phase = 1, hitT = 0, lastWord = '', ko = false;
-    const mine = [], his = [];
+    /* 지부장 rides his desk above the roof of 지력상사. TOP is the underside of the desk: stamps land on it, memos leave from it */
+    const W = root.clientWidth, H = root.clientHeight, TOP = 228, maxHp = c.relax ? 28 : 40, words = ['야근', '회식', '보고서', '주말 출근', '한 번만 더', '회의', '재작성', '내일까지', '넵?'];
+    let hp = maxHp, life = 3, inv = 0, t = 0, swing = 0, fire = 0, atk = 0.2, phase = 1, hitT = 0, lastWord = '', ko = false;
+    const mine = [], his = [], cups = [];
     const boss = h('div', { class: 'bf-boss', 'data-mood': 'smug' }); boss.innerHTML = BOSS;
+    const rig = h('div', { class: 'bf-rig' }, h('i', { class: 'bf-chair' }), boss, h('div', { class: 'bf-desk' }, h('i', { class: 'bf-pile' }), h('i', { class: 'bf-mon' }), h('b', null, '지부장')), h('i', { class: 'bf-jet' }), h('i', { class: 'bf-warn' }, '!'));
+    const shadow = h('i', { class: 'bf-shadow' }), door = h('div', { class: 'bf-door' }, h('b', null, '퇴근'), h('i', null), h('span', null, '잠김'));
     const fill = h('i'), trail = h('b'), lifeEl = h('p', { class: 'dot-hud' });
-    root.insertAdjacentHTML('afterbegin', '<div class="sky">' + sky() + '</div><div class="bf-dim"></div><div class="bf-floor"></div>');
-    root.append(h('div', { class: 'bf-name' }, '지부장'), h('div', { class: 'bf-bar' }, trail, fill), boss, lifeEl);
+    root.insertAdjacentHTML('afterbegin', '<div class="sky">' + sky() + '</div><div class="bf-dim"></div><div class="bf-sign">지력상사</div><div class="bf-floor"></div>');
+    root.append(door, shadow, h('div', { class: 'bf-name' }, '지부장'), h('div', { class: 'bf-bar' }, trail, fill), rig, lifeEl);
     const spark = (x, y, cls) => { const e = h('i', { class: 'bf-spark' + (cls ? ' ' + cls : '') }); e.style.left = x + 'px'; e.style.top = y + 'px'; root.append(e); c.after(280, () => e.remove()); };
     const flash = (text, cls) => { const e = h('p', { class: 'bf-phase' + (cls ? ' ' + cls : '') }, text); root.append(e); if (!cls) c.after(1500, () => e.remove()); };
     const me = walker(root, c);
     const showLife = () => lifeEl.textContent = '정신력 ' + '♥'.repeat(life) + '♡'.repeat(3 - life); showLife();
-    const shoot = (bx, ang, sp) => { const el = h('div', { class: 'bf-shot' }, pick(words)); root.append(el); his.push({ el, x: bx, y: 170, vx: Math.sin(ang) * sp, vy: Math.cos(ang) * sp, w: el.offsetWidth }); };
+    const shoot = (bx, ang, sp) => { const el = h('div', { class: 'bf-shot' }, pick(words)); root.append(el); his.push({ el, x: bx, y: TOP, vx: Math.sin(ang) * sp, vy: Math.cos(ang) * sp, w: el.offsetWidth }); };
+    /* 한아련 비서 throws a coffee in at each new phase: catching it gives one 정신력 back */
+    const coffee = () => { if (ko || c.over) return; const el = h('div', { class: 'bf-cup' }, '커피'); root.append(el); cups.push({ el, x: clamp(me.x + rand(-200, 200), 70, W - 70), y: 110 }); say('김사원, 커피 받아요!', 'idle', '한아련 비서'); tone(988, .08, 'triangle', .05); };
     c.frame(dt => {
       if (ko) return;
       t += dt; inv -= dt; hitT -= dt; me.step(dt);
       const ph = hp > maxHp * 2 / 3 ? 1 : hp > maxHp / 3 ? 2 : 3;
-      if (ph !== phase) { phase = ph; boss.dataset.mood = ph === 2 ? 'sus' : 'angry'; say(ph === 2 ? '제법이군. 그럼 야근 3종 세트다!' : '퇴근은 없다! 전원 회식이다!', 'angry'); tone(140, .3, 'sawtooth', .06); root.classList.add('p' + ph); flash(ph === 2 ? '2단계 · 야근 3종 세트' : '최종 단계 · 전원 회식'); quake(); }
-      const bx = W / 2 + Math.sin(t * (0.9 + phase * 0.35)) * 290;
-      boss.style.transform = `translateX(${bx - 75}px)`; boss.style.filter = hitT > 0 ? 'brightness(1.7)' : '';
+      if (ph !== phase) { phase = ph; boss.dataset.mood = ph === 2 ? 'sus' : 'angry'; say(ph === 2 ? '제법이군. 그럼 야근 3종 세트다!' : '퇴근은 없다! 전원 회식이다!', 'angry'); tone(140, .3, 'sawtooth', .06); root.classList.add('p' + ph); flash(ph === 2 ? '2단계 · 야근 3종 세트' : '최종 단계 · 전원 회식'); quake(); c.after(1500, coffee); }
+      /* the sweep keeps its place when a phase speeds it up */
+      swing += dt * (0.9 + phase * 0.35);
+      const bx = W / 2 + Math.sin(swing) * 270, by = Math.sin(t * 2.4) * 5;
+      rig.style.transform = `translate(${bx - 115}px,${by}px)`; rig.classList.toggle('hit', hitT > 0);
+      shadow.style.transform = `translateX(${bx - 90}px) scaleX(${(1 - by / 50).toFixed(3)})`;
       fire += dt; if (fire > 0.2) { fire = 0; const el = h('div', { class: 'bf-my' }, '퇴근'); root.append(el); mine.push({ el, x: me.x, y: H - 130 }); }
       for (const b of mine) {
         if (b.dead) continue;
         b.y -= 640 * dt; b.el.style.transform = `translate(${b.x - 23}px,${b.y - 12}px)`;
-        if (b.y < 165 && b.y > 30 && Math.abs(b.x - bx) < 62) {
-          b.dead = true; b.el.remove(); hp--; hitT = 0.08; fill.style.transform = trail.style.transform = `scaleX(${Math.max(0, hp / maxHp)})`; tone(880, .03, 'square', .03); spark(b.x, 150);
+        if (b.y < TOP + by && b.y > 30 && Math.abs(b.x - bx) < 108) {
+          b.dead = true; b.el.remove(); hp--; hitT = 0.08; fill.style.transform = trail.style.transform = `scaleX(${Math.max(0, hp / maxHp)})`; tone(880, .03, 'square', .03); spark(b.x, TOP - 6);
           if (hp <= 0) {
-            ko = true; c.pause(true); boss.dataset.mood = 'shock'; boss.style.filter = ''; boss.style.setProperty('--bx', (bx - 75) + 'px'); boss.classList.add('ko');
-            for (const o of his.concat(mine)) if (!o.dead) { o.dead = true; o.el.remove(); }
+            ko = true; c.pause(true); boss.dataset.mood = 'shock'; rig.classList.remove('hit', 'warn'); rig.style.setProperty('--bx', (bx - 115) + 'px'); rig.classList.add('ko'); shadow.remove(); door.classList.add('open');
+            for (const o of his.concat(mine, cups)) if (!o.dead) { o.dead = true; o.el.remove(); }
             me.el.style.opacity = '1'; flash('K.O.', 'ko'); say('크윽… 월요일에… 보세…', 'shock'); quake();
             [0, 140, 280, 420].forEach((d, i) => c.after(d, () => { spark(bx - 40 + i * 28, 90 + (i % 2) * 50); tone(220 - i * 30, .12, 'sawtooth', .05); }));
             c.after(1350, () => c.win()); return;
           }
         } else if (b.y < -20) { b.dead = true; b.el.remove(); }
       }
-      atk += dt;
-      if (atk > (phase === 3 ? (c.relax ? 0.62 : 0.56) : 0.9)) {
-        atk = 0; const ang = Math.atan2(me.x - bx, H - 70 - 170), sp = c.relax ? (phase === 1 ? 250 : phase === 2 ? 285 : 325) * .8 : (phase === 1 ? 265 : phase === 2 ? 300 : 340);
+      /* a "!" pops over the desk just before each volley */
+      const gap = phase === 3 ? (c.relax ? 0.68 : 0.62) : 0.95;
+      atk += dt; rig.classList.toggle('warn', atk > gap - 0.3);
+      if (atk > gap) {
+        atk = 0; const ang = Math.atan2(me.x - bx, H - 70 - TOP), sp = (phase === 1 ? 205 : phase === 2 ? 232 : 262) * (c.relax ? .8 : 1);
         if (phase === 1) shoot(bx, ang, sp); else [-0.32, 0, 0.32].forEach(a => shoot(bx, ang + a, sp));
+        tone(330, .04, 'square', .025);
       }
       for (const b of his) {
         if (b.dead) continue;
@@ -2188,6 +2291,12 @@ G.bossfight = { id: 'bossfight', name: '최종 보스 · 지부장', cmd: '부�
           b.dead = true; lastWord = b.el.textContent; b.el.remove(); life--; inv = 1.1; showLife(); quake(); spark(me.x, H - 70, 'red'); tone(160, .18, 'sawtooth', .06);
           if (life <= 0) { c.fail(`“${lastWord}” 공격에 정신력이 바닥났습니다.\n지부장 체력은 ${Math.round(hp / maxHp * 100)}% 남아 있었습니다.`); return; }
         } else if (b.y > H + 30 || b.x < -120 || b.x > W + 120) { b.dead = true; b.el.remove(); }
+      }
+      for (const q of cups) {
+        if (q.dead) continue;
+        q.y += 150 * dt; q.el.style.transform = `translate(${q.x - 26}px,${q.y - 17}px)`;
+        if (Math.abs(q.x - me.x) < 44 && q.y > H - 126 && q.y < H - 14) { q.dead = true; q.el.remove(); life = Math.min(3, life + 1); inv = Math.max(inv, .8); showLife(); spark(me.x, H - 96); sfx.ok(); }
+        else if (q.y > H - 44) { q.dead = true; q.el.classList.add('spill'); c.after(400, () => q.el.remove()); }
       }
       me.el.style.opacity = inv > 0 && Math.floor(t * 12) % 2 ? '.3' : '1';
     });
@@ -2199,7 +2308,12 @@ const K3 = (() => {
   const T = window.THREE; if (!T) return null;
   const lin = v => new T.Color(v).convertSRGBToLinear(), gc = {};
   const tex = (w, hh, draw, rx, ry) => { const cn = document.createElement('canvas'); cn.width = w; cn.height = hh; draw(cn.getContext('2d'), cn); const t = new T.CanvasTexture(cn); t.encoding = T.sRGBEncoding; t.anisotropy = 4; if (rx) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry || rx); } return t; };
-  const mat = (v, o) => new T.MeshStandardMaterial(Object.assign({ color: lin(v), roughness: .8, metalness: 0, envMapIntensity: .6 }, o));
+  const grainT = tex(128, 128, g => {
+    let sd = 4711; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128);
+    for (const [cell, a] of [[32, .025], [8, .04], [2, .07], [1, .09]]) for (let y = 0; y < 128; y += cell) for (let x = 0; x < 128; x += cell) { g.fillStyle = `rgba(40,28,20,${(rnd() * rnd() * a * 2).toFixed(3)})`; g.fillRect(x, y, cell, cell); }
+  }, 2);
+  const mat = (v, o) => new T.MeshStandardMaterial(Object.assign({ color: lin(v), roughness: .8, metalness: 0, envMapIntensity: .6 }, o && (o.map || o.transparent || o.emissive !== undefined) ? null : { map: grainT, roughnessMap: grainT }, o));
   /* a box whose edges and corners are rounded with radius r; k = segments across each bevel */
   function rgeo(w, hh, d, r, k) {
     r = Math.max(.001, Math.min(r, w / 2, hh / 2, d / 2)); k = k || 2; const key = [w, hh, d, r, k].join(); if (gc[key]) return gc[key];
@@ -2444,8 +2558,24 @@ const DOT = {
     for (let k = 2; k < w - 6; k += 7) { const b = 4 + (k * 5) % 7; g.fillStyle = k % 2 ? '#2c2140' : '#241b30'; g.fillRect(x + k, y + hh - 1 - b, 5, b); g.fillStyle = '#F2BB66'; g.fillRect(x + k + 1, y + hh - b + 1, 1, 1); g.fillRect(x + k + 3, y + hh - 3, 1, 1); }
     g.fillStyle = '#FFFDF8'; g.fillRect(x + (w >> 1), y + 1, 1, hh - 2); g.fillRect(x + 1, y + (hh >> 1), w - 2, 1); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(x + 2, y + 2, 2, hh - 4); g.fillStyle = '#241C1A'; g.fillRect(x - 1, y + hh, w + 2, 2); g.fillStyle = '#FFFDF8'; g.fillRect(x - 1, y + hh, w + 2, 1);
   },
-  wall(g, y0, y1) { g.fillStyle = '#e9dcc3'; g.fillRect(0, y0, 213, y1 - y0); g.fillStyle = '#dfd0b4'; for (let i = 0; i < 90; i++) g.fillRect((i * 67) % 213, y0 + (i * 29) % (y1 - y0), 1, 1); g.fillStyle = '#b98a5e'; g.fillRect(0, y1 - 15, 213, 15); g.fillStyle = '#8a6243'; g.fillRect(0, y1 - 16, 213, 1); g.fillRect(0, y1 - 2, 213, 2); for (let x = 9; x < 213; x += 20) g.fillRect(x, y1 - 14, 1, 12); g.fillStyle = '#cda273'; g.fillRect(0, y1 - 15, 213, 1); },
-  floor(g, y0) { g.fillStyle = '#4B3B35'; g.fillRect(0, y0, 213, 137 - y0); g.fillStyle = '#3a2d28'; g.fillRect(0, y0, 213, 1); for (let y = y0 + 6, r = 0; y < 137; y += 6, r++) { g.fillRect(0, y, 213, 1); for (let x = (r % 2) * 12; x < 213; x += 24) g.fillRect(x, y - 6, 1, 6); } g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(0, y0 + 1, 213, 1); }
+  wall(g, y0, y1) {
+    const top = Math.max(0, y1 - y0 - 16);
+    g.fillStyle = '#e9dcc3'; g.fillRect(0, y0, 213, y1 - y0);
+    g.fillStyle = '#eee3cc'; for (let x = 3; x < 213; x += 8) g.fillRect(x, y0, 2, top);
+    g.fillStyle = '#e3d5ba'; for (let x = 7; x < 213; x += 8) g.fillRect(x, y0, 1, top);
+    g.fillStyle = '#dfd0b4'; for (let i = 0; i < 90; i++) g.fillRect((i * 67) % 213, y0 + (i * 29) % (y1 - y0), 1, 1);
+    g.fillStyle = 'rgba(120,90,70,.2)'; g.fillRect(0, y0, 213, 1); for (let x = 0; x < 213; x += 2) { g.fillRect(x, y0 + 1, 1, 1); g.fillRect(x + 1, y1 - 18, 1, 1); } g.fillRect(0, y1 - 17, 213, 1);
+    g.fillStyle = '#b98a5e'; g.fillRect(0, y1 - 15, 213, 15); g.fillStyle = '#8a6243'; g.fillRect(0, y1 - 16, 213, 1); g.fillRect(0, y1 - 2, 213, 2); for (let x = 9; x < 213; x += 20) g.fillRect(x, y1 - 14, 1, 12); g.fillStyle = '#cda273'; g.fillRect(0, y1 - 15, 213, 1);
+    for (let x = -11, i = 0; x < 213; x += 20, i++) { g.fillStyle = '#c99d6f'; g.fillRect(x + 3, y1 - 12, 15, 1); g.fillRect(x + 3, y1 - 12, 1, 8); g.fillStyle = '#a3774f'; g.fillRect(x + 3, y1 - 5, 15, 1); g.fillRect(x + 17, y1 - 12, 1, 8); g.fillStyle = 'rgba(70,45,28,.2)'; g.fillRect(x + 6 + (i * 3) % 4, y1 - 9, 5, 1); g.fillRect(x + 8 - (i % 3), y1 - 7, 6, 1); }
+  },
+  floor(g, y0) {
+    g.fillStyle = '#4B3B35'; g.fillRect(0, y0, 213, 137 - y0);
+    for (let y = y0, r = 0; y < 137; y += 6, r++) for (let x = (r % 2) * 12 - 24, i = 0; x < 213; x += 24, i++) {
+      const v = (r * 7 + i * 13) % 5; if (v < 3) { g.fillStyle = ['rgba(255,220,180,.06)', 'rgba(0,0,0,.09)', 'rgba(255,220,180,.03)'][v]; g.fillRect(x + 1, y + 1, 23, 5); }
+      g.fillStyle = 'rgba(0,0,0,.13)'; g.fillRect(x + 4 + (r * 5 + i * 3) % 12, y + 2 + (i + r) % 3, 5 + (i * 3 + r) % 4, 1);
+    }
+    g.fillStyle = '#3a2d28'; g.fillRect(0, y0, 213, 1); for (let y = y0 + 6, r = 0; y < 137; y += 6, r++) { g.fillRect(0, y, 213, 1); for (let x = (r % 2) * 12; x < 213; x += 24) g.fillRect(x, y - 6, 1, 6); } g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(0, y0 + 1, 213, 1);
+  }
 };
 const SP = {
   paper: spr(['KKKKKK..', 'KFFFFKK.', 'KFFFFfKK', 'KFffFFFK', 'KFFFFFFK', 'KFfffFFK', 'KFFFFFFK', 'KFfffFFK', 'KFFFFFFK', 'KKKKKKKK']),
@@ -4813,15 +4943,15 @@ function runStage() {
   if (evId === 'call') ctx.grace = 4000;
   $('.stage-wrap').classList.toggle('ev-dark', evId === 'dark'); $('#tbar').classList.toggle('gold', evId === 'golden');
   const last = g.id === 'bossfight' && !S.practice;
-  banner(last ? 'intro boss' : 'intro', S.practice ? '연습 모드' : last ? `PM 5:${46 + S.idx} · 최종 업무 · 지부장 등장` : `PM 5:${46 + S.idx} · 업무 ${S.idx + 1} / ${n}`, g.cmd, g.icon);
+  banner(last ? 'intro boss' : 'intro', S.practice ? '연습 모드' : last ? `PM 5:${46 + S.idx} · 최종 업무 · 지부장 등장 · 기회 ${S.last}번` : `PM 5:${46 + S.idx} · 업무 ${S.idx + 1} / ${n}`, g.cmd, g.icon);
   if (last) siren();
   if (ev) { const e = $('#bn-ev'); e.replaceChildren(`돌발 상황 · ${ev.name}`, h('small', null, ev.tag)); e.hidden = false; [784, 988, 1175].forEach((f, i) => tone(f, .09, 'triangle', .06, .25 + i * .07)); }
-  renderPad(); renderChips();
-  S.t1 = setTimeout(() => { bannerEl.hidden = true; stage.classList.add('g-' + g.id, 'in'); const m3 = D3MODE[g.id]; g.setup(m3 && DESK3D ? DESK3D.mount(stage, m3, ctx, g.id) : stage, ctx); ctx.start(); }, ev || last ? 2200 : 1300);
+  renderPad(); renderChips(); msgStage();
+  S.t1 = setTimeout(() => { bannerEl.hidden = true; stage.classList.add('g-' + g.id, 'in'); const m3 = D3MODE[g.id]; g.setup(m3 && DESK3D ? DESK3D.mount(stage, m3, ctx, g.id) : stage, ctx); ctx.start(); evStart(evId, ctx); }, ev || last ? 2200 : 1300);
 }
 
 function finish(ctx, ok, reason) {
-  if (ctx.over) return; ctx.over = true; ctx.dispose();
+  if (ctx.over) return; ctx.over = true; ctx.dispose(); evEnd();
   S.runMs += ctx.elapsed(); stage.classList.add('done'); $('.work').classList.remove('low'); $('#tbar').classList.remove('hold');
   if (S.practice) {
     S.playing = false; renderPad();
@@ -4836,6 +4966,7 @@ function finish(ctx, ok, reason) {
     S.combo = fast ? S.combo + 1 : 0;
     if (S.combo >= 2) { const add = Math.min(S.combo, 5) * 50; S.bonus += add; note = `칼퇴 콤보 ×${S.combo} · +${add}점`; }
     if (evId === 'rush') { S.bonus += 300; note = '급한 결재 성공 · +300점'; }
+    if (EVENTS[evId] && EVENTS[evId].bonus) { S.bonus += EVENTS[evId].bonus; note = `${EVENTS[evId].name} 성공 · +${EVENTS[evId].bonus}점`; }
     if (S.boost > 0) S.boost--;
     const doneIdx = S.idx; S.idx++;
     if (evId === 'golden' && fast) {
@@ -4853,6 +4984,12 @@ function finish(ctx, ok, reason) {
     S.shield = 0; S.combo = 0; sfx.ok(); quake(); renderHud(); flash('gold'); burst(449, 400, 30);
     say('…흠. 이번 한 번만 넘어가 주지.', 'sus');
     banner('ev', (reason ? reason.split('\n')[0] + '\n' : '') + '실수 면제권을 썼습니다', '같은 업무부터 다시');
+    S.t2 = setTimeout(runStage, 2000);
+  } else if (atLast() && S.last > 1) {
+    /* final boss: a miss costs one of the three tries, the run goes on */
+    S.last--; S.combo = 0; sfx.lose(); quake(); renderHud(); flash('bad');
+    say(S.last === 1 ? '마지막 기회일세, 김사원.' : '어딜 가나. 다시 해 보게.', 'smug');
+    banner('ev', (reason ? reason.split('\n')[0] + '\n' : '') + `남은 기회 ${S.last}번`, '지부장에게 다시 도전');
     S.t2 = setTimeout(runStage, 2000);
   } else {
     sfx.lose(); stopMusic(); quake(); flash('bad'); S.playing = false; S.combo = 0; renderPad(); renderChips();
@@ -5031,8 +5168,11 @@ const GIFTS = {
   skip: { name: '대리 결재', icon: '패스', text: '다음 업무 1개를 하지 않고 넘어갑니다.', take() { if (S.idx < TOTAL - 1) S.idx++; } },
   bonus: { name: '성과급', icon: '+600', text: '랭킹 점수에 600점을 더합니다.', take() { S.bonus += 600; } }
 };
+/* the final boss alone allows three tries before the run starts over */
+const LAST_TRIES = 3;
+const atLast = () => !S.practice && S.playing && S.order[S.idx] && S.order[S.idx].id === 'bossfight' && S.idx === TOTAL - 1;
 function resetRun(plan) {
-  S.ev = {}; S.evDone = new Set(); S.shield = 0; S.bonus = 0; S.combo = 0; S.boost = 0; S.gift = !plan; S.fx = { ev: 0, shield: 0, skip: 0, combo: 0 };
+  S.ev = {}; S.evDone = new Set(); S.shield = 0; S.last = LAST_TRIES; S.bonus = 0; S.combo = 0; S.boost = 0; S.gift = !plan; S.fx = { ev: 0, shield: 0, skip: 0, combo: 0 };
   $('#gift').hidden = true;
   if (!plan) return;
   const slots = shuffle([...Array(TOTAL - 2).keys()].map(i => i + 1)).slice(0, 5), bag = [], kinds = [];
@@ -5046,6 +5186,7 @@ function renderChips() {
   if (ev) out.push(h('i', null, ev.name));
   if (S.boost > 0) out.push(h('i', { class: 'c-boost' }, `진한 커피 ${S.boost}`));
   if (S.shield > 0) out.push(h('i', { class: 'c-shield' }, '실수 면제권'));
+  if (atLast()) out.push(h('i', { class: 'c-last' }, `남은 기회 ${S.last}번`));
   if (S.combo >= 2) out.push(h('i', { class: 'c-combo' }, `칼퇴 콤보 ×${S.combo}`));
   $('#w-chips').replaceChildren(...out);
 }
@@ -5129,12 +5270,129 @@ game.addEventListener('pointerdown', e => {
 const PAD_LABEL = { auto: '터치 버튼 자동', on: '터치 버튼 항상', off: '터치 버튼 끔' };
 $('#b-pad').addEventListener('click', () => { opt.pad = { auto: 'on', on: 'off', off: 'auto' }[opt.pad] || 'auto'; save(); renderOpts(); renderPad(); });
 document.body.classList.toggle('touch', touch.on);
+/* ==== V4 START: 텍스처 · 사내 메신저 · 회사 문화 돌발 상황 · 실시간 랭킹 ==== */
+/* grain tiles are drawn once at boot and handed to CSS: --pxn sits on dot stages (one cell per dot pixel), --grain on every stage */
+(() => {
+  let sd = 20261211; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  const mk = (n, f) => { const cn = document.createElement('canvas'); cn.width = cn.height = n; const g = cn.getContext('2d'), im = g.createImageData(n, n); f(im.data); g.putImageData(im, 0, 0); return `url(${cn.toDataURL()})`; };
+  try {
+    const st = document.documentElement.style;
+    st.setProperty('--pxn', mk(64, d => { for (let i = 0; i < d.length; i += 4) { const r = rnd(), lit = r > .5; d[i] = lit ? 255 : 24; d[i + 1] = lit ? 244 : 18; d[i + 2] = lit ? 222 : 22; d[i + 3] = r < .05 || r > .96 ? 15 : Math.round(2 + rnd() * 6); } }));
+    st.setProperty('--grain', mk(160, d => { for (let i = 0; i < d.length; i += 4) { const v = rnd() > .5 ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.round(rnd() * rnd() * 15); } }));
+  } catch (e) {}
+})();
+
+/* 사내 메신저: staff chatter in the side panel, one line every nine seconds of work */
+const ROLE = { '한아련': '비서', '라무': '반장', '김병살': '시조' };
+const MSGS = [
+  ['라무', '넵!'], ['라무', '넵넵, 확인했습니다!'], ['라무', '혹시 다들 저녁 드시고 가시나요…?'], ['라무', '지부장님이 방금 “잠깐 얘기 좀”이라고 하셨어요.'],
+  ['한아련', '법인카드 영수증은 오늘까지 제출 부탁드려요.'], ['한아련', '지부장님 지금 기분 좋으세요. 지금이 기회예요.'], ['한아련', '6시에 회의실 예약이 잡혀 있던데요…?'], ['한아련', '회식 장소 투표 아직 안 하신 분 계세요.'],
+  ['김병살', '나 때는 6시가 점심시간이었어.'], ['김병살', '요즘은 칼퇴라는 말도 있더구먼.'], ['김병살', '퇴근은 눈치가 아니라 기세야.'],
+  ['싱유', '연차 결재 올렸는데 아직도 “검토 중”이네요.'], ['싱유', '내일 점심 메뉴 추천 받습니다.'], ['싱유', '방금 “퇴근”을 “퇴근하겠습니다”로 고쳐 썼어요.'],
+  ['이투', '단톡방 공지 확인하신 분은 “넵” 부탁드립니다.'], ['이투', '파일 이름이 “최종_진짜최종_수정2” 맞나요?'], ['이투', '회의록은 누가 쓰기로 했죠? (정적)'],
+  ['모나양', '탕비실 믹스커피 또 떨어졌어요.'], ['모나양', '엘리베이터에서 지부장님을 만나면 몇 층까지 인사하나요?'], ['모나양', '메신저 상태를 “자리 비움”으로 바꿀 타이밍을 놓쳤어요.'],
+  ['김쿼카', '“먼저 가 보겠습니다” 말하는 연습 중입니다.'], ['김쿼카', '월요일 주간회의 자료를 금요일 6시에 달라시네요.'], ['김쿼카', '가방은 이미 쌌습니다. 마음도요.'],
+  ['메루', '회식 메뉴 투표: 1) 삼겹살 2) 삼겹살 3) 삼겹살'], ['메루', '저는 6시 1분 엘리베이터를 노립니다.'], ['메루', '지부장님 자리 쪽 동선은 피해서 가세요.'],
+  ['목츄리', '퇴근 10분 전 회의 소집은 금지해야 합니다.'], ['목츄리', '보고서 글꼴을 바꿨더니 다시 써 오라시네요.'], ['목츄리', '오늘 야근 식대는 누가 올리나요…?']
+];
+let msgBag = [], msgT = 0;
+function msgr(who, text, news) {
+  const box = $('#msgr'); if (!box) return;
+  box.replaceChildren(who && FACES[who] ? pf(who) : '', h('p', null, h('b', null, who ? `${who} ${ROLE[who] || '사원'} · 사내 메신저` : '사내 메신저'), h('span', null, text)));
+  box.classList.toggle('news', !!news); box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
+}
+function msgStage() { msgT = performance.now() - 6800; }
+setInterval(() => {
+  if (!S.playing || S.practice || !S.ctx || !S.ctx.started || S.ctx.over || performance.now() - msgT < 9000) return;
+  msgT = performance.now(); if (!msgBag.length) msgBag = shuffle(MSGS.slice()); const m = msgBag.pop(); msgr(m[0], m[1]);
+}, 1000);
+
+/* three more surprises taken from office life */
+Object.assign(EVENTS, {
+  kakao: { name: '단톡방 알림 폭주', tag: '알림이 화면 구석에 쏟아집니다 · 제한 시간 +15%', who: '이투 사원', line: '공지 확인하신 분은 “넵” 부탁드립니다!', time: 1.15, w: 2 },
+  hoesik: { name: '회식 면제 찬스', tag: '이 업무를 끝내면 회식 면제 · +250점', line: '이것만 끝내면 오늘 회식은 빼 주지.', mood: 'smug', bonus: 250, w: 2 },
+  latte: { name: '나 때는 말이야', tag: '훈화 말씀으로 제한 시간 −10% · 견디면 +200점', line: '나 때는 말이야, 퇴근이라는 말이 없었어.', mood: 'smug', time: .9, bonus: 200, w: 2 }
+});
+const KK = [['이투', '넵!'], ['라무', '넵넵!'], ['모나양', '확인했습니다~'], ['김쿼카', '넵 알겠습니다!'], ['메루', '넵 (이모티콘)'], ['싱유', '공지 확인했습니다'], ['목츄리', '넵…'], ['김병살', '다들 답이 빠르구먼'], ['한아련', '회식 장소 투표 부탁드려요']];
+function evStart(evId, ctx) {
+  if (evId !== 'kakao') return; let n = 0;
+  ctx.every(2300, () => {
+    const m = KK[n++ % KK.length], el = h('div', { class: 'kk' }, pf(m[0]), h('p', null, h('b', null, `${m[0]} · 지력상사 단톡방`), m[1]));
+    $('.stage-wrap').append(el); setTimeout(() => el.remove(), 2700); tone(1320, .04, 'sine', .025);
+  });
+}
+function evEnd() { document.querySelectorAll('.kk').forEach(e => e.remove()); }
+WIN_LINES.push('“넵” 소리가 작네, 김사원.', '그럼 이것도 가볍게 봐 주게.', '오, 일머리가 있구먼.', '퇴근 전에 5분만 얘기 좀 하지.');
+FAIL_LINES.push('내일 주간회의 자료도 부탁하네.', '나 때는 야근이 기본이었어.', '회식은 2차까지 있네, 김사원.', '주말에 잠깐 나올 수 있지?');
+
+/* nickname: set in the settings or on the ending card, kept for the next clear */
+const nickClean = v => String(v || '').replace(/[<>\s]+/g, ' ').trim().slice(0, 8);
+const nickIn = $('#nick');
+if (nickIn) {
+  nickIn.value = rec.nick || '';
+  nickIn.addEventListener('input', () => { rec.nick = nickClean(nickIn.value); save(); });
+  nickIn.addEventListener('keydown', e => e.stopPropagation());
+}
+
+/* LIVE ranking: while RANK_URL is set the board follows the server (Firebase REST streaming) instead of being read once,
+   a clear by another player is announced, and a heartbeat counts who is on the game right now */
+const LIVE = { es: null, map: {}, ready: false, on: 0, play: 0, me: null, news: null, sid: Math.random().toString(36).slice(2, 12) };
+function rankLiveStart() {
+  if (!RANK_URL || LIVE.es || !window.EventSource) return;
+  let es; try { es = LIVE.es = new EventSource(`${RANK_URL}/scores.json?orderBy=%22score%22&limitToLast=100`); } catch (e) { return; }
+  const got = ev => {
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (!m || typeof m.path !== 'string') return;
+    if (m.path === '/') { if (ev.type === 'put') LIVE.map = m.data || {}; else Object.assign(LIVE.map, m.data || {}); }
+    else {
+      const k = m.path.slice(1); if (k.includes('/')) return;
+      if (m.data === null) delete LIVE.map[k]; else { const fresh = LIVE.ready && !LIVE.map[k]; LIVE.map[k] = m.data; if (fresh) rankNews(m.data); }
+    }
+    LIVE.ready = true; rankLiveShow();
+  };
+  es.addEventListener('put', got); es.addEventListener('patch', got);
+}
+function rankNews(e) {
+  if (!e || typeof e.name !== 'string' || typeof e.score !== 'number') return;
+  if (LIVE.me && e.at === LIVE.me.at && e.name === LIVE.me.name) return;
+  const text = `${e.name.slice(0, 8)} 님이 방금 퇴근했습니다 · ${Math.round(e.score).toLocaleString()}점`;
+  LIVE.news = { text, at: performance.now(), key: e.name.slice(0, 8) + e.at };
+  if (S.playing && !S.practice) { msgT = performance.now(); msgr('한아련', '[속보] ' + text, true); }
+}
+function rankLiveShow() {
+  if (!RANK_URL || !LIVE.ready) return;
+  const list = rankClean(LIVE.map), top = list[0], fresh = LIVE.news && performance.now() - LIVE.news.at < 20000;
+  const who = LIVE.on ? `지금 ${LIVE.on}명 접속 중` + (LIVE.play ? ` · ${LIVE.play}명 퇴근 도전 중` : '') : '';
+  const tl = $('#t-live'); if (tl) tl.textContent = [fresh ? LIVE.news.text : top ? `실시간 1위 ${top.name} · ${top.score.toLocaleString()}점` : '', who].filter(Boolean).join('  |  ');
+  const rl = $('#rank-live'); if (rl) rl.textContent = ['실시간 랭킹', who].filter(Boolean).join(' · ');
+  if ($('#d-rank').hidden) return;
+  const me = LIVE.me, mine = me ? list.findIndex(e => e.at === me.at && e.name === me.name) + 1 : 0;
+  renderRank(list, me, mine ? `전체 랭킹 · 내 순위 ${mine}위 · 상위 20명 표시` : '전체 랭킹 · 점수가 높은 순 · 상위 20명');
+  if (fresh) { const li = [...$('#rank-list').children].find((el, i) => { const e = list[i]; return e && e.name + e.at === LIVE.news.key; }); if (li) li.classList.add('rk-new'); }
+}
+async function liveBeat() {
+  if (!RANK_URL || document.hidden) return;
+  try {
+    const r = await rankFetch(`${RANK_URL}/live/${LIVE.sid}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: { '.sv': 'timestamp' }, p: S.playing && !S.practice ? 1 : 0 }) });
+    if (!r.ok) return; const mine = await r.json(), now = mine && mine.t; if (typeof now !== 'number') return;
+    const q = await rankFetch(`${RANK_URL}/live.json?orderBy=%22t%22&startAt=${now - 100000}`); if (!q.ok) return;
+    const all = Object.values(await q.json() || {}).filter(x => x && typeof x.t === 'number' && x.t >= now - 100000);
+    LIVE.on = all.length; LIVE.play = all.filter(x => x.p).length; rankLiveShow();
+  } catch (e) {}
+}
+if (RANK_URL) {
+  rankLiveStart(); liveBeat(); rankFlush(); setInterval(liveBeat, 45000); setInterval(rankLiveShow, 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) liveBeat(); });
+  window.addEventListener('pagehide', () => { try { fetch(`${RANK_URL}/live/${LIVE.sid}.json`, { method: 'DELETE', keepalive: true }); } catch (e) {} });
+}
+/* ==== V4 END ==== */
 /* ==== V2 END ==== */
 
 /* test hook: play one minigame directly */
 window.__toegun = { ids: Object.keys(G), music, get vol() { return { v: opt.vol, gain: master ? master.gain.value : null, want: volGain() }; }, order: makeOrder, end(ms) { stopAll(); S.practice = false; S.order = makeOrder(); S.idx = TOTAL; S.runMs = ms || 200000; S.helped = 1; victory(); }, play(id, ev) { stopAll(); initAudio(); S.practice = false; resetRun(false); S.order = makeOrder(); S.idx = S.order.indexOf(G[id]); if (S.idx < 0) { S.order[0] = G[id]; S.idx = 0; } if (ev) S.ev[S.idx] = ev; S.sos = new Set(); S.playing = true; show('play'); runStage(); },
   win() { if (S.ctx) S.ctx.win(); }, fail() { if (S.ctx) S.ctx.fail('테스트 실패'); }, gift() { S.gift = false; S.idx = GIFT_AT; nextStage(); }, give(k) { S[k] = 1; renderChips(); },
   touch: setTouch, padFor: id => padFor(G[id]), events: EVENTS, state: S };
+window.__toegun.live = LIVE; window.__toegun.rankNews = rankNews; window.__toegun.msgr = msgr;
 
 /* browsers only allow sound after a first click or key press: start the title theme then */
 const firstTouch = () => { for (const t of ['pointerdown', 'keydown', 'touchend', 'click']) removeEventListener(t, firstTouch, true); initAudio(); if (!S.playing && music.want === 'title') startMusic('title'); };
