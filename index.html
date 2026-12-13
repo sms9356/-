@@ -1351,6 +1351,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 #rank-list li.rk-new{animation:rknew 1.6s steps(8)}
 @keyframes rknew{0%,40%{background:#d8f3e1}}
 @media (prefers-reduced-motion:reduce){.bf-jet,.msgr.in,.rk-live::before{animation:none}}
+.x-typo{width:100%;max-width:780px;--fs:26px}.x-typo button{font-size:var(--fs);white-space:nowrap;padding:6px 4px;min-width:0;line-height:1.25;letter-spacing:-.02em}.x-typo-wrap{gap:12px}.c-round.c-d0{color:#2f7d4a}.c-round.c-d2{color:#c0392b}
 </style>
 </head>
 <body>
@@ -1358,8 +1359,21 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 <!-- patch notes: the single source. build/build.mjs copies this block to dist/web/version.json, which every running copy of the game polls -->
 <script type="application/json" id="patch-data">
 {
- "ver": "3.8",
+ "ver": "3.9",
  "notes": [
+  {
+   "v": "3.9",
+   "d": "2026.12.12",
+   "t": "지부장 난이도 판단 · 오탈자 찾기 개편",
+   "n": [
+    "같은 업무를 1차·2차·3차로 되풀이하던 결재 차수를 없앴습니다. 업무는 이제 한 번씩만 합니다.",
+    "대신 지부장이 업무마다 난이도 하·중·상을 판단합니다. 하 = 시간 넉넉·조금 느리게, 중 = 그대로, 상 = 시간 빠듯·조금 빠르게. 시작 화면에 판단 결과와 이유(칼퇴 콤보가 수상함, 방금 아슬아슬해서 봐줌 등)가 나오고, 위쪽 칩에도 표시됩니다.",
+    "판단 기준: 뒤쪽 업무일수록 상이 잦고, 너무 빨리 끝내면 의심하고, 아슬아슬하면 봐주고, 원래 어려운 업무는 하 쪽으로 기웁니다. 방금과 같은 난이도는 덜 나오고, 두 번 연속 나오면 세 번째는 거의 나오지 않습니다. 최종 보스와 연습 모드는 판단하지 않습니다.",
+    "돌발 상황 '칼퇴 찬스'는 원래대로 절반 시간 안에 끝내면 다음 업무를 자동 결재합니다(지부장은 건너뛸 수 없음).",
+    "오탈자 찾기: 단어가 칸에서 두 줄로 꺾이고 마지막 줄이 화면 밖으로 잘리던 문제를 고쳤습니다. 글자 수에 맞춰 칸 수와 글자 크기를 정하고, 넘치면 다 들어갈 때까지 줄입니다.",
+    "오탈자 찾기 단어를 7개에서 100개로 늘렸습니다: 회사 용어(품의서·법인카드·인수인계·세금계산서·결재 라인·시말서 등), 자주 틀리는 맞춤법(며칠/몇일, 금세/금새, 역할/역활, 할게요/할께요, 됐습니다/됬습니다, 안 돼요/안 되요 등), 자주 틀리는 외래어(워크숍/워크샵, 스케줄/스케쥴, 메시지/메세지, 콘텐츠/컨텐츠, 파이팅/화이팅 등)."
+   ]
+  },
   {
    "v": "3.8",
    "d": "2026.12.12",
@@ -1592,7 +1606,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 3.8 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 3.9 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -7025,13 +7039,62 @@ add({ id: 'cell', d3: 'screen', name: '엑셀 좌표', cmd: '지부장이 부르
     w.append(q, tb); next();
   } });
 
+  /* 오탈자 찾기(v3.9): 회사 용어 + 자주 틀리는 맞춤법. [바른 말, [틀린 말 후보…]] — 한 판에 3개를 뽑고, 매번 틀린 말 하나가 섞인다.
+     글자 수에 맞춰 칸 수·글자 크기를 정하고, 그래도 넘치면 화면에 다 들어갈 때까지 글자를 줄인다(잘림 없음) */
+  const TYPO_SET = [
+    /* 회사 용어 */
+    ['퇴근', ['튀근', '퇴군', '되근', '퇴큰']], ['결재', ['결제', '결채', '걸재']], ['보고서', ['보고셔', '보거서', '브고서']], ['회의록', ['회의롬', '회익록', '회의륵']],
+    ['지부장', ['지부잠', '지브장', '저부장']], ['연차', ['언차', '연자', '연챠']], ['야근', ['야군', '야긍', '아근']], ['품의서', ['품위서', '품이서', '폼의서']],
+    ['기안서', ['기얀서', '기안셔', '긴안서']], ['회식', ['휘식', '회싹', '회직']], ['반차', ['반자', '번차', '반챠']], ['주간회의', ['주간외의', '주갼회의', '주간회이']],
+    ['법인카드', ['법인커드', '범인카드', '법잉카드']], ['출장', ['츨장', '출잠', '촐장']], ['인수인계', ['인수인게', '인슈인계', '인수임계']], ['업무협조', ['업무협초', '엄무협조', '업무헙조']],
+    ['거래처', ['거레처', '거래쳐', '거래저']], ['견적서', ['견젹서', '겸적서', '견적써']], ['사원증', ['사원즘', '사윈증', '샤원증']], ['워크숍', ['워크샵', '워크솝', '워커숍']],
+    ['단톡방', ['단독방', '단톡빵', '단톡밤']], ['세금계산서', ['세금개산서', '새금계산서', '세금계산셔']], ['영수증', ['영수즘', '영슈증', '엉수증']], ['계약서', ['게약서', '계악서', '계약셔']],
+    ['시말서', ['시말셔', '시말사', '씨말서']], ['경위서', ['경의서', '겅위서', '경위셔']], ['사직서', ['사칙서', '사직셔', '샤직서']], ['월급날', ['월금날', '월급낭', '윌급날']],
+    ['성과급', ['성가급', '성과굽', '셩과급']], ['부장님', ['부장넘', '부잠님', '브장님']], ['과장님', ['과잠님', '과장닙', '가장님']], ['대리님', ['대리닌', '데리님', '대리넘']],
+    ['신입사원', ['신입샤원', '신닙사원', '신입사월']], ['칼퇴근', ['칼튀근', '칼퇴군', '갈퇴근']], ['재택근무', ['제택근무', '재택군무', '재텍근무']], ['결재 라인', ['결제 라인', '결재 리인', '걸재 라인']],
+    ['탕비실', ['탄비실', '탕비씰', '텅비실']], ['복사기', ['복사귀', '볶사기', '복샤기']], ['첨부 파일', ['첨부 화일', '첨브 파일', '첨부 파알']], ['회신', ['회씬', '휘신', '회싱']],
+    ['참조', ['참초', '찬조', '참죠']], ['공문', ['공뭉', '곰문', '궁문']], ['마감일', ['마감닐', '마깜일', '미감일']], ['외근', ['왜근', '외군', '웨근']],
+    ['당직', ['당칙', '당짓', '덩직']], ['인사발령', ['인사발렁', '인사벌령', '잉사발령']], ['연봉 협상', ['연봉 협성', '연봄 협상', '연봉 헙상']], ['송년회', ['송년휘', '숑년회', '송녕회']],
+    ['서류철', ['서류첩', '셔류철', '서루철']], ['결근', ['결군', '걸근', '결끈']], ['메일 회신', ['매일 회신', '메일 휘신', '메일 회씬']], ['결재 바랍니다', ['결제 바랍니다', '결재 바람니다', '결재 바랩니다']],
+    /* 자주 틀리는 맞춤법 */
+    ['며칠', ['몇일', '며칟', '머칠']], ['오랜만에', ['오랫만에', '오랜마에', '오렌만에']], ['금세', ['금새', '금쎄', '긍세']], ['역할', ['역활', '역핳', '억할']],
+    ['설렘', ['설레임', '설램', '셜렘']], ['웬일', ['왠일', '웬닐', '웬이']], ['왠지', ['웬지', '왠찌', '왼지']], ['일일이', ['일일히', '일리리', '일일니']],
+    ['굳이', ['구지', '궂이', '굳히']], ['희한하다', ['히한하다', '희안하다', '희한허다']], ['바람', ['바램', '바란', '바라']], ['무릅쓰고', ['무릎쓰고', '무릅써고', '무룹쓰고']],
+    ['내로라하는', ['내노라하는', '내로라허는', '내러라하는']], ['할게요', ['할께요', '할개요', '헐게요']], ['개수', ['갯수', '개숫', '깨수']], ['뵙겠습니다', ['뵈겠습니다', '뵙겟습니다', '봽겠습니다']],
+    ['수고하셨습니다', ['수고하셧습니다', '수거하셨습니다', '수고하섰습니다']], ['부탁드립니다', ['부탁드림니다', '부닥드립니다', '부탁들입니다']], ['안 돼요', ['안 되요', '안 대요', '안 돼여']], ['됐습니다', ['됬습니다', '됏습니다', '됐슴니다']],
+    ['어떡해', ['어떻해', '어떢해', '어떡혜']], ['어이없다', ['어의없다', '어이업다', '어이없따']], ['않습니다', ['안습니다', '않슴니다', '앉습니다']], ['오히려', ['오히러', '어히려', '오희려']],
+    ['곰곰이', ['곰곰히', '곰곰니', '곤곰이']], ['깨끗이', ['깨끗히', '깨긋이', '께끗이']], ['틈틈이', ['틈틈히', '틈튼이', '튼틈이']], ['솔직히', ['솔직이', '쏠직히', '솔찍히']],
+    ['꼼꼼히', ['꼼꼼이', '꼼꼽히', '곰꼼히']], ['단언컨대', ['단언컨데', '다넌컨대', '단언건대']], ['요컨대', ['요컨데', '요건대', '요컨때']], ['어쨌든', ['어쨋든', '어짺든', '어쨌던']],
+    ['확인 부탁드립니다', ['확인 부탁드림니다', '학인 부탁드립니다', '확인 부닥드립니다']], ['설거지', ['설겆이', '설거찌', '셜거지']], ['육개장', ['육계장', '육개짱', '욱개장']], ['찌개', ['찌게', '지개', '찌캐']],
+    ['깍두기', ['깍뚜기', '깎두기', '각두기']], ['떡볶이', ['떡복이', '떡뽁이', '떡볶기']], ['아메리카노', ['아메리까노', '아매리카노', '아메리카누']], ['커피', ['코피', '커퓌', '카피']],
+    /* 자주 틀리는 외래어 */
+    ['워라밸', ['워라벨', '워러밸', '와라밸']], ['스케줄', ['스케쥴', '스캐줄', '스케즐']], ['메시지', ['메세지', '매시지', '메시찌']], ['리더십', ['리더쉽', '리더싶', '리터십']],
+    ['콘텐츠', ['컨텐츠', '콘탠츠', '콘텐쯔']], ['프레젠테이션', ['프리젠테이션', '프레젠태이션', '프레잰테이션']], ['파이팅', ['화이팅', '파이탱', '퍄이팅']], ['데이터', ['데이타', '대이터', '데이더']],
+    ['배터리', ['밧데리', '배타리', '베터리']], ['엑셀 파일', ['액셀 파일', '엑샐 파일', '엑셀 파얼']], ['프린터', ['프린타', '프린더', '푸린터']], ['카톡', ['까톡', '카똑', '키톡']]
+  ];
 add({ id: 'typo', d3: 'screen', name: '오탈자 찾기', cmd: '보고서에서 틀린 글자를 찾아 눌러라', hint: '하나만 다르게 적혀 있습니다 · 3번 · 멀쩡한 글자를 누르면 실패', boss: '보고서에 오타가 있던데. 찾아서 고치고 가게.', time: 20, lv: 2, icon: '🔤',
-  setup(root, c) {
-    const SET = [['퇴근', ['튀근', '퇴군', '되근', '퇴큰']], ['결재', ['결제', '결채', '걸재']], ['보고서', ['보고셔', '보거서', '브고서']], ['회의록', ['회의롬', '회익록', '회의륵']], ['지부장', ['지부잠', '지브장', '저부장']], ['연차', ['언차', '연자', '연챠']], ['야근', ['야군', '야긍', '아근']]], need = 3, w = XW(root); let n = 0; const pool = shuffle(SET.slice());
-    const round = () => { const [ok, bad] = pool[n], wrong = pick(bad), N = 18 + n * 6, at = irand(0, N - 1);
-      w.replaceChildren(h('span', { class: 'x-step' }, `${n + 1} / ${need}`), h('div', { class: 'x-sub' }, `“${ok}”가 아닌 글자를 찾으세요`), h('div', { class: 'x-typo', style: `grid-template-columns:repeat(6,1fr)` }, Array.from({ length: N }, (_, i) => h('button', { type: 'button', onclick: () => { if (c.over) return; if (i === at) { sfx.ok(); n++; if (n >= need) c.win(); else round(); } else c.fail(`멀쩡한 “${ok}”를 고쳤습니다.\n오타는 “${wrong}”였습니다.`); } }, i === at ? wrong : ok)))); };
-    round();
-  } });
+    setup(root, c) {
+      const need = 3, w = XW(root, 'x-typo-wrap'), pool = (window.__typoForce ? window.__typoForce.map(i => TYPO_SET[i]) : shuffle(TYPO_SET.slice())).slice(0, need); let n = 0;
+      if (window.__typoTest && window.__toegun) window.__toegun.typo = { set: TYPO_SET };
+      /* 글자 폭: 한글 1, 띄어쓰기 .4 */
+      const len = s => [...s].reduce((a, ch) => a + (ch === ' ' ? .4 : 1), 0);
+      const round = () => {
+        const [ok, bad] = pool[n], wrong = pick(bad), L = Math.max(len(ok), len(wrong));
+        const cols = L <= 3 ? 6 : L <= 4 ? 5 : L <= 6 ? 4 : 3, N = cols * (3 + n), at = irand(0, N - 1);
+        const grid = h('div', { class: 'x-typo', style: `grid-template-columns:repeat(${cols},minmax(0,1fr))` }, Array.from({ length: N }, (_, i) => h('button', { type: 'button', onclick: () => {
+          if (c.over) return;
+          if (i === at) { sfx.ok(); n++; if (n >= need) c.win(); else round(); }
+          else c.fail(`멀쩡한 “${ok}”를 고쳤습니다.\n오타는 “${wrong}”였습니다.`);
+        } }, i === at ? wrong : ok)));
+        w.replaceChildren(h('span', { class: 'x-step' }, `${n + 1} / ${need}`), h('div', { class: 'x-sub' }, `“${ok}”가 아닌 글자를 찾으세요`), grid);
+        /* 맞추기: 칸 안에서 한 줄로, 화면 안에 다 들어갈 때까지 */
+        let fs = Math.min(26, Math.floor(620 / cols / (L + .9)));
+        const over = () => w.scrollHeight > w.clientHeight + 1 || [...grid.children].some(b => b.scrollWidth > b.clientWidth + 1);
+        grid.style.setProperty('--fs', fs + 'px');
+        while (fs > 12 && over()) { fs--; grid.style.setProperty('--fs', fs + 'px'); }
+      };
+      round();
+    } });
 
 add({ id: 'bridge', d3: 'screen', name: '징검다리 연휴', cmd: '연차 하루로 가장 길게 쉬는 날을 골라라', hint: '빨간 날(주말·공휴일) 사이에 낀 평일 하루를 클릭 · 틀리면 실패', boss: '연차? 하루만 써. 하루만.', time: 16, lv: 2, icon: '🗓️',
   setup(root, c) {
@@ -7355,27 +7418,28 @@ DESK.push(...G100);
    한 번 화면에 나온 업무는 rec.hist(이 기기에 저장)에 적히고, 구간마다 아직 안 나온 업무 → 가장 오래전에 나온 업무 순으로 먼저 뽑는다.
    그래서 1번부터 다시 시작해도 같은 업무가 곧바로 되풀이되지 않는다. */
 const tierOf = i => i < 3 ? 0 : i < 9 ? 1 : 2;
-/* 결재 라운드(v3.7): 업무마다 1~3차 결재가 복불복. 지부장(게임 속 AI)이 업무를 받을 때 한 번 판단한다.
-   기본 확률은 구간(쉬움·어려움·매우 어려움)에 따라 정하고, 지금 판의 흐름으로 기울인다:
-   칼퇴 콤보(너무 빠름) → 의심해서 차수 ↑ · 직전 업무가 아슬아슬 → 봐줘서 ↓ · 어려운 업무 → 한 번만 · 쉬운 업무 → 여러 번 ·
-   야근이 이어짐 → 조금 봐줌 · 오늘의 사무실 운 · 같은 차수가 계속 나오지 않게. 보스와 연습은 1차 그대로 */
-const JUDGE_BASE = [[.45, .4, .15], [.25, .45, .3], [.15, .4, .45]];
-function judgeRounds(g, i) {
-  if (S.practice || !g || g.id === 'bossfight') return { n: 1, why: '' };
+/* 지부장 난이도 판단(v3.9): 업무는 한 번씩만 한다. 대신 지부장(게임 속 AI)이 업무를 받을 때마다 난이도 하·중·상을 판단한다.
+   하 = 시간 +15%·속도 ×0.94 · 중 = 그대로 · 상 = 시간 −14%·속도 ×1.1 (편하게 모드는 시간만 ±8%, 속도는 그대로).
+   기본 확률은 구간(쉬움·어려움·매우 어려움)으로 정하고, 지금 판의 흐름으로 기울인다:
+   칼퇴 콤보(너무 빠름) → 의심해서 상 ↑ · 직전 업무가 아슬아슬 → 봐줘서 하 ↑ · 원래 어려운 업무 → 하 쪽 · 쉬운 업무 → 상 쪽 ·
+   야근이 이어짐 → 조금 봐줌 · 오늘의 사무실 운 · 방금과 같은 난이도는 덜 나오고, 두 번 연속이면 세 번째는 거의 안 나온다. 보스와 연습은 판단하지 않는다 */
+const JUDGE_BASE = [[.45, .4, .15], [.25, .45, .3], [.15, .4, .45]], DIFF_NAME = ['하', '중', '상'], DIFF_T = [1.15, 1, .86], DIFF_TR = [1.08, 1, .92], DIFF_S = [.94, 1, 1.1];
+function judgeDiff(g, i) {
+  if (S.practice || !g || g.id === 'bossfight') return { d: 1, why: '' };
   const w = JUDGE_BASE[tierOf(i)].slice(), why = [], lv = (typeof LV !== 'undefined' && LV[g.id]) || 2, c = cond(), L = c.luck || 0, hist = S.judgeHist || [];
   const tilt = (a, b, c3, tag) => { w[0] *= a; w[1] *= b; w[2] *= c3; why.push(tag); };
   if (S.combo >= 2) tilt(.55, 1, 1.8, `칼퇴 콤보 ×${S.combo}가 수상함`);
   if (S.lastTight) tilt(1.6, 1, .6, '방금 아슬아슬해서 봐줌');
-  if (lv >= 3) tilt(1.4, 1, .7, '어려운 업무라 한 번 덜');
-  else if (lv <= 1) tilt(.8, 1, 1.35, '쉬운 업무라 한 번 더');
+  if (lv >= 3) tilt(1.4, 1, .7, '원래 어려운 업무라 봐줌');
+  else if (lv <= 1) tilt(.8, 1, 1.35, '쉬운 업무라 빡세게');
   if ((rec.failRow || 0) >= 3) tilt(1.35, 1, .8, '야근이 이어져서 조금 봐줌');
   if (L > 0) tilt(1.25, 1, .85, `${c.short || c.name} 덕분에 기분이 좋음`); else if (L < 0) tilt(.85, 1, 1.25, `${c.short || c.name} 때문에 기분이 나쁨`);
-  if (hist.length >= 2 && hist[hist.length - 1] === hist[hist.length - 2]) w[hist[hist.length - 1] - 1] *= .4;
-  let r = Math.random() * (w[0] + w[1] + w[2]), n = 1; while (n < 3 && (r -= w[n - 1]) > 0) n++;
-  hist.push(n); if (hist.length > 4) hist.shift(); S.judgeHist = hist;
-  return { n, why: why[0] || pick(['오늘 기분대로', '서류 두께를 보고', '커피가 식어서', '창밖을 보다가 문득', '그냥 감으로']) };
+  if (hist.length) w[hist[hist.length - 1]] *= hist.length >= 2 && hist[hist.length - 1] === hist[hist.length - 2] ? .2 : .65;
+  let r = Math.random() * (w[0] + w[1] + w[2]), d = 0; while (d < 2 && (r -= w[d]) > 0) d++;
+  hist.push(d); if (hist.length > 4) hist.shift(); S.judgeHist = hist;
+  return { d, why: why[0] || pick(['오늘 기분대로', '서류 두께를 보고', '커피가 식어서', '창밖을 보다가 문득', '그냥 감으로', '어제 회식 생각이 나서']) };
 }
-const roundsOf = (g, i) => judgeRounds(g, i).n;
+const roundsOf = () => 1;
 const TIER_NAME = ['', '어려움', '매우 어려움'];
 function makeOrder() {
   const pool = DESK.concat(EXIT).filter(g => g !== G.bossfight);
@@ -7893,7 +7957,7 @@ function runStage() {
     }
   }
   const g = S.order[S.idx]; let ev = EVENTS[evId] || null;
-  const jKey = S.idx + ':' + (g && g.id); if (S.judgeKey !== jKey) { const j = judgeRounds(g, S.idx); S.judgeKey = jKey; S.rounds = j.n; S.judgeWhy = j.why; S.round = 1; } if (S.round > S.rounds) S.round = 1; const rnd = S.round;
+  const jKey = S.idx + ':' + (g && g.id); if (S.judgeKey !== jKey) { const j = judgeDiff(g, S.idx); S.judgeKey = jKey; S.rounds = 1; S.diff = j.d; S.judgeWhy = j.why; S.round = 1; } if (S.round > S.rounds) S.round = 1; const rnd = S.round;
   if (ev && ev.once) { if (S.evDone.has(S.idx)) { ev = null; evId = null; } else { S.evDone.add(S.idx); if (evId === 'shield') S.shield = 1; } }
   if (!S.practice && !rec.seen.includes(g.id)) { rec.seen.push(g.id); save(); }
   if (!S.practice && g.id !== 'bossfight') { rec.hist = rec.hist.filter(x => x !== g.id).concat(g.id).slice(-200); save(); }
@@ -7907,8 +7971,8 @@ function runStage() {
      they also run faster: every frame-driven game gets its clock stretched ×1.04 / ×1.1 / ×1.18 (ctx.speed), the way the music speeds up.
      g.need = game seconds a flawless player needs for a job whose length is scripted (survive N seconds, watch a sequence, a song): the limit never drops under that */
   const tier = S.practice ? 0 : tierOf(S.idx), tierT = S.practice || opt.relax || g.id === 'bossfight' ? 1 : tier === 1 ? .8 : tier === 2 ? (g.lv >= 3 ? .8 : .74) : .92;
-  let mult = (opt.relax ? 1.5 : 1) * (ev && ev.time || 1) * (!S.practice && S.boost > 0 ? 1.25 : 1) * tierT * (cond().time || 1) * (opt.relax ? 1 : 1 - .03 * (rnd - 1)); if (!S.practice && S.curse > 0) mult *= .8; if (!opt.relax) mult = Math.max(mult, .64);
-  const speed = S.practice || opt.relax || g.id === 'bossfight' ? 1 : +([1.04, 1.1, 1.18][tier] * (1 + .05 * (rnd - 1))).toFixed(2);
+  let mult = (opt.relax ? 1.5 : 1) * (ev && ev.time || 1) * (!S.practice && S.boost > 0 ? 1.25 : 1) * tierT * (cond().time || 1) * (S.practice || g.id === 'bossfight' ? 1 : (opt.relax ? DIFF_TR : DIFF_T)[S.diff == null ? 1 : S.diff]); if (!S.practice && S.curse > 0) mult *= .8; if (!opt.relax) mult = Math.max(mult, .64);
+  const speed = S.practice || opt.relax || g.id === 'bossfight' ? 1 : +([1.04, 1.1, 1.18][tier] * DIFF_S[S.diff == null ? 1 : S.diff]).toFixed(2);
   const ctx = makeCtx(Math.max(g.time * mult * 1000, g.need ? g.need / speed * 1080 + 600 : 0)); S.ctx = ctx; ctx.tier = tier; ctx.speed = speed;
   if (evId === 'call') ctx.grace = 4000;
   $('.stage-wrap').classList.toggle('ev-dark', evId === 'dark'); $('.stage-wrap').classList.toggle('ev-shake', evId === 'shake'); $('.stage-wrap').classList.toggle('ev-doze', evId === 'doze'); $('#tbar').classList.toggle('gold', evId === 'golden');
@@ -7917,7 +7981,7 @@ function runStage() {
   if (last) siren();
   if (ev) { const e = $('#bn-ev'); e.replaceChildren(`돌발 상황 · ${ev.name}`, h('small', null, ev.tag)); e.hidden = false; [784, 988, 1175].forEach((f, i) => tone(f, .09, 'triangle', .06, .25 + i * .07)); }
   else if (!S.practice && S.idx === 0 && !last && rnd === 1) { const e = $('#bn-ev'), c = cond(); e.replaceChildren(`오늘의 사무실 · ${c.name}`, h('small', null, c.tag)); e.hidden = false; }
-  if (!S.practice && !last && rnd === 1) { const jt = S.rounds > 1 ? `지부장 판단 · ${S.rounds}차 결재까지` : '지부장 판단 · 결재 한 번이면 끝', e = $('#bn-ev');
+  if (!S.practice && !last && rnd === 1) { const jt = `지부장 판단 · 난이도 ${DIFF_NAME[S.diff == null ? 1 : S.diff]}`, e = $('#bn-ev');
     if (e.hidden) { e.replaceChildren(jt, h('small', null, S.judgeWhy || '')); e.hidden = false; } else $('#bn-s').textContent += ` · ${jt}`; }
   renderPad(); renderChips(); msgStage(); tierNews(tier);
   S.t1 = setTimeout(() => { bannerEl.hidden = true; stage.classList.add('g-' + g.id, 'in'); const m3 = D3MODE[g.id]; g.setup(m3 && DESK3D ? DESK3D.mount(stage, m3, ctx, g.id) : stage, ctx); ctx.start(); evStart(evId, ctx); tension(ctx, g, ev, last, tier); }, ev || last ? 2200 : !S.practice && S.idx === 0 && rnd === 1 ? 1900 : rnd > 1 ? 950 : 1300);
@@ -7940,17 +8004,16 @@ function finish(ctx, ok, reason) {
     S.allow += g0.time * (opt.relax ? 1.5 : 1) * 1000; S.jobMs += ctx.elapsed(); S.jobLim += ctx.limit;
     if (evId === 'rush') { S.bonus += 300; evNote = '급한 결재 성공 · +300점'; }
     if (EVENTS[evId] && EVENTS[evId].bonus) { S.bonus += EVENTS[evId].bonus; evNote = `${EVENTS[evId].name} 성공 · +${EVENTS[evId].bonus}점`; }
-    const golden = evId === 'golden' && quick && S.round < S.rounds;
+    const golden = evId === 'golden' && quick;
     if (S.round < S.rounds && !golden) {
       S.round++; renderHud(); flash(quick ? 'gold' : 'ok'); thud(); sfx.ok(); say(pick(ROUND_PASS), 'sus');
       banner('ok', (evNote ? evNote + '\n' : '') + `${S.round}차 결재 · ${S.round} / ${S.rounds} · 조금 더 빨라집니다`, `${S.round - 1}차 결재 통과`);
       S.t2 = setTimeout(runStage, 1000); return;
     }
-    if (golden) S.allow += g0.time * (opt.relax ? 1.5 : 1) * 1000 * (S.rounds - S.round);
     /* fast = the whole job inside half its time: feeds the 칼퇴 콤보 */
     const fast = golden || S.jobMs <= S.jobLim * .5; let note = evNote, big = '업무 완료', wait = 900, gold = false;
     S.lastTight = !fast && S.jobMs >= S.jobLim * .8;
-    S.round = 1; S.jobMs = 0; S.jobLim = 0;
+    S.round = 1; S.jobMs = 0; S.jobLim = 0; S.diff = null;
     S.combo = fast ? S.combo + 1 : 0;
     if (S.combo === 3) secretOffer('lotto');
     if (S.combo >= 2) { const add = Math.min(S.combo, 5) * 50; S.bonus += add; if (!note) note = `칼퇴 콤보 ×${S.combo} · +${add}점`; }
@@ -7958,7 +8021,7 @@ function finish(ctx, ok, reason) {
     if (S.boost > 0) S.boost--; if (S.curse > 0) S.curse--;
     { const c = cond(), L = c.luck || 0; if (!note && Math.random() < (L > 0 ? .18 : L < 0 ? .06 : .11)) { S.bonus += 150; note = '금박 도장 · +150점'; gold = true; } if (c.pts) { S.bonus += c.pts; if (!note) note = `${c.short} · +${c.pts}점`; } }
     const doneIdx = S.idx; S.idx++;
-    if (golden) { big = '남은 결재 자동 통과'; note = '칼퇴 찬스 성공 · 남은 결재를 건너뜁니다'; wait = 1300; }
+    if (golden) { if (S.idx < TOTAL - 1) { S.allow += (S.order[S.idx] ? S.order[S.idx].time : 0) * (opt.relax ? 1.5 : 1) * 1000; S.idx++; big = '다음 업무 자동 결재'; note = '칼퇴 찬스 성공'; wait = 1500; } else { S.bonus += 500; note = '칼퇴 찬스 성공 · +500점'; } }
     renderHud(); burst(449, 400, 46); flash(fast ? 'gold' : 'ok'); thud();
     for (let i = doneIdx; i < S.idx; i++) flyDoc(i, (i - doneIdx) * 170);
     if (S.idx >= TOTAL) { S.t2 = setTimeout(victory, 500); return; }
@@ -8175,7 +8238,7 @@ const GIFTS = {
 const LAST_TRIES = 2;
 const atLast = () => !S.practice && S.playing && S.order[S.idx] && S.order[S.idx].id === 'bossfight' && S.idx === TOTAL - 1;
 function resetRun(plan) {
-  S.round = 1; S.rounds = 1; S.jobMs = 0; S.jobLim = 0; S.allow = 0; S.judgeKey = ''; S.judgeWhy = ''; S.judgeHist = []; S.lastTight = false;
+  S.round = 1; S.rounds = 1; S.jobMs = 0; S.jobLim = 0; S.allow = 0; S.judgeKey = ''; S.judgeWhy = ''; S.judgeHist = []; S.lastTight = false; S.diff = null;
   S.mis = new Set(); S.miss = 0; S.casual = !!plan && opt.casual; S.secret = null; S.sec = { q: [], done: new Set(), at: plan ? irand(3, 8) : 99 };
   S.cond = plan ? condPick() : 'normal'; S.curse = 0; S.roul = !plan; S.luck = { at: plan ? pick([2, 3, 4, 5, 9, 10, 11]) : 99, done: false }; S.luckTake = null;
   S.ev = {}; S.evDone = new Set(); S.shield = 0; S.last = LAST_TRIES; S.bonus = 0; S.combo = 0; S.boost = 0; S.gift = !plan; S.fx = { ev: 0, shield: 0, skip: 0, combo: 0 };
@@ -8190,7 +8253,7 @@ const evOf = () => (S.practice || !S.ev || S.round > 1 ? null : S.ev[S.idx]) || 
 function renderChips() {
   const out = [], id = S.playing ? evOf() : null, ev = EVENTS[id];
   if (ev) out.push(h('i', null, ev.name));
-  if (S.playing && !S.practice && S.rounds > 1) out.push(h('i', { class: 'c-round' }, `결재 ${S.round}/${S.rounds}`));
+  if (S.playing && !S.practice && S.diff != null && S.order[S.idx] && S.order[S.idx].id !== 'bossfight') out.push(h('i', { class: 'c-round c-d' + S.diff }, `난이도 ${DIFF_NAME[S.diff]}`));
   $('#wx').dataset.w = S.playing ? cond().wx || '' : '';
   if (S.playing && !S.practice && S.cond && S.cond !== 'normal') out.push(h('i', { class: 'c-cond' }, cond().short));
   if (S.curse > 0) out.push(h('i', { class: 'c-curse' }, '간장 −20%'));
