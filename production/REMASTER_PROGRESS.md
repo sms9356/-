@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 26 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` |
+| 완료 | 27 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` |
 | 진행 중 | 0 |
-| 미작업 | 78 |
+| 미작업 | 77 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -114,6 +114,14 @@
 - 소리: Web Audio 합성(종이 · 쾅 · 결재 · 반려 · 서류함 · 경고 · 완료 · 사무실 소음). 업무가 끝나면 소음 정지.
 - 예전 3D 책상(`d3: 'screen'`)은 이 업무에서 더 이상 쓰지 않음(공통 3D 코드는 그대로).
 - 하지 않은 것: 실제 이미지 생성 도구, 채택 시안 그림(받지 못함), 녹음 효과음, 사람 플레이 시간 측정, 모바일 실기기 확인.
+
+## v4.7 실행(정수기 배관 WATER DISPENSER PIPE REMASTER)에서 한 일
+- 배관 조각(재질 5 × 모양 6), 들어오는/나가는 배관, 퍼즐 보드, 정수기 5종, 컵 10종, 컵 선반, 사무실 배경 5종을 Blender 5.3으로 모델링 · 렌더(`art/pipe/blender/pipe_blender.py`)해 도트로 줄임. 배관 · 정수기 물통 · 컵마다 물길 마스크를 따로 렌더해 게임이 물을 그 모양으로 잘라 그림.
+- 퍼즐 생성기 `pipeGenerateBoard`: 정수기 행 · 컵 행 무작위, 정답 경로 + 방해 배관, 모든 단순 경로를 뒤지는 최소 회전 수 계산(`pipeSolve`)으로 정답 · 범위(일반 4~12 · 완화 2~7) · 시작부터 풀림 여부를 검사, 400번 실패 시 예비 퍼즐. 1,000판씩 검증해 나쁜 판 0.
+- 물: 정수기에서 실제로 이어진 배관까지만 흐름(조각당 0.11초), 회전으로 끊기면 끊긴 곳까지 즉시 줄어듦, 열린 끝에서 물방울, 연결 순간 빛 · 소리. 이어지면 시계 정지 → 출수 → 컵 채우기 900ms → '배관 수리 완료!' → 성공.
+- 회전 140ms(눌림 · 회전 · 딸깍), 같은 칸 연타는 차례로, 빈 칸은 안 돎. 맨 윗줄에서 물이 나올 때 정수기 수납장을 늘려 책상 위에 세움.
+- 소리: Web Audio 합성(회전 4종 · 딸깍 · 연결 3종 · 물방울 · 물 흐름 반복 · 따르기 · 완료). 업무가 끝나면 물소리 정지.
+- 하지 않은 것: 실제 이미지 생성 도구, 채택 시안 그림(디스크에 없음), 녹음 효과음, 사람 플레이 시간 측정, 모바일 실기기 확인, 확장 조각(T자 · 십자 · 밸브)의 게임 규칙 적용(렌더만 함).
 
 ## 다음 작업
 1. 4차 배치 후보: P1 중 남은 업무(MINIGAME_INVENTORY 참고)

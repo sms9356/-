@@ -1,0 +1,10 @@
+{
+ "bg_night": {
+  "sky": "night",
+  "desk_y": 206.0
+ },
+ "bg_office": {
+  "sky": "day",
+  "desk_y": 206.0
+ }
+}
