@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 24 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` |
+| 완료 | 25 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` |
 | 진행 중 | 0 |
-| 미작업 | 80 |
+| 미작업 | 79 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -95,6 +95,15 @@
 - 배식: 누르면 도구가 집어(0.10초) 포물선으로 옮겨(0.28초) 식판 제자리 칸에 놓음(0.12초), 김·국물 출렁임, 식권 칸에 체크, 직원 말풍선. 다 담으면 '배식 완료!' 후 성공. 이미 담은 반찬은 안내만, 식권에 없는 반찬은 즉시 실패.
 - 제한 시간 60초(`CAFE_CONFIG.TIME_LIMIT`), 연출 시계는 공통 가속을 되돌린 1.0배. 그림 디코딩 전에는 시계 정지(최대 4초).
 - 하지 않은 것: 새 조리사 캐릭터(직원은 초상화+말풍선만), 몸 동작 애니메이션, 효과음 파일(Web Audio 합성), 사람 플레이 시간 측정, 모바일 실기기 확인. 음식 .blend는 표본 3개만 저장(나머지는 스크립트로 재생성).
+
+## v4.5 실행(MOSQUITO SWATTING PREMIUM PIXEL ART REMASTER)에서 한 일
+- 사무실 배경 5종(일반 사원 책상 · 야근 · 지부장 책상 · 회의실 · 탕비실)과 책상 소품 43종을 Blender 5.3으로 모델링 · 렌더하고(`art/mosq/blender/mosq_blender.py`), 도트로 줄임(색 줄이기 · 1칸 외곽선 · 그림자 2단). 창 유리는 투명 → 코드 도트 하늘 5종 · 구름이 뒤에서 흐름.
+- 소품은 독립 스프라이트로 장면별 자리(slot)에 무작위 배치, 착지점 · 커피 김 · 모니터 커서 · 시계 바늘 · 메모지 펄럭임 · 스탠드 불빛 · 화분 흔들림.
+- 모기 10종 × 25프레임(날기 · 빠르게 · 방향 전환 · 착지 · 쉬기 · 이륙 · 맞음 · 떨어짐 · 잡힘), 방해 곤충 5종(누르면 헛손질), 파리채 5종 × 6자세 — 모두 코드 도트.
+- 비행 패턴 5종(지그재그 · 곡선 · 맴돌기 · 가속/감속 · 착지/이륙), 120Hz 고정 간격. 소품 위나 책상에 내려앉아 0.5~0.9초 쉼, 판정 반경 날 때 7 · 쉴 때 9(기존과 같음).
+- 제한 시간 60초(`MOSQ_CONFIG.TIME_LIMIT`), 1.0배속, 3마리, 헛손질 6번(완화 9번)까지 허용. 업무 안 HUD "모기 0/3 · 헛손질 0/6 · 시계"(하트 없음), 완료 문구 "모기 퇴치 완료!".
+- 소리: Web Audio 합성 윙윙 · 내려침 · 잡음 · 헛손질 · 사무실 소음. 업무가 끝나거나 나가면 윙윙 정지.
+- 하지 않은 것: 실제 이미지 생성 도구(배경 · 소품은 렌더 도트화, 곤충 · 파리채는 코드 도트), 녹음 효과음, 사람 플레이 시간 측정, 모바일 실기기 확인. 소품 .blend는 5종만 저장(나머지는 스크립트로 재생성).
 
 ## 다음 작업
 1. 4차 배치 후보: P1 중 남은 업무(MINIGAME_INVENTORY 참고)

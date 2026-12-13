@@ -1,0 +1,465 @@
+[
+ {
+  "id": "office_day",
+  "name": "일반 사원 책상",
+  "sky": "day",
+  "clouds": "day",
+  "night": false,
+  "slots": [
+   {
+    "x": 20,
+    "y": 222,
+    "pool": [
+     "binders"
+    ]
+   },
+   {
+    "x": 62,
+    "y": 116,
+    "pool": [
+     "desk_lamp",
+     "plant"
+    ]
+   },
+   {
+    "x": 98,
+    "y": 188,
+    "pool": [
+     "mug",
+     "coffee_cup",
+     "paper_cup"
+    ]
+   },
+   {
+    "x": 64,
+    "y": 268,
+    "pool": [
+     "notebook",
+     "clipboard",
+     "report"
+    ]
+   },
+   {
+    "x": 178,
+    "y": 268,
+    "pool": [
+     "laptop_work"
+    ]
+   },
+   {
+    "x": 286,
+    "y": 106,
+    "pool": [
+     "calendar"
+    ]
+   },
+   {
+    "x": 340,
+    "y": 110,
+    "pool": [
+     "pen_holder",
+     "clock"
+    ],
+    "p": 0.9
+   },
+   {
+    "x": 428,
+    "y": 150,
+    "pool": [
+     "drawer_unit",
+     "plant"
+    ],
+    "p": 0.85
+   },
+   {
+    "x": 334,
+    "y": 228,
+    "pool": [
+     "id_badge",
+     "smartphone",
+     "postit_pink"
+    ]
+   },
+   {
+    "x": 284,
+    "y": 262,
+    "pool": [
+     "cookies",
+     "postit",
+     "stapler"
+    ],
+    "p": 0.8
+   },
+   {
+    "x": 396,
+    "y": 262,
+    "pool": [
+     "mousepad",
+     "calculator",
+     "smartphone_work"
+    ]
+   }
+  ],
+  "deskBackY": 86.1
+ },
+ {
+  "id": "office_night",
+  "name": "야근 중인 사무실",
+  "sky": "night",
+  "clouds": "night",
+  "night": true,
+  "slots": [
+   {
+    "x": 62,
+    "y": 118,
+    "pool": [
+     "desk_lamp"
+    ]
+   },
+   {
+    "x": 334,
+    "y": 112,
+    "pool": [
+     "monitor"
+    ]
+   },
+   {
+    "x": 318,
+    "y": 178,
+    "pool": [
+     "keyboard"
+    ]
+   },
+   {
+    "x": 410,
+    "y": 184,
+    "pool": [
+     "mouse"
+    ]
+   },
+   {
+    "x": 100,
+    "y": 186,
+    "pool": [
+     "coffee_cup",
+     "mug",
+     "paper_cup"
+    ]
+   },
+   {
+    "x": 50,
+    "y": 254,
+    "pool": [
+     "report",
+     "approval"
+    ]
+   },
+   {
+    "x": 84,
+    "y": 268,
+    "pool": [
+     "clipboard",
+     "report"
+    ]
+   },
+   {
+    "x": 190,
+    "y": 266,
+    "pool": [
+     "smartphone",
+     "smartphone_work",
+     "postit"
+    ],
+    "p": 0.9
+   },
+   {
+    "x": 300,
+    "y": 258,
+    "pool": [
+     "postit_pink",
+     "pen",
+     "highlighter"
+    ],
+    "p": 0.8
+   },
+   {
+    "x": 396,
+    "y": 262,
+    "pool": [
+     "calculator",
+     "paper_cup",
+     "water_bottle"
+    ],
+    "p": 0.8
+   }
+  ],
+  "deskBackY": 86.1
+ },
+ {
+  "id": "manager_desk",
+  "name": "지부장 책상",
+  "sky": "sunset",
+  "clouds": "sunset",
+  "night": false,
+  "slots": [
+   {
+    "x": 40,
+    "y": 122,
+    "pool": [
+     "plant"
+    ]
+   },
+   {
+    "x": 118,
+    "y": 108,
+    "pool": [
+     "nameplate"
+    ]
+   },
+   {
+    "x": 254,
+    "y": 104,
+    "pool": [
+     "clock",
+     "photo_frame"
+    ]
+   },
+   {
+    "x": 364,
+    "y": 132,
+    "pool": [
+     "desk_phone"
+    ]
+   },
+   {
+    "x": 22,
+    "y": 236,
+    "pool": [
+     "binders"
+    ],
+    "p": 0.7
+   },
+   {
+    "x": 262,
+    "y": 196,
+    "pool": [
+     "approval"
+    ]
+   },
+   {
+    "x": 152,
+    "y": 172,
+    "pool": [
+     "ink_pad"
+    ]
+   },
+   {
+    "x": 186,
+    "y": 176,
+    "pool": [
+     "stamp"
+    ]
+   },
+   {
+    "x": 212,
+    "y": 226,
+    "pool": [
+     "fountain_pen",
+     "pen"
+    ]
+   },
+   {
+    "x": 382,
+    "y": 222,
+    "pool": [
+     "coffee_cup",
+     "mug"
+    ]
+   },
+   {
+    "x": 92,
+    "y": 262,
+    "pool": [
+     "report",
+     "clipboard"
+    ],
+    "p": 0.8
+   },
+   {
+    "x": 330,
+    "y": 262,
+    "pool": [
+     "corp_card",
+     "smartphone",
+     "postit"
+    ],
+    "p": 0.8
+   }
+  ],
+  "deskBackY": 86.1
+ },
+ {
+  "id": "meeting_room",
+  "name": "회의실 테이블",
+  "sky": "day2",
+  "clouds": "day",
+  "night": false,
+  "slots": [
+   {
+    "x": 74,
+    "y": 176,
+    "pool": [
+     "report",
+     "approval"
+    ]
+   },
+   {
+    "x": 336,
+    "y": 186,
+    "pool": [
+     "notebook",
+     "report"
+    ]
+   },
+   {
+    "x": 150,
+    "y": 116,
+    "pool": [
+     "paper_cup",
+     "water_cup"
+    ]
+   },
+   {
+    "x": 286,
+    "y": 112,
+    "pool": [
+     "water_bottle",
+     "paper_cup"
+    ]
+   },
+   {
+    "x": 216,
+    "y": 258,
+    "pool": [
+     "remote"
+    ]
+   },
+   {
+    "x": 126,
+    "y": 238,
+    "pool": [
+     "pen",
+     "highlighter"
+    ]
+   },
+   {
+    "x": 384,
+    "y": 254,
+    "pool": [
+     "paper_cup",
+     "water_cup",
+     "water_bottle"
+    ]
+   },
+   {
+    "x": 40,
+    "y": 262,
+    "pool": [
+     "laptop_personal",
+     "notebook"
+    ],
+    "p": 0.7
+   },
+   {
+    "x": 300,
+    "y": 252,
+    "pool": [
+     "pen",
+     "postit",
+     "smartphone_work"
+    ],
+    "p": 0.7
+   }
+  ],
+  "deskBackY": 86.1
+ },
+ {
+  "id": "pantry",
+  "name": "탕비실",
+  "sky": "pantry",
+  "clouds": "day",
+  "night": false,
+  "slots": [
+   {
+    "x": 46,
+    "y": 122,
+    "pool": [
+     "plant"
+    ]
+   },
+   {
+    "x": 150,
+    "y": 116,
+    "pool": [
+     "coffee_mix"
+    ]
+   },
+   {
+    "x": 336,
+    "y": 118,
+    "pool": [
+     "tea_bags"
+    ]
+   },
+   {
+    "x": 96,
+    "y": 190,
+    "pool": [
+     "mug",
+     "paper_cup"
+    ]
+   },
+   {
+    "x": 300,
+    "y": 204,
+    "pool": [
+     "cookies"
+    ]
+   },
+   {
+    "x": 214,
+    "y": 112,
+    "pool": [
+     "paper_cup",
+     "water_cup"
+    ],
+    "p": 0.8
+   },
+   {
+    "x": 412,
+    "y": 276,
+    "pool": [
+     "trash_bin"
+    ]
+   },
+   {
+    "x": 180,
+    "y": 262,
+    "pool": [
+     "mug",
+     "coffee_cup"
+    ]
+   },
+   {
+    "x": 60,
+    "y": 266,
+    "pool": [
+     "water_bottle",
+     "smartphone"
+    ],
+    "p": 0.8
+   }
+  ],
+  "deskBackY": 86.1
+ }
+]
