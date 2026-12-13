@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 20 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` |
+| 완료 | 21 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) |
 | 진행 중 | 0 |
-| 미작업 | 84 |
+| 미작업 | 83 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -63,6 +63,16 @@
 ## v3.9 실행(난이도 판단 · 오탈자 찾기)에서 한 일
 - 결재 차수(같은 업무를 1~3차 반복) 폐지. 지부장이 업무마다 난이도 하(시간 +15%·속도 ×0.94)·중·상(시간 −14%·속도 ×1.1)을 판단. 기준은 v3.7 판단식(구간·칼퇴 콤보·아슬아슬·업무 원래 난이도·연속 야근·오늘의 사무실)을 그대로 쓰고, 같은 난이도 연속을 억제.
 - 오탈자 찾기: 글자 수로 칸 수(6·5·4·3칸)와 글자 크기를 정하고, 넘치면 맞을 때까지 줄임. 단어 104개.
+
+## v4.0 실행(MAIL SORTING GAME — PREMIUM 3D REMASTER V2.0)에서 한 일
+- 기존 분석: `mailroom`은 도트 캔버스(KD 213×137)에 나무 배경·회색 막대(배출구)·부서 이름이 적힌 평면 봉투·사각 함 3개. 규칙: 12장(편하게 9장), 14초, 부서는 매번 무작위, ←↓→/ASD·함 클릭, 잘못 넣으면 즉시 실패.
+- 렌더링: 방식 A(실제 WebGL). 이미 쓰는 three.js r128과 공통 도우미 `g3`/`K3`(둥근 상자 `rgeo`, 발광, 바닥 그림자, 재질별 합치기 `bake`)를 그대로 사용 — 새 라이브러리 없음. three.js를 못 쓰면 예전 도트판 `mail2D`로 자동 전환.
+- 카메라: 원근(FOV 38°), 약 25° 내려다보는 고정 시점. 조명: 반구광 + 왼쪽 위 따뜻한 주광(그림자) + 오른쪽 보조광, 스탠드 전구는 발광 스프라이트.
+- 모델(모두 코드로 만든 실제 메시): 책상, 뒷벽·창·블라인드, 문서 보관함(서랍 3칸), 배출기(롤러 2·표시등·라벨·나사·진행 램프 12), 분류함 3(바닥 + 벽 4 = 실제 안쪽 공간, 명패·나사·입체 심벌), 봉투(몸체·앞면·입체 덮개·단추 2·금속 고리·8자 실끈), 소품 11종.
+- 데이터: 문서 36종 + 코미디 15종(`id·documentName·department·category·iconId·subIconId·textureId·priority·difficulty·hint·isConfidential`). 판정은 department 값만. 봉투 5종·특수 표시 4종은 장식.
+- 성능: 정적인 책상·소품을 재질별로 합침(그리기 199회), 그림자는 PCF 1024, 그림자를 받는 면은 책상·보관함·분류함만, 작은 부품은 그림자 없음, 스탠드 점광원 제거. 이 PC 내장 그래픽(Intel UHD 620)에서 기존 3D 업무 「엘리베이터」와 같은 수준(중앙값 16.7ms).
+- 에셋 내보내기: `art/mail-sort/` — models(GLB 23: 책상·배출기·보관함·분류함 3·봉투 5·끈·단추·소품 10), icons(공통 49 · 문서 배지 51), textures/envelopes(봉투 5종·특수 4·연습 라벨), branding(로고), data(문서 JSON). GLB는 게임 속 모델을 그대로 내보낸 것(형상·기본 재질·캔버스 텍스처), 헤더·청크·접근자·PNG를 검사해 23개 모두 정상.
+- 하지 않은 것: Blender 원본(.blend — Blender 설치 미확인이라 사용 안 함), 법선/거칠기 텍스처 맵, 고급 모드(봉투 색 통일·부서명 숨김 — 기본 난이도 유지를 위해 넣지 않음), 사무실 환경음·전용 배경음(효과음은 공통 tone 합성), 저사양용 미리 렌더한 2D 에셋(대신 예전 도트판으로 전환), 모바일 실기기 터치 확인.
 
 ## 다음 작업
 1. 4차 배치 후보: P1 중 남은 업무(MINIGAME_INVENTORY 참고)
