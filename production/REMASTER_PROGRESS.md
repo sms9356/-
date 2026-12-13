@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 25 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` |
+| 완료 | 26 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` |
 | 진행 중 | 0 |
-| 미작업 | 79 |
+| 미작업 | 78 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -104,6 +104,16 @@
 - 제한 시간 60초(`MOSQ_CONFIG.TIME_LIMIT`), 1.0배속, 3마리, 헛손질 6번(완화 9번)까지 허용. 업무 안 HUD "모기 0/3 · 헛손질 0/6 · 시계"(하트 없음), 완료 문구 "모기 퇴치 완료!".
 - 소리: Web Audio 합성 윙윙 · 내려침 · 잡음 · 헛손질 · 사무실 소음. 업무가 끝나거나 나가면 윙윙 정지.
 - 하지 않은 것: 실제 이미지 생성 도구(배경 · 소품은 렌더 도트화, 곤충 · 파리채는 코드 도트), 녹음 효과음, 사람 플레이 시간 측정, 모바일 실기기 확인. 소품 .blend는 5종만 저장(나머지는 스크립트로 재생성).
+
+## v4.6 실행(결재냐 반려냐 RETRO OFFICE E-APPROVAL REMASTER)에서 한 일
+- 사무실 책상 3종(노을 · 야근 · 낮)을 Blender 5.3으로 모델링 · 렌더(`art/sign/blender/sign_blender.py`)해 도트로 줄임. 레이어 셋(뒤 배경 · 모니터 · 앞 소품) + 코드 도트 하늘 3종. 모니터 화면 자리를 DOM 전자결재 창이 덮음.
+- 서류 50종(인사·총무 / 회계·재무 / 영업·구매 / 경영·기획 / 시설·사내, 서류마다 양식 4칸 · 아이콘 · 분류 색), 매 판 20장(완화 15장) 중복 없이, 결재 10 · 반려 10(완화 7 · 8), 같은 정답 최대 3연속 · 번갈아 내기 금지, 누락 조합 7가지(가중 70/25/5, 같은 조합 연속 금지). 1,000판 검증 오류 0.
+- 기안자 9명(지부장 제외) × 서명 3종(OFL 손글씨 글꼴로 그린 가상 서명) · 도장 2종, 결재 도장 5종 · 반려 도장 5종 · 감사팀 경고. 문서번호 `JRC-분류-2026-###`, 날짜 표기 4가지.
+- 도장 180ms → 서류 나감 150ms → 다음 서류 들어옴 180ms, 처리 중 입력 잠금 · 키 자동 반복 무시. 완료함/반려함 쌓임, 5·10·15장 연속 토스트, 완료 패널 "전자결재 처리 완료!".
+- 틀리면 감사팀 경고 + 빠진 칸 표시(결정 뒤에만), 예전 실패 문구 그대로.
+- 소리: Web Audio 합성(종이 · 쾅 · 결재 · 반려 · 서류함 · 경고 · 완료 · 사무실 소음). 업무가 끝나면 소음 정지.
+- 예전 3D 책상(`d3: 'screen'`)은 이 업무에서 더 이상 쓰지 않음(공통 3D 코드는 그대로).
+- 하지 않은 것: 실제 이미지 생성 도구, 채택 시안 그림(받지 못함), 녹음 효과음, 사람 플레이 시간 측정, 모바일 실기기 확인.
 
 ## 다음 작업
 1. 4차 배치 후보: P1 중 남은 업무(MINIGAME_INVENTORY 참고)

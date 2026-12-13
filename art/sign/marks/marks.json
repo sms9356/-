@@ -1,0 +1,381 @@
+{
+ "signatures": {
+  "한아련": [
+   {
+    "file": "sig_0_0.png",
+    "ink": "black",
+    "w": 98,
+    "h": 26
+   },
+   {
+    "file": "sig_0_1.png",
+    "ink": "navy",
+    "w": 109,
+    "h": 26
+   },
+   {
+    "file": "sig_0_2.png",
+    "ink": "blue",
+    "w": 113,
+    "h": 30
+   }
+  ],
+  "메루": [
+   {
+    "file": "sig_1_0.png",
+    "ink": "navy",
+    "w": 98,
+    "h": 30
+   },
+   {
+    "file": "sig_1_1.png",
+    "ink": "blue",
+    "w": 109,
+    "h": 28
+   },
+   {
+    "file": "sig_1_2.png",
+    "ink": "black",
+    "w": 111,
+    "h": 21
+   }
+  ],
+  "모나양": [
+   {
+    "file": "sig_2_0.png",
+    "ink": "blue",
+    "w": 98,
+    "h": 28
+   },
+   {
+    "file": "sig_2_1.png",
+    "ink": "black",
+    "w": 109,
+    "h": 30
+   },
+   {
+    "file": "sig_2_2.png",
+    "ink": "navy",
+    "w": 104,
+    "h": 21
+   }
+  ],
+  "라무": [
+   {
+    "file": "sig_3_0.png",
+    "ink": "black",
+    "w": 98,
+    "h": 28
+   },
+   {
+    "file": "sig_3_1.png",
+    "ink": "navy",
+    "w": 109,
+    "h": 28
+   },
+   {
+    "file": "sig_3_2.png",
+    "ink": "blue",
+    "w": 110,
+    "h": 19
+   }
+  ],
+  "목츄리": [
+   {
+    "file": "sig_4_0.png",
+    "ink": "navy",
+    "w": 98,
+    "h": 30
+   },
+   {
+    "file": "sig_4_1.png",
+    "ink": "blue",
+    "w": 109,
+    "h": 32
+   },
+   {
+    "file": "sig_4_2.png",
+    "ink": "black",
+    "w": 106,
+    "h": 30
+   }
+  ],
+  "이투": [
+   {
+    "file": "sig_5_0.png",
+    "ink": "blue",
+    "w": 98,
+    "h": 28
+   },
+   {
+    "file": "sig_5_1.png",
+    "ink": "black",
+    "w": 109,
+    "h": 27
+   },
+   {
+    "file": "sig_5_2.png",
+    "ink": "navy",
+    "w": 108,
+    "h": 16
+   }
+  ],
+  "김병살": [
+   {
+    "file": "sig_6_0.png",
+    "ink": "black",
+    "w": 98,
+    "h": 32
+   },
+   {
+    "file": "sig_6_1.png",
+    "ink": "navy",
+    "w": 109,
+    "h": 32
+   },
+   {
+    "file": "sig_6_2.png",
+    "ink": "blue",
+    "w": 111,
+    "h": 29
+   }
+  ],
+  "싱유": [
+   {
+    "file": "sig_7_0.png",
+    "ink": "navy",
+    "w": 98,
+    "h": 27
+   },
+   {
+    "file": "sig_7_1.png",
+    "ink": "blue",
+    "w": 109,
+    "h": 27
+   },
+   {
+    "file": "sig_7_2.png",
+    "ink": "black",
+    "w": 108,
+    "h": 29
+   }
+  ],
+  "김쿼카": [
+   {
+    "file": "sig_8_0.png",
+    "ink": "blue",
+    "w": 98,
+    "h": 27
+   },
+   {
+    "file": "sig_8_1.png",
+    "ink": "black",
+    "w": 109,
+    "h": 26
+   },
+   {
+    "file": "sig_8_2.png",
+    "ink": "navy",
+    "w": 111,
+    "h": 29
+   }
+  ]
+ },
+ "seals": {
+  "한아련": [
+   {
+    "file": "seal_0_0.png",
+    "kind": "circle",
+    "w": 55,
+    "h": 56
+   },
+   {
+    "file": "seal_0_1.png",
+    "kind": "oval",
+    "w": 42,
+    "h": 56
+   }
+  ],
+  "메루": [
+   {
+    "file": "seal_1_0.png",
+    "kind": "oval",
+    "w": 41,
+    "h": 57
+   },
+   {
+    "file": "seal_1_1.png",
+    "kind": "square",
+    "w": 52,
+    "h": 52
+   }
+  ],
+  "모나양": [
+   {
+    "file": "seal_2_0.png",
+    "kind": "square",
+    "w": 52,
+    "h": 52
+   },
+   {
+    "file": "seal_2_1.png",
+    "kind": "circle",
+    "w": 55,
+    "h": 54
+   }
+  ],
+  "라무": [
+   {
+    "file": "seal_3_0.png",
+    "kind": "circle",
+    "w": 56,
+    "h": 56
+   },
+   {
+    "file": "seal_3_1.png",
+    "kind": "oval",
+    "w": 41,
+    "h": 57
+   }
+  ],
+  "목츄리": [
+   {
+    "file": "seal_4_0.png",
+    "kind": "oval",
+    "w": 42,
+    "h": 58
+   },
+   {
+    "file": "seal_4_1.png",
+    "kind": "square",
+    "w": 52,
+    "h": 52
+   }
+  ],
+  "이투": [
+   {
+    "file": "seal_5_0.png",
+    "kind": "square",
+    "w": 52,
+    "h": 52
+   },
+   {
+    "file": "seal_5_1.png",
+    "kind": "circle",
+    "w": 55,
+    "h": 56
+   }
+  ],
+  "김병살": [
+   {
+    "file": "seal_6_0.png",
+    "kind": "circle",
+    "w": 55,
+    "h": 56
+   },
+   {
+    "file": "seal_6_1.png",
+    "kind": "oval",
+    "w": 42,
+    "h": 58
+   }
+  ],
+  "싱유": [
+   {
+    "file": "seal_7_0.png",
+    "kind": "oval",
+    "w": 42,
+    "h": 58
+   },
+   {
+    "file": "seal_7_1.png",
+    "kind": "square",
+    "w": 52,
+    "h": 52
+   }
+  ],
+  "김쿼카": [
+   {
+    "file": "seal_8_0.png",
+    "kind": "square",
+    "w": 52,
+    "h": 52
+   },
+   {
+    "file": "seal_8_1.png",
+    "kind": "circle",
+    "w": 56,
+    "h": 56
+   }
+  ]
+ },
+ "approve": [
+  {
+   "file": "approve_0.png",
+   "text": "결재",
+   "w": 86,
+   "h": 86
+  },
+  {
+   "file": "approve_1.png",
+   "text": "승 인",
+   "w": 98,
+   "h": 58
+  },
+  {
+   "file": "approve_2.png",
+   "text": "결재 완료",
+   "w": 112,
+   "h": 52
+  },
+  {
+   "file": "approve_3.png",
+   "text": "검토 / 완료",
+   "w": 86,
+   "h": 85
+  },
+  {
+   "file": "approve_4.png",
+   "text": "APPROVED / 지력상사",
+   "w": 110,
+   "h": 66
+  }
+ ],
+ "reject": [
+  {
+   "file": "reject_0.png",
+   "text": "반 려",
+   "w": 98,
+   "h": 54
+  },
+  {
+   "file": "reject_1.png",
+   "text": "재작성 요청",
+   "w": 120,
+   "h": 50
+  },
+  {
+   "file": "reject_2.png",
+   "text": "반려",
+   "w": 86,
+   "h": 86
+  },
+  {
+   "file": "reject_3.png",
+   "text": "보완 요청",
+   "w": 106,
+   "h": 52
+  },
+  {
+   "file": "reject_4.png",
+   "text": "RETURNED / 반 려",
+   "w": 109,
+   "h": 66
+  }
+ ],
+ "audit": {
+  "file": "audit.png",
+  "w": 100,
+  "h": 72
+ }
+}
