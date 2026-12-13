@@ -1358,8 +1358,22 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 <!-- patch notes: the single source. build/build.mjs copies this block to dist/web/version.json, which every running copy of the game polls -->
 <script type="application/json" id="patch-data">
 {
- "ver": "3.7",
+ "ver": "3.8",
  "notes": [
+  {
+   "v": "3.8",
+   "d": "2026.12.12",
+   "t": "빈 택시 잡기 리마스터",
+   "n": [
+    "퇴근길 거리를 새로 그렸습니다: 보랏빛 노을 하늘(별·달·움직이는 구름·가끔 별똥별), 먼 산 능선과 전망 타워, 서로 다른 건물 12종(아파트·사옥·상가·호텔·광고판·통신탑 등, 창문은 켜진 것·꺼진 것·깜빡이는 것), 항공 장애등, 벚나무와 날리는 꽃잎, 난간·화단·벤치·택시 승강장, 가로등.",
+    "젖은 아스팔트 도로: 노란 중앙선, 경계석, 배수구, 맨홀, 균열, 물웅덩이, 아래로 길게 번지는 가로등 반사.",
+    "택시를 세단으로 다시 그렸습니다: 범퍼·전조등·후미등·그릴·창문·운전기사·문·손잡이·사이드미러·택시 체크 무늬, 4프레임 바퀴 회전, 살짝 흔들리는 차체, 앞으로 뻗는 전조등 빛과 도로에 비치는 불빛, 배기 연기. 외형 6종(노랑·은색·주황·흰색·검정·전기차) — 차 색은 정답과 상관없습니다.",
+    "지붕 표시등에 진짜 글자를 넣었습니다: 빨간 '빈차', 초록 '예약', 꺼진 표시등(손님 탑승, 뒷좌석에 손님 그림자). 빈차와 예약은 같은 세기로 빛나서 정답만 눈에 띄지 않습니다.",
+    "빈차를 잡으면 택시가 브레이크등을 켜고 서서히 멈추고, 김사원이 손을 들었다가 걸어가서 탑니다. 잘못 잡으면 빨간 X와 경적, 택시는 그냥 지나갑니다.",
+    "왼쪽 위 안내판(상황에 따라 문구가 바뀜)과 표시등 설명, 오른쪽 위 퇴근 시계. 클릭하면 작은 원이 퍼지고, 택시 위에 마우스를 올리면 손가락 모양이 됩니다.",
+    "규칙과 수치는 그대로입니다: 제한 14초, 택시가 나오는 간격과 속도, 빈차가 2~4초 안에 반드시 한 번 나오는 규칙, 잘못 잡으면 바로 실패. 클릭 범위는 지붕 표시등까지 포함한 차 전체이고, 겹치면 앞 차선 택시가 먼저 잡힙니다."
+   ]
+  },
   {
    "v": "3.7",
    "d": "2026.12.12",
@@ -1578,7 +1592,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 3.7 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 3.8 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -5949,20 +5963,361 @@ add({ id: 'grill', name: '회식 고기 굽기', cmd: '고기를 노릇할 때 �
     });
   } });
 
-add({ id: 'taxi', name: '빈 택시 잡기', cmd: '빨간 “빈차” 등이 켜진 택시만 잡아라', hint: '지붕 등이 빨강이면 빈차 · 초록은 예약 · 꺼져 있으면 손님 탑승 · 잘못 잡으면 실패', boss: '택시 좀 잡아 주게. 나 먼저 타고 가게.', time: 14, lv: 1, icon: '🚕',
+/* ---------- v3.8 「빈 택시 잡기」 art, drawn once in code: 426×274 night street in layers (sky · city · street/road), sedan taxi in 6 liveries,
+   roof signs (빈차 · 예약 · 소등) with hand-made pixel Hangul, 4-frame wheels, 김사원 poses (same rows as the character sheet), lights, icons ---------- */
+const TXA = (() => {
+  let A = null;
+  const W = 426, H = 274;
+  const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const outl = (src, col) => { const w = src.width, h = src.height, c = cvs(w, h), g = c.getContext('2d'), s = cvs(w, h), q = s.getContext('2d'); q.drawImage(src, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, w, h); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.drawImage(s, dx, dy); g.drawImage(src, 0, 0); return c; };
+  const art = (w, h, fn, ol) => { const c = cvs(w, h), g = c.getContext('2d'), r = (x, y, ww, hh, col) => { g.fillStyle = col; g.fillRect(x, y, ww, hh); }; fn(r, g); return ol === false ? c : outl(c, ol || '#191B2B'); };
+  const rng = seed => { let s = seed; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+  const ring = (r, cx, cy, rad, col, fill) => { for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) { const d = Math.hypot(x, y); if (fill ? d <= rad + .3 : d <= rad + .3 && d > rad - 1.1) r(cx + x, cy + y, 1, 1, col); } };
+  const glow = (w, h, rgb, a) => { const c = cvs(w, h), g = c.getContext('2d'); g.scale(1, h / w); const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(.6, `rgba(${rgb},${(a * .35).toFixed(3)})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(0, 0, w, w); return c; };
+  /* pixel Hangul for the roof signs, 7×8 each */
+  const GL = {
+    빈: ['#.#..#.', '#.#..#.', '###..#.', '#.#..#.', '###..#.', '.......', '#......', '######.'],
+    차: ['..#..#.', '####.#.', '.##..##', '#..#.#.', '.....#.', '.....#.', '.....#.', '.......'],
+    예: ['....#.#', '...##.#', '.#..#.#', '#.#.#.#', '.#..#.#', '...##.#', '....#.#', '.......'],
+    약: ['.#..#..', '#.#.##.', '.#..#..', '....##.', '....#..', '######.', '.....#.', '.....#.'] };
+  const glyph = (r, ch, x, y, col) => GL[ch].forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') r(x + i, y + j, 1, 1, col); });
+  /* the six liveries: [base, light, shade, stripe A, stripe B] — the body colour never tells you the answer, only the roof sign does */
+  const MODELS = {
+    yellow: { n: '노란 세단', c: ['#F5B932', '#FFE083', '#BD7624', '#191B2B', '#FFF6DE'] },
+    silver: { n: '은색 택시', c: ['#b9bfcc', '#e6eaf2', '#7c8394', '#191B2B', '#FFF6DE'] },
+    orange: { n: '주황 도심 택시', c: ['#ef8a3a', '#ffbb7c', '#b0541c', '#191B2B', '#FFF6DE'] },
+    white: { n: '흰색 중형 택시', c: ['#e8e9f0', '#ffffff', '#a6a9b8', '#2b4f8f', '#e8e9f0'] },
+    black: { n: '검은 고급 택시', c: ['#2c2f3d', '#545a72', '#16171f', '#d9b25a', '#2c2f3d'] },
+    ev: { n: '전기 택시', c: ['#56b3d0', '#9fe0f2', '#2f7393', '#e8f8ff', '#2f7393'], ev: true } };
+  /* body silhouette rows (facing right, front at the right): [y, x0, x1] */
+  const ROWS = [[4, 22, 40], [5, 20, 42], [6, 19, 43], [7, 18, 44], [8, 17, 45], [9, 16, 46], [10, 15, 47], [11, 14, 48], [12, 7, 58], [13, 4, 61], [14, 3, 62], [15, 3, 63], [16, 3, 63], [17, 3, 63], [18, 3, 63], [19, 3, 63], [20, 3, 63], [21, 4, 62], [22, 5, 61]];
+  const body = m => art(66, 26, r => {
+    const [B, L, S, s1, s2] = m.c;
+    for (const [y, a, b] of ROWS) r(a, y, b - a + 1, 1, y <= 13 && y >= 12 ? L : y >= 20 ? S : B);
+    r(22, 4, 19, 1, L); r(21, 5, 3, 1, L);
+    /* glass: rear quarter, rear door, front door; pillars stay body colour */
+    for (let y = 6; y <= 11; y++) { const [, a, b] = ROWS[y - 4]; for (let x = a + 2; x <= b - 2; x++) if (x !== 31 && x !== 32) r(x, y, 1, 1, y === 6 ? '#26395c' : '#344E78'); }
+    for (let i = 0; i < 4; i++) { r(26 + i, 10 - i, 1, 1, '#6a8cc0'); r(37 + i, 10 - i, 1, 1, '#6a8cc0'); r(38 + i, 10 - i, 1, 1, '#4f6e9e'); }
+    r(39, 8, 2, 2, '#1c1f2e'); r(38, 10, 4, 1, '#1c1f2e');                         // driver
+    r(10, 14, 46, 1, L);                                                             // metallic streak
+    for (let x = 8; x <= 57; x += 2) { const k = (x >> 1) % 2; r(x, 16, 2, 1, k ? s1 : s2); r(x, 17, 2, 1, k ? s2 : s1); }
+    if (m.ev) { r(8, 16, 50, 2, s2); r(8, 16, 50, 1, s1); r(52, 13, 4, 2, '#e8f8ff'); r(53, 12, 2, 1, '#e8f8ff'); }
+    for (const x of [18, 32, 46]) r(x, 12, 1, x === 46 ? 8 : 9, S);                  // door seams
+    r(27, 13, 3, 1, '#FFF6DE'); r(41, 13, 3, 1, '#FFF6DE');                          // handles
+    r(46, 9, 3, 2, B); r(46, 9, 3, 1, L);                                            // mirror
+    r(60, 13, 3, 2, '#FFF6C8'); r(62, 15, 1, 1, '#ffb347');                          // head lamp, indicator
+    if (!m.ev) { r(63, 16, 1, 3, '#191B2B'); r(62, 17, 1, 1, '#5a5d70'); }           // grille
+    r(3, 13, 2, 3, '#b8242a'); r(3, 13, 1, 1, '#ff6a5a');                            // tail lamp
+    r(57, 19, 7, 2, '#8d8fa0'); r(57, 19, 7, 1, '#c9cbd6'); r(3, 19, 6, 2, '#8d8fa0'); r(3, 19, 6, 1, '#c9cbd6');
+    r(29, 3, 6, 1, '#191B2B');                                                       // sign mount
+    /* wheel wells */
+    for (const cx of [14, 50]) for (let y = 15; y <= 22; y++) for (let x = cx - 7; x <= cx + 7; x++) if (Math.hypot(x - cx, y - 22) <= 7) r(x, y, 1, 1, '#191B2B');
+  });
+  const wheels = [0, 1, 2, 3].map(f => art(12, 12, r => {
+    ring(r, 6, 6, 5, '#1d1e28', true); ring(r, 6, 6, 5, '#2e3040'); ring(r, 6, 6, 3, '#aab0bf', true); r(5, 5, 2, 2, '#5d6070');
+    const a0 = f * Math.PI / 8; for (const k of [0, 1, 2, 3]) { const a = a0 + k * Math.PI / 2; r(Math.round(6 + Math.cos(a) * 2.4) - (Math.cos(a) < 0 ? 1 : 0), Math.round(6 + Math.sin(a) * 2.4) - (Math.sin(a) < 0 ? 1 : 0), 1, 1, '#5d6070'); }
+    r(4, 3, 2, 1, '#dfe3ec');
+  }, false));
+  const sign = st => art(21, 12, r => {
+    const [bg, hi, lo, tx] = [['#EF3439', '#ff7f7f', '#b81f26', '#FFF5DA'], ['#39D977', '#9df5bd', '#1f9e50', '#0d3b22'], ['#454a5c', '#5e6378', '#30333f', null]][st];
+    r(1, 1, 19, 10, bg); r(1, 1, 19, 1, hi); r(1, 10, 19, 1, lo);
+    if (tx) { const [a, b] = st ? ['예', '약'] : ['빈', '차']; glyph(r, a, 3, 2, tx); glyph(r, b, 11, 2, tx); }
+    else { r(3, 3, 15, 6, '#3d4152'); r(3, 3, 15, 1, '#52576b'); }
+  });
+  /* 김사원 — rows from art/characters/make_sheets.py (16×24), padded to 18 wide */
+  const KP = { K: '#241C1A', D: '#3a2c28', h: '#5a4438', S: '#F1C9A5', s: '#D9A882', W: '#ffffff', Y: '#F2BB66', y: '#c98a1e', R: '#B8402F', P: '#2B3A55', B: '#9fc4e8', w: '#dfe5ee', b: '#3f6fd0' };
+  const HEAD = ['....KKKKKKKK....', '...KDDDhhDDDK...', '..KDDDDhDDDDDK..', '..KDDSSSSSSDDK..', '..KDSSSSSSSSDK..'];
+  const FACE = { 기본: ['..KSSSSSSSSSSK..', '..KSKKSSSSKKSK..', '..KSSSSSSSSSSK..', '.KsSSSSSSSSSSsK.', '..KSSSSKKSSSSK..', '...KSSSSSSSSK...'],
+    웃음: ['..KSSSSSSSSSSK..', '..KSKKSSSSKKSK..', '..KSSSSSSSSSSK..', '.KsSSSSSSSSSSsK.', '..KSSKSSSSKSSK..', '...KSSKKKKSSK...'],
+    피곤: ['..KSSSSSSSSSSK..', '..KSSSSSSSSSSK..', '..KSKKSSSSKKSK..', '.KssSSSSSSSSssK.', '..KSSSKKKKSSSK..', '...KSSSSSSSSK...'],
+    당황: ['..KSSSSSSSSSSKB.', '..KSKKSSSSKKSKB.', '..KSSSSSSSSSSK..', '.KsSSSSSSSSSSsK.', '..KSSKSKSKSSSK..', '...KSSSSSSSSK...'],
+    놀람: ['..KSKKSSSSKKSK..', '..KSKKSSSSKKSK..', '..KSSSSSSSSSSK..', '.KsSSSSKKSSSSsK.', '..KSSSKSSKSSSK..', '...KSSSKKSSSK...'] };
+  const TORSO = ['....KKSSSSKK....', '...KKWWSSWWKK...', '..KYYYWRRWYYYK..', '.KYYYYYRRYYYYyK.', '.KYYYYYRRYYwYyK.', '.KSKYYYRRYYbKSK.', '.KSKYYYYYYYYKSK.', '..KKYYYYYYYYKK..'];
+  const LEGS = [['...KPPPPPPPPK...', '...KPPPKKPPPK...', '...KPPK..KPPK...', '...KPPK..KPPK...', '..KKKK....KKKK..'],
+    ['...KPPPPPPPPK...', '...KPPPKKPPPK...', '...KPPK..KPPK...', '...KPPK..KKKK...', '..KKKK..........'],
+    ['...KPPPPPPPPK...', '...KPPPKKPPPK...', '...KPPK..KPPK...', '...KKKK..KPPK...', '..........KKKK..']];
+  const kim = (face, legs, arms) => {
+    const g = HEAD.concat(FACE[face], TORSO, LEGS[legs || 0]).map(r => ('.' + r + '.').split(''));
+    const put = (x, y, ch) => { if (g[y] && x >= 0 && x < 18) g[y][x] = ch; };
+    const armUp = side => { const [k1, m1, m2, k2] = side > 0 ? [14, 15, 16, 17] : [3, 2, 1, 0];
+      for (const y of [16, 17]) { put(side > 0 ? 13 : 4, y, 'Y'); put(side > 0 ? 14 : 3, y, 'K'); put(side > 0 ? 15 : 2, y, '.'); put(side > 0 ? 16 : 1, y, '.'); }
+      put(m1, 0, 'K'); put(m2, 0, 'K'); for (let y = 1; y <= 3; y++) { put(k1, y, 'K'); put(m1, y, 'S'); put(m2, y, 'S'); put(k2, y, 'K'); }
+      for (let y = 4; y <= 13; y++) { put(k1, y, 'K'); put(m1, y, 'Y'); put(m2, y, y > 4 ? 'y' : 'Y'); put(k2, y, 'K'); } put(m1, 4, 'W'); put(m2, 4, 'W');
+      for (const y of [14, 15]) { put(k1, y, 'Y'); put(m1, y, 'Y'); put(m2, y, 'y'); put(k2, y, 'K'); } };
+    if (arms === 1 || arms === 2) armUp(1); if (arms === 2) armUp(-1);
+    return art(18, 24, r => g.forEach((row, y) => row.forEach((ch, x) => { if (KP[ch]) r(x, y, 1, 1, KP[ch]); })), false);
+  };
+  /* 16×16 icons (taxi signs use the real sign sprites) */
+  const ICON = {
+    taxi: r => { r(1, 7, 14, 4, '#F5B932'); r(1, 7, 14, 1, '#FFE083'); r(4, 4, 8, 3, '#F5B932'); r(5, 5, 2, 2, '#344E78'); r(8, 5, 3, 2, '#344E78'); r(6, 2, 4, 2, '#EF3439'); for (let x = 2; x < 14; x += 2) r(x, 9, 1, 1, '#191B2B'); r(14, 8, 1, 1, '#FFF6C8'); r(3, 11, 3, 3, '#1d1e28'); r(10, 11, 3, 3, '#1d1e28'); r(4, 12, 1, 1, '#aab0bf'); r(11, 12, 1, 1, '#aab0bf'); },
+    stand: r => { r(7, 6, 2, 9, '#5d6070'); r(2, 1, 12, 7, '#F5B932'); r(2, 1, 12, 1, '#FFE083'); r(4, 4, 8, 2, '#191B2B'); r(5, 3, 5, 1, '#191B2B'); r(5, 6, 1, 1, '#191B2B'); r(10, 6, 1, 1, '#191B2B'); r(5, 15, 6, 1, '#3a3548'); },
+    signal: r => { r(5, 1, 6, 14, '#2b2d3a'); ring(r, 8, 4, 1, '#EF3439', true); ring(r, 8, 8, 1, '#f2bb44', true); ring(r, 8, 12, 1, '#39D977', true); r(7, 3, 1, 1, '#ffb0b0'); },
+    door: r => { r(2, 2, 12, 12, '#F5B932'); r(3, 3, 9, 5, '#344E78'); r(4, 4, 3, 1, '#6a8cc0'); r(9, 10, 3, 1, '#FFF6DE'); r(2, 2, 12, 1, '#FFE083'); r(13, 2, 1, 12, '#BD7624'); },
+    key: r => { r(2, 3, 7, 10, '#2b2d3a'); r(3, 4, 5, 2, '#5d6070'); ring(r, 5, 9, 1, '#EF3439', true); r(9, 7, 6, 2, '#c9ced6'); r(12, 9, 1, 2, '#c9ced6'); r(14, 9, 1, 1, '#c9ced6'); },
+    headlight: r => { ring(r, 5, 8, 4, '#FFF6C8', true); ring(r, 5, 8, 4, '#c9ced6'); for (const y of [4, 8, 12]) r(11, y, 4, 1, '#FFE083'); r(10, 6, 1, 1, '#FFE083'); r(10, 10, 1, 1, '#FFE083'); },
+    briefcase: r => { r(5, 3, 6, 2, '#4a3020'); r(6, 4, 4, 1, '#ead7b0'); r(1, 5, 14, 9, '#7a5233'); r(1, 5, 14, 1, '#a0734a'); r(1, 9, 14, 1, '#5a3a22'); r(7, 8, 2, 3, '#e0b84a'); },
+    badge: r => { r(6, 0, 4, 3, '#3f6fd0'); r(3, 3, 10, 12, '#FFFDF8'); r(3, 3, 10, 2, '#3f6fd0'); r(5, 6, 4, 5, '#F1C9A5'); r(5, 6, 4, 2, '#3a2c28'); r(10, 7, 2, 1, '#a99e8a'); r(10, 9, 2, 1, '#a99e8a'); r(5, 12, 7, 1, '#a99e8a'); },
+    watch: r => { r(6, 0, 4, 16, '#5a3a22'); ring(r, 8, 8, 5, '#d9b25a', true); ring(r, 8, 8, 4, '#FFFDF8', true); r(8, 5, 1, 4, '#191B2B'); r(8, 8, 3, 1, '#191B2B'); r(8, 3, 1, 1, '#EF3439'); },
+    phone: r => { r(4, 1, 8, 14, '#2b2d3a'); r(5, 3, 6, 9, '#7fb0f0'); r(6, 4, 4, 2, '#FFFDF8'); r(6, 7, 3, 1, '#FFFDF8'); r(7, 13, 2, 1, '#5d6070'); },
+    coffee: r => { r(3, 6, 8, 8, '#FFFDF8'); r(3, 6, 8, 2, '#b8835a'); r(4, 9, 6, 3, '#d9cfbd'); r(11, 8, 2, 4, '#FFFDF8'); r(12, 9, 1, 2, '#d9cfbd'); r(2, 14, 11, 1, '#a99e8a'); r(5, 2, 1, 3, '#d9cfbd'); r(8, 1, 1, 3, '#d9cfbd'); },
+    card: r => { r(1, 3, 14, 10, '#FFFDF8'); r(1, 5, 14, 2, '#38945F'); r(3, 9, 5, 1, '#a99e8a'); r(3, 11, 3, 1, '#a99e8a'); r(10, 8, 3, 3, '#F2BB66'); },
+    ok: r => { ring(r, 8, 8, 7, '#38945F', true); ring(r, 8, 8, 6, '#8CEB9B'); for (let i = 0; i < 3; i++) r(4 + i, 7 + i, 2, 2, '#FFFDF8'); for (let i = 0; i < 5; i++) r(7 + i, 9 - i, 2, 2, '#FFFDF8'); },
+    fail: r => { ring(r, 8, 8, 7, '#c0302c', true); ring(r, 8, 8, 6, '#F45B55'); for (let i = 0; i < 7; i++) { r(4 + i, 4 + i, 2, 2, '#FFFDF8'); r(10 - i, 4 + i, 2, 2, '#FFFDF8'); } },
+    exclaim: r => { r(6, 1, 4, 9, '#f2bb44'); r(6, 1, 4, 1, '#ffe08a'); r(6, 12, 4, 3, '#f2bb44'); },
+    warn: r => { for (let y = 1; y < 15; y++) { const w = y; r(8 - (w >> 1), y, w, 1, '#f2bb44'); } r(7, 5, 2, 5, '#191B2B'); r(7, 11, 2, 2, '#191B2B'); },
+    surprise: r => { r(3, 2, 3, 8, '#F45B55'); r(3, 12, 3, 2, '#F45B55'); r(9, 3, 5, 2, '#f2bb44'); r(12, 5, 2, 2, '#f2bb44'); r(10, 7, 2, 3, '#f2bb44'); r(10, 12, 2, 2, '#f2bb44'); },
+    time: r => { ring(r, 8, 8, 7, '#FFFDF8', true); ring(r, 8, 8, 7, '#2b4f8f'); r(8, 4, 1, 5, '#191B2B'); r(8, 8, 4, 1, '#191B2B'); for (const [x, y] of [[8, 2], [14, 8], [8, 14], [2, 8]]) r(x, y, 1, 1, '#2b4f8f'); },
+    restart: r => { for (let a = .5; a < 5.6; a += .08) { r(Math.round(8 + Math.cos(a) * 6), Math.round(8 - Math.sin(a) * 6), 1, 1, '#38945F'); r(Math.round(8 + Math.cos(a) * 5), Math.round(8 - Math.sin(a) * 5), 1, 1, '#38945F'); } r(10, 1, 5, 2, '#38945F'); r(13, 1, 2, 5, '#38945F'); },
+    next: r => { r(2, 6, 7, 4, '#2b4f8f'); for (let i = 0; i < 6; i++) r(9 + i, 2 + i, 1, 12 - i * 2, '#2b4f8f'); },
+    pause: r => { r(3, 2, 4, 12, '#FFFDF8'); r(9, 2, 4, 12, '#FFFDF8'); r(3, 2, 4, 1, '#d9cfbd'); },
+    home: r => { for (let i = 0; i < 7; i++) r(8 - i, 1 + i, i * 2 + 1, 1, '#c0302c'); r(3, 8, 10, 7, '#FFFDF8'); r(7, 10, 3, 5, '#8a5a33'); r(4, 9, 2, 2, '#7fb0f0'); }
+  };
+  function build() {
+    const D = { url: {} }, R = rng(20261212);
+    /* ---- LAYER 1: sky (gradient bands with dithered seams, stars, moon) ---- */
+    const SKY = ['#171B3D', '#1b1d42', '#211f47', '#28214b', '#30234F', '#3a2654', '#472b59', '#55315c', '#62375F', '#783f66', '#8f486d', '#a55174', '#B65C79', '#c4697a'];
+    D.stars = [];
+    D.sky = art(W, H, r => {
+      SKY.forEach((c, i) => { r(0, i * 12, W, 12, c); if (i) for (let x = (i % 2) * 2; x < W; x += 4) r(x, i * 12 - 1, 2, 1, c); });
+      r(0, 168, W, H - 168, '#c4697a');
+      for (let i = 0; i < 110; i++) { const x = R() * W | 0, y = R() * 96 | 0, v = R(); r(x, y, 1, 1, v < .15 ? '#fff3c8' : v < .5 ? 'rgba(255,240,220,.7)' : 'rgba(220,210,255,.4)'); if (v < .12) D.stars.push([x, y]); }
+      for (const [x, y] of [[62, 22], [188, 14], [266, 40]]) { r(x - 1, y, 3, 1, '#fff3c8'); r(x, y - 1, 1, 3, '#fff3c8'); }
+      ring(r, 352, 32, 10, '#fff1c8', true); ring(r, 352, 32, 10, '#f0d898'); for (let y = -10; y <= 10; y++) for (let x = -10; x <= 10; x++) if (Math.hypot(x, y) <= 10 && Math.hypot(x + 5, y - 3) <= 9) r(352 + x, 32 + y, 1, 1, '#e8cf8e');
+      ring(r, 349, 27, 2, '#e8cf8e', true); ring(r, 356, 36, 1, '#e3c784', true); ring(r, 346, 37, 1, '#ead293', true);
+    }, false);
+    D.moonGlow = glow(70, 70, '255,232,180', .22);
+    /* clouds: lit from below by the sunset */
+    D.clouds = [[58, 10], [44, 8], [72, 12], [36, 7]].map(([w, h], i) => art(w, h + 2, r => {
+      const q = rng(77 + i); for (let k = 0; k < 6; k++) { const cx = 6 + q() * (w - 12), rad = 3 + q() * (h / 2); for (let y = -rad; y <= rad; y++) for (let x = -rad * 1.6; x <= rad * 1.6; x++) if ((x / 1.6) ** 2 + y * y <= rad * rad) { const yy = Math.round(h / 2 + 1 + y * .8), xx = Math.round(cx + x); if (yy >= 0 && yy < h + 2 && xx >= 0 && xx < w) r(xx, yy, 1, 1, yy > h * .62 ? '#b06a86' : yy > h * .4 ? '#6e4a72' : '#4a3762'); } }
+    }, false));
+    /* ---- LAYER 2: far ridge + tower, far city, mid city (12 building types), street props, sidewalk, road ---- */
+    D.flick = []; D.avi = [];
+    const BASE = 172;
+    D.city = art(W, H, (r, g) => {
+      /* far ridge with a viewing tower on the high point */
+      const ridge = x => 128 + Math.sin(x / 37) * 7 + Math.sin(x / 13 + 1) * 3 - Math.max(0, 22 - Math.abs(x - 300) / 2.4);
+      for (let x = 0; x < W; x++) { const y = Math.round(ridge(x)); r(x, y, 1, BASE - y, '#3b2d50'); r(x, y, 1, 1, '#6a4670'); if (R() < .2) r(x, y + 2 + (R() * 6 | 0), 1, 1, '#45355c'); }
+      const ty = Math.round(ridge(300)); r(298, ty - 46, 5, 46, '#5a4868'); r(299, ty - 46, 1, 46, '#7a6488'); r(295, ty - 52, 11, 7, '#6e5a7c'); r(295, ty - 50, 11, 1, '#ffd9a0'); r(294, ty - 53, 13, 1, '#8a7598'); r(300, ty - 66, 1, 14, '#8a7598'); r(296, ty - 45, 9, 2, '#4a3a58');
+      D.avi.push([299, ty - 68, 3]);
+      /* far city (hazy) */
+      let x = -6; while (x < W) { const w = 10 + R() * 18 | 0, hh = 18 + R() * 42 | 0, y = BASE - hh; r(x, y, w, hh, '#493859'); r(x, y, w, 1, '#5d4970'); for (let wy = y + 3; wy < BASE - 2; wy += 4) for (let wx = x + 2; wx < x + w - 2; wx += 3) if (R() < .16) r(wx, wy, 1, 2, R() < .7 ? '#a77f86' : '#d6a682'); if (R() < .3) { r(x + (w >> 1), y - 5, 1, 5, '#493859'); if (R() < .5) D.avi.push([x + (w >> 1) - 1, y - 7, 2]); } x += w + (R() * 3 | 0); }
+      /* mid city — every building different: type, width, height, windows, roof */
+      const win = (wx, wy, w, h, cool) => { const v = R(); if (v < .48) { const col = cool ? (v < .3 ? '#cfe0ff' : '#FFF0AB') : v < .33 ? '#FFD477' : v < .41 ? '#FFF0AB' : '#cfe0ff'; r(wx, wy, w, h, col); r(wx, wy + h - 1, w, 1, 'rgba(120,60,20,.35)'); if (R() < .07 && D.flick.length < 22) D.flick.push([wx, wy, w, h]); } else r(wx, wy, w, h, '#221f37'); };
+      const COLS = ['#302D4C', '#2c2a48', '#35314f', '#2a2b46', '#332c49'];
+      const TYPES = ['apt', 'office', 'shop', 'hotel', 'step', 'machine', 'board', 'telecom', 'band', 'glass', 'old', 'aptB'];
+      const order = []; while (order.length < 26) order.push(...TYPES.slice().sort(() => R() - .5));
+      x = -8; let i = 0;
+      while (x < W + 4) {
+        const t = order[i++], w = { apt: 30, office: 22, shop: 34, hotel: 26, step: 24, machine: 28, board: 30, telecom: 20, band: 36, glass: 22, old: 26, aptB: 16 }[t] + (R() * 8 | 0) - 3;
+        const hh = { apt: 62, office: 92, shop: 34, hotel: 78, step: 86, machine: 50, board: 44, telecom: 70, band: 54, glass: 100, old: 42, aptB: 74 }[t] + (R() * 20 | 0) - 8;
+        const y = BASE - hh, col = COLS[R() * COLS.length | 0];
+        r(x, y, w, hh, col); r(x, y, w, 1, '#4a4468'); r(x + w - 2, y, 2, hh, 'rgba(10,8,24,.35)'); r(x, y + 1, 1, hh, 'rgba(255,180,200,.08)');
+        if (t === 'apt' || t === 'aptB') { for (let wy = y + 4; wy < BASE - 4; wy += 5) { for (let wx = x + 2; wx < x + w - 3; wx += 4) win(wx, wy, 2, 2); r(x + 1, wy + 3, w - 3, 1, '#3d3a5c'); } if (t === 'aptB') { r(x + (w >> 1) - 1, y + 3, 2, hh - 6, '#3a3656'); for (let wy = y + 4; wy < BASE - 4; wy += 5) if (R() < .7) r(x + (w >> 1) - 1, wy, 2, 3, '#e8f0ff'); } r(x + 3, y - 4, 6, 4, '#3d3a5c'); r(x + 4, y - 5, 4, 1, '#4a4468'); }
+        else if (t === 'office') { for (let wy = y + 3; wy < BASE - 3; wy += 4) for (let wx = x + 2; wx < x + w - 2; wx += 3) win(wx, wy, 1, 3, true); r(x + 2, y - 3, w - 4, 3, '#3d3a5c'); r(x + (w >> 1), y - 12, 1, 9, '#5a5478'); D.avi.push([x + (w >> 1) - 1, y - 14, 2]); }
+        else if (t === 'shop') { for (let wy = y + 4; wy < BASE - 12; wy += 6) for (let wx = x + 2; wx < x + w - 3; wx += 5) win(wx, wy, 3, 3); const sc = ['#ef5a5a', '#4aa3df', '#5fd08a', '#f2bb66'][R() * 4 | 0]; r(x + 1, BASE - 12, w - 2, 4, sc); r(x + 1, BASE - 12, w - 2, 1, 'rgba(255,255,255,.4)'); for (let k = x + 4; k < x + w - 4; k += 4) r(k, BASE - 11, 2, 2, '#FFFDF8'); r(x + 2, BASE - 7, w - 4, 6, '#ffe2a0'); r(x + 2, BASE - 7, w - 4, 1, '#fff3c8'); for (let k = x + 6; k < x + w - 3; k += 7) r(k, BASE - 7, 1, 6, '#8a6a4a'); }
+        else if (t === 'hotel') { for (let wy = y + 12; wy < BASE - 3; wy += 4) for (let wx = x + 2; wx < x + w - 3; wx += 3) win(wx, wy, 2, 2); r(x + 3, y + 2, w - 6, 7, '#ff8fb0'); r(x + 3, y + 2, w - 6, 1, '#ffd0de'); for (let k = x + 5; k < x + w - 5; k += 3) r(k, y + 4, 2, 3, '#7a2a4a'); D.avi.push([x + 2, y - 2, 2]); }
+        else if (t === 'step') { r(x + 4, y - 10, w - 8, 10, col); r(x + 8, y - 18, w - 16, 8, col); r(x + 4, y - 10, w - 8, 1, '#4a4468'); r(x + 8, y - 18, w - 16, 1, '#4a4468'); for (let wy = y - 8; wy < BASE - 3; wy += 4) for (let wx = x + 2; wx < x + w - 2; wx += 3) if (wy > y || (wx > x + 5 && wx < x + w - 6)) win(wx, wy, 1, 2); D.avi.push([x + (w >> 1) - 1, y - 21, 2]); }
+        else if (t === 'machine') { for (let wy = y + 4; wy < BASE - 3; wy += 5) for (let wx = x + 2; wx < x + w - 3; wx += 4) win(wx, wy, 2, 3); r(x + 4, y - 7, 12, 7, '#3d3a5c'); for (let k = 0; k < 3; k++) r(x + 6 + k * 3, y - 6, 2, 1, '#5a5478'); r(x + w - 8, y - 4, 5, 4, '#4a4468'); }
+        else if (t === 'board') { for (let wy = y + 4; wy < BASE - 3; wy += 5) for (let wx = x + 2; wx < x + w - 3; wx += 4) win(wx, wy, 2, 2); r(x + 3, y - 4, 1, 4, '#5a5478'); r(x + w - 5, y - 4, 1, 4, '#5a5478'); r(x + 1, y - 18, w - 2, 14, '#2b4f8f'); r(x + 2, y - 17, w - 4, 12, '#6fb3e8'); r(x + 2, y - 17, w - 4, 4, '#a8d8f8'); r(x + 5, y - 13, 6, 6, '#FFFDF8'); r(x + 6, y - 12, 4, 2, '#8a5a33'); r(x + 11, y - 12, 1, 3, '#FFFDF8'); r(x + 14, y - 14, w - 18, 2, '#FFFDF8'); r(x + 14, y - 10, w - 20, 1, '#e8f0ff'); }
+        else if (t === 'telecom') { for (let wy = y + 4; wy < BASE - 3; wy += 5) for (let wx = x + 2; wx < x + w - 2; wx += 3) win(wx, wy, 1, 3, true); const ax = x + (w >> 1); for (let k = 0; k < 20; k++) { r(ax - 2 + (k >> 3), y - k, 1, 1, '#5a5478'); r(ax + 2 - (k >> 3), y - k, 1, 1, '#5a5478'); if (k % 4 === 0) r(ax - 2 + (k >> 3), y - k, 5 - (k >> 2), 1, '#5a5478'); } r(ax, y - 26, 1, 6, '#6a6488'); ring(r, x + 4, y - 3, 2, '#8a84a8'); D.avi.push([ax - 1, y - 28, 2]); }
+        else if (t === 'band') { for (let wy = y + 4; wy < BASE - 3; wy += 6) { for (let wx = x + 2; wx < x + w - 2; wx += 6) win(wx, wy, 5, 3); r(x + 1, wy + 4, w - 3, 1, '#3d3a5c'); } }
+        else if (t === 'glass') { for (let k = 0; k < 10; k++) r(x + k, y - 10 + k, w - k * 2 > 0 ? w - k : 0, 1, col); r(x, y - 10, 1, 10, '#4a4468'); for (let wy = y - 6; wy < BASE - 3; wy += 3) for (let wx = x + 2; wx < x + w - 2; wx += 2) if (wy > y || wx > x + (y - wy) + 2) win(wx, wy, 1, 2, true); D.avi.push([x, y - 12, 2]); }
+        else if (t === 'old') { for (let wy = y + 4; wy < BASE - 3; wy += 6) for (let wx = x + 3; wx < x + w - 4; wx += 6) { win(wx, wy, 3, 3); if (R() < .5) r(wx, wy + 4, 3, 1, '#7a7890'); } r(x + 2, y - 3, w - 4, 3, '#3d3a5c'); }
+        x += w + (R() * 3 | 0);
+      }
+      /* cherry trees behind the railing */
+      const tree = (cx, top) => { r(cx - 2, top + 26, 4, BASE - top - 26, '#4a3040'); r(cx - 1, top + 26, 1, BASE - top - 26, '#6a4458'); r(cx - 8, top + 30, 7, 2, '#4a3040'); r(cx + 2, top + 28, 8, 2, '#4a3040');
+        const q = rng(cx); for (let k = 0; k < 9; k++) { const bx = cx + (q() - .5) * 40, by = top + 6 + q() * 24, rad = 7 + q() * 7; for (let y = -rad; y <= rad; y++) for (let xx = -rad; xx <= rad; xx++) if (xx * xx + y * y <= rad * rad) { const n = q(); r(Math.round(bx + xx), Math.round(by + y), 1, 1, y < -rad * .3 ? (n < .2 ? '#ffd6e6' : '#f4b3cf') : y > rad * .4 ? (n < .3 ? '#a04a78' : '#c4638e') : (n < .15 ? '#ffd6e6' : n < .55 ? '#e88ab0' : '#f0a0c2')); } } };
+      tree(26, 84); tree(400, 88);
+      /* railing with post lamps */
+      r(0, 158, W, 2, '#8b839c'); r(0, 158, W, 1, '#b8b0c8'); r(0, 165, W, 1, '#6c6584');
+      for (let k = 0; k < W; k += 3) r(k, 160, 1, 12, '#5b5470');
+      for (let k = 6; k < W; k += 30) { r(k, 154, 3, 18, '#6c6584'); r(k, 154, 3, 1, '#9a92ae'); if ((k / 30 | 0) % 2 === 0) { r(k, 152, 3, 2, '#ffe2a0'); D.avi.push([k, 152, 0]); } }
+      /* planters with shrubs, bench, taxi stand */
+      for (const px of [138, 300]) { r(px, 164, 34, 8, '#6a6478'); r(px, 164, 34, 1, '#8e88a0'); r(px, 171, 34, 1, '#4a4558'); const q = rng(px); for (let k = 0; k < 7; k++) ring(r, px + 4 + k * 4.4 | 0, 161 + (q() * 2 | 0), 3, k % 2 ? '#4f7a3a' : '#6f9a4a', true); for (let k = 0; k < 8; k++) r(px + 2 + (q() * 30 | 0), 158 + (q() * 5 | 0), 1, 1, '#9cc070'); }
+      r(182, 174, 22, 2, '#8a5a33'); r(182, 174, 22, 1, '#b07a4a'); r(182, 170, 22, 2, '#8a5a33'); r(184, 176, 2, 6, '#3a3548'); r(200, 176, 2, 6, '#3a3548');
+      r(252, 150, 2, 36, '#5d6070'); r(245, 140, 16, 12, '#191B2B'); r(246, 141, 14, 10, '#F5B932'); r(246, 141, 14, 1, '#FFE083'); r(248, 145, 10, 3, '#191B2B'); r(249, 144, 6, 1, '#191B2B'); r(249, 148, 2, 1, '#191B2B'); r(255, 148, 2, 1, '#191B2B');
+      /* sidewalk tiles, curb */
+      for (let y = 172; y < 188; y += 4) for (let k = (y / 4 % 2) * 4; k < W; k += 8) { r(k, y, 8, 4, (k / 8 + y / 4) % 3 ? '#4b4559' : '#443f52'); r(k, y, 8, 1, '#38344a'); r(k, y, 1, 4, '#38344a'); }
+      r(0, 188, W, 2, '#a39cb2'); r(0, 190, W, 2, '#5d5770'); r(0, 188, W, 1, '#c3bdd0');
+      /* road: asphalt with grain, kerb shadow, lines, cracks, manhole, drains, puddles */
+      r(0, 192, W, H - 192, '#30313F'); r(0, 192, W, 5, '#222432');
+      for (let k = 0; k < 1400; k++) r(R() * W | 0, 197 + (R() * (H - 197) | 0), 1, 1, R() < .5 ? '#2a2b38' : '#373848');
+      r(0, 198, W, 1, '#8e8a9c'); for (let k = 0; k < W; k += 24) r(k, 231, 14, 2, '#EBC476'); r(0, 268, W, 1, '#8e8a9c');
+      for (let k = 0; k < 7; k++) { let cx = R() * W, cy = 202 + R() * 62; for (let s = 0; s < 14; s++) { r(cx | 0, cy | 0, 1, 1, '#24252f'); cx += 1; if (R() < .4) cy += R() < .5 ? 1 : -1; } }
+      for (let y = -4; y <= 4; y++) for (let xx = -9; xx <= 9; xx++) if ((xx / 9) ** 2 + (y / 4) ** 2 <= 1) r(150 + xx, 250 + y, 1, 1, (xx / 9) ** 2 + (y / 4) ** 2 > .7 ? '#4a4b5c' : (xx + 9) % 3 ? '#3a3b4b' : '#454657');
+      for (const dx of [60, 214, 368]) { r(dx, 193, 12, 3, '#15161f'); for (let k = 1; k < 12; k += 2) r(dx + k, 193, 1, 3, '#4a4b5c'); }
+      for (const [px, py, pw] of [[84, 254, 26], [310, 214, 20], [240, 262, 14]]) for (let y = -2; y <= 2; y++) for (let xx = -pw; xx <= pw; xx++) if ((xx / pw) ** 2 + (y / 2.4) ** 2 <= 1) r(px + xx, py + y, 1, 1, y < 0 ? '#3e3651' : '#453c5a');
+      /* streetlamps */
+      for (const lx of [96, 330]) { r(lx, 106, 3, 80, '#3a3548'); r(lx + 1, 106, 1, 80, '#55506a'); r(lx - 2, 182, 7, 4, '#2a2638'); r(lx, 104, 12, 2, '#3a3548'); r(lx + 9, 104, 8, 4, '#2a2638'); r(lx + 10, 107, 6, 2, '#fff3c8'); }
+    }, false);
+    /* soft light only where light is: lamp heads, post lamps, light pools on sidewalk and road */
+    { const g = D.city.getContext('2d'); g.globalCompositeOperation = 'lighter';
+      const big = glow(90, 70, '255,214,140', .32), pool = glow(70, 18, '255,208,140', .3), sm = glow(14, 14, '255,220,160', .5), rf = glow(40, 12, '255,200,140', .16);
+      for (const lx of [96, 330]) { g.drawImage(big, lx + 13 - 45, 108 - 35); g.drawImage(pool, lx + 13 - 35, 178); g.drawImage(rf, lx + 13 - 20, 200); }
+      for (const [ax, ay, k] of D.avi) if (k === 0) g.drawImage(sm, ax - 5, ay - 6);
+      g.drawImage(glow(30, 16, '255,226,160', .25), 159, 160 - 8); g.globalCompositeOperation = 'source-over'; D.avi = D.avi.filter(a => a[2] > 0); }
+    /* wet-road reflections of the lamps: two shimmer frames, long broken pixel streaks */
+    D.refl = [0, 1].map(f => art(W, H, r => { const q = rng(400 + f); for (const lx of [109, 343]) for (let y = 200; y < 268; y++) { if (q() < .25) continue; const w = 1 + (q() * 4 | 0) + (y > 240 ? 1 : 0), a = (.42 - (y - 200) / 190).toFixed(2); r(lx - (w >> 1) + (q() < .3 ? (q() < .5 ? -1 : 1) : 0), y, w, 1, `rgba(255,${y < 230 ? 214 : 190},${y < 230 ? 140 : 150},${a})`); }
+      for (let k = 0; k < 26; k++) { const x = q() * W | 0, y0 = 202 + (q() * 30 | 0); for (let y = y0; y < y0 + 10 + q() * 16; y += 2) r(x, y, 1, 1, `rgba(${q() < .5 ? '255,212,119' : '207,224,255'},.12)`); } }, false));
+    /* lights and glows used by the cars */
+    D.glowR = glow(40, 22, '239,52,57', .55); D.glowG = glow(40, 22, '57,217,119', .5); D.glowT = glow(22, 14, '255,60,50', .45); D.glowH = glow(14, 10, '255,246,200', .7);
+    D.beam = art(46, 18, (r, g) => { const gr = g.createLinearGradient(0, 0, 46, 0); gr.addColorStop(0, 'rgba(255,236,170,.34)'); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 7); g.lineTo(46, 0); g.lineTo(46, 18); g.lineTo(0, 10); g.fill(); }, false);
+    D.puff = [3, 2, 1].map(rad => art(8, 8, r => ring(r, 4, 4, rad, 'rgba(200,196,214,.55)', true), false));
+    D.models = Object.keys(MODELS); D.modelName = Object.fromEntries(D.models.map(k => [k, MODELS[k].n]));
+    D.body = Object.fromEntries(D.models.map(k => [k, body(MODELS[k])]));
+    D.wheel = wheels; D.sign = [0, 1, 2].map(sign);
+    D.kim = { wait: kim('기본'), tired: kim('피곤'), hail: kim('놀람', 0, 1), panic: kim('당황'), happy: kim('웃음', 0, 2), walk: [kim('웃음', 1), kim('웃음', 2)] };
+    D.case = art(8, 7, r => { r(2, 0, 4, 2, '#4a3020'); r(3, 1, 2, 1, '#00000000'); r(1, 2, 6, 4, '#7a5233'); r(1, 2, 6, 1, '#a0734a'); r(3, 3, 2, 2, '#e0b84a'); }, '#241C1A');
+    D.icon = Object.fromEntries(Object.keys(ICON).map(k => [k, art(16, 16, ICON[k])]));
+    D.icon.wheel = wheels[0]; D.icon.signEmpty = D.sign[0]; D.icon.signReserved = D.sign[1]; D.icon.signOff = D.sign[2];
+    for (const k of ['taxi', 'ok', 'fail', 'exclaim']) D.url[k] = D.icon[k].toDataURL();
+    D.sign.forEach((c, i) => D.url['sign' + i] = c.toDataURL());
+    return D;
+  }
+  return { get: () => A || (A = build()), W, H, MODELS };
+})();
+const TX_CSS = `
+.tx-cv{cursor:crosshair}
+.tx-cv.over{cursor:pointer}
+.tx-hud{position:absolute;left:12px;top:10px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+.tx-plate{display:flex;align-items:center;gap:8px;padding:4px 14px 5px 6px;border:3px solid #241C1A;background:#fff6e1;box-shadow:inset 0 0 0 2px #e3bf6a,0 4px 0 rgba(0,0,0,.45);font:700 17px/1.1 var(--body);color:#241C1A;transition:background .15s}
+.tx-plate img{width:32px;height:32px;image-rendering:pixelated}
+.tx-plate.ok{background:#e6f8ea;box-shadow:inset 0 0 0 2px #8CEB9B,0 4px 0 rgba(0,0,0,.45)}
+.tx-plate.bad{background:#ffe7e3;box-shadow:inset 0 0 0 2px #F45B55,0 4px 0 rgba(0,0,0,.45)}
+.tx-leg{display:flex;gap:10px;padding:4px 9px;border:2px solid #241C1A;background:rgba(20,22,48,.84);box-shadow:0 3px 0 rgba(0,0,0,.4);font:700 12px/1 var(--body);color:#fff6e1}
+.tx-leg span{display:flex;align-items:center;gap:5px}
+.tx-leg img{width:42px;height:24px;image-rendering:pixelated}
+.tx-clock{position:absolute;right:12px;top:10px;z-index:3;padding:5px 12px 6px;border:3px solid #241C1A;background:#14172e;box-shadow:inset 0 0 0 2px #c9a24a,0 4px 0 rgba(0,0,0,.45);font:400 28px/1 var(--display);color:#ffd477;text-shadow:0 0 6px rgba(255,212,119,.5);pointer-events:none;letter-spacing:1px}
+.tx-clock small{font-size:15px;margin-right:6px}
+.tx-clock i{font-style:normal}
+.tx-clock i.off{opacity:.2}
+`;
+add({ id: 'taxi', name: '빈 택시 잡기', cmd: '빨간 “빈차” 등이 켜진 택시만 잡아라', hint: '빨강 = 빈차 · 초록 = 예약 · 꺼져 있으면 손님 탑승 · 잘못 잡으면 실패', boss: '택시 좀 잡아 주게. 나 먼저 타고 가게.', time: 14, lv: 1, icon: '🚕',
   setup(root, c) {
-    const k = KD(root, c), g = k.g, bg = BG.night(92, q => { q.fillStyle = '#F2BB66'; for (let x = 4; x < 213; x += 22) q.fillRect(x, 113, 10, 1); q.fillStyle = '#4a4252'; q.fillRect(0, 132, 213, 5); }), cars = [];
-    let t = 0, next = .4, emptyAt = rand(2, 4.2), done = false; const tint = ['#F2BB66', '#F2BB66', '#F2BB66'];
-    const spawn = type => { const dir = Math.random() < .5 ? 1 : -1, lane = dir > 0 ? 0 : 1; cars.push({ x: dir > 0 ? -28 : 216, dir, y: lane ? 116 : 98, v: rand(70, 112) * (c.relax ? .8 : 1), type }); };
-    k.hud('빈차를 잡으세요');
-    k.onTap = (x, y) => { if (done) return; const car = cars.find(q => x >= q.x - 2 && x <= q.x + 26 && y >= q.y - 2 && y <= q.y + 14); if (!car) return; if (car.type === 0) { done = true; car.v = 0; sfx.ok(); k.fx.add(car.x + 12, car.y, ['#F2BB66', '#FFFDF8'], 14, 70); c.after(550, () => c.win()); } else c.fail(car.type === 1 ? '예약 택시였습니다.\n기사님이 손을 저으며 지나갔습니다.' : '이미 손님이 탄 택시였습니다.'); };
+    /* v3.8 remaster: same rules as before — spawn every 0.55~1.05 s, an empty taxi guaranteed 2~4.2 s in and every 2.2~3.6 s after, speeds 70~112 (now ×2 for the
+       426-wide canvas), two lanes, wrong pick = fail at once. Only the drawing, the hit box (whole car incl. roof sign) and the success/fail staging changed.
+       The answer is the car's state value, never a colour read from the screen. */
+    if (!document.getElementById('tx-css')) document.head.append(h('style', { id: 'tx-css' }, TX_CSS));
+    const A = TXA.get(), W = TXA.W, H = TXA.H, RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cv = h('canvas', { class: 'lowres tx-cv', width: W, height: H }), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    const msgEl = h('b', null, '빈차를 잡으세요!'), plate = h('div', { class: 'tx-plate' }, h('img', { src: A.url.taxi, alt: '' }), msgEl);
+    const leg = h('div', { class: 'tx-leg' }, ...[['빈차', 0], ['예약', 1], ['손님 탑승', 2]].map(([t, i]) => h('span', null, h('img', { src: A.url['sign' + i], alt: '' }), t)));
+    const colon = h('i', null, ':'), clockMin = h('span'), clock = h('div', { class: 'tx-clock', 'aria-hidden': 'true' }, h('small', null, 'PM'), '5', colon, clockMin);
+    root.append(cv, h('i', { class: 'lowres-fx' }), h('div', { class: 'tx-hud' }, plate, leg), clock);
+    const mm = typeof S !== 'undefined' && S.playing && !S.practice ? Math.min(59, 46 + S.idx) : 54; clockMin.textContent = String(mm).padStart(2, '0');
+    /* ---- traffic (rules unchanged) ---- */
+    const cars = [], LANE_Y = [199, 235]; let id = 0;
+    let t = 0, next = .4, emptyAt = rand(2, 4.2), done = false;
+    const pickModel = () => Math.random() < .4 ? 'yellow' : pick(A.models.filter(m => m !== 'yellow'));
+    const spawn = type => { const dir = Math.random() < .5 ? 1 : -1, lane = dir > 0 ? 0 : 1; cars.push({ id: ++id, model: pickModel(), x: dir > 0 ? -70 : W + 4, dir, lane, y: LANE_Y[lane], v: rand(70, 112) * 2 * (c.relax ? .8 : 1), type, wph: Math.random() * 4, brake: 0, door: 0, puff: Math.random() * .4, bobT: Math.random() * 3 }); };
+    /* front-most car under the point wins: near lane is drawn last, so search the draw order backwards */
+    const drawOrder = () => cars.slice().sort((a, b) => a.lane - b.lane || a.id - b.id);
+    const carAt = (x, y) => { const o = drawOrder(); for (let i = o.length - 1; i >= 0; i--) { const q = o[i]; if (x >= q.x + 1 && x <= q.x + 64 && y >= q.y - 9 && y <= q.y + 28) return q; } return null; };
+    /* ---- 김사원 on the pavement ---- */
+    const kim = { x: 236, y: 186, mode: 'wait', t: 0, look: rand(2.5, 4), alpha: 1, tx: 0, ty: 0 };
+    /* ---- effects (capped) ---- */
+    const fx = [], petals = [];
+    for (let i = 0; i < (RM ? 4 : 14); i++) petals.push({ x: Math.random() * W, y: 80 + Math.random() * 190, vx: rand(8, 20), vy: rand(10, 22), ph: Math.random() * 6, leaf: i < 2 });
+    const addFx = o => { if (fx.length < 60) fx.push(Object.assign({ t: 0 }, o)); };
+    const clouds = A.clouds.map((cl, i) => ({ cl, x: [30, 170, 250, 380][i], y: [18, 46, 70, 30][i], v: [3, 2, 4, 2.5][i] }));
+    let shoot = rand(3, 7), shootT = -1, sx0 = 0, sy0 = 0;
+    const flick = A.flick.map(f => ({ f, off: false, t: rand(1, 6) }));
+    const snd = { brake: () => { tone(880, .18, 'sawtooth', .025); tone(620, .14, 'sawtooth', .02, .1); }, door: () => { tone(220, .05, 'square', .04); tone(330, .05, 'square', .035, .08); }, ok: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .1, 'triangle', .05, .25 + i * .07)), honk: () => { tone(392, .16, 'square', .05); tone(330, .2, 'square', .05, .18); }, tap: () => tone(660, .03, 'square', .025) };
+    const pxOf = e => { const p = pt(e, root); return [p[0] * W / root.offsetWidth, p[1] * H / root.offsetHeight]; };
+    c.on(root, 'pointermove', e => { const [x, y] = pxOf(e); cv.classList.toggle('over', !done && !!carAt(x, y)); });
+    c.on(root, 'pointerdown', e => {
+      e.preventDefault(); if (done || c.over) return; const [x, y] = pxOf(e); addFx({ k: 'ring', x, y, life: .28 });
+      const car = carAt(x, y); if (!car) { snd.tap(); return; }
+      done = true; cv.classList.remove('over'); c.pause(true);
+      if (car.type === 0) {
+        /* success: brake → stop → check → 김사원 waves, walks over, gets in → door shuts → win */
+        car.brake = 1; car.hit = true; snd.brake(); kim.mode = 'hail'; kim.t = 0; msgEl.textContent = pick(['택시 잡기 성공!', '드디어 집에 간다!', '오늘도 무사히 퇴근!', '야근 탈출 성공!', '기사님, 집으로 가주세요!']); plate.classList.add('ok');
+        addFx({ k: 'icon', icon: 'ok', x: car.x + 33, y: car.y - 14, life: 1.1 }); for (let i = 0; i < 10; i++) addFx({ k: 'spark', x: car.x + 33, y: car.y + 4, vx: rand(-60, 60), vy: rand(-70, -10), life: rand(.4, .7), col: pick(['#8CEB9B', '#FFF0AB', '#FFFDF8']) });
+      } else {
+        /* wrong taxi: red X, the car keeps going, then the usual fail */
+        snd.honk(); kim.mode = 'panic'; kim.t = 0; plate.classList.add('bad'); msgEl.textContent = car.type === 1 ? '손님, 예약 차량입니다!' : '이미 손님이 타고 있습니다.';
+        addFx({ k: 'icon', icon: 'fail', x: car.x + 33, y: car.y - 14, life: .8, follow: car }); addFx({ k: 'icon', icon: 'exclaim', x: kim.x + 6, y: kim.y - 34, life: .8 });
+        c.after(620, () => c.fail(car.type === 1 ? '예약 택시였습니다.\n“손님, 예약 차량입니다!” 기사님이 손을 저으며 지나갔습니다.' : '이미 손님이 탄 택시였습니다.\n빈차 표시등이 꺼져 있었습니다. 기사님이 그냥 지나갔습니다.'));
+      }
+    });
+    if (window.__txTest && window.__toegun) window.__toegun.tx = {
+      state: () => ({ done, kim: kim.mode, cars: cars.map(q => ({ id: q.id, type: q.type, model: q.model, x: Math.round(q.x), y: q.y, dir: q.dir, v: Math.round(q.v) })) }),
+      at: cid => { const q = cars.find(k => k.id === cid); if (!q) return null; const r = cv.getBoundingClientRect(); return [r.left + (q.x + 33) / W * r.width, r.top + (q.y + 12) / H * r.height]; },
+      force: type => spawn(type), art: () => TXA };
+    /* ---- drawing ---- */
+    const drawCar = q => {
+      const X = Math.round(q.x), moving = q.v > 1, bob = moving && !RM && Math.sin(q.bobT * 9) > .7 ? -1 : 0, Y = q.y + bob, R = q.dir > 0;
+      /* under the car: wet-road reflection of its lights, shadow, head-lamp beam */
+      g.fillStyle = 'rgba(8,8,20,.5)'; g.fillRect(X + 4, q.y + 25, 58, 3); g.fillRect(X + 8, q.y + 28, 50, 1);
+      g.globalCompositeOperation = 'lighter';
+      const sc = q.type === 0 ? '239,52,57' : q.type === 1 ? '57,217,119' : null;
+      for (let y = q.y + 29; y < Math.min(H, q.y + 46); y += 2) { const a = .3 - (y - q.y - 29) / 60; if (sc) { g.fillStyle = `rgba(${sc},${a.toFixed(2)})`; g.fillRect(X + (R ? 30 : 32) + ((y >> 1) % 2), y, 3, 1); } g.fillStyle = `rgba(255,236,170,${(a * .7).toFixed(2)})`; g.fillRect(R ? X + 60 : X + 3, y, 3, 1); g.fillStyle = `rgba(255,60,50,${(a * (q.brake ? 1.2 : .5)).toFixed(2)})`; g.fillRect(R ? X + 3 : X + 60, y, 2, 1); }
+      if (R) g.drawImage(A.beam, X + 63, Y + 7); else { g.save(); g.translate(X + 3, 0); g.scale(-1, 1); g.drawImage(A.beam, 0, Y + 7); g.restore(); }
+      g.globalCompositeOperation = 'source-over';
+      /* body + wheels in the car's own facing */
+      g.save(); if (!R) { g.translate(X + 66, 0); g.scale(-1, 1); } else g.translate(X, 0);
+      g.drawImage(A.body[q.model], 0, Y);
+      if (q.type === 2) { g.fillStyle = '#1c1f2e'; g.fillRect(24, Y + 8, 3, 2); g.fillRect(23, Y + 10, 5, 1); }
+      if (q.door > 0) { const d = Math.min(1, q.door); g.fillStyle = '#191B2B'; g.fillRect(19, Y + 6, 13, 15); g.fillStyle = '#FFF6DE'; g.fillRect(18 - Math.round(d * 3), Y + 7, 2, 13); }
+      const f = Math.floor(q.wph) % 4; g.drawImage(A.wheel[f], 8, Y + 16 - bob); g.drawImage(A.wheel[(f + 1) % 4], 44, Y + 16 - bob);
+      g.globalCompositeOperation = 'lighter'; g.drawImage(A.glowH, 57, Y + 9); if (q.brake) { g.drawImage(A.glowT, -8, Y + 8); g.fillStyle = '#ff5a4a'; g.fillRect(3, Y + 13, 2, 3); } g.globalCompositeOperation = 'source-over';
+      g.restore();
+      /* roof sign last, never mirrored, its glow equal for 빈차 and 예약 (the answer doesn't shine brighter) */
+      const sx = R ? X + 21 : X + 24, sy = Y - 8;
+      if (q.type !== 2) { g.globalCompositeOperation = 'lighter'; g.drawImage(q.type === 0 ? A.glowR : A.glowG, sx - 10, sy - 5); g.globalCompositeOperation = 'source-over'; }
+      g.drawImage(A.sign[q.type], sx, sy);
+    };
+    const drawKim = dt => {
+      kim.t += dt; let spr = A.kim.wait;
+      if (kim.mode === 'wait') { kim.look -= dt; spr = kim.look < 0 ? A.kim.tired : A.kim.wait; if (kim.look < -1.2) kim.look = rand(2.5, 4.5); }
+      else if (kim.mode === 'hail') spr = A.kim.hail;
+      else if (kim.mode === 'panic') spr = A.kim.panic;
+      else if (kim.mode === 'happy') spr = A.kim.happy;
+      else if (kim.mode === 'walk') spr = A.kim.walk[Math.floor(kim.t * 8) % 2];
+      if (kim.alpha <= 0) return;
+      const x = Math.round(kim.x - 9), y = Math.round(kim.y - 24) - (kim.mode === 'happy' && Math.floor(kim.t * 6) % 2 ? 1 : 0);
+      g.globalAlpha = kim.alpha; g.fillStyle = 'rgba(8,8,20,.4)'; g.fillRect(x + 3, kim.y, 12, 2);
+      g.drawImage(spr, x, y); if (kim.mode !== 'happy' && kim.mode !== 'walk') g.drawImage(A.case, x - 3, y + 15); g.globalAlpha = 1;
+    };
     c.frame(dt => {
-      t += dt; next -= dt; if (next <= 0 && !done) { next = rand(.55, 1.05); let type = pick([1, 2, 2]); if (t >= emptyAt) { type = 0; emptyAt = t + rand(2.2, 3.6); } spawn(type); }
-      g.drawImage(bg, 0, 0); k.sh(100, 131, 9); k.im(SP.meA, 100, 119); g.fillStyle = '#F1C9A5'; g.fillRect(108, 121 - (Math.floor(t * 4) % 2), 2, 2);
-      cars.sort((a, b) => a.y - b.y);
-      for (let i = cars.length - 1; i >= 0; i--) { const q = cars[i]; q.x += q.v * q.dir * dt; if (q.x < -40 || q.x > 230) { cars.splice(i, 1); continue; } }
-      for (const q of cars) { g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(Math.round(q.x) + 2, q.y + 12, 20, 1); k.im(SQ.taxi, q.x, q.y, q.dir < 0); const lx = Math.round(q.x) + (q.dir < 0 ? 11 : 8); g.fillStyle = q.type === 0 ? '#ff5a3c' : q.type === 1 ? '#5fd08a' : '#3a3340'; g.fillRect(lx, q.y, 5, 2); if (q.type === 0 && Math.floor(t * 6) % 2) { g.fillStyle = 'rgba(255,90,60,.35)'; g.fillRect(lx - 2, q.y - 2, 9, 2); } if (q.type === 2) { g.fillStyle = '#241C1A'; g.fillRect(Math.round(q.x) + (q.dir < 0 ? 7 : 13), q.y + 3, 3, 2); } }
-      k.fx.draw(g, dt);
+      t += dt;
+      /* spawning — identical to the old rules */
+      next -= dt; if (next <= 0 && !done) { next = rand(.55, 1.05); let type = pick([1, 2, 2]); if (t >= emptyAt) { type = 0; emptyAt = t + rand(2.2, 3.6); } spawn(type); }
+      for (let i = cars.length - 1; i >= 0; i--) { const q = cars[i]; if (q.brake && q.v > 0) q.v = Math.max(0, q.v - 430 * dt); q.x += q.v * q.dir * dt; q.wph += q.v * dt / 7; q.bobT += dt; if (q.x < -80 || q.x > W + 14) { cars.splice(i, 1); continue; }
+        if (q.v > 20 && !RM) { q.puff -= dt; if (q.puff <= 0) { q.puff = rand(.25, .45); addFx({ k: 'puff', x: q.dir > 0 ? q.x - 2 : q.x + 62, y: q.y + 21, vx: -q.dir * rand(10, 22), vy: rand(-6, -2), life: .6 }); } } }
+      /* success choreography once the taxi has stopped */
+      const hit = cars.find(q => q.hit);
+      if (hit && hit.v === 0 && !hit.shut) {
+        if (hit.door === 0) { hit.door = .01; snd.door(); kim.mode = 'happy'; kim.t = 0; addFx({ k: 'icon', icon: 'exclaim', x: kim.x + 6, y: kim.y - 36, life: .5 }); }
+        hit.door += dt * 5;
+        if (kim.mode === 'happy' && kim.t > .35) { kim.mode = 'walk'; kim.t = 0; kim.tx = hit.x + (hit.dir > 0 ? 25 : 41); kim.ty = hit.y + 22; }
+        if (kim.mode === 'walk') { const dx = kim.tx - kim.x, dy = kim.ty - kim.y, d = Math.hypot(dx, dy), s = 250 * dt; if (d > s) { kim.x += dx / d * s; kim.y += dy / d * s; } else { kim.mode = 'in'; kim.t = 0; } }
+        if (kim.mode === 'in') { kim.alpha = Math.max(0, kim.alpha - dt * 5); if (kim.alpha === 0 && !hit.shut) { hit.shut = true; hit.door = 0; snd.door(); snd.ok(); for (let i = 0; i < 14; i++) addFx({ k: 'spark', x: hit.x + 33, y: hit.y + 2, vx: rand(-80, 80), vy: rand(-90, -20), life: rand(.5, .8), col: pick(['#8CEB9B', '#FFF0AB', '#FFD477']) }); c.after(520, () => c.win()); } }
+      }
+      /* sky */
+      g.drawImage(A.sky, 0, 0); g.globalCompositeOperation = 'lighter'; g.drawImage(A.moonGlow, 352 - 35, 32 - 35); g.globalCompositeOperation = 'source-over';
+      if (!RM) for (let i = 0; i < A.stars.length; i++) if (Math.sin(t * 2.3 + i * 1.7) > .55) { g.fillStyle = '#fff3c8'; g.fillRect(A.stars[i][0], A.stars[i][1], 1, 1); g.fillStyle = 'rgba(255,243,200,.4)'; g.fillRect(A.stars[i][0] - 1, A.stars[i][1], 3, 1); }
+      for (const k of clouds) { if (!RM) k.x += k.v * dt; if (k.x > W + 10) k.x = -k.cl.width - 10; g.drawImage(k.cl, Math.round(k.x), k.y); }
+      shoot -= dt; if (shoot <= 0 && !RM) { shoot = rand(6, 10); shootT = 0; sx0 = rand(60, 300); sy0 = rand(8, 40); }
+      if (shootT >= 0) { shootT += dt; for (let k = 0; k < 7; k++) { const p = shootT * 220 - k * 3; g.fillStyle = k ? `rgba(255,240,210,${(.7 - k * .1).toFixed(2)})` : '#fffbe8'; g.fillRect(Math.round(sx0 + p), Math.round(sy0 + p * .42), 1, 1); } if (shootT > .55) shootT = -1; }
+      /* city + street */
+      g.drawImage(A.city, 0, 0);
+      for (const w2 of flick) { w2.t -= dt; if (w2.t <= 0) { w2.off = !w2.off; w2.t = w2.off ? rand(.4, 2) : rand(2, 7); } if (w2.off) { g.fillStyle = '#221f37'; g.fillRect(...w2.f); } }
+      for (let i = 0; i < A.avi.length; i++) { const [ax, ay, s] = A.avi[i]; if ((t + i * .37) % 1.4 < .7) { g.fillStyle = '#ff3b3b'; g.fillRect(ax, ay, s, s); g.fillStyle = 'rgba(255,59,59,.3)'; g.fillRect(ax - 1, ay - 1, s + 2, s + 2); } }
+      g.globalCompositeOperation = 'lighter'; g.drawImage(A.refl[Math.floor(t * 3) % 2], 0, 0); g.globalCompositeOperation = 'source-over';
+      drawKim(dt);
+      for (const q of drawOrder()) drawCar(q);
+      /* petals and leaves */
+      for (const p of petals) { if (!RM) { p.ph += dt * 3; p.x += (p.vx + Math.sin(p.ph) * 8) * dt; p.y += p.vy * dt; } if (p.y > H || p.x > W + 4) { p.y = rand(70, 140); p.x = rand(-20, W * .7); } g.fillStyle = p.leaf ? '#7aa05a' : Math.sin(p.ph) > 0 ? '#f6b8d0' : '#e88ab0'; g.fillRect(Math.round(p.x), Math.round(p.y), Math.sin(p.ph) > .3 ? 2 : 1, 1); }
+      /* effects */
+      for (let i = fx.length - 1; i >= 0; i--) { const e = fx[i]; e.t += dt; if (e.t >= e.life) { fx.splice(i, 1); continue; } const k = e.t / e.life;
+        if (e.k === 'ring') { const rr = 3 + k * 9; g.fillStyle = `rgba(255,246,200,${(1 - k).toFixed(2)})`; for (let a = 0; a < 6.28; a += .5) g.fillRect(Math.round(e.x + Math.cos(a) * rr), Math.round(e.y + Math.sin(a) * rr * .8), 1, 1); }
+        else if (e.k === 'spark') { e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 140 * dt; g.fillStyle = e.col; g.globalAlpha = 1 - k; g.fillRect(Math.round(e.x), Math.round(e.y), 2, 2); g.globalAlpha = 1; }
+        else if (e.k === 'puff') { e.x += e.vx * dt; e.y += e.vy * dt; g.globalAlpha = .7 * (1 - k); g.drawImage(A.puff[Math.min(2, Math.floor(k * 3))], Math.round(e.x) - 4, Math.round(e.y) - 4); g.globalAlpha = 1; }
+        else if (e.k === 'icon') { const ic = A.icon[e.icon], ex = e.follow ? e.follow.x + 33 : e.x, pop = k < .15 ? .6 + k / .15 * .4 : 1; const s = Math.round(16 * pop); g.drawImage(ic, Math.round(ex - s / 2), Math.round(e.y - s / 2 - (k > .7 ? (k - .7) * 20 : 0)), s, s); }
+      }
+      colon.classList.toggle('off', Math.floor(t * 2) % 2 === 1);
     });
   } });
 

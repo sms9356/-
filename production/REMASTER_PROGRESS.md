@@ -1,13 +1,13 @@
 # REMASTER_PROGRESS
 
-기준일: 2026-12-12 · 작업본: 로컬 index.html (ver 3.6, 미커밋)
+기준일: 2026-12-12 · 작업본: 로컬 index.html (ver 3.8)
 
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 19 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` |
+| 완료 | 20 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` |
 | 진행 중 | 0 |
-| 미작업 | 85 |
+| 미작업 | 84 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -51,6 +51,14 @@
 - 개별 PNG: `art/office-pc/icons/`(33종, 2배·4배), `icons_sheet.png`, `wallpaper.png`. 게임과 같은 코드에서 내보냄. 엑셀·한글·PPT 아이콘은 실제 제품 로고와 닮지 않게 표·문서·슬라이드 모양으로 그림.
 - QA 캡처: `qa/shutdown_v36_desktop.png`, `shutdown_v36_popup.png`, `shutdown_v36_result.png`, `shutdown_v36_taskbar10.png`.
 - 하지 않은 것: 실제 파일 저장 흉내(저장 진행 막대는 보안 백업에만), 키보드 단축키(Alt+F4 등), 효과음 파일(코드 합성음), 휴대폰 세로 화면 전용 배치(공통 레이아웃 축소 그대로).
+
+## v3.8 실행(TAXI MINI GAME — PREMIUM PIXEL ART REMASTER V2.0)에서 한 일
+- 기존 분석: `taxi`는 공통 도트 캔버스(KD, 213×137, 4배 확대) 한 장에 단순 건물·24×14 택시·5×2 표시등. 규칙: 0.55~1.05초마다 등장, 빈차는 2~4.2초 안에 한 번 + 이후 2.2~3.6초마다 보장, 속도 70~112, 차선 2개(방향별), 잘못 잡으면 즉시 실패, 14초.
+- 바꾼 것: 426×274 전용 캔버스(2배 확대, 정수 배율 · pixelated)로 교체. 레이어 3장(하늘 / 도시·거리·도로 / 가로등 반사 2프레임)을 처음 한 번만 그리고 캐시, 매 프레임은 구름·별·별똥별·창문 깜빡임·장애등·꽃잎·차·효과만 그림.
+- 규칙·수치는 그대로(속도는 캔버스가 2배라 ×2). 판정은 화면 색이 아니라 차의 상태값. 클릭 범위는 지붕 표시등~바퀴까지 차 전체(이전보다 약간 넓음, 모든 차 동일), 겹치면 앞 차선 우선. 성공·실패 연출 동안은 타이머를 멈춤.
+- 에셋(코드로 그리고 PNG로 내보냄): `art/taxi/` — backgrounds(하늘·도시/도로·합성 미리보기·구름 4), road(가로등 반사 2), vehicles(세단 6종 2배·4배 + 시트), wheels(4프레임), roof-signs(빈차·예약·소등), lights(전조등 빛·발광 4), characters(김사원 포즈 7: 기본·피곤·손 들기·당황·기쁨·걷기 2 — 캐릭터 시트와 같은 도트), props(서류 가방), effects(배기 연기 3), icons(29종 + 시트).
+- QA 캡처: `qa/taxi_v38_before.png`, `taxi_v38_after.png`, `taxi_v38_closeup.png`, `taxi_v38_success.png`, `taxi_v38_fail.png`.
+- 하지 않은 것: 별도 난이도 모드(EASY~EXPERT — 게임 공통의 구간 속도 배율을 그대로 씀), 버스 정류장·편의점 간판, 차량 가속 잔상, 도시 환경음·엔진음(효과음은 코드 합성: 브레이크·문·경적·성공음), 이미지 생성 도구로 만든 고해상도 원화(도구 없음 — 모두 코드 도트).
 
 ## 다음 작업
 1. 4차 배치 후보: P1 중 남은 업무(MINIGAME_INVENTORY 참고)
