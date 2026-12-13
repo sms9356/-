@@ -1,0 +1,41 @@
+C:\Users\sms93\bujang-toegun\art\seal\blender\seal_props.py:34: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  try: w.use_nodes = True
+C:\Users\sms93\bujang-toegun\art\seal\blender\seal_props.py:47: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  try: m.use_nodes = True
+00:09.078  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_stamp.png'
+00:09.781  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_stamp_obj.png'
+00:10.937  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_stamp_shadow.png'
+00:18.094  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_inkpad.png'
+00:21.312  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_inkpad_obj.png'
+00:26.094  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_inkpad_shadow.png'
+00:33.156  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_nameplate.png'
+00:35.969  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_nameplate_obj.png'
+00:43.234  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_nameplate_shadow.png'
+00:46.531  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_pen.png'
+00:47.031  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_pen_obj.png'
+00:49.937  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_pen_shadow.png'
+00:58.000  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_tray_back.png'
+01:03.406  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_tray_back_obj.png'
+01:08.719  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_tray_back_shadow.png'
+01:22.734  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_tray_front.png'
+01:24.062  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_tray_front_obj.png'
+01:33.844  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_tray_front_shadow.png'
+01:38.000  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_sheet.png'
+01:40.094  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_sheet_obj.png'
+01:42.875  render           | Saved: 'C:\Users\sms93\bujang-toegun\art\seal\render\seal_sheet_shadow.png'
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+rendered stamp
+rendered inkpad
+rendered nameplate
+rendered pen
+rendered tray_back
+rendered tray_front
+rendered sheet
+Info: Saved as "seal_props.blend"
+DONE
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

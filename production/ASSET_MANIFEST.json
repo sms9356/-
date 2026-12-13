@@ -1,0 +1,159 @@
+{
+ "project": "부장님, 퇴근하겠습니다",
+ "note": "모든 에셋은 이 작업에서 Blender 스크립트·Python·코드로 직접 만든 것이다. 외부 이미지·AI 생성 이미지·타사 에셋 없음. 게임에는 data URI로 index.html 안에 들어간다.",
+ "rights": "Joseph Game Studio 자체 제작",
+ "assets": [
+  {
+   "game": "seal",
+   "name": "inkpad",
+   "kind": "sprite 34x30 + shadow",
+   "source": "art/seal/blender/seal_props.py → art/seal/render → art/seal/pixelize.py",
+   "file": "art/seal/pixel/seal_inkpad.png"
+  },
+  {
+   "game": "seal",
+   "name": "nameplate",
+   "kind": "sprite 48x16 + shadow",
+   "source": "Blender",
+   "file": "art/seal/pixel/seal_nameplate.png"
+  },
+  {
+   "game": "seal",
+   "name": "pen",
+   "kind": "sprite 26x10 + shadow",
+   "source": "Blender",
+   "file": "art/seal/pixel/seal_pen.png"
+  },
+  {
+   "game": "seal",
+   "name": "tray_back / tray_front",
+   "kind": "sprite 48x22 x2 + shadows",
+   "source": "Blender",
+   "file": "art/seal/pixel/seal_tray_back.png, seal_tray_front.png"
+  },
+  {
+   "game": "seal",
+   "name": "sheet",
+   "kind": "sprite 42x16 + shadow",
+   "source": "Blender",
+   "file": "art/seal/pixel/seal_sheet.png"
+  },
+  {
+   "game": "seal",
+   "name": "stamp (reference only)",
+   "kind": "render",
+   "source": "Blender — 12px 폭에서 고무면이 뭉개져 게임에는 코드 도트를 사용",
+   "file": "art/seal/pixel/seal_stamp.png"
+  },
+  {
+   "game": "seal",
+   "name": "desk, leather mat, hand, sleeve, cuff, stamp, document",
+   "kind": "code pixel art (cached canvas)",
+   "source": "index.html seal 블록 sealKit()",
+   "file": null
+  },
+  {
+   "game": "shell",
+   "name": "mug",
+   "kind": "sprite 32x30 + shadow",
+   "source": "art/batch1/blender/batch1_props.py → art/batch1/pixelize.py",
+   "file": "art/batch1/pixel/b1_mug.png"
+  },
+  {
+   "game": "shell",
+   "name": "break-room wall, clock, cork board, oak table, felt runner, lamp, number plates",
+   "kind": "code pixel art (cached canvas)",
+   "source": "index.html shellKit()",
+   "file": null
+  },
+  {
+   "game": "vacuum",
+   "name": "robot vacuum",
+   "kind": "sprite sheet 16 directions, 352x22 + shadow sheet",
+   "source": "Blender (16 headings) → pixelize (shared palette)",
+   "file": "art/batch1/pixel/b1_vac.png"
+  },
+  {
+   "game": "vacuum",
+   "name": "carpet tiles, skirting, dock, outlet, dust x3",
+   "kind": "code pixel art",
+   "source": "index.html vacKit()",
+   "file": null
+  },
+  {
+   "game": "snake",
+   "name": "partition, carpet grid, 김사원 top-down x4, cart x3, document",
+   "kind": "code pixel art",
+   "source": "index.html snakeKit()",
+   "file": null
+  },
+  {
+   "game": "hanoi",
+   "name": "oak desk / steel·brass trays / binders(spine labels) / lamp / mug / pencil cup",
+   "kind": "three.js 메시 + 캔버스 텍스처(나무결·라벨)",
+   "source": "index.html hanoi 블록(코드)",
+   "file": "-"
+  },
+  {
+   "game": "pong",
+   "name": "meeting room wall(whiteboard·clock) / walnut table / binder paddles / sheet 4-frame",
+   "kind": "도트 배경 + 스프라이트",
+   "source": "scratchpad kits_b2.js → index.html PONG_KIT",
+   "file": "-"
+  },
+  {
+   "game": "catch",
+   "name": "copy room(notice board·ream shelf·copier) / flutter sheets / 반려 stamp / steel tray / smoke",
+   "kind": "도트 배경 + 스프라이트",
+   "source": "코드(CATCH_KIT)",
+   "file": "-"
+  },
+  {
+   "game": "brick",
+   "name": "night window(stars·moon·city lights) / archive-box bricks / brass ruler paddle / paper ball",
+   "kind": "도트 배경 + 스프라이트",
+   "source": "코드(BRICK_KIT)",
+   "file": "-"
+  },
+  {
+   "game": "runner",
+   "name": "3D: vinyl tile floor, striped wallpaper, wood wainscot, door glass·brass plate, window mullions·sill, extinguisher, textured box/sign, cart rails, exit sign",
+   "kind": "three.js 캔버스 텍스처 + 메시",
+   "source": "코드(up51 패치, runnerKit 재사용)",
+   "file": "-"
+  },
+  {
+   "game": "runner",
+   "name": "2D fallback: corridor wall strip 120px, floor strip, box/sign/cart sprites, exit door",
+   "kind": "도트 배경 + 스프라이트",
+   "source": "코드(RUNNER_KIT)",
+   "file": "-"
+  },
+  {
+   "game": "invade",
+   "name": "inbox screen background / envelope 3색×2프레임 / DEL keycap",
+   "kind": "도트 배경 + 스프라이트",
+   "source": "코드(INVADE_KIT)",
+   "file": "-"
+  },
+  {
+   "game": "(공통 참고)",
+   "name": "김사원 기준 시트",
+   "kind": "PNG 시트(16×24 도트, 정면·측면·후면·걷기·표정 7)",
+   "source": "art/characters/make_sheets.py",
+   "file": "art/characters/kim_sawon_sheet.png"
+  },
+  {
+   "game": "(공통 참고)",
+   "name": "지부장 기준 시트 — 게임 속 초상 BOSS_FACE 원본 6표정 + 변형 9종 + 축소판",
+   "kind": "PNG 시트 + 240×240 개별 PNG",
+   "source": "art/characters/make_boss_sheet.py (얼굴은 다시 그리지 않음: 반전·조명·색·효과 겹치기)",
+   "file": "art/characters/jibujang_sheet.png, art/characters/jibujang_variants/"
+  }
+ ],
+ "blend_files": [
+  "art/seal/blender/seal_props.blend",
+  "art/batch1/blender/batch1_props.blend"
+ ],
+ "glb": []
+}

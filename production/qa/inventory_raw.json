@@ -1,0 +1,1546 @@
+[
+ {
+  "id": "email",
+  "name": "마지막 이메일",
+  "lv": 1,
+  "time": 12,
+  "need": 0,
+  "cmd": "지부장 지시대로 메일을 보내라",
+  "cls": "stage g-email in",
+  "canvases": [],
+  "svg": 0,
+  "dom": 48,
+  "imgs": 0
+ },
+ {
+  "id": "chat",
+  "name": "상사의 호출",
+  "lv": 1,
+  "time": 16,
+  "need": 0,
+  "cmd": "일을 받지 않는 답장을 골라라",
+  "cls": "stage g-chat in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 19,
+  "imgs": 0
+ },
+ {
+  "id": "files",
+  "name": "파일이 사라졌다",
+  "lv": 2,
+  "time": 14,
+  "need": 0,
+  "cmd": "가장 최근에 수정한 파일을 제출하라",
+  "cls": "stage g-files in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 27,
+  "imgs": 0
+ },
+ {
+  "id": "dinner",
+  "name": "갑작스러운 회식",
+  "lv": 1,
+  "time": 10,
+  "need": 0,
+  "cmd": "모두가 되는 날로 회식을 미뤄라",
+  "cls": "stage g-dinner in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 69,
+  "imgs": 0
+ },
+ {
+  "id": "printer",
+  "name": "프린터 오류",
+  "lv": 2,
+  "time": 9,
+  "need": 0,
+  "cmd": "불이 켜지는 순서를 외워 그대로 눌러라",
+  "cls": "stage g-printer in d3 d3-printer",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 5,
+  "imgs": 0
+ },
+ {
+  "id": "triage",
+  "name": "야근 지시",
+  "lv": 2,
+  "time": 16,
+  "need": 7.2,
+  "cmd": "“오늘 마감” 업무만 눌러 처리하라",
+  "cls": "stage g-triage in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 18,
+  "imgs": 0
+ },
+ {
+  "id": "shutdown",
+  "name": "컴퓨터 종료",
+  "lv": 2,
+  "time": 14,
+  "need": 0,
+  "cmd": "창을 전부 닫고 시스템을 종료하라",
+  "cls": "stage g-shutdown in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 36,
+  "imgs": 0
+ },
+ {
+  "id": "pack",
+  "name": "퇴근 준비",
+  "lv": 1,
+  "time": 13,
+  "need": 0,
+  "cmd": "내 물건은 가방에, 회사 물건은 서랍에",
+  "cls": "stage g-pack in d3 d3-top",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 9,
+  "dom": 90,
+  "imgs": 0
+ },
+ {
+  "id": "card",
+  "name": "출입카드",
+  "lv": 1,
+  "time": 16,
+  "need": 0,
+  "cmd": "서류 더미를 치우고 내 사원증을 찾아라",
+  "cls": "stage g-card in d3 d3-top",
+  "canvases": [
+   "webgl",
+   "2d",
+   "2d",
+   "2d",
+   "2d",
+   "2d",
+   "2d",
+   "2d",
+   "2d",
+   "2d",
+   "2d",
+   "2d",
+   "2d"
+  ],
+  "svg": 1,
+  "dom": 215,
+  "imgs": 4
+ },
+ {
+  "id": "sneak",
+  "name": "지부장 눈 피하기",
+  "lv": 2,
+  "time": 18,
+  "need": 9.5,
+  "cmd": "지부장이 안 볼 때만 움직여라",
+  "cls": "stage g-sneak in",
+  "canvases": [],
+  "svg": 2,
+  "dom": 351,
+  "imgs": 6
+ },
+ {
+  "id": "elevator",
+  "name": "엘리베이터",
+  "lv": 1,
+  "time": 10,
+  "need": 0,
+  "cmd": "엘리베이터가 내 층에 온 순간 잡아라",
+  "cls": "stage g-elevator in",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 5,
+  "imgs": 0
+ },
+ {
+  "id": "final",
+  "name": "퇴근 선언",
+  "lv": 2,
+  "time": 12,
+  "need": 0,
+  "cmd": "“부장님, 먼저 퇴근하겠습니다”",
+  "cls": "stage g-final in",
+  "canvases": [],
+  "svg": 0,
+  "dom": 21,
+  "imgs": 6
+ },
+ {
+  "id": "catch",
+  "name": "복합기 폭주",
+  "lv": 2,
+  "time": 20,
+  "need": 0,
+  "cmd": "쏟아지는 서류만 결재함에 받아라",
+  "cls": "stage g-catch in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "runner",
+  "name": "복도 질주",
+  "lv": 2,
+  "time": 16,
+  "need": 9.3,
+  "cmd": "장애물을 뛰어넘어 복도 끝까지 달려라",
+  "cls": "stage g-runner in",
+  "canvases": [
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 1,
+  "imgs": 0
+ },
+ {
+  "id": "dash",
+  "name": "3D 복도 탈출",
+  "lv": 3,
+  "time": 18,
+  "need": 8.1,
+  "cmd": "좌우로 피하며 비상구까지 달려라",
+  "cls": "stage g-dash in",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "joke",
+  "name": "아재개그 피하기",
+  "lv": 2,
+  "time": 20,
+  "need": 9.2,
+  "cmd": "날아오는 아재개그를 전부 피하라",
+  "cls": "stage g-joke in",
+  "canvases": [
+   "dot"
+  ],
+  "svg": 1,
+  "dom": 154,
+  "imgs": 6
+ },
+ {
+  "id": "stack",
+  "name": "결재서류 쌓기",
+  "lv": 2,
+  "time": 28,
+  "need": 0,
+  "cmd": "결재 서류 10장을 반듯하게 쌓아라",
+  "cls": "stage g-stack in",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 2,
+  "imgs": 0
+ },
+ {
+  "id": "bossfight",
+  "name": "최종 보스 · 지부장",
+  "lv": 3,
+  "time": 50,
+  "need": 0,
+  "cmd": "부장님을 쓰러뜨리고 퇴근하라",
+  "cls": "stage g-bossfight in",
+  "canvases": [],
+  "svg": 2,
+  "dom": 994,
+  "imgs": 6
+ },
+ {
+  "id": "mole",
+  "name": "지부장 두더지",
+  "lv": 1,
+  "time": 16,
+  "need": 0,
+  "cmd": "고개 내미는 지부장만 눌러라",
+  "cls": "stage g-mole in",
+  "canvases": [],
+  "svg": 0,
+  "dom": 44,
+  "imgs": 12
+ },
+ {
+  "id": "order",
+  "name": "결재 순서",
+  "lv": 1,
+  "time": 20,
+  "need": 0,
+  "cmd": "번호가 작은 서류부터 도장을 찍어라",
+  "cls": "stage g-order in",
+  "canvases": [],
+  "svg": 0,
+  "dom": 26,
+  "imgs": 0
+ },
+ {
+  "id": "match",
+  "name": "명함 짝 맞추기",
+  "lv": 1,
+  "time": 42,
+  "need": 0,
+  "cmd": "같은 명함끼리 짝을 맞춰라",
+  "cls": "stage g-match in",
+  "canvases": [],
+  "svg": 0,
+  "dom": 62,
+  "imgs": 12
+ },
+ {
+  "id": "rps",
+  "name": "접대 가위바위보",
+  "lv": 2,
+  "time": 16,
+  "need": 0,
+  "cmd": "지부장이 시키는 대로 가위바위보를 하라",
+  "cls": "stage g-rps in",
+  "canvases": [],
+  "svg": 0,
+  "dom": 22,
+  "imgs": 6
+ },
+ {
+  "id": "clock",
+  "name": "칼퇴 타이밍",
+  "lv": 2,
+  "time": 10,
+  "need": 0,
+  "cmd": "정확히 6시 정각에 퇴근 버튼을 눌러라",
+  "cls": "stage g-clock in",
+  "canvases": [],
+  "svg": 1,
+  "dom": 83,
+  "imgs": 0
+ },
+ {
+  "id": "ladder",
+  "name": "사다리 타기",
+  "lv": 2,
+  "time": 13,
+  "need": 0,
+  "cmd": "사다리를 하나 골라라 · 퇴근 반, 야근 반",
+  "cls": "stage g-ladder in",
+  "canvases": [],
+  "svg": 2,
+  "dom": 187,
+  "imgs": 0
+ },
+ {
+  "id": "simon",
+  "name": "지시 복창",
+  "lv": 2,
+  "time": 12,
+  "need": 0,
+  "cmd": "지부장의 지시를 순서대로 따라 눌러라",
+  "cls": "stage g-simon in",
+  "canvases": [],
+  "svg": 0,
+  "dom": 7,
+  "imgs": 0
+ },
+ {
+  "id": "brick",
+  "name": "야근 벽 깨기",
+  "lv": 2,
+  "time": 36,
+  "need": 0,
+  "cmd": "공을 튕겨 야근 벽돌을 깨라",
+  "cls": "stage g-brick in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "snake",
+  "name": "서류 수거",
+  "lv": 3,
+  "time": 34,
+  "need": 0,
+  "cmd": "벽과 꼬리를 피해 서류 6장을 모아라",
+  "cls": "stage g-snake in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "plane",
+  "name": "연차 신청서 날리기",
+  "lv": 3,
+  "time": 22,
+  "need": 9.6,
+  "cmd": "종이비행기로 캐비닛 사이를 통과하라",
+  "cls": "stage g-plane in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "invade",
+  "name": "스팸 메일 격추",
+  "lv": 2,
+  "time": 26,
+  "need": 0,
+  "cmd": "내려오는 스팸 메일을 삭제 키로 쏴라",
+  "cls": "stage g-invade in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "cross",
+  "name": "복도 건너기",
+  "lv": 2,
+  "time": 18,
+  "need": 0,
+  "cmd": "오가는 수레를 피해 엘리베이터까지 건너라",
+  "cls": "stage g-cross in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 3,
+  "imgs": 0
+ },
+ {
+  "id": "pong",
+  "name": "업무 떠넘기기",
+  "lv": 3,
+  "time": 38,
+  "need": 0,
+  "cmd": "업무를 받아쳐 지부장에게 떠넘겨라",
+  "cls": "stage g-pong in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "merge",
+  "name": "직장인 필수템",
+  "lv": 2,
+  "time": 45,
+  "need": 0,
+  "cmd": "같은 것끼리 합쳐 텀블러를 만들어라",
+  "cls": "stage g-merge in",
+  "canvases": [
+   "2d"
+  ],
+  "svg": 0,
+  "dom": 2,
+  "imgs": 0
+ },
+ {
+  "id": "pour",
+  "name": "믹스커피 타기",
+  "lv": 1,
+  "time": 16,
+  "need": 0,
+  "cmd": "표시선까지만 뜨거운 물을 부어라",
+  "cls": "stage g-pour in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "seal",
+  "name": "도장 타이밍",
+  "lv": 2,
+  "time": 22,
+  "need": 12.3,
+  "cmd": "결재란이 도장 밑에 온 순간 찍어라",
+  "cls": "stage g-seal in",
+  "canvases": [
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 7,
+  "imgs": 0
+ },
+ {
+  "id": "rope",
+  "name": "단체 줄넘기",
+  "lv": 2,
+  "time": 20,
+  "need": 10.9,
+  "cmd": "줄이 발밑을 지날 때 뛰어넘어라",
+  "cls": "stage g-rope in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "tug",
+  "name": "줄다리기",
+  "lv": 2,
+  "time": 15,
+  "need": 0,
+  "cmd": "연타로 줄을 내 쪽으로 끌어와라",
+  "cls": "stage g-tug in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "sprint",
+  "name": "막차 잡기",
+  "lv": 2,
+  "time": 11,
+  "need": 0,
+  "cmd": "← → 를 번갈아 눌러 버스까지 달려라",
+  "cls": "stage g-sprint in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "tray",
+  "name": "커피 나르기",
+  "lv": 2,
+  "time": 13,
+  "need": 9,
+  "cmd": "컵 탑이 쓰러지지 않게 균형을 잡아라",
+  "cls": "stage g-tray in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "maze",
+  "name": "파티션 미로",
+  "lv": 2,
+  "time": 34,
+  "need": 0,
+  "cmd": "사원증을 챙겨 출구로 빠져나가라",
+  "cls": "stage g-maze in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "boxes",
+  "name": "택배 정리",
+  "lv": 2,
+  "time": 32,
+  "need": 0,
+  "cmd": "상자를 전부 노란 칸으로 밀어 넣어라",
+  "cls": "stage g-boxes in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "lander",
+  "name": "드론 택배",
+  "lv": 3,
+  "time": 18,
+  "need": 0,
+  "cmd": "옥상 착륙장에 살살 내려앉혀라",
+  "cls": "stage g-lander in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "climb",
+  "name": "초고속 승진",
+  "lv": 3,
+  "time": 26,
+  "need": 0,
+  "cmd": "직급을 밟고 사장실까지 뛰어올라라",
+  "cls": "stage g-climb in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "lights",
+  "name": "사무실 소등",
+  "lv": 2,
+  "time": 24,
+  "need": 0,
+  "cmd": "사무실 불을 전부 꺼라",
+  "cls": "stage g-lights in",
+  "canvases": [
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "pipe",
+  "name": "정수기 배관",
+  "lv": 2,
+  "time": 30,
+  "need": 0,
+  "cmd": "배관을 돌려 정수기 물을 컵까지 이어라",
+  "cls": "stage g-pipe in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "count",
+  "name": "회의실 인원",
+  "lv": 2,
+  "time": 20,
+  "need": 13.2,
+  "cmd": "회의실에 몇 명이 남았는지 세어라",
+  "cls": "stage g-count in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "shell",
+  "name": "머그컵 야바위",
+  "lv": 2,
+  "time": 17,
+  "need": 0,
+  "cmd": "퇴근 도장이 든 컵을 끝까지 쫓아라",
+  "cls": "stage g-shell in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "odd",
+  "name": "조는 동료 깨우기",
+  "lv": 1,
+  "time": 24,
+  "need": 10.8,
+  "cmd": "지부장이 보기 전에 조는 동료를 깨워라",
+  "cls": "stage g-odd in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "spot",
+  "name": "변장한 지부장",
+  "lv": 2,
+  "time": 26,
+  "need": 0,
+  "cmd": "인파 속에 숨어든 지부장을 찾아 눌러라",
+  "cls": "stage g-spot in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 6,
+  "imgs": 0
+ },
+ {
+  "id": "tamb",
+  "name": "회식 탬버린",
+  "lv": 2,
+  "time": 15,
+  "need": 9.3,
+  "cmd": "박자에 맞춰 탬버린을 쳐라",
+  "cls": "stage g-tamb in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "mailroom",
+  "name": "우편 분류",
+  "lv": 2,
+  "time": 14,
+  "need": 0,
+  "cmd": "우편물을 부서 함에 맞게 던져 넣어라",
+  "cls": "stage g-mailroom in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "rain",
+  "name": "우산 의전",
+  "lv": 2,
+  "time": 14,
+  "need": 9,
+  "cmd": "지부장이 비를 맞지 않게 우산을 씌워라",
+  "cls": "stage g-rain in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "grill",
+  "name": "회식 고기 굽기",
+  "lv": 2,
+  "time": 24,
+  "need": 13.6,
+  "cmd": "고기를 노릇할 때 뒤집고, 다 익으면 건져라",
+  "cls": "stage g-grill in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "taxi",
+  "name": "빈 택시 잡기",
+  "lv": 1,
+  "time": 14,
+  "need": 0,
+  "cmd": "빨간 “빈차” 등이 켜진 택시만 잡아라",
+  "cls": "stage g-taxi in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "stairs",
+  "name": "비상계단",
+  "lv": 2,
+  "time": 13,
+  "need": 0,
+  "cmd": "계단이 꺾이는 쪽 방향키를 눌러 내려가라",
+  "cls": "stage g-stairs in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "aircon",
+  "name": "에어컨 온도 전쟁",
+  "lv": 2,
+  "time": 17,
+  "need": 0,
+  "cmd": "온도를 초록 구간에 6초 동안 붙잡아라",
+  "cls": "stage g-aircon in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "photo",
+  "name": "워크숍 단체사진",
+  "lv": 2,
+  "time": 16,
+  "need": 0,
+  "cmd": "아무도 눈을 감지 않은 순간에 찍어라",
+  "cls": "stage g-photo in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "mosq",
+  "name": "야근 모기",
+  "lv": 1,
+  "time": 16,
+  "need": 0,
+  "cmd": "모기 세 마리를 전부 잡아라",
+  "cls": "stage g-mosq in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "fish",
+  "name": "보너스 낚시",
+  "lv": 2,
+  "time": 22,
+  "need": 0,
+  "cmd": "노란 보너스 봉투만 낚아 올려라",
+  "cls": "stage g-fish in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "jegi",
+  "name": "워크숍 제기차기",
+  "lv": 2,
+  "time": 18,
+  "need": 10.6,
+  "cmd": "제기가 발에 닿는 순간 차 올려라",
+  "cls": "stage g-jegi in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "kick",
+  "name": "킥보드 퇴근",
+  "lv": 2,
+  "time": 13,
+  "need": 10,
+  "cmd": "차선을 바꿔 가며 퇴근길을 빠져나가라",
+  "cls": "stage g-kick in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "alkkagi",
+  "name": "책상 알까기",
+  "lv": 3,
+  "time": 26,
+  "need": 0,
+  "cmd": "검은 돌을 전부 책상 밖으로 튕겨 내라",
+  "cls": "stage g-alkkagi in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "darts",
+  "name": "2차 내기 다트",
+  "lv": 2,
+  "time": 15,
+  "need": 0,
+  "cmd": "다트 세 발로 60점을 넘겨라",
+  "cls": "stage g-darts in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "wire",
+  "name": "랜선 추적",
+  "lv": 2,
+  "time": 24,
+  "need": 0,
+  "cmd": "내 PC에 꽂힌 랜선이 몇 번 포트인지 찾아라",
+  "cls": "stage g-wire in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "trace",
+  "name": "대리 서명",
+  "lv": 2,
+  "time": 18,
+  "need": 0,
+  "cmd": "지부장의 서명을 선을 따라 그대로 그려라",
+  "cls": "stage g-trace in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "slice",
+  "name": "기밀문서 파쇄",
+  "lv": 2,
+  "time": 19,
+  "need": 0,
+  "cmd": "빨간 기밀문서만 그어서 파쇄하라",
+  "cls": "stage g-slice in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "wipe",
+  "name": "화이트보드 지우기",
+  "lv": 1,
+  "time": 17,
+  "need": 0,
+  "cmd": "회의 낙서를 싹 지워라 · 빨간 칸은 건드리지 마라",
+  "cls": "stage g-wipe in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "key",
+  "name": "캐비닛 열쇠",
+  "lv": 2,
+  "time": 20,
+  "need": 0,
+  "cmd": "견본과 이가 똑같은 열쇠를 골라라",
+  "cls": "stage g-key in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "stroke",
+  "name": "한붓 결재선",
+  "lv": 3,
+  "time": 26,
+  "need": 0,
+  "cmd": "모든 칸을 한 번씩만 지나 결재선을 이어라",
+  "cls": "stage g-stroke in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "bus",
+  "name": "퇴근 버스",
+  "lv": 2,
+  "time": 20,
+  "need": 15.4,
+  "cmd": "집에 가는 버스 번호를 외웠다가 그 버스만 타라",
+  "cls": "stage g-bus in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "cheers",
+  "name": "건배 타이밍",
+  "lv": 1,
+  "time": 13,
+  "need": 0,
+  "cmd": "“건배!” 소리에 맞춰 잔을 들어라",
+  "cls": "stage g-cheers in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "stealth",
+  "name": "야간 경비 피하기",
+  "lv": 3,
+  "time": 20,
+  "need": 0,
+  "cmd": "손전등 불빛을 피해 비상구까지 가라",
+  "cls": "stage g-stealth in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "chase",
+  "name": "지부장 술래잡기",
+  "lv": 2,
+  "time": 14,
+  "need": 10,
+  "cmd": "6시 정각까지 지부장에게 잡히지 마라",
+  "cls": "stage g-chase in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "vacuum",
+  "name": "로봇청소기 조종",
+  "lv": 2,
+  "time": 24,
+  "need": 0,
+  "cmd": "로봇청소기를 몰아 먼지를 전부 빨아들여라",
+  "cls": "stage g-vacuum in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "para",
+  "name": "우산 낙하",
+  "lv": 3,
+  "time": 18,
+  "need": 11.9,
+  "cmd": "우산을 펴고 건물 밖으로 무사히 내려가라",
+  "cls": "stage g-para in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "shake",
+  "name": "토너 흔들기",
+  "lv": 1,
+  "time": 10,
+  "need": 0,
+  "cmd": "토너를 마구 흔들어 게이지를 채워라",
+  "cls": "stage g-shake in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "cafe",
+  "name": "구내식당 배식",
+  "lv": 2,
+  "time": 20,
+  "need": 0,
+  "cmd": "식권에 적힌 반찬만 골라 식판에 담아라",
+  "cls": "stage g-cafe in",
+  "canvases": [
+   "hires",
+   "dot"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "math",
+  "name": "영수증 합계",
+  "lv": 2,
+  "time": 26,
+  "need": 0,
+  "cmd": "회식 영수증의 합계를 골라라",
+  "cls": "stage g-math in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 32,
+  "imgs": 0
+ },
+ {
+  "id": "lock",
+  "name": "캐비닛 자물쇠",
+  "lv": 2,
+  "time": 20,
+  "need": 0,
+  "cmd": "메모에 적힌 번호를 외워 자물쇠를 열어라",
+  "cls": "stage g-lock in",
+  "canvases": [],
+  "svg": 0,
+  "dom": 22,
+  "imgs": 0
+ },
+ {
+  "id": "captcha",
+  "name": "보안 인증",
+  "lv": 2,
+  "time": 22,
+  "need": 0,
+  "cmd": "로봇이 아님을 증명하라",
+  "cls": "stage g-captcha in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 9,
+  "dom": 82,
+  "imgs": 0
+ },
+ {
+  "id": "vend",
+  "name": "자판기 심부름",
+  "lv": 2,
+  "time": 20,
+  "need": 0,
+  "cmd": "딱 맞는 돈을 넣고 시킨 음료를 뽑아라",
+  "cls": "stage g-vend in",
+  "canvases": [],
+  "svg": 0,
+  "dom": 45,
+  "imgs": 0
+ },
+ {
+  "id": "lunch",
+  "name": "점심 주문 받기",
+  "lv": 2,
+  "time": 22,
+  "need": 0,
+  "cmd": "누가 뭘 시켰는지 외워 맞혀라",
+  "cls": "stage g-lunch in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 31,
+  "imgs": 4
+ },
+ {
+  "id": "call",
+  "name": "전화 돌리기",
+  "lv": 2,
+  "time": 22,
+  "need": 0,
+  "cmd": "찾는 사람 자리로 전화를 돌려라",
+  "cls": "stage g-call in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 41,
+  "imgs": 6
+ },
+ {
+  "id": "ring",
+  "name": "퇴근길 전화",
+  "lv": 2,
+  "time": 21,
+  "need": 0,
+  "cmd": "걸려 오는 전화를 받거나 거절하라",
+  "cls": "stage g-ring in",
+  "canvases": [],
+  "svg": 0,
+  "dom": 15,
+  "imgs": 0
+ },
+ {
+  "id": "slide",
+  "name": "증명사진 퍼즐",
+  "lv": 2,
+  "time": 36,
+  "need": 0,
+  "cmd": "조각을 밀어 지부장 사진을 맞춰라",
+  "cls": "stage g-slide in",
+  "canvases": [],
+  "svg": 0,
+  "dom": 22,
+  "imgs": 1
+ },
+ {
+  "id": "stroop",
+  "name": "색깔 지시",
+  "lv": 2,
+  "time": 15,
+  "need": 0,
+  "cmd": "지시가 말하는 색을 골라라",
+  "cls": "stage g-stroop in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 20,
+  "imgs": 0
+ },
+ {
+  "id": "floors",
+  "name": "엘리베이터 버튼",
+  "lv": 2,
+  "time": 22,
+  "need": 0,
+  "cmd": "사람들이 말한 층을 전부 눌러 줘라",
+  "cls": "stage g-floors in",
+  "canvases": [],
+  "svg": 0,
+  "dom": 21,
+  "imgs": 1
+ },
+ {
+  "id": "cell",
+  "name": "엑셀 좌표",
+  "lv": 1,
+  "time": 15,
+  "need": 0,
+  "cmd": "지부장이 부르는 셀을 클릭하라",
+  "cls": "stage g-cell in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 95,
+  "imgs": 0
+ },
+ {
+  "id": "typo",
+  "name": "오탈자 찾기",
+  "lv": 2,
+  "time": 20,
+  "need": 0,
+  "cmd": "보고서에서 틀린 글자를 찾아 눌러라",
+  "cls": "stage g-typo in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 33,
+  "imgs": 0
+ },
+ {
+  "id": "bridge",
+  "name": "징검다리 연휴",
+  "lv": 2,
+  "time": 16,
+  "need": 0,
+  "cmd": "연차 하루로 가장 길게 쉬는 날을 골라라",
+  "cls": "stage g-bridge in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 65,
+  "imgs": 0
+ },
+ {
+  "id": "sign",
+  "name": "결재냐 반려냐",
+  "lv": 2,
+  "time": 18,
+  "need": 0,
+  "cmd": "서류를 보고 결재 또는 반려하라",
+  "cls": "stage g-sign in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 29,
+  "imgs": 0
+ },
+ {
+  "id": "wifi",
+  "name": "손님용 와이파이",
+  "lv": 2,
+  "time": 22,
+  "need": 0,
+  "cmd": "와이파이 비밀번호를 외워 그대로 입력하라",
+  "cls": "stage g-wifi in d3 d3-screen",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 33,
+  "imgs": 0
+ },
+ {
+  "id": "revolve",
+  "name": "로비 회전문",
+  "lv": 2,
+  "time": 17,
+  "need": 0,
+  "cmd": "날개가 비켜난 순간 회전문에 뛰어들어라",
+  "cls": "stage g-revolve in",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 2,
+  "imgs": 0
+ },
+ {
+  "id": "bowling",
+  "name": "회식 볼링",
+  "lv": 2,
+  "time": 18,
+  "need": 0,
+  "cmd": "두 번 굴려 핀 여섯 개 중 다섯 개를 쓰러뜨려라",
+  "cls": "stage g-bowling in",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 2,
+  "imgs": 0
+ },
+ {
+  "id": "basket",
+  "name": "종이공 골인",
+  "lv": 2,
+  "time": 20,
+  "need": 0,
+  "cmd": "과녁이 휴지통에 겹친 순간 종이공을 던져라",
+  "cls": "stage g-basket in",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 2,
+  "imgs": 0
+ },
+ {
+  "id": "claw",
+  "name": "인형뽑기",
+  "lv": 3,
+  "time": 24,
+  "need": 0,
+  "cmd": "금색 “퇴근” 캡슐을 집어 올려라",
+  "cls": "stage g-claw in",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 3,
+  "imgs": 0
+ },
+ {
+  "id": "roulette",
+  "name": "점심 룰렛",
+  "lv": 2,
+  "time": 12,
+  "need": 0,
+  "cmd": "룰렛을 금색 “국밥” 칸에 멈춰라",
+  "cls": "stage g-roulette in",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 2,
+  "imgs": 0
+ },
+ {
+  "id": "golf",
+  "name": "접대 퍼팅",
+  "lv": 2,
+  "time": 24,
+  "need": 0,
+  "cmd": "기울기를 읽고 공을 홀에 넣어라",
+  "cls": "stage g-golf in",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "curling",
+  "name": "의자 컬링",
+  "lv": 2,
+  "time": 20,
+  "need": 0,
+  "cmd": "의자를 밀어 금색 원 안에 딱 세워라",
+  "cls": "stage g-curling in",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 4,
+  "imgs": 0
+ },
+ {
+  "id": "rubber",
+  "name": "고무줄 사격",
+  "lv": 2,
+  "time": 20,
+  "need": 0,
+  "cmd": "고무줄로 종이컵을 전부 맞혀 떨어뜨려라",
+  "cls": "stage g-rubber in",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 3,
+  "imgs": 0
+ },
+ {
+  "id": "hanoi",
+  "name": "서류철 옮기기",
+  "lv": 2,
+  "time": 34,
+  "need": 0,
+  "cmd": "서류철 세 개를 금색 결재함으로 옮겨라",
+  "cls": "stage g-hanoi in",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 2,
+  "imgs": 0
+ },
+ {
+  "id": "cubes",
+  "name": "창고 재고 세기",
+  "lv": 2,
+  "time": 20,
+  "need": 0,
+  "cmd": "쌓인 택배 상자가 모두 몇 개인지 맞혀라",
+  "cls": "stage g-cubes in",
+  "canvases": [
+   "webgl"
+  ],
+  "svg": 0,
+  "dom": 7,
+  "imgs": 0
+ }
+]
