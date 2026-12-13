@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 28 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` |
+| 완료 | 29 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` |
 | 진행 중 | 0 |
-| 미작업 | 76 |
+| 미작업 | 75 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -148,6 +148,25 @@
   - 실제 이미지 생성 도구, 녹음 효과음, GLB 내보내기, 번호판(옆모습이라 안 보임)
   - 바람에 흔들리는 가로수
   - 사람 플레이 시간 측정, 모바일 실기기 확인
+
+## v4.9 실행(조는 동료 깨우기 SLEEPY COWORKER REMASTER)에서 한 일
+- 직원 9명(02 김병살 ~ 10 모나양, 01 지피티 제외)을 `art/characters/staff` 원본에서 최빈값 축소(`art/odd/scripts/ds2.py`, `chars.py`).
+  - 표정 16종(평소·집중·미소·깜빡임·피곤·하품·꾸벅·잠·깊은 잠·화들짝·당황·들킴·갸웃·안도·업무 복귀·말하기) + 기운 잠 2장 + 몸통.
+  - 손에 가려진 얼굴 쪽(04·08·10)은 반대쪽을 반전해 메움.
+- Blender 5.3 사무실 소품 25종(`odd_blender.py`): 책상 3·의자 3·노트북 2(지력상사 로고)·책상 소품 13·가구 4(캐비닛·화분·정수기·복합기).
+- 배경 5종(낮·노을·야근·비·겨울)은 426×274 도트로 직접 찍음(`odd_bg.py`). 시곗바늘은 게임이 17:50→18:00으로 그림.
+- 지부장: 기존 BOSS_FACE 표정 6종을 잘라 축소만 함. 몸통(서기·걷기 4·살펴보기)은 새로 찍음.
+- 게임 흐름
+  - 제한 시간 24초 → 60초, 목표 7회 → 15회(완화 5회 → 10회). 들킬 때까지 3.6초(완화 4.6초), 오답 1초 차감은 그대로.
+  - 동시에 조는 사람: 0~4회 1명 · 5~9회 2명 · 10회부터 3명(완화는 항상 1명). 잠드는 간격 0.9~1.8초, 깨운 사람은 3~6초 동안 다시 안 졺.
+  - 직원마다 업무 동작 5~7종을 가중치로 섞음. 잠들기 전 피곤 → 하품/눈 비비기 → 꾸벅 단계가 보이고, Zz와 게이지는 실제로 잠든 동안만 뜸(단계별 색).
+  - 깨우면 화들짝 → 업무 복귀. 깨우는 중·당황 중에 다시 눌러도 벌점 없음.
+  - 지부장은 아래 통로를 순찰하다 조는 직원 쪽으로 다가가고(의심 '?' 표시), 들키면 '거기!' → 기존 실패 문구.
+  - 입력: 마우스·터치(pointerdown)·숫자키 1~9(키 반복 무시).
+- 소리: Web Audio 합성(타이핑·서류·깨우기·하품·지부장 발걸음 등), 같은 소리 연타 제한.
+- 하지 않은 것
+  - 실제 이미지 생성 도구, 녹음 효과음, GLB 내보내기
+  - 사람 플레이 시간 측정, 모바일 실기기 터치 확인
 
 ## 다음 작업
 1. 4차 배치 후보: P1 중 남은 업무(MINIGAME_INVENTORY 참고)

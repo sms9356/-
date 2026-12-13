@@ -1,0 +1,180 @@
+{
+ "actNames": {
+  "type": "노트북 타이핑",
+  "fast": "빠른 타이핑",
+  "mouse": "마우스 조작",
+  "read": "서류 검토",
+  "flip": "서류 넘기기",
+  "write": "메모 · 필기",
+  "files": "문서 정리",
+  "calc": "계산기",
+  "phone": "업무 전화",
+  "headset": "헤드셋 통화",
+  "coffee": "커피 마시기",
+  "tablet": "태블릿 확인",
+  "stretch": "기지개"
+ },
+ "perEmployee": {
+  "10": {
+   "acts": {
+    "write": 3,
+    "phone": 3,
+    "type": 2,
+    "coffee": 1,
+    "stretch": 1
+   },
+   "sleep": [
+    "desk",
+    "tiltR"
+   ],
+   "tired": [
+    "rub",
+    "yawn"
+   ]
+  },
+  "02": {
+   "acts": {
+    "type": 4,
+    "read": 2,
+    "write": 2,
+    "files": 1,
+    "mouse": 1,
+    "coffee": 1,
+    "stretch": 1
+   },
+   "sleep": [
+    "chin",
+    "bow"
+   ],
+   "tired": [
+    "rub",
+    "yawn"
+   ]
+  },
+  "03": {
+   "acts": {
+    "read": 3,
+    "type": 3,
+    "flip": 2,
+    "write": 2,
+    "coffee": 1,
+    "stretch": 1
+   },
+   "sleep": [
+    "bow",
+    "tiltL"
+   ],
+   "tired": [
+    "yawn",
+    "rub"
+   ]
+  },
+  "04": {
+   "acts": {
+    "fast": 4,
+    "write": 2,
+    "calc": 2,
+    "files": 1,
+    "coffee": 1,
+    "stretch": 1
+   },
+   "sleep": [
+    "nod",
+    "bow"
+   ],
+   "tired": [
+    "yawn",
+    "yawn"
+   ]
+  },
+  "05": {
+   "acts": {
+    "files": 3,
+    "calc": 3,
+    "write": 2,
+    "type": 2,
+    "coffee": 1,
+    "stretch": 1
+   },
+   "sleep": [
+    "cheeks",
+    "tiltR"
+   ],
+   "tired": [
+    "rub",
+    "yawn"
+   ]
+  },
+  "06": {
+   "acts": {
+    "tablet": 3,
+    "coffee": 3,
+    "read": 2,
+    "type": 2,
+    "stretch": 1
+   },
+   "sleep": [
+    "tiltL",
+    "bow"
+   ],
+   "tired": [
+    "rub",
+    "rub"
+   ]
+  },
+  "07": {
+   "acts": {
+    "type": 3,
+    "headset": 3,
+    "mouse": 3,
+    "read": 1,
+    "coffee": 1,
+    "stretch": 1
+   },
+   "sleep": [
+    "tiltR",
+    "bow"
+   ],
+   "tired": [
+    "rub",
+    "yawn"
+   ]
+  },
+  "08": {
+   "acts": {
+    "mouse": 4,
+    "type": 2,
+    "read": 2,
+    "write": 1,
+    "coffee": 1,
+    "stretch": 1
+   },
+   "sleep": [
+    "lean",
+    "tiltL"
+   ],
+   "tired": [
+    "yawn",
+    "rub"
+   ]
+  },
+  "09": {
+   "acts": {
+    "read": 4,
+    "flip": 2,
+    "type": 2,
+    "write": 1,
+    "coffee": 1,
+    "stretch": 1
+   },
+   "sleep": [
+    "paper",
+    "bow"
+   ],
+   "tired": [
+    "rub",
+    "rub"
+   ]
+  }
+ }
+}

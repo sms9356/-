@@ -1,0 +1,210 @@
+{
+ "10": {
+  "desk": "desk_ash",
+  "chair": "chair_gray",
+  "laptop": "laptop_silver",
+  "mug": "mug_white",
+  "props": [
+   [
+    "phone",
+    -30
+   ],
+   [
+    "postit",
+    -18
+   ],
+   [
+    "succulent",
+    25
+   ],
+   [
+    "mug_white",
+    37
+   ]
+  ]
+ },
+ "02": {
+  "desk": "desk_walnut",
+  "chair": "chair_black",
+  "laptop": "laptop_dark",
+  "mug": "mug_white",
+  "props": [
+   [
+    "files",
+    -33
+   ],
+   [
+    "pen_cup",
+    -20
+   ],
+   [
+    "mug_white",
+    24
+   ],
+   [
+    "postit",
+    36
+   ]
+  ]
+ },
+ "03": {
+  "desk": "desk_oak",
+  "chair": "chair_navy",
+  "laptop": "laptop_silver",
+  "mug": "mug_white",
+  "props": [
+   [
+    "doc_tray",
+    -32
+   ],
+   [
+    "calendar",
+    -19
+   ],
+   [
+    "mug_white",
+    25
+   ],
+   [
+    "ballpen",
+    37
+   ]
+  ]
+ },
+ "04": {
+  "desk": "desk_ash",
+  "chair": "chair_gray",
+  "laptop": "laptop_silver",
+  "mug": "tumbler",
+  "props": [
+   [
+    "files",
+    -33
+   ],
+   [
+    "postit",
+    -20
+   ],
+   [
+    "calculator",
+    25
+   ],
+   [
+    "tumbler",
+    37
+   ]
+  ]
+ },
+ "05": {
+  "desk": "desk_oak",
+  "chair": "chair_black",
+  "laptop": "laptop_silver",
+  "mug": "mug_red",
+  "props": [
+   [
+    "files",
+    -33
+   ],
+   [
+    "succulent",
+    -20
+   ],
+   [
+    "calculator",
+    24
+   ],
+   [
+    "mug_red",
+    36
+   ]
+  ]
+ },
+ "06": {
+  "desk": "desk_walnut",
+  "chair": "chair_navy",
+  "laptop": "laptop_silver",
+  "mug": "mug_white",
+  "props": [
+   [
+    "doc_tray",
+    -32
+   ],
+   [
+    "succulent",
+    -19
+   ],
+   [
+    "tablet",
+    26
+   ],
+   [
+    "mug_white",
+    39
+   ]
+  ]
+ },
+ "07": {
+  "desk": "desk_ash",
+  "chair": "chair_black",
+  "laptop": "laptop_dark",
+  "mug": "tumbler",
+  "props": [
+   [
+    "files",
+    -33
+   ],
+   [
+    "postit",
+    -20
+   ],
+   [
+    "tumbler",
+    37
+   ]
+  ]
+ },
+ "08": {
+  "desk": "desk_oak",
+  "chair": "chair_gray",
+  "laptop": "laptop_silver",
+  "mug": "mug_red",
+  "props": [
+   [
+    "doc_tray",
+    -32
+   ],
+   [
+    "calendar",
+    -19
+   ],
+   [
+    "mug_red",
+    37
+   ]
+  ]
+ },
+ "09": {
+  "desk": "desk_walnut",
+  "chair": "chair_navy",
+  "laptop": "laptop_dark",
+  "mug": "tumbler",
+  "props": [
+   [
+    "files",
+    -33
+   ],
+   [
+    "pen_cup",
+    -20
+   ],
+   [
+    "doc_tray",
+    27
+   ],
+   [
+    "tumbler",
+    40
+   ]
+  ]
+ }
+}
