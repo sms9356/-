@@ -1,0 +1,110 @@
+{
+ "PACK_CONFIG": {
+  "TIME_LIMIT": 60,
+  "GAME_SPEED": 1,
+  "ANIMATION_SPEED": 1,
+  "TOTAL_ITEM_POOL": 100,
+  "PERSONAL_ITEM_POOL": 50,
+  "COMPANY_ITEM_POOL": 50,
+  "ITEMS_PER_ROUND": 20,
+  "PERSONAL_ITEMS_PER_ROUND": 10,
+  "COMPANY_ITEMS_PER_ROUND": 10,
+  "RANDOM_ITEM_SELECTION": true,
+  "RANDOM_ITEM_POSITION": true,
+  "PREVENT_DUPLICATE_ITEMS": true,
+  "ENABLE_3D_ASSETS": true,
+  "ENABLE_CONTAINER_ANIMATION": true,
+  "ENABLE_PROXIMITY_OPEN": true,
+  "ENABLE_DRAG_SHADOW": true,
+  "ENABLE_DROP_EFFECT": true,
+  "PROXIMITY_OPEN_DISTANCE": 0.15,
+  "PROXIMITY_CLOSE_DISTANCE": 0.2,
+  "BAG_OPEN_DURATION": 180,
+  "BAG_CLOSE_DURATION": 220,
+  "DRAWER_OPEN_DURATION": 200,
+  "DRAWER_CLOSE_DURATION": 240,
+  "DROP_ANIMATION_DURATION": 220,
+  "INSTANT_FAIL_ON_WRONG_DROP": true,
+  "ENABLE_MOUSE": true,
+  "ENABLE_TOUCH": true
+ },
+ "PACK_KIND": {
+  "card": {
+   "anim": "slide",
+   "snd": "card",
+   "scale": 0.78,
+   "weightClass": "light",
+   "pocket": 0.78
+  },
+  "key": {
+   "anim": "spin",
+   "snd": "key",
+   "scale": 0.72,
+   "weightClass": "light",
+   "pocket": 0.8
+  },
+  "laptop": {
+   "anim": "tilt",
+   "snd": "leather",
+   "scale": 1,
+   "weightClass": "heavy",
+   "pocket": 0.4
+  },
+  "doc": {
+   "anim": "flat",
+   "snd": "paper",
+   "scale": 0.86,
+   "weightClass": "light",
+   "pocket": 0.3
+  },
+  "book": {
+   "anim": "drop",
+   "snd": "thud",
+   "scale": 0.82,
+   "weightClass": "heavy",
+   "pocket": 0.35
+  },
+  "soft": {
+   "anim": "squash",
+   "snd": "fabric",
+   "scale": 0.86,
+   "weightClass": "soft",
+   "pocket": 0.5
+  },
+  "small": {
+   "anim": "pocket",
+   "snd": "plastic",
+   "scale": 0.66,
+   "weightClass": "light",
+   "pocket": 0.82
+  },
+  "device": {
+   "anim": "drop",
+   "snd": "plastic",
+   "scale": 0.8,
+   "weightClass": "light",
+   "pocket": 0.62
+  },
+  "upright": {
+   "anim": "upright",
+   "snd": "metal",
+   "scale": 0.8,
+   "weightClass": "light",
+   "pocket": 0.66
+  },
+  "long": {
+   "anim": "turn",
+   "snd": "slide",
+   "scale": 0.9,
+   "weightClass": "light",
+   "pocket": 0.5
+  },
+  "heavy": {
+   "anim": "heavy",
+   "snd": "clunk",
+   "scale": 0.86,
+   "weightClass": "heavy",
+   "pocket": 0.45
+  }
+ }
+}
