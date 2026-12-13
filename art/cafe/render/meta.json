@@ -1,0 +1,3282 @@
+{
+"R001": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_rice",
+"ortho": 2.3,
+"res": [
+330,
+260
+],
+"anchor": [
+0.5,
+0.5284
+],
+"ppu": 143.4783
+}
+},
+"R002": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_rice",
+"ortho": 2.3,
+"res": [
+330,
+260
+],
+"anchor": [
+0.5,
+0.5284
+],
+"ppu": 143.4783
+}
+},
+"R003": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_rice",
+"ortho": 2.3,
+"res": [
+330,
+260
+],
+"anchor": [
+0.5,
+0.5284
+],
+"ppu": 143.4783
+}
+},
+"R004": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_rice",
+"ortho": 2.3,
+"res": [
+330,
+260
+],
+"anchor": [
+0.5,
+0.5284
+],
+"ppu": 143.4783
+}
+},
+"R005": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_rice",
+"ortho": 2.3,
+"res": [
+330,
+260
+],
+"anchor": [
+0.5,
+0.5284
+],
+"ppu": 143.4783
+}
+},
+"R006": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_rice",
+"ortho": 2.3,
+"res": [
+330,
+260
+],
+"anchor": [
+0.5,
+0.5284
+],
+"ppu": 143.4783
+}
+},
+"R007": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_rice",
+"ortho": 2.3,
+"res": [
+330,
+260
+],
+"anchor": [
+0.5,
+0.5284
+],
+"ppu": 143.4783
+}
+},
+"R008": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_rice",
+"ortho": 2.3,
+"res": [
+330,
+260
+],
+"anchor": [
+0.5,
+0.5284
+],
+"ppu": 143.4783
+}
+},
+"R009": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_rice",
+"ortho": 2.3,
+"res": [
+330,
+260
+],
+"anchor": [
+0.5,
+0.5284
+],
+"ppu": 143.4783
+}
+},
+"R010": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_rice",
+"ortho": 2.3,
+"res": [
+330,
+260
+],
+"anchor": [
+0.5,
+0.5284
+],
+"ppu": 143.4783
+}
+},
+"S001": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"S002": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"S003": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"S004": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"S005": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"S006": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"S007": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"S008": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"S009": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"S010": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"S011": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"S012": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"S013": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"S014": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"S015": {
+"pan": {
+"view": "pan_soup",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_bowl",
+"ortho": 1.62,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.6339
+],
+"ppu": 88.8889
+},
+"tray": {
+"view": "tray_soup",
+"ortho": 1.5,
+"res": [
+216,
+184
+],
+"anchor": [
+0.5,
+0.5201
+],
+"ppu": 144.0
+}
+},
+"M001": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"M002": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"M003": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"M004": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"M005": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"M006": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"M007": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"M008": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"M009": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"M010": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"M011": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"M012": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"M013": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"M014": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"M015": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"V001": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"V002": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"V003": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"V004": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"V005": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"V006": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"V007": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"V008": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"V009": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"V010": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"B001": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"B002": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"B003": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"B004": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"B005": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"B006": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"B007": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"B008": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"B009": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"B010": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"F001": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"F002": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"F003": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"F004": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"F005": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"F006": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"F007": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"F008": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"F009": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"F010": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"E001": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"E002": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"E003": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"E004": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"E005": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"E006": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"E007": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"E008": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"E009": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+},
+"E010": {
+"pan": {
+"view": "pan_rect",
+"ortho": 3.5,
+"res": [
+300,
+236
+],
+"anchor": [
+0.5,
+0.5979
+],
+"ppu": 85.7143
+},
+"icon": {
+"view": "icon_plate",
+"ortho": 1.9,
+"res": [
+144,
+128
+],
+"anchor": [
+0.5,
+0.5457
+],
+"ppu": 75.7895
+},
+"tray": {
+"view": "tray_side",
+"ortho": 1.3,
+"res": [
+196,
+166
+],
+"anchor": [
+0.5,
+0.535
+],
+"ppu": 150.7692
+}
+}
+}

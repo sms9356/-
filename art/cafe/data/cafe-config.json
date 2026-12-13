@@ -1,0 +1,101 @@
+{
+ "CAFE_CONFIG": {
+  "TIME_LIMIT": 60,
+  "GAME_SPEED": 1,
+  "ANIMATION_SPEED": 1,
+  "FOOD_POOL_SIZE": 80,
+  "MENU_POOL_SIZE": 20,
+  "MIN_REQUIRED_FOODS": 4,
+  "MAX_REQUIRED_FOODS": 5,
+  "VISIBLE_FOOD_SLOTS": 7,
+  "BELT_SPEED": 44,
+  "SPAWN_INTERVAL_MIN": 0.75,
+  "SPAWN_INTERVAL_MAX": 1.05,
+  "TARGET_FOOD_WEIGHT": 0.45,
+  "DISTRACTOR_FOOD_WEIGHT": 0.55,
+  "MAX_TARGET_SPAWN_GAP": 8,
+  "RANDOM_MENU": true,
+  "RANDOM_FOOD_ORDER": true,
+  "RANDOM_FOOD_VARIANTS": true,
+  "PREVENT_CONSECUTIVE_MENU_REPEAT": true,
+  "ENABLE_STEAM_EFFECT": true,
+  "ENABLE_FOOD_PICKUP_ANIMATION": true,
+  "ENABLE_SERVING_ANIMATION": true,
+  "ENABLE_LIQUID_ANIMATION": true,
+  "ENABLE_TRAY_ANIMATION": true,
+  "PICKUP_DURATION": 100,
+  "FOOD_MOVE_DURATION": 280,
+  "FOOD_SETTLE_DURATION": 120,
+  "FAIL_ON_WRONG_FOOD": true,
+  "ENABLE_MOUSE": true,
+  "ENABLE_TOUCH": true
+ },
+ "similarPairs": [
+  [
+   "F007",
+   "F006"
+  ],
+  [
+   "R001",
+   "R002"
+  ],
+  [
+   "M001",
+   "M003"
+  ],
+  [
+   "S001",
+   "S008"
+  ],
+  [
+   "M002",
+   "E003"
+  ],
+  [
+   "F001",
+   "F002"
+  ],
+  [
+   "B001",
+   "B004"
+  ],
+  [
+   "M009",
+   "M010"
+  ],
+  [
+   "V002",
+   "V004"
+  ],
+  [
+   "M007",
+   "M006"
+  ]
+ ],
+ "vegSwapAllowed": [
+  "V001",
+  "V002",
+  "V003",
+  "V004",
+  "V005",
+  "V006",
+  "V007",
+  "V009",
+  "V010",
+  "B001",
+  "B002",
+  "B005",
+  "B006",
+  "B009",
+  "B010",
+  "F003",
+  "F004",
+  "F008",
+  "F009",
+  "F010",
+  "E001",
+  "E006",
+  "E007",
+  "E010"
+ ]
+}
