@@ -1382,8 +1382,16 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 <!-- patch notes: the single source. build/build.mjs copies this block to dist/web/version.json, which every running copy of the game polls -->
 <script type="application/json" id="patch-data">
 {
- "ver": "4.2",
+ "ver": "4.2.1",
  "notes": [
+  {
+   "v": "4.2.1",
+   "d": "2026.12.13",
+   "t": "화이트보드 지우기 시간 조정",
+   "n": [
+    "「화이트보드 지우기」 제한 시간 80초 → 30초."
+   ]
+  },
   {
    "v": "4.2",
    "d": "2026.12.13",
@@ -1391,7 +1399,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
    "n": [
     "회의 보드 5종(주간 운영·영업 실적·프로젝트 기획·경영전략·부서별 업무)이 무작위로 나옵니다.",
     "청소 도구 5종(지우개·대형 지우개·클리너·극세사 천·스펀지), 숫자키 1~5로 바꿉니다.",
-    "제한 시간 80초. 빨간 칸을 문지르면 실패, 97% 지우면 성공."
+    "빨간 칸을 문지르면 실패, 97% 지우면 성공."
    ]
   },
   {
@@ -1598,7 +1606,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 4.2 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 4.2.1 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -7155,7 +7163,7 @@ const WIPE_TOOL_IMG = {"eraser": {"src": "data:image/webp;base64,UklGRoAWAABXRUJ
 const WIPE_CSS = ".stage.g-wipe{cursor:none;touch-action:none}.wp-cv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.wp-hud{position:absolute;left:12px;top:6px;z-index:3;margin:0;padding:5px 12px 7px 18px;border:3px solid var(--ink,#241c1a);background:var(--card,#fffaf0);box-shadow:inset 7px 0 0 var(--sun,#e8b04a),0 4px 0 rgba(36,28,26,.3);font-size:15px;min-width:156px;pointer-events:none;font-variant-numeric:tabular-nums}.wp-hud b{font-weight:800}.wp-pbar{display:block;height:7px;margin-top:4px;background:#ddd5c4;border:1px solid #6b6255}.wp-pbar u{display:block;height:100%;width:100%;background:linear-gradient(#63d675,#2f9a47);transition:width .15s}.wp-dmg{display:none;margin:5px 0 0;font-size:11.5px;color:#c0392b;font-weight:800;white-space:nowrap}.wp-dmg.on{display:block;animation:wpBlink .5s 2}.wp-dmg i{display:inline-block;vertical-align:middle;width:62px;height:7px;background:#f6d5d0;border:1px solid #c0392b}.wp-dmg u{display:block;height:100%;width:0;background:#d4362e}.wp-bar{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);z-index:3;display:flex;align-items:flex-end;gap:7px;cursor:default}.wp-lab{align-self:center;padding:6px 22px 6px 12px;border:3px solid #2a2630;background:#fff6df;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%);line-height:1.2;min-width:140px}.wp-lab b{display:block;font:400 15px var(--display);color:#2a2630;white-space:nowrap}.wp-lab small{display:block;font-size:11px;font-weight:800;color:#7a6a50;white-space:nowrap}.wp-tool{position:relative;width:72px;height:66px;padding:3px 2px 3px;border:3px solid #2a2630;border-radius:6px;background:linear-gradient(#fbf3df,#e6d4ae);box-shadow:0 3px 0 #2a2630;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;touch-action:manipulation;transition:transform .1s}.wp-tool img{height:38px;width:60px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 1px rgba(0,0,0,.2))}.wp-tool b{font-size:10.5px;font-weight:800;color:#2a2630;white-space:nowrap;line-height:1.1;letter-spacing:-.03em}.wp-tool i{position:absolute;left:4px;top:1px;font:400 12px var(--display);font-style:normal;color:#8a7a60}.wp-tool:hover{transform:translateY(-2px)}.wp-tool.on{border-color:#c98a10;background:linear-gradient(#fff6cf,#f5d77f);box-shadow:0 3px 0 #8a5c08,0 0 0 3px rgba(255,214,90,.6);transform:translateY(-4px)}.wp-tool.on::before{content:'▼';position:absolute;top:-21px;left:50%;transform:translateX(-50%);color:#f2b51d;font-size:16px;text-shadow:0 1px 0 #2a2630,0 -1px 0 #2a2630}.wp-done{display:none;position:absolute;left:50%;top:44%;z-index:4;transform:translate(-50%,-50%) rotate(-6deg);padding:10px 26px 12px;border:5px solid #2f9a47;border-radius:12px;background:rgba(255,255,255,.88);color:#2f8a43;text-align:center;pointer-events:none}.wp-done b{display:block;font:400 40px var(--display);letter-spacing:.04em}.wp-done small{display:block;font-size:13px;font-weight:800;color:#3d6d48}.wp-fin .wp-done{display:block;animation:wpStamp .35s cubic-bezier(.2,1.6,.4,1)}.wp-fin .wp-bar{opacity:.5}@keyframes wpStamp{from{transform:translate(-50%,-50%) rotate(-6deg) scale(2.2);opacity:0}to{transform:translate(-50%,-50%) rotate(-6deg) scale(1);opacity:1}}@keyframes wpBlink{50%{opacity:.3}}";
 /* ===== 화이트보드 지우기(wipe) v4.2 리마스터 — 설정 · 회의 시안 5종 · 내용 변수 ===== */
 const WIPE_CONFIG = {
-  BASE_TIME: 80,                      // 기본 제한 시간(초). 난이도 판단·캐주얼·돌발 보정은 공통 타이머가 그대로 적용
+  BASE_TIME: 30,                      // 기본 제한 시간(초). 난이도 판단·캐주얼·돌발 보정은 공통 타이머가 그대로 적용
   RANDOM_DESIGN: true, PREVENT_CONSECUTIVE_REPEAT: true,
   RANDOM_PROTECTED_ZONE: true, RANDOM_INK_DENSITY: true, RANDOM_NOTE_LAYOUT: true,
   ENABLE_CLEANING_ITEMS: true, ENABLE_ERASE_EFFECTS: true, ENABLE_CLEANING_SOUND: true,
