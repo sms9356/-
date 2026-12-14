@@ -1,0 +1,14 @@
+{
+  "backgrounds": {
+    "night": "따뜻한 야근 책상",
+    "boss": "지부장 사무실",
+    "staff": "일반 직원 책상",
+    "winter": "겨울철 사무실",
+    "pantry": "회사 탕비실"
+  },
+  "boards": {
+    "graphite": "흑연 금속 프레임",
+    "steel": "스테인리스 프레임",
+    "brass": "황동 프레임"
+  }
+}

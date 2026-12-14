@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 29 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` |
+| 완료 | 30 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` |
 | 진행 중 | 0 |
-| 미작업 | 75 |
+| 미작업 | 74 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -166,6 +166,24 @@
 - 소리: Web Audio 합성(타이핑·서류·깨우기·하품·지부장 발걸음 등), 같은 소리 연타 제한.
 - 하지 않은 것
   - 실제 이미지 생성 도구, 녹음 효과음, GLB 내보내기
+  - 사람 플레이 시간 측정, 모바일 실기기 터치 확인
+
+## v5.0 실행(직장인 필수템 MERGE REMASTER)에서 한 일
+- Blender 5.3(`art/merge/blender/merge_blender.py`)
+  - 필수템 30종: 사탕·믹스커피·파스·영양제·텀블러·휴가 6단계 × 외형 5종(종이컵·파스 포장·휴가 서류 등 텍스처는 `merge_tex.py`).
+  - 단계별 유리 캡슐 6종(휴가만 금테), 금속 퍼즐 보드 3종(흑연·스테인리스·황동, 판·테두리 따로), 책상 소품 26종.
+  - 사무실 배경 5종(야근 책상·지부장 사무실·직원 책상·겨울·탕비실), 판마다 겹치지 않게 돌아가며 나옴.
+- 김쿼카(07) 도트 인형: v4.9 조는 동료 시트에서 얼굴 7종을 가져옴. 떨어뜨릴 때 집중, 합치면 미소·박수, 위험하면 화들짝, 성공하면 점프.
+- 게임 흐름
+  - 합치기 규칙·물리 수치·순서·출제 확률(사탕 50% · 믹스커피 32.5% · 파스 17.5%)·제한 시간 60초·목표(텀블러, 완화는 영양제)는 그대로.
+  - 물리는 `mergePhysicsStep`으로 옮기고 1/60초 고정 간격으로만 바꿈. 노드에서 이전 코드와 2400프레임 위치 차이 0, 30·60·144fps 결과 같음.
+  - 외형이 달라도 같은 단계면 합쳐짐(그림만 다름).
+  - 연출: 두 아이템이 가운데로 모이며 빛·충격파·입자, 연쇄 시 'N CHAIN', 부딪히면 살짝 눌림, 위험선 근처 경고·넘침 게이지.
+  - 입력: 보드 좌우 40px 안에서만 떨어뜨림(포스트잇·단계표 클릭 무시), 연타 무시(0.5초), 스페이스(키 반복 무시)·방향키 조준.
+- 성능: 배경·보드 판·목표판·단계표·포스트잇 글씨를 한 장으로 구워 두고 소품 속 그림도 미리 잘라 둠. Intel UHD 620에서 프레임 중앙값 18.3ms → 16.7ms.
+- 소리: Web Audio 합성(재질별 부딪힘·합성·연쇄·경고·성공·실패·사무실 소음). 업무가 끝나면 소음 정지.
+- 하지 않은 것
+  - 실제 이미지 생성 도구, 녹음 효과음
   - 사람 플레이 시간 측정, 모바일 실기기 터치 확인
 
 ## 다음 작업

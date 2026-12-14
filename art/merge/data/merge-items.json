@@ -1,0 +1,74 @@
+[
+  {
+    "level": 0,
+    "name": "사탕",
+    "radius": 17,
+    "color": "#F9D3DA",
+    "kind": "candy",
+    "fx": [
+      "#f27aa3",
+      "#ffd0dc",
+      "#ffffff"
+    ]
+  },
+  {
+    "level": 1,
+    "name": "믹스커피",
+    "radius": 23,
+    "color": "#E8C9A0",
+    "kind": "coffee",
+    "fx": [
+      "#d99248",
+      "#f6e2c4",
+      "#7a4a2a"
+    ]
+  },
+  {
+    "level": 2,
+    "name": "파스",
+    "radius": 30,
+    "color": "#CFE3C4",
+    "kind": "patch",
+    "fx": [
+      "#5fb36a",
+      "#d99248",
+      "#e9f7d6"
+    ]
+  },
+  {
+    "level": 3,
+    "name": "영양제",
+    "radius": 38,
+    "color": "#F7E3B5",
+    "kind": "vitamin",
+    "fx": [
+      "#f2c53d",
+      "#5fb36a",
+      "#fff3c0"
+    ]
+  },
+  {
+    "level": 4,
+    "name": "텀블러",
+    "radius": 48,
+    "color": "#C5DCF5",
+    "kind": "tumbler",
+    "fx": [
+      "#3f7fd6",
+      "#f2c53d",
+      "#dbe9ff"
+    ]
+  },
+  {
+    "level": 5,
+    "name": "연차",
+    "radius": 62,
+    "color": "#F2BB66",
+    "kind": "vacation",
+    "fx": [
+      "#f2bb66",
+      "#ffffff",
+      "#e0405a"
+    ]
+  }
+]
