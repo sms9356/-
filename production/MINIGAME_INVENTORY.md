@@ -107,7 +107,7 @@
 | 91 | `wifi` | 손님용 와이파이 | 2 | three.js + DOM UI | A 레트로 컴퓨터 인터페이스 | P3 | 미작업 |
 | 92 | `revolve` | 로비 회전문 | 2 | three.js r128(WebGL) | D 실제 3D 공간 | P3 | 미작업 |
 | 93 | `bowling` | 회식 볼링 | 2 | three.js r128(WebGL) | F 스포츠·물리 | P3 | 미작업 |
-| 94 | `basket` | 종이공 골인 | 2 | three.js r128(WebGL) | F 스포츠·물리 | P3 | 미작업 |
+| 94 | `basket` | 종이공 골인 | 2 | Blender 사무실 사전 렌더 + three.js r128(WebGL) 휴지통 · 종이공 · SD 김사원 + HUD 캔버스 852×548(WebGL 없으면 2.5D 대체판) | F 스포츠·물리 | P3 | 완료 | v5.5: 사무실 5 · 휴지통 10 · 종이공 10, 조준 → 힘 게이지 → 포물선 → 입구 통과 판정, 6번 중 3번(완화 2번) · 40초 — `art/basket/` |
 | 95 | `claw` | 인형뽑기 | 3 | three.js r128(WebGL) | F 스포츠·물리 | P3 | 미작업 |
 | 96 | `roulette` | 점심 룰렛 | 2 | three.js r128(WebGL) | G 음식·생활 | P3 | 미작업 |
 | 97 | `golf` | 접대 퍼팅 | 2 | three.js r128(WebGL) | F 스포츠·물리 | P3 | 미작업 |

@@ -1,0 +1,85 @@
+{
+ "N_skilled": {
+  "win": 100,
+  "tMed": 12.5,
+  "tMax": 18.6,
+  "why": {}
+ },
+ "N_normal": {
+  "win": 99.7,
+  "tMed": 15.3,
+  "tMax": 35.3,
+  "why": {
+   "shots": 3
+  }
+ },
+ "N_beginner": {
+  "win": 87.2,
+  "tMed": 24.6,
+  "tMax": 40,
+  "why": {
+   "time": 68,
+   "shots": 60
+  }
+ },
+ "N_mobile": {
+  "win": 78.6,
+  "tMed": 24.4,
+  "tMax": 39.9,
+  "why": {
+   "shots": 179,
+   "time": 35
+  }
+ },
+ "N_none": {
+  "win": 0,
+  "tMed": null,
+  "tMax": null,
+  "why": {
+   "shots": 998,
+   "time": 2
+  }
+ },
+ "R_skilled": {
+  "win": 100,
+  "tMed": 8,
+  "tMax": 8.7,
+  "why": {}
+ },
+ "R_normal": {
+  "win": 100,
+  "tMed": 9.7,
+  "tMax": 23.3,
+  "why": {}
+ },
+ "R_beginner": {
+  "win": 99.9,
+  "tMed": 11.7,
+  "tMax": 39.1,
+  "why": {
+   "time": 1
+  }
+ },
+ "R_mobile": {
+  "win": 98.6,
+  "tMed": 11.6,
+  "tMax": 39.1,
+  "why": {
+   "time": 9,
+   "shots": 5
+  }
+ },
+ "R_none": {
+  "win": 0.9,
+  "tMed": 33.5,
+  "tMax": 39.6,
+  "why": {
+   "shots": 892,
+   "time": 99
+  }
+ },
+ "fps30_normal": 99.6,
+ "fps60_normal": 99.9,
+ "fps120_normal": 99.9,
+ "fps144_normal": 99.8
+}
