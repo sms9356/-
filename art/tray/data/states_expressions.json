@@ -1,0 +1,112 @@
+{
+ "states": {
+  "IDLE": [
+   "출발 준비",
+   "calm"
+  ],
+  "WALK_NORMAL": [
+   "걷는 중",
+   "calm"
+  ],
+  "WALK_STABLE": [
+   "안정적!",
+   "hum"
+  ],
+  "LEAN_LEFT": [
+   "왼쪽으로 기울어요",
+   "focus"
+  ],
+  "LEAN_RIGHT": [
+   "오른쪽으로 기울어요",
+   "focus"
+  ],
+  "BALANCE_LEFT": [
+   "왼쪽으로 버티는 중",
+   "strain"
+  ],
+  "BALANCE_RIGHT": [
+   "오른쪽으로 버티는 중",
+   "strain"
+  ],
+  "UNSTABLE": [
+   "흔들려요!",
+   "tense"
+  ],
+  "RECOVERING": [
+   "다시 균형",
+   "relief"
+  ],
+  "NEAR_FALL": [
+   "쏟아지기 직전!",
+   "panic"
+  ],
+  "ARRIVED": [
+   "도착!",
+   "surprise"
+  ],
+  "SUCCESS": [
+   "배달 완료",
+   "proud"
+  ],
+  "FAILURE": [
+   "와르르…",
+   "down"
+  ]
+ },
+ "expressions": {
+  "calm": [
+   "평온",
+   "기본"
+  ],
+  "blink": [
+   "깜빡",
+   "기본",
+   "blink"
+  ],
+  "hum": [
+   "흥얼",
+   "웃음"
+  ],
+  "focus": [
+   "집중",
+   "의심"
+  ],
+  "strain": [
+   "버티기",
+   "화남"
+  ],
+  "tense": [
+   "긴장",
+   "당황"
+  ],
+  "sweat": [
+   "진땀",
+   "당황",
+   "sweat"
+  ],
+  "panic": [
+   "아찔",
+   "놀람",
+   "sweat"
+  ],
+  "relief": [
+   "휴",
+   "피곤",
+   "relief"
+  ],
+  "surprise": [
+   "깜짝",
+   "놀람"
+  ],
+  "proud": [
+   "뿌듯",
+   "웃음",
+   "spark"
+  ],
+  "down": [
+   "울상",
+   "피곤",
+   "sweat"
+  ]
+ }
+}

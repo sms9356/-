@@ -1,0 +1,22 @@
+{
+ "dusk": {
+  "name": "저녁 복도",
+  "city": "dusk"
+ },
+ "modern": {
+  "name": "현대 대기업 복도",
+  "city": "day"
+ },
+ "retro": {
+  "name": "레트로 사무실 복도",
+  "city": "day"
+ },
+ "night": {
+  "name": "야근 복도",
+  "city": "night"
+ },
+ "winter": {
+  "name": "겨울 복도",
+  "city": "winter"
+ }
+}

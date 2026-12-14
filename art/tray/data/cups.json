@@ -1,0 +1,102 @@
+{
+ "C01": {
+  "name": "흰 종이컵",
+  "kind": "paper",
+  "hot": true
+ },
+ "C02": {
+  "name": "노란 믹스커피 컵",
+  "kind": "paper",
+  "hot": true
+ },
+ "C03": {
+  "name": "갈색 종이컵",
+  "kind": "paper",
+  "hot": true
+ },
+ "C04": {
+  "name": "지력상사 로고 종이컵",
+  "kind": "paper",
+  "hot": true
+ },
+ "C05": {
+  "name": "크림색 종이컵",
+  "kind": "paper",
+  "hot": true
+ },
+ "C06": {
+  "name": "아메리카노 테이크아웃",
+  "kind": "take",
+  "hot": true
+ },
+ "C07": {
+  "name": "라테 테이크아웃",
+  "kind": "take",
+  "hot": true
+ },
+ "C08": {
+  "name": "검은 뚜껑 컵",
+  "kind": "take",
+  "hot": true
+ },
+ "C09": {
+  "name": "파란 테이크아웃",
+  "kind": "take",
+  "hot": true
+ },
+ "C10": {
+  "name": "빨간 테이크아웃",
+  "kind": "take",
+  "hot": true
+ },
+ "C11": {
+  "name": "흰 머그",
+  "kind": "mug",
+  "hot": true
+ },
+ "C12": {
+  "name": "파란 머그",
+  "kind": "mug",
+  "hot": true
+ },
+ "C13": {
+  "name": "녹색 머그",
+  "kind": "mug",
+  "hot": true
+ },
+ "C14": {
+  "name": "노란 머그",
+  "kind": "mug",
+  "hot": true
+ },
+ "C15": {
+  "name": "지부장 전용 머그",
+  "kind": "mug",
+  "hot": true
+ },
+ "C16": {
+  "name": "투명 아이스커피",
+  "kind": "iced",
+  "hot": false
+ },
+ "C17": {
+  "name": "아이스라테",
+  "kind": "iced",
+  "hot": false
+ },
+ "C18": {
+  "name": "스테인리스 텀블러",
+  "kind": "tumbler",
+  "hot": true
+ },
+ "C19": {
+  "name": "밀크티",
+  "kind": "iced",
+  "hot": false
+ },
+ "C20": {
+  "name": "지력상사 특별 컵",
+  "kind": "take",
+  "hot": true
+ }
+}
