@@ -1,0 +1,552 @@
+[
+ {
+  "id": "D001",
+  "name": "연차 신청서",
+  "category": "hr",
+  "base": 0,
+  "layout": 0,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D002",
+  "name": "반차 신청서",
+  "category": "hr",
+  "base": 1,
+  "layout": 3,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D003",
+  "name": "휴가 신청서",
+  "category": "hr",
+  "base": 2,
+  "layout": 2,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D004",
+  "name": "출장 신청서",
+  "category": "hr",
+  "base": 3,
+  "layout": 1,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D005",
+  "name": "근태 정정 신청서",
+  "category": "hr",
+  "base": 4,
+  "layout": 0,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D006",
+  "name": "교육 참가 신청서",
+  "category": "hr",
+  "base": 0,
+  "layout": 3,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D007",
+  "name": "사원증 발급 신청서",
+  "category": "hr",
+  "base": 1,
+  "layout": 2,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D008",
+  "name": "인사발령 품의서",
+  "category": "hr",
+  "base": 2,
+  "layout": 1,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D009",
+  "name": "신규 채용 요청서",
+  "category": "hr",
+  "base": 3,
+  "layout": 0,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D010",
+  "name": "초과근무 신청서",
+  "category": "hr",
+  "base": 4,
+  "layout": 3,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D011",
+  "name": "법인카드 정산서",
+  "category": "acc",
+  "base": 0,
+  "layout": 2,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D012",
+  "name": "지출결의서",
+  "category": "acc",
+  "base": 1,
+  "layout": 1,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D013",
+  "name": "출장비 정산서",
+  "category": "acc",
+  "base": 2,
+  "layout": 0,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D014",
+  "name": "야근 식대 청구서",
+  "category": "acc",
+  "base": 3,
+  "layout": 3,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D015",
+  "name": "회식비 품의서",
+  "category": "acc",
+  "base": 4,
+  "layout": 2,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D016",
+  "name": "교통비 청구서",
+  "category": "acc",
+  "base": 0,
+  "layout": 1,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D017",
+  "name": "세금계산서",
+  "category": "acc",
+  "base": 1,
+  "layout": 0,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D018",
+  "name": "비용 지급 요청서",
+  "category": "acc",
+  "base": 2,
+  "layout": 3,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D019",
+  "name": "예산 사용 신청서",
+  "category": "acc",
+  "base": 3,
+  "layout": 2,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D020",
+  "name": "접대비 정산서",
+  "category": "acc",
+  "base": 4,
+  "layout": 1,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D021",
+  "name": "거래처 견적서",
+  "category": "buy",
+  "base": 0,
+  "layout": 0,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D022",
+  "name": "제품 발주서",
+  "category": "buy",
+  "base": 1,
+  "layout": 3,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D023",
+  "name": "거래명세서",
+  "category": "buy",
+  "base": 2,
+  "layout": 2,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D024",
+  "name": "구매 요청서",
+  "category": "buy",
+  "base": 3,
+  "layout": 1,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D025",
+  "name": "거래처 등록 신청서",
+  "category": "buy",
+  "base": 4,
+  "layout": 0,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D026",
+  "name": "계약 승인 요청서",
+  "category": "buy",
+  "base": 0,
+  "layout": 3,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D027",
+  "name": "신규 거래처 보고서",
+  "category": "buy",
+  "base": 1,
+  "layout": 2,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D028",
+  "name": "납품 확인서",
+  "category": "buy",
+  "base": 2,
+  "layout": 1,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D029",
+  "name": "반품 요청서",
+  "category": "buy",
+  "base": 3,
+  "layout": 0,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D030",
+  "name": "판매 실적 보고서",
+  "category": "buy",
+  "base": 4,
+  "layout": 3,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D031",
+  "name": "사업계획서",
+  "category": "plan",
+  "base": 0,
+  "layout": 2,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D032",
+  "name": "프로젝트 기획서",
+  "category": "plan",
+  "base": 1,
+  "layout": 1,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D033",
+  "name": "월간 업무보고서",
+  "category": "plan",
+  "base": 2,
+  "layout": 0,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D034",
+  "name": "주간 업무보고서",
+  "category": "plan",
+  "base": 3,
+  "layout": 3,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D035",
+  "name": "회의록",
+  "category": "plan",
+  "base": 4,
+  "layout": 2,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D036",
+  "name": "워크숍 계획서",
+  "category": "plan",
+  "base": 0,
+  "layout": 1,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D037",
+  "name": "신규 사업 제안서",
+  "category": "plan",
+  "base": 1,
+  "layout": 0,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D038",
+  "name": "광고 집행 품의서",
+  "category": "plan",
+  "base": 2,
+  "layout": 3,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D039",
+  "name": "업무 개선 제안서",
+  "category": "plan",
+  "base": 3,
+  "layout": 2,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D040",
+  "name": "분기 목표 보고서",
+  "category": "plan",
+  "base": 4,
+  "layout": 1,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D041",
+  "name": "사무용품 구매 요청서",
+  "category": "fac",
+  "base": 0,
+  "layout": 0,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D042",
+  "name": "시설 수리 신청서",
+  "category": "fac",
+  "base": 1,
+  "layout": 3,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D043",
+  "name": "업무용 노트북 지급 신청서",
+  "category": "fac",
+  "base": 2,
+  "layout": 2,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D044",
+  "name": "업무폰 지급 신청서",
+  "category": "fac",
+  "base": 3,
+  "layout": 1,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D045",
+  "name": "회의실 사용 신청서",
+  "category": "fac",
+  "base": 4,
+  "layout": 0,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D046",
+  "name": "회사 차량 사용 신청서",
+  "category": "fac",
+  "base": 0,
+  "layout": 3,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D047",
+  "name": "보안 출입 신청서",
+  "category": "fac",
+  "base": 1,
+  "layout": 2,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D048",
+  "name": "문서 폐기 승인서",
+  "category": "fac",
+  "base": 2,
+  "layout": 1,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D049",
+  "name": "야근 신청서",
+  "category": "fac",
+  "base": 3,
+  "layout": 0,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ },
+ {
+  "id": "D050",
+  "name": "조기 퇴근 신청서",
+  "category": "fac",
+  "base": 4,
+  "layout": 3,
+  "stampPosition": {
+   "x": 0.78,
+   "y": 0.8
+  }
+ }
+]

@@ -1,0 +1,32 @@
+{
+ "hr": {
+  "name": "인사·총무",
+  "color": "#2f4a8a",
+  "light": "#dfe6f6",
+  "icon": "cal"
+ },
+ "acc": {
+  "name": "회계",
+  "color": "#2f7a4a",
+  "light": "#dcefe2",
+  "icon": "calc"
+ },
+ "buy": {
+  "name": "영업·구매",
+  "color": "#c46a1e",
+  "light": "#f8e6d4",
+  "icon": "sheet"
+ },
+ "plan": {
+  "name": "경영·기획",
+  "color": "#6a3f9a",
+  "light": "#ebe0f6",
+  "icon": "graph"
+ },
+ "fac": {
+  "name": "시설·사내",
+  "color": "#5f6772",
+  "light": "#e6e8eb",
+  "icon": "box"
+ }
+}

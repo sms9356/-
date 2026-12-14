@@ -1,0 +1,72 @@
+[
+ {
+  "id": "S01",
+  "name": "전통 원목 원형 도장",
+  "shape": "round",
+  "text": "결재",
+  "hit": "wood"
+ },
+ {
+  "id": "S02",
+  "name": "검정 원형 도장",
+  "shape": "round",
+  "text": "결재",
+  "hit": "rubber"
+ },
+ {
+  "id": "S03",
+  "name": "붉은 자동 스탬프",
+  "shape": "round",
+  "text": "결재 완료",
+  "hit": "auto"
+ },
+ {
+  "id": "S04",
+  "name": "사각 승인 도장",
+  "shape": "square",
+  "text": "승인",
+  "hit": "rubber"
+ },
+ {
+  "id": "S05",
+  "name": "황동 손잡이 도장",
+  "shape": "round",
+  "text": "결재",
+  "hit": "metal"
+ },
+ {
+  "id": "S06",
+  "name": "고급 검정 원목 도장",
+  "shape": "round",
+  "text": "결재 완료",
+  "hit": "wood"
+ },
+ {
+  "id": "S07",
+  "name": "은색 금속 도장",
+  "shape": "square",
+  "text": "승인",
+  "hit": "metal"
+ },
+ {
+  "id": "S08",
+  "name": "지력상사 부서 도장",
+  "shape": "ring",
+  "text": "결재",
+  "hit": "rubber"
+ },
+ {
+  "id": "S09",
+  "name": "지부장 전용 도장",
+  "shape": "square",
+  "text": "결재 완료",
+  "hit": "wood"
+ },
+ {
+  "id": "S10",
+  "name": "프리미엄 자동 스탬프",
+  "shape": "ring",
+  "text": "승인",
+  "hit": "auto"
+ }
+]
