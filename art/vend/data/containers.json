@@ -1,0 +1,44 @@
+{
+  "can": {
+    "label": "can",
+    "w": 30,
+    "h": 50,
+    "anim": "roll"
+  },
+  "slim": {
+    "label": "slim can",
+    "w": 26,
+    "h": 56,
+    "anim": "roll"
+  },
+  "pet": {
+    "label": "plastic bottle",
+    "w": 26,
+    "h": 64,
+    "anim": "bounce"
+  },
+  "glass": {
+    "label": "glass bottle",
+    "w": 26,
+    "h": 60,
+    "anim": "gentle"
+  },
+  "carton": {
+    "label": "carton",
+    "w": 32,
+    "h": 50,
+    "anim": "soft"
+  },
+  "small": {
+    "label": "small bottle",
+    "w": 24,
+    "h": 44,
+    "anim": "gentle"
+  },
+  "cup": {
+    "label": "paper cup",
+    "w": 34,
+    "h": 46,
+    "anim": "cup"
+  }
+}
