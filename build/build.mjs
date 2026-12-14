@@ -48,11 +48,13 @@ self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.o
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url), font = /^fonts\\.(googleapis|gstatic)\\.com$/.test(u.hostname);
-  if (e.request.method !== 'GET' || (u.origin !== location.origin && !font) || u.pathname.endsWith('version.json')) return;
+  if (e.request.method !== 'GET' || (u.origin !== location.origin && !font) || u.pathname.endsWith('version.json') || u.pathname.includes('/love/')) return;
   if (e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('index.html'))
     e.respondWith(fetch(e.request).then(r => { if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put('./', cp)); } return r; }).catch(() => caches.match('./')));
   else e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(n => { if (n.ok || n.type === 'opaque') { const cp = n.clone(); caches.open(C).then(c => c.put(e.request, cp)); } return n; })));
 });
 `);
+// 같은 사이트의 다른 게임: love/ (내 마음, 결재 바랍니다) 를 그대로 dist/web/love 로 복사한다
+await fs.cp(path.join(root, 'love'), path.join(out, 'love'), { recursive: true });
 const left = [...html.matchAll(/(?:src|href)="(https?:[^"]+)"|url\('(https?:[^']+)'\)/g)].map(m => m[1] || m[2]);
 console.log('dist/web 완료. 남은 외부 참조:', left.length ? left : '없음');

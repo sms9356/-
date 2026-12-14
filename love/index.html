@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>내 마음, 결재 바랍니다 — 지력상사 오피스 로맨스</title>
+<meta name="description" content="지력상사 직원 10명과 보내는 수습 3주. 점심과 퇴근 후, 누구와 함께할까? 직장인 연애 시뮬레이션.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="내 마음, 결재 바랍니다 — 지력상사 오피스 로맨스">
+<meta property="og:description" content="지력상사 직원 10명과 보내는 수습 3주. 오늘은 누구와 퇴근하시겠습니까?">
+<meta property="og:image" content="https://sms9356.github.io/-/love/thumbnail.png">
+<meta property="og:url" content="https://sms9356.github.io/-/love/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+<!-- 글꼴은 화면을 막지 않게 뒤늦게 불러온다(오프라인이면 시스템 글꼴로 표시) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" media="print" onload="this.media='all'">
+</head>
+<body>
+<div id="fit">
+  <div id="stage">
+    <div id="world">
+      <div id="bgA" class="bg"></div>
+      <div id="bgB" class="bg"></div>
+      <div id="haze"></div>
+      <div id="sprites"></div>
+      <div id="grade"></div>
+    </div>
+    <canvas id="fx" width="1280" height="720"></canvas>
+    <div id="dim"></div>
+    <div id="cg"></div>
+    <div id="cut"></div>
+    <div id="flash"></div>
+
+    <div id="hud">
+      <div id="hud-date"></div>
+      <div id="hud-btns">
+        <button data-act="note" title="수첩">📒 수첩</button>
+        <button data-act="log" title="대화 기록">📜 기록</button>
+        <button data-act="auto" title="자동 진행">▶ 자동</button>
+        <button data-act="skip" title="빨리 넘기기">⏩ 스킵</button>
+        <button data-act="hide" title="화면만 보기 (H)">👁</button>
+        <button data-act="sound" title="소리">🔊</button>
+        <button data-act="menu" title="메뉴">☰</button>
+      </div>
+    </div>
+
+    <div id="dlg" class="hidden">
+      <div id="dlg-face"><img alt=""></div>
+      <div id="dlg-mood"></div>
+      <div id="dlg-name"></div>
+      <div id="dlg-text"></div>
+      <div id="dlg-next">▼</div>
+    </div>
+    <div id="hot"></div>
+    <div id="choices"></div>
+    <div id="loading"><i></i><i></i><i></i></div>
+    <div id="toasts"></div>
+    <div id="card"></div>
+    <div id="phone" class="hidden"></div>
+
+    <div id="screen-title" class="screen hidden"></div>
+    <div id="screen-map" class="screen hidden"></div>
+    <div id="screen-end" class="screen hidden"></div>
+    <div id="modal" class="hidden"></div>
+    <div id="fade"></div>
+  </div>
+</div>
+<div id="rotate-hint">화면을 가로로 돌리면 더 크게 볼 수 있어요</div>
+<script src="js/data.js"></script>
+<script src="js/bg.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/story_main.js"></script>
+<script src="js/story_a.js"></script>
+<script src="js/story_b.js"></script>
+<script src="js/story_w.js"></script>
+<script>Game.boot();</script>
+</body>
+</html>
