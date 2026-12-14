@@ -1,0 +1,84 @@
+{
+ "colors": {
+  "black": {
+   "name": "검은색",
+   "hex": "#2e2e36"
+  },
+  "white": {
+   "name": "흰색",
+   "hex": "#f4f2ec"
+  },
+  "gray": {
+   "name": "회색",
+   "hex": "#8d939c"
+  },
+  "navy": {
+   "name": "남색",
+   "hex": "#26365e"
+  },
+  "blue": {
+   "name": "파란색",
+   "hex": "#2f6fd0"
+  },
+  "sky": {
+   "name": "하늘색",
+   "hex": "#7cc4f0"
+  },
+  "red": {
+   "name": "빨간색",
+   "hex": "#d0342c"
+  },
+  "pink": {
+   "name": "분홍색",
+   "hex": "#f08cb4"
+  },
+  "orange": {
+   "name": "주황색",
+   "hex": "#f08a24"
+  },
+  "yellow": {
+   "name": "노란색",
+   "hex": "#f2c230"
+  },
+  "lime": {
+   "name": "연두색",
+   "hex": "#9ad04a"
+  },
+  "green": {
+   "name": "초록색",
+   "hex": "#2f8a4a"
+  },
+  "purple": {
+   "name": "보라색",
+   "hex": "#8a4fc4"
+  },
+  "brown": {
+   "name": "갈색",
+   "hex": "#8a5634"
+  },
+  "beige": {
+   "name": "베이지색",
+   "hex": "#d8c09a"
+  },
+  "gold": {
+   "name": "금색",
+   "hex": "#d8a830"
+  },
+  "wine": {
+   "name": "와인색",
+   "hex": "#8a1f3a"
+  },
+  "mint": {
+   "name": "민트색",
+   "hex": "#5ad0b4"
+  },
+  "khaki": {
+   "name": "카키색",
+   "hex": "#6f7444"
+  },
+  "silver": {
+   "name": "은색",
+   "hex": "#c3c8cf"
+  }
+ }
+}

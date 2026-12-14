@@ -1,0 +1,92 @@
+[
+ {
+  "id": "CHAR_01",
+  "name": "지피티",
+  "referenceIndex": 1,
+  "folder": "CHAR_01_GPT",
+  "boss": true,
+  "hair": "검은색 웨이브 머리",
+  "eyes": "갈색 눈"
+ },
+ {
+  "id": "CHAR_02",
+  "name": "김병살",
+  "referenceIndex": 2,
+  "folder": "CHAR_02_KIMBYEONGSAL",
+  "boss": false,
+  "hair": "보라색 단발머리",
+  "eyes": "보라색 눈"
+ },
+ {
+  "id": "CHAR_03",
+  "name": "싱유",
+  "referenceIndex": 3,
+  "folder": "CHAR_03_SINGYU",
+  "boss": false,
+  "hair": "남색 긴 머리",
+  "eyes": "보라·금빛 눈"
+ },
+ {
+  "id": "CHAR_04",
+  "name": "목츄리",
+  "referenceIndex": 4,
+  "folder": "CHAR_04_MOKCHURI",
+  "boss": false,
+  "hair": "주황색 단발머리",
+  "eyes": "웃는 눈"
+ },
+ {
+  "id": "CHAR_05",
+  "name": "라무",
+  "referenceIndex": 5,
+  "folder": "CHAR_05_RAMU",
+  "boss": false,
+  "hair": "금발 트윈테일",
+  "eyes": "황금색 눈"
+ },
+ {
+  "id": "CHAR_06",
+  "name": "메루",
+  "referenceIndex": 6,
+  "folder": "CHAR_06_MERU",
+  "boss": false,
+  "hair": "갈색 긴 올림머리",
+  "eyes": "붉은색 눈"
+ },
+ {
+  "id": "CHAR_07",
+  "name": "김쿼카",
+  "referenceIndex": 7,
+  "folder": "CHAR_07_KIMQUOKKA",
+  "boss": false,
+  "hair": "검은색 단발머리",
+  "eyes": "파란색 눈"
+ },
+ {
+  "id": "CHAR_08",
+  "name": "한아련",
+  "referenceIndex": 8,
+  "folder": "CHAR_08_HANARYEON",
+  "boss": false,
+  "hair": "노란 브리지가 있는 검은색 긴 머리",
+  "eyes": "황금색 눈"
+ },
+ {
+  "id": "CHAR_09",
+  "name": "이투",
+  "referenceIndex": 9,
+  "folder": "CHAR_09_ITOO",
+  "boss": false,
+  "hair": "끝이 와인색인 검은색 긴 머리",
+  "eyes": "붉은색 눈"
+ },
+ {
+  "id": "CHAR_10",
+  "name": "모나양",
+  "referenceIndex": 10,
+  "folder": "CHAR_10_MONAYANG",
+  "boss": false,
+  "hair": "분홍색 단발머리",
+  "eyes": "황금색 눈"
+ }
+]
