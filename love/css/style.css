@@ -525,3 +525,93 @@ button { font-family: inherit; cursor: pointer; border: 0; }
 .album-hid.ill button { aspect-ratio: 16 / 9; }
 .album-hid.ill button span { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 6px 4px; font-size: 12px; color: #fff; background: linear-gradient(180deg, #0000, #000b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .album-view .hidcut.full .pic { animation: none; }
+
+/* ───────── 하루 네 번 · 주말 세 번 (8차 UI) ───────── */
+#hud-l { display: flex; align-items: center; gap: 8px; }
+#hud-date { display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 18px; }
+#hud-date .sl { display: flex; gap: 3px; }
+#hud-date .sl i { font-style: normal; font-family: var(--ui); font-size: 13px; padding: 3px 9px; border-radius: 12px; background: #ffffff1f; color: #c9d6f5; }
+#hud-date .sl i.past { color: #8193c4; text-decoration: line-through; text-decoration-color: #fff6; }
+#hud-date .sl i.on { background: var(--gold); color: #4a3000; font-weight: 700; box-shadow: 0 0 0 2px #fff8; }
+#hud-stat { display: flex; gap: 6px; }
+#hud-stat:empty { display: none; }
+#hud-stat span { background: #ffffffe6; color: var(--navy); font-size: 13px; font-weight: 600; padding: 3px 11px; border-radius: 12px; box-shadow: 0 2px 6px #0003; }
+
+/* 지도: 확률 표시 · 약속 · 빈 장소도 갈 수 있게 */
+.chip.pc .bd { background: #fff; color: var(--navy); font-family: var(--ui); font-size: 12px; font-weight: 700; min-width: 34px; padding: 0 4px; box-shadow: 0 1px 4px #0004; }
+.chip.pr { border-color: #7fd4a8; } .chip.pr .bd { background: #3fae7a; font-size: 12px; padding: 0 5px; }
+#screen-map .loc.empty { opacity: .78; filter: saturate(.7); cursor: pointer; }
+#screen-map .loc.empty:hover { opacity: 1; filter: none; }
+#screen-map .tip { display: flex; justify-content: center; align-items: center; gap: 14px; }
+#screen-map .tip .btn { font-size: 18px; padding: 8px 26px; }
+
+/* 아침 · 편의점 */
+.items.am button { width: 236px; padding: 16px 10px 12px; }
+.items.am .faces { display: flex; justify-content: center; gap: 4px; margin-top: 8px; min-height: 40px; flex-wrap: wrap; }
+.items.am .faces i { font-style: normal; font-size: 12px; color: #6272a8; display: flex; flex-direction: column; align-items: center; }
+.items.am .faces img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; border: 2px solid #fff; box-shadow: 0 1px 4px #0003; }
+.items.shop { max-width: 980px; }
+.items.shop button { position: relative; width: 150px; padding: 12px 6px 10px; font-size: 15px; }
+.items.shop .ic { font-size: 38px; }
+.items.shop small { font-size: 12px; min-height: 30px; }
+.items.shop .pr { display: inline-block; margin-top: 6px; background: var(--navy); color: #fff; border-radius: 10px; padding: 2px 10px; font-size: 13px; }
+.items.shop em { position: absolute; right: 8px; top: 8px; font-style: normal; background: var(--coral); color: #fff; border-radius: 10px; font-size: 12px; padding: 1px 7px; }
+.items button:disabled { opacity: .45; filter: grayscale(.6); transform: none; cursor: default; }
+.sheet h3 .won { color: var(--coral); }
+
+/* 하루 시작 카드의 이번 주 달력 */
+.wkstrip { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; }
+.wkstrip span { width: 56px; padding: 6px 0 8px; border-radius: 12px; background: #ffffff14; font-family: var(--title); font-size: 24px; color: #dfe7ff; display: flex; flex-direction: column; align-items: center; position: relative; }
+.wkstrip span small { font-family: var(--ui); font-size: 12px; opacity: .8; }
+.wkstrip span.we { color: #ffb4c4; }
+.wkstrip span.past { opacity: .45; }
+.wkstrip span.on { background: var(--gold); color: #4a3000; transform: scale(1.12); box-shadow: 0 6px 18px #0006; }
+.wkstrip span i { position: absolute; bottom: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--coral); }
+
+/* 전화 */
+#call { position: absolute; right: 44px; top: 110px; z-index: 36; animation: callin .4s cubic-bezier(.2, .9, .2, 1); }
+#call.bye { animation: callout .38s ease forwards; }
+#call .ph { --c: var(--navy); width: 250px; padding: 18px 16px 14px; background: linear-gradient(180deg, #1b2340f2, #2b3766f2); border-radius: 30px; border: 3px solid #ffffff55; box-shadow: 0 18px 50px #000a; display: flex; flex-direction: column; align-items: center; color: #fff; }
+#call img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; border: 4px solid var(--c); box-shadow: 0 0 0 6px #ffffff22; }
+#call b { font-family: var(--title); font-weight: 400; font-size: 26px; margin-top: 8px; }
+#call small { font-size: 14px; color: #c9d6f5; }
+#call.ring img { animation: ring .5s ease-in-out infinite; }
+#call.on small span { color: #7fe0a8; font-weight: 700; }
+@keyframes ring { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+@keyframes callin { from { opacity: 0; transform: translateX(40px); } }
+@keyframes callout { to { opacity: 0; transform: translateX(40px); } }
+
+/* 달력 */
+.cal { display: flex; gap: 18px; width: 1010px; }
+.cal .art { background-image: url(../img/ui/cal_april.webp) !important; width: 290px; flex: none; border-radius: 18px; background: linear-gradient(160deg, #ffd6e2, #ffeef3 40%, #dff0ff); background-size: cover; background-position: center; position: relative; overflow: hidden; box-shadow: inset 0 0 0 4px #fff; }
+.cal .art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, #12203fb0); }
+.cal .mon { position: absolute; left: 18px; top: 14px; z-index: 1; color: #fff; text-shadow: 0 2px 10px #0006; display: flex; align-items: baseline; gap: 8px; }
+.cal .mon b { font-family: var(--title); font-weight: 400; font-size: 84px; line-height: 1; }
+.cal .mon span { font-family: var(--title); letter-spacing: 4px; font-size: 20px; }
+.cal .art p { position: absolute; left: 18px; bottom: 14px; z-index: 1; color: #fff; font-family: var(--title); font-size: 22px; text-align: left; margin: 0; line-height: 1.3; }
+.cal .grid { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.cal .h { text-align: center; font-family: var(--title); color: var(--navy); font-size: 17px; padding: 2px 0; }
+.cal .h.sat, .cal .c.sat b { color: #3d6fd8; } .cal .h.sun, .cal .c.sun b { color: #e0476b; }
+.cal .c { position: relative; height: 82px; background: #fff; border-radius: 10px; padding: 4px 6px; box-shadow: 0 2px 5px #0001; font-size: 12px; overflow: hidden; }
+.cal .c b { font-family: var(--title); font-weight: 400; font-size: 19px; color: var(--navy); display: block; line-height: 1.1; }
+.cal .c.off { background: #f0f2f7; color: #b5bdd0; font-family: var(--title); font-size: 17px; box-shadow: none; }
+.cal .c.past { background: #f6f7fb; }
+.cal .c.today { outline: 3px solid var(--coral); background: #fff4f7; }
+.cal .c .ev { display: block; margin-top: 2px; background: var(--coral); color: #fff; border-radius: 6px; padding: 1px 5px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal .c .ev.pr { background: #3fae7a; }
+.cal .c img { position: absolute; right: 4px; bottom: 4px; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; border: 2px solid #fff; box-shadow: 0 1px 4px #0003; }
+.cal .c .st { position: absolute; right: 8px; bottom: 4px; color: #b5bdd0; font-style: normal; font-size: 18px; }
+
+/* 수첩 위 줄 · 반응 기록 */
+.notetop { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 10px; }
+.notetop span { background: #fff; border-radius: 14px; padding: 4px 12px; font-size: 14px; color: var(--navy); box-shadow: 0 2px 6px #0001; }
+.notetop b { color: var(--coral); font-family: var(--title); font-weight: 400; font-size: 18px; }
+.nc .rc { font-size: 12px; color: #8a96b8; margin-top: 4px; display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.nc .rc i { font-style: normal; padding: 0 7px; border-radius: 8px; background: #eef1f8; color: #6272a8; }
+.nc .rc i.lk { background: #ffe1e9; color: #d0335a; } .nc .rc i.dk { background: #e3e8f3; color: #7a86a8; text-decoration: line-through; }
+
+/* 옷 갈아입기: 그림이 바뀔 때 살짝 반짝이며 바뀐다 */
+.spr.swap .body { animation: swap .55s ease; }
+@keyframes swap { 0% { filter: brightness(1.9) blur(3px); transform: scale(.985); } 100% { filter: none; transform: none; } }
+#phone .top .gf { display: flex; } #phone .top .gf img { width: 34px; height: 34px; margin-left: -10px; } #phone .top .gf img:first-child { margin-left: 0; }
+#phone .m small { display: block; font-size: 12px; font-weight: 700; color: #8a96b8; margin-bottom: 2px; }

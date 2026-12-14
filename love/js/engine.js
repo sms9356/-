@@ -4,7 +4,7 @@
 const Game = (() => {
   const $ = s => document.querySelector(s);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const SAVE_KEY = 'jr-love-save-v1', ALBUM_KEY = 'jr-love-album-v1', OPT_KEY = 'jr-love-opt-v1';
+  const SAVE_KEY = 'jr-love-save-v2', ALBUM_KEY = 'jr-love-album-v1', OPT_KEY = 'jr-love-opt-v1';
   const SCENES = {};
   const POS = { left: 27, center: 50, right: 73, lefter: 15, righter: 85 };
 
@@ -76,7 +76,7 @@ const Game = (() => {
   const EMO = { heart: '♥', sweat: '💦', '!': '!', '?': '?', music: '♪', anger: '💢', sparkle: '✨', zzz: 'Zz', dots: '…', idea: '💡', flower: '🌸', shock: '⚡', tear: '💧', fire: '🔥' };
   let G = null, opt = { cps: 42, on: true, bgm: .5, sfx: .7 };
   let waiter = null, typing = false, skipType = false, auto = false, skip = false, ctrl = false;
-  let sprites = {}, bgTop = 'A', ambient = null, curBg = null, logs = [], phoneOpen = false, busyModal = 0;
+  let phoneGroup = false, sprites = {}, bgTop = 'A', ambient = null, curBg = null, logs = [], phoneOpen = false, busyModal = 0;
 
   // ───────── 대본 해석 ─────────
   function story(src) {
@@ -112,7 +112,8 @@ const Game = (() => {
   const save = () => G && store(SAVE_KEY, G);
   function newState(name) {
     const z = () => Object.fromEntries(CHAR_IDS.map(id => [id, 0]));
-    return { name, day: 0, phase: 'home0', slot: 0, aff: z(), ev: z(), talk: z(), items: {}, msg: {}, today: {}, flags: {}, home: { plant: 0 }, focus: null };
+    return { name, day: 0, phase: 'home0', slot: 0, aff: z(), ev: z(), talk: z(), items: {}, msg: {}, today: {}, flags: {}, home: { plant: 0 }, focus: null,
+      money: MONEY.start, work: 0, goods: {}, hob: {}, sig: {}, met: {}, know: {}, texted: {}, diary: {}, promise: null, fresh: 0 };
   }
   const album = () => { const a = load(ALBUM_KEY) || { ends: {} }; a.cgs = a.cgs || {}; a.ills = a.ills || {}; return a; };
 
@@ -199,10 +200,11 @@ const Game = (() => {
       el.innerHTML = '<div class="in-wrap"><div class="body"><img alt=""><i class="lit"></i><div class="ovl"></div></div></div>';
       $('#sprites').appendChild(el);
       s = sprites[id] = { el, img: el.querySelector('img'), lit: el.querySelector('.lit'), ovl: el.querySelector('.ovl') };
+      s.img.style.animationDuration = (3.3 + Math.random() * 1.4).toFixed(2) + 's'; s.img.style.animationDelay = -(Math.random() * 3).toFixed(2) + 's';   // 여러 명이 똑같이 숨 쉬지 않게
     }
     if (s.src !== src) {
-      s.src = src; const st = s;
-      IMG.get(src, true).then(() => { if (st.src !== src || sprites[id] !== st) return; st.img.src = src; st.lit.style.webkitMaskImage = st.lit.style.maskImage = `url("${src}")`; requestAnimationFrame(() => st.el.classList.add('in')); });
+      const swap = !!s.src; s.src = src; const st = s;
+      IMG.get(src, true).then(() => { if (st.src !== src || sprites[id] !== st) return; st.img.src = src; st.lit.style.webkitMaskImage = st.lit.style.maskImage = `url("${src}")`; requestAnimationFrame(() => st.el.classList.add('in')); if (swap) { st.el.classList.remove('swap'); void st.el.offsetWidth; st.el.classList.add('swap'); } });
     }
     s.el.classList.remove('out');
     const hpx = Math.round(900 * (170 + (c.h - 170) * .6) / 170 * (alt === 'sit' ? .86 : 1));
@@ -353,9 +355,10 @@ const Game = (() => {
   async function phone(a) {
     const p = $('#phone');
     if (a[0] === 'close') { p.classList.add('hidden'); p.innerHTML = ''; phoneOpen = false; return; }
-    const id = a[1], c = CHARS[id];
-    phoneOpen = true; $('#dlg').classList.add('hidden');
-    p.innerHTML = `<div class="body"><div class="top"><img src="${facePath(id)}" alt=""><div>${c.name}<small>지력상사 메신저 · ${c.role}</small></div></div><div class="msgs"></div><div class="hint">화면을 누르면 다음 메시지</div></div>`;
+    const grp = a[0] === 'group', id = grp ? a[1] : a[1], c = CHARS[id];
+    phoneOpen = true; phoneGroup = grp; $('#dlg').classList.add('hidden');
+    const head = grp ? `<div class="gf">${a.slice(1).map(x => `<img src="${facePath(x)}" alt="">`).join('')}</div><div>단체 대화방<small>${a.slice(1).map(x => CHARS[x].name).join(' · ')} · 나</small></div>` : `<img src="${facePath(id)}" alt=""><div>${c.name}<small>지력상사 메신저 · ${c.role}</small></div>`;
+    p.innerHTML = `<div class="body"><div class="top">${head}</div><div class="msgs"></div><div class="hint">화면을 누르면 다음 메시지</div></div>`;
     p.classList.remove('hidden'); SND.sfx('notify');
     await sleep(fast() ? 50 : 500);
   }
@@ -363,7 +366,8 @@ const Game = (() => {
     const box = $('#phone .msgs'); if (!box) return;
     const who = o.a[0], text = fmt(o.rest.slice(who.length).trim()), me = who === 'me';
     if (!me && !fast()) { const t = document.createElement('div'); t.className = 'm typing'; t.textContent = '•••'; box.appendChild(t); box.scrollTop = box.scrollHeight; await sleep(520 + Math.min(700, text.length * 18)); t.remove(); }
-    const m = document.createElement('div'); m.className = 'm' + (me ? ' me' : ''); m.textContent = text; box.appendChild(m); box.scrollTop = box.scrollHeight;
+    const m = document.createElement('div'); m.className = 'm' + (me ? ' me' : ''); m.textContent = text;
+    if (phoneGroup && !me) { const n = document.createElement('small'); n.textContent = CHARS[who].name; m.prepend(n); } box.appendChild(m); box.scrollTop = box.scrollHeight;
     SND.sfx(me ? 'pop' : 'notify'); logs.push({ n: (me ? G.name : CHARS[who].name) + ' (메신저)', t: text });
     await advance(text.length);
   }
@@ -420,6 +424,9 @@ const Game = (() => {
       case 'pick': return pickScene(a[0], o.rest.slice(a[0].length).trim());
       case 'finale': return finale();
       case 'call': return run(a[0]);
+      case 'grade': return grade();
+      case 'work': addWork(parseInt(a[0], 10) || 1); return sleep(fast() ? 0 : 300);
+      case 'money': addMoney(parseInt(a[0], 10) || 0); return sleep(fast() ? 0 : 300);
       default: console.warn('모르는 명령:', o.op);
     }
   }
@@ -460,11 +467,16 @@ const Game = (() => {
     const n = G.ev[id], a = G.aff[id];
     if (n >= 3) return a >= NEED.end ? '💌 창립기념일에 마음을 전할 수 있어요' : `고백까지 호감도 ${NEED.end - a} 더`;
     const [loc, sl] = ROUTE[id].ev[n], need = [0, NEED.ev2, NEED.ev3][n];
-    return a >= need ? `다음 이야기: ${SLOT_NAMES[sl]} · ${LOCS[loc].name}` : `다음 이야기까지 호감도 ${need - a} 더 (대화·선물)`;
+    if (a >= need && G.day < EV_DAY[n]) return `다음 이야기: 4월 ${EV_DAY[n] + 1}일부터 · 평일 ${SLOT_NAMES[sl]} · ${placeName(loc)}`;
+    return a >= need ? `다음 이야기: 평일 ${SLOT_NAMES[sl]} · ${placeName(loc)}` : `다음 이야기까지 호감도 ${need - a} 더 (대화·선물)`;
   }
   function noteHtml() {
-    const inv = Object.entries(G.items).filter(([, n]) => n > 0).map(([k, n]) => `<span>${ITEMS[k].icon} ${ITEMS[k].name} ×${n}</span>`).join('') || '<span>가방이 비어 있어요</span>';
-    return `<h3>📒 인사 수첩<small>${G.name} 사원의 비밀 메모 — 창립기념일까지 D-${TOTAL_DAYS - G.day}</small></h3><div class="scroll"><div class="note">${CHAR_IDS.map(id => { const c = CHARS[id], a = G.aff[id]; return `<div class="nc" style="--c:${c.color}"><img src="${facePath(id, a >= NEED.ev3 ? 'happy' : 'smile')}" alt=""><div class="inf"><div class="n">${c.name}<small>${c.role} · ${c.age}세</small></div><div class="tg">${c.tag}</div><div class="bar"><i style="width:${Math.min(100, a / NEED.end * 100)}%"></i></div><div class="st"><span>${nextHint(id)}</span><b>${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))} ${a}</b></div></div></div>`; }).join('')}</div><div class="inv">🎁 가방: ${inv}</div></div>`;
+    const inv = Object.entries(G.items).filter(([, n]) => n > 0).map(([k, n]) => `<span>${ITEMS[k].icon} ${ITEMS[k].name} ×${n}</span>`).join('') + Object.entries(G.goods).filter(([, n]) => n > 0).map(([k, n]) => `<span>${GOODS[k].icon} ${GOODS[k].name} ×${n}</span>`).join('') || '<span>가방이 비어 있어요</span>';
+    const sc = G.work + Object.keys(G.hob).length * 2, gr = sc >= GRADE.S ? 'S' : sc >= GRADE.A ? 'A' : 'B';
+    const react = id => Object.keys(ACTS).filter(k => (k + '.' + id) in G.know).map(k => `<i class="${G.know[k + '.' + id] === 2 ? 'lk' : G.know[k + '.' + id] < 0 ? 'dk' : ''}">${ACTS[k].split(' ')[1]}</i>`).join('');
+    return `<h3>📒 인사 수첩<small>${G.name} 사원의 비밀 메모 — 창립기념일까지 D-${TOTAL_DAYS - 1 - G.day}</small></h3>
+      <div class="notetop"><span>💰 ${won(G.money)}</span><span>📈 업무 ${G.work}</span><span>📰 취재(취미 알아낸 사람) ${Object.keys(G.hob).length} / ${CHAR_IDS.length}</span><span>수습 평가 예상 <b>${gr}</b></span>${G.promise && CHARS[G.promise.id] ? `<span>🤝 ${G.promise.day === G.day ? '오늘' : '다음 출근일'} 점심: ${CHARS[G.promise.id].name}</span>` : ''}</div>
+      <div class="scroll"><div class="note">${CHAR_IDS.map(id => { const c = CHARS[id], a = G.aff[id], h = HOBBY[id]; return `<div class="nc" style="--c:${c.color}"><img src="${facePath(id, a >= NEED.ev3 ? 'happy' : 'smile')}" alt=""><div class="inf"><div class="n">${c.name}<small>${c.role} · ${c.age}세</small></div><div class="tg">${G.hob[id] ? '🎨 ' + h.h : `🎨 취미: ??? — 퇴근 후 ${placeName(h.main)}에서 마주치면 알 수 있을지도`}</div><div class="bar"><i style="width:${Math.min(100, a / NEED.end * 100)}%"></i></div><div class="st"><span>${nextHint(id)}</span><b>${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))} ${a}</b></div>${react(id) ? `<div class="rc">반응 ${react(id)}</div>` : ''}</div></div>`; }).join('')}</div><div class="inv">🎁 가방: ${inv}</div></div>`;
   }
   const openNote = () => G && modal(noteHtml());
   const openLog = () => modal(`<h3>📜 대화 기록</h3><div class="scroll"><div class="log">${logs.map(l => `<div>${l.n ? `<b>${l.n}</b>` : ''}${l.t}</div>`).join('') || '<div>아직 기록이 없어요</div>'}</div></div>`, m => { const s = m.querySelector('.scroll'); s.scrollTop = s.scrollHeight; });
@@ -494,108 +506,449 @@ const Game = (() => {
     hb.querySelector('[data-act=auto]').classList.toggle('on', auto);
     hb.querySelector('[data-act=skip]').classList.toggle('on', skip);
     hb.querySelector('[data-act=sound]').textContent = opt.on ? '🔊' : '🔇';
-    if (G) $('#hud-date').innerHTML = `${dayLabel(G)}<b>${{ s1: '퇴근 후', night: '밤', s0: '점심시간', home0: '아침', sat_home: '아침', sat0: '낮', sat1: '저녁', sat_night: '밤' }[G.phase] || '출근길'}</b>`;
+    if (G) {
+      const cur = phaseIdx();
+      $('#hud-date').innerHTML = `<span class="d">${dayLabel(G)}</span><span class="sl">${slotsOf().map((t, i) => `<i class="${i === cur ? 'on' : i < cur ? 'past' : ''}">${t}</i>`).join('')}</span>`;
+      $('#hud-stat').innerHTML = `<span>💰 ${won(G.money)}</span><span>📈 업무 ${G.work}</span><span>D-${TOTAL_DAYS - 1 - G.day}</span>`;
+    }
     $('#hud').classList.toggle('off', !G);
   }
 
-  // ───────── 하루의 흐름 ─────────
-  const timeOf = () => (G.slot === 0 ? 'day' : 'eve');
-  function placement(slot) {
-    const out = {};
-    for (const id of CHAR_IDS) {
-      const n = G.ev[id], r = ROUTE[id], need = [0, NEED.ev2, NEED.ev3][n];
-      const ready = n < 3 && G.aff[id] >= need && r.ev[n][1] === slot;
-      const loc = ready ? r.ev[n][0] : r.idle[slot];
-      (out[loc] = out[loc] || []).push({ id, ready, love: n >= 3 && G.aff[id] >= NEED.end });
-    }
-    return out;
+  // ───────── 하루의 흐름 (4월 한 달) ─────────
+  // 평일: 아침 → 점심 → 퇴근 전 → 퇴근 후 → 밤 / 주말: 오전 → 오후 → 저녁 → 밤
+  const isWk = (d = G.day) => WD(d) >= 5;
+  const slotsOf = () => (isWk() ? ['오전', '오후', '저녁', '밤'] : ['아침', '점심', '퇴근 전', '퇴근 후', '밤']);
+  const PHASE_AT = { home0: 0, pro: 0, morning: 0, lunch: 1, pm: 2, eve: 3, wk_home: 0, w0: 0, w1: 1, w2: 2 };
+  const phaseIdx = () => (G.phase === 'night' ? slotsOf().length - 1 : PHASE_AT[G.phase] || 0);
+  const placeName = k => (LOCS[k] || ELOCS[k] || WLOCS[k] || { name: k }).name;
+  const timeOf = () => (isWk() ? ['day', 'day', 'eve'][G.slot] : ['day', 'eve'][G.slot] || 'eve');
+  const won = n => n.toLocaleString('ko-KR') + '원';
+  const sayLine = (id, line) => { const [e, t] = line.split('|'); return say({ who: id, expr: t ? e : 'smile', text: t || e }); };
+  const evNeed = n => [0, NEED.ev2, NEED.ev3][n];
+  const readyAt = (id, slot) => { const n = G.ev[id]; if (n >= 3 || G.aff[id] < evNeed(n) || G.day < EV_DAY[n] || isWk()) return null; const [loc, sl] = ROUTE[id].ev[n]; return sl === slot ? loc : null; };
+  function addWork(n) { G.work += n; toast(`<span class="ico">📈</span><span>업무 <b>+${n}</b></span>`); SND.sfx('pop'); }
+  function addMoney(n) { G.money += n; toast(`<span class="ico">💰</span><span>${n > 0 ? '+' : ''}${won(n)}</span>`, n < 0 ? 'minus' : ''); refreshHud(); }
+  const nextWorkday = d => { let x = d + 1; while (x < TOTAL_DAYS && WD(x) >= 5) x++; return x; };
+
+  // 선택지 화면(대본의 ? 선택지와 같은 모양). 고른 번호를 돌려준다
+  async function ask(q, texts) {
+    skip = false; refreshHud();
+    const box = $('#choices');
+    box.style.zIndex = phoneOpen ? 47 : ''; box.classList.toggle('phone', phoneOpen);
+    box.innerHTML = `<div class="q">${fmt(q || '')}</div>` + texts.map((t, i) => `<button data-i="${i}">${fmt(t)}</button>`).join('');
+    box.classList.add('on'); $('#dlg').classList.remove('done');
+    const i = await new Promise(r => { box.onclick = e => { const b = e.target.closest('button'); if (b) r(+b.dataset.i); }; choiceKey = r; });
+    choiceKey = null; box.classList.remove('on'); box.innerHTML = ''; SND.sfx('choice');
+    logs.push({ n: '▶ 선택', t: fmt(texts[i]) });
+    return i;
   }
-  function mapScreen() {
+
+  // ── 지도 화면(회사 · 회사 밖 공통) ──
+  const chip = (id, bd, cls = '') => `<div class="chip${cls ? ' ' + cls : ''}"><img src="${facePath(id)}" alt="${CHARS[id].name}">${bd ? `<span class="bd">${bd}</span>` : ''}</div>`;
+  function mapView({ title, sub, groups, time, cls = '', acts = [], tip = '' }) {
     return new Promise(res => {
-      const slot = G.slot, pl = placement(slot), el = $('#screen-map'), time = timeOf();
-      el.className = 'screen' + (slot ? ' eve' : '');
-      const rows = FLOORS.map((f, fi) => {
-        const locs = Object.entries(LOCS).filter(([, l]) => l.floor === f && l.slots.includes(slot));
-        if (!locs.length) return '';
-        return `<div class="floor" style="animation-delay:${fi * .06}s"><div class="lab">${f}</div>${locs.map(([k, l]) => { const who = pl[k] || []; return `<button class="loc${who.length ? '' : ' empty'}" data-loc="${k}"><div class="thumb">${BG.render(k, time, true)}</div><div class="veil"></div><div class="nm">${l.name}</div><div class="ds">${who.length ? l.desc : '지금은 아무도 없다'}</div><div class="who">${who.map(w => `<div class="chip${w.ready ? ' ev' : ''}"><img src="${facePath(w.id)}" alt="${CHARS[w.id].name}">${w.ready ? '<span class="bd">!</span>' : w.love ? '<span class="bd">♥</span>' : ''}</div>`).join('')}</div></button>`; }).join('')}</div>`;
-      }).join('');
-      el.innerHTML = `<h2>${slot ? '🌇 퇴근 후, 어디로 갈까?' : '🍱 점심시간, 어디로 갈까?'}<small>금색 ! 표시는 새 이야기가 기다리는 사람</small></h2><div class="floors">${rows}</div><div class="tip">창립기념일까지 D-${TOTAL_DAYS - G.day} · 📒 수첩에서 호감도와 다음 이야기 장소를 볼 수 있어요</div>`;
-      el.onclick = async e => {
-        const b = e.target.closest('.loc'); if (!b || b.classList.contains('empty') || busyModal) return;
-        const who = pl[b.dataset.loc]; SND.sfx('choice');
-        let id = who[0].id;
-        if (who.length > 1) { id = await pickChar(who.map(w => w.id), LOCS[b.dataset.loc].name, '누구에게 말을 걸까?', '<div class="row"><button class="btn sub" data-close>다른 곳 보기</button></div>'); if (!id) return; }
-        el.onclick = null; res({ loc: b.dataset.loc, id, ready: who.find(w => w.id === id).ready });
+      const el = $('#screen-map');
+      el.className = 'screen ' + cls;
+      const rows = groups.map(([lab, locs], fi) => `<div class="floor" style="animation-delay:${fi * .06}s"><div class="lab">${lab}</div>${locs.map(l => `<button class="loc${l.empty ? ' empty' : ''}" data-loc="${l.k}"><div class="thumb">${BG.render(l.k, l.time || time, true)}</div><div class="veil"></div><div class="nm">${l.name}</div><div class="ds">${l.desc}</div><div class="who">${l.chips.join('')}</div></button>`).join('')}</div>`).join('');
+      el.innerHTML = `<h2>${title}<small>${sub}</small></h2><div class="floors">${rows}</div><div class="tip">${acts.map(([k, t]) => `<button class="btn sub" data-act="${k}">${t}</button>`).join('')}<span>${tip}</span></div>`;
+      el.onclick = e => {
+        if (busyModal) return;
+        const a = e.target.closest('[data-act]'); if (a) { SND.sfx('choice'); el.onclick = null; return res({ act: a.dataset.act }); }
+        const b = e.target.closest('.loc'); if (!b) return;
+        SND.sfx('choice'); el.onclick = null; res({ loc: b.dataset.loc });
       };
     });
   }
+  async function showMap(opts) {
+    $('#screen-map').classList.remove('hidden'); await fadeIn();
+    const r = await mapView(opts);
+    await fadeOut(); $('#screen-map').classList.add('hidden'); $('#screen-map').innerHTML = '';
+    return r;
+  }
+
+  // ── 회사 (점심 · 퇴근 전) ──
+  function placement(slot) {
+    const out = {};
+    for (const id of CHAR_IDS) {
+      const ev = readyAt(id, slot), pr = slot === 0 && G.promise && G.promise.id === id && G.promise.day === G.day && !G.promise.kept;
+      const loc = ev || (pr ? 'cafe' : ROUTE[id].idle[slot]);
+      (out[loc] = out[loc] || []).push({ id, ready: !!ev, promise: pr && !ev, love: G.ev[id] >= 3 && G.aff[id] >= NEED.end });
+    }
+    return out;
+  }
+  const OFFICE_SOLO = { office: 1, meeting: 1, copy: 1, chief: 1, server: 1, studio: 1 };
+  async function slotPhase() {
+    refreshHud(); SND.bgm(G.slot ? 'night' : 'calm');
+    await sudden();
+    const pl = placement(G.slot), time = timeOf();
+    const groups = FLOORS.map(f => [f, Object.entries(LOCS).filter(([, l]) => l.floor === f && l.slots.includes(G.slot)).map(([k, l]) => {
+      const who = pl[k] || [];
+      return { k, name: l.name, desc: who.length ? l.desc : OFFICE_SOLO[k] ? '아무도 없다 · 혼자 업무 정리 (업무 +1)' : '아무도 없다 · 혼자 숨 돌리기', empty: !who.length,
+        chips: who.map(w => chip(w.id, w.ready ? '!' : w.promise ? '약속' : w.love ? '♥' : '', w.ready ? 'ev' : w.promise ? 'pr' : '')) };
+    })]).filter(g => g[1].length);
+    const r = await showMap({ title: G.slot ? '🏢 퇴근 30분 전, 어디로 갈까?' : '🍱 점심시간, 어디로 갈까?', sub: '금색 ! 는 새 이야기 · 빈 곳에 가면 혼자 시간을 보낸다', groups, time, cls: G.slot ? 'eve' : '',
+      acts: G.slot ? [['overtime', '🖥 남아서 업무 마무리 (업무 +2 · 수당 5,000원)']] : [], tip: `창립기념일까지 D-${TOTAL_DAYS - 1 - G.day}` });
+    if (r.act === 'overtime') {
+      await setBg('office', 'night', 'cut'); await fadeIn();
+      await narr(any(['(모두 퇴근한 사무실. 키보드 소리만 남았다. 밀린 표를 끝까지 맞췄다.)', '(창밖이 어두워질 때까지 보고서를 다듬었다. 내일의 내가 고마워할 것이다.)', '(사무실 불이 절반쯤 꺼졌다. 남은 불빛 아래에서 메일함을 비웠다.)']));
+      addWork(2); addMoney(MONEY.overtime);
+      if (G.ev.gpt >= 1 && Math.random() < .5) { show('gpt', 'center'); await sayLine('gpt', 'think|…{name} 사원. 정시 퇴근이 원칙이라고 했을 텐데요. 오늘만입니다. 수고했습니다.'); addAff('gpt', 1); }
+    } else {
+      const who = pl[r.loc] || [];
+      if (!who.length) await solo(r.loc, time, false);
+      else {
+        let id = who[0].id;
+        if (who.length > 1) { await setBg(r.loc, time, 'cut'); await fadeIn(); id = await pickChar(who.map(w => w.id), LOCS[r.loc].name, '누구에게 말을 걸까?'); await fadeOut(); }
+        const w = who.find(x => x.id === id);
+        await meet({ id, loc: r.loc, time, kind: w.ready ? 'ev' : '', promise: w.promise });
+      }
+    }
+    await fadeOut(); endScene(); save();
+  }
+
+  // ── 회사 밖 (퇴근 후 · 주말) ──
+  // 그 사람이 그곳에 나타날 확률(%). 하트가 많을수록 조금 더 자주 마주친다
+  function chance(id, loc) {
+    const h = HOBBY[id]; let p = h.at[loc] || 0;
+    if (isWk()) { p *= .8; if ((WEEKEND[id] || []).some(w => w[0] === loc)) p += 22; }
+    return p ? Math.min(90, Math.round(p + hearts(G.aff[id]) * 3)) : 0;
+  }
+  function outside(slot) {
+    const wk = isWk(), out = {};
+    for (const [k, l] of Object.entries(ELOCS)) if (wk ? l.wk.includes(slot) : l.eve) out[k] = [];
+    for (const id of CHAR_IDS) {
+      let fx0 = null;
+      if (!wk) { const ev = readyAt(id, 2); if (ev && out[ev]) fx0 = { loc: ev, kind: 'ev' }; }
+      else {
+        const w = WK_IDX(G.day), sc = (w === 1 || w === 2) && WEEKEND[id] && WEEKEND[id][w - 1];
+        if (WD(G.day) === 5 && sc && !G.flags['w_' + id + w] && [1, 2][sc[1]] === slot && out[sc[0]]) fx0 = { loc: sc[0], kind: 'wk', n: w };
+      }
+      if (fx0) { out[fx0.loc].push({ id, p: 100, kind: fx0.kind, n: fx0.n }); continue; }
+      for (const k of Object.keys(out)) { const p = chance(id, k); if (p) out[k].push({ id, p }); }
+    }
+    return out;
+  }
+  async function outsideSlot() {
+    const slot = G.slot, wk = isWk(), data = outside(slot);
+    const tOf = k => (wk ? ['day', 'day', 'eve'][slot] : ELOCS[k].time);
+    refreshHud(); SND.bgm(wk ? (slot === 2 ? 'night' : 'fun') : 'night');
+    const areas = [...new Set(Object.values(ELOCS).map(l => l.area))];
+    const groups = areas.map(ar => [ar, Object.keys(data).filter(k => ELOCS[k].area === ar).map(k => {
+      const who = data[k].sort((a, b) => b.p - a.p);
+      return { k, name: ELOCS[k].name, time: tOf(k), desc: who.length ? ELOCS[k].desc : '아는 얼굴은 없을 것 같다 · ' + ELOCS[k].desc, empty: !who.length,
+        chips: who.slice(0, 4).map(w => chip(w.id, w.kind ? '!' : w.p + '%', w.kind ? 'ev' : 'pc')) };
+    })]).filter(g => g[1].length);
+    const nm = ['오전', '오후', '저녁'][slot];
+    const r = await showMap({ title: wk ? `${['☀️', '🌤', '🌆'][slot]} ${DAY_NAMES[WD(G.day)]} ${nm}, 어디로 갈까?` : '🌇 퇴근 후, 어디로 갈까?',
+      sub: '얼굴 옆 숫자는 그곳에서 마주칠 확률 · 아무도 없어도 갈 수 있어요', groups, cls: 'wk' + (!wk || slot === 2 ? ' eve' : ''),
+      acts: [['home', wk ? '🏠 집에서 보낸다' : '🏠 곧장 집으로']], tip: wk ? '주말에는 사복 차림의 동료를 만날 수 있어요' : '' });
+    if (r.act === 'home') await homeRest();
+    else {
+      const loc = r.loc, time = tOf(loc), here = data[loc].filter(w => w.kind || Math.random() * 100 < w.p);
+      if (wk) dress = 'casual';
+      if (!here.length) await solo(loc, time, true);
+      else {
+        let id = here[0].id;
+        if (here.length > 1) { await setBg(loc, time, 'cut'); await fadeIn(); await narr(`(${ELOCS[loc].name}에 아는 얼굴이 ${here.length}명이나 있다.)`); id = await pickChar(here.map(w => w.id), ELOCS[loc].name, '누구에게 말을 걸까?'); await fadeOut(); }
+        const w = here.find(x => x.id === id);
+        await meet({ id, loc, time, kind: w.kind || '', n: w.n, out: true });
+        if (loc === 'store') { await narr('(나온 김에 계산대 앞 진열대도 둘러봤다.)'); await shop(); }
+      }
+    }
+    await fadeOut(); endScene(); save();
+  }
+  const WK_HI = {
+    gpt: 'surprise|{name} 사원. …주말에 직원을 만나면 뭐라고 인사해야 하는지, 아직도 모르겠군요. 좋은 주말입니다.', meru: 'joy|어, 후배님?! 주말에 보니까 더 반갑다! 사복 잘 어울려요!',
+    singyu: 'smile|주말에 마주칠 확률을 계산해 본 적이 있는데… 생각보다 높았네요.', byeong: 'smile|어, 신입. 주말에도 보네. 이쯤 되면 우연 아니지?',
+    itwo: 'happy|어머, {name} 씨. 오늘은 면담 아니니까 편하게 인사해요. 안녕!', quokka: 'surprise|으앗, {name} 님! 현실 세계에서 만나다니… 아니 회사도 현실이지만요!',
+    ramu: 'joy|{name} 씨다! 주말에 만나면 행운이래요. 방금 제가 지어낸 말이에요!', mok: 'joy|꺄, 주말 우연! 사진 한 장 찍어요, 기념으로!',
+    aryeon: 'think|…주말에도 보네. 따라온 거 아니지? …아니면 됐어.', mona: 'flustered|아, 안녕하세요…! 주말에 회사 분을 만나니까… 심장이 두 배로 뛰어요…',
+  };
+
+  // ── 만남 ──
+  // kind: 'ev' = 이야기 장면, 'wk' = 토요일 나들이 장면, '' = 평소 만남(대화 + 상호작용)
+  async function meet(o) {
+    const { id, loc, time } = o, c = CHARS[id];
+    if (o.kind === 'ev') {
+      const n = ++G.ev[id]; await fadeIn();
+      await card(`${c.name} · ${['첫 번째', '두 번째', '세 번째'][n - 1]} 이야기`, SCENES[`${id}${n}`] && SCENES[`${id}${n}`].title || c.tag, '', 1500);
+      await run(`${id}${n}`); addAff(id, 4);
+    } else if (o.kind === 'wk') {
+      G.flags['w_' + id + o.n] = 1; await fadeIn();
+      await card(`${DAY_NAMES[WD(G.day)]} · ${placeName(loc)}`, SCENES[`${id}_w${o.n}`] && SCENES[`${id}_w${o.n}`].title || c.name, '', 1400);
+      dress = 'casual'; await run(`${id}_w${o.n}`); addAff(id, 5);
+    } else if (o.out && HOBBY[id].main === loc && !G.hob[id] && SCENES[id + '_h']) {
+      G.hob[id] = 1; await setBg(loc, time, 'cut'); await fadeIn();
+      await card(`${c.name}의 퇴근 후`, SCENES[id + '_h'].title || HOBBY[id].h, '알게 된 취미는 📒 수첩에 적힙니다', 1500);
+      await run(id + '_h'); addAff(id, 5);
+      toast(`<span class="ico">📒</span><span>${c.name}의 취미 <b>수첩에 기록</b></span>`);
+    } else {
+      await setBg(loc, time, 'cut'); show(id, 'center', poseFor(id, loc)); await fadeIn();
+      if (o.promise) { G.promise.kept = 1; await narr(`(약속대로 ${c.name}${id === 'gpt' ? ' 지부장님' : ' 씨'}이(가) 먼저 와 있었다.)`); addAff(id, 2); }
+      const h = HOBBY[id];
+      if (o.out) await sayLine(id, loc === h.main && G.hob[id] ? any(h.again) : h.say[loc] || (isWk() ? WK_HI[id] : any(h.again)));
+      else await run(`${id}_t${(G.talk[id]++ % 3) + 1}`);
+      addAff(id, 2);
+      await interact(id);
+    }
+    focusBonus(id); freshBonus(id);
+    await sleep(400);
+    if (!sprites[id]) { await setBg(loc, time, 'cut'); show(id, 'center'); }
+    await giftPrompt(id);
+  }
+  // 포즈 그림이 있는 사람은 장소에 맞는 자세로 선다
+  const POSE_AT = { singyu: { cafe: ['cafe'], office: ['open', 'cross'], meeting: ['cross'] }, byeong: { office: ['laptop', 'phone'], cafe: ['coffee'], rooftop: ['phone', 'cross'], store: ['hold'], pocha: ['sit'], copy: ['hold'], lobby: ['phone'] } };
+  const poseFor = (id, loc) => { if (isWk()) return undefined; const l = POSE_AT[id] && POSE_AT[id][loc]; return l && Math.random() < .75 ? any(l) : undefined; };
+  async function interact(id) {
+    const keys = Object.keys(ACTS), G0 = G.know = G.know || {};
+    const i = await ask(`${CHARS[id].name}에게 무엇을 해 볼까?`, [...keys.map(k => ACTS[k] + (k + '.' + id in G0 ? (G0[k + '.' + id] === 2 ? ' 💗' : G0[k + '.' + id] < 0 ? ' 💧' : '') : '')), '👋 가볍게 인사만 하고 간다']);
+    if (i >= keys.length) { await narr('(가볍게 눈인사를 하고 돌아섰다.)'); return; }
+    const k = keys[i], [tier, line] = INTER[id][k];
+    G0[k + '.' + id] = tier;
+    await sayLine(id, line);
+    if (tier === 2) emote(id, 'heart'); else if (tier < 0) emote(id, 'sweat');
+    addAff(id, tier === 2 ? 3 : tier === 1 ? 1 : -2);
+  }
+  function freshBonus(id) { if (!G.fresh || G.fresh !== G.day) return; G.fresh = 0; addAff(id, 1); toast('<span class="ico">🌿</span><span>기분 전환 효과 <b>+1</b></span>'); }
+  // 혼자 보내는 시간
+  async function solo(loc, time, out) {
+    await setBg(loc, time, 'cut'); await fadeIn();
+    if (loc === 'store') { await narr('(편의점. 오늘은 아는 얼굴이 없다. 대신 진열대가 또 바뀌어 있다.)'); await shop(); return; }
+    if (!out) {
+      if (OFFICE_SOLO[loc]) { await narr(`(${placeName(loc)}에는 아무도 없다. 조용한 김에 밀린 일을 정리했다.)`); addWork(1); }
+      else await narr(`(${placeName(loc)}에서 혼자 숨을 돌렸다. 창밖 구름이 천천히 지나간다.)`);
+      return;
+    }
+    await narr(SOLO[loc] || '(혼자만의 시간을 보냈다.)');
+    if (loc === 'bookstore') addWork(1);
+    else if (loc === 'downtown') {
+      if (G.money >= MONEY.gacha && await ask('캡슐 뽑기 기계가 반짝인다. 한 번 돌려 볼까?', [`🎰 돌린다 (${won(MONEY.gacha)})`, '그냥 지나간다']) === 0) { addMoney(-MONEY.gacha); const it = any(Object.keys(ITEMS)); SND.sfx('fanfare'); await narr(`(데구루루… 캡슐 안에서 ${ITEMS[it].name}이(가) 나왔다!)`); addItem(it); }
+    } else if (loc === 'pcbang' && Math.random() < .35) { await narr('(이벤트 경품에 당첨됐다. 계산대에서 젤리를 하나 줬다.)'); addItem('jelly'); }
+    else if (loc === 'bakery' && G.money >= 3500 && await ask('갓 나온 허니브레드가 있다. 살까?', ['🍯 산다 (3,500원)', '냄새만 맡고 간다']) === 0) { addMoney(-3500); addItem('honeybread'); }
+    else if (['park', 'river', 'cinema', 'bar', 'batting', 'karaoke'].includes(loc)) { G.fresh = G.day + 1; toast('<span class="ico">🌿</span><span>기분 전환 · 내일 첫 만남 <b>♥+1</b></span>'); }
+  }
+  // 집으로 곧장 가거나 주말에 집에서 보낼 때
+  async function homeRest() {
+    const wk = isWk(), t = wk ? ['day', 'day', 'night'][G.slot] : 'night';
+    await setBg('home', t, 'cut'); SND.bgm('calm'); await fadeIn();
+    const hm = G.home;
+    const i = await ask(wk ? '집에서 무엇을 할까?' : '일찍 들어왔다. 저녁에 무엇을 할까?', ['📚 자격증 공부 (업무 +2)', '🍳 냉장고 털어 간식 만들기', '🛌 푹 쉬기 (내일 첫 만남 ♥+1)', '🎮 게임 한 판']);
+    if (i === 0) { await narr('(책상에 앉아 무역 실무 문제집을 풀었다. 「신용장」이라는 단어가 이제 덜 무섭다.)'); addWork(2); }
+    else if (i === 1) { const it = any(['honeybread', 'macaron', 'herbtea', 'yujatea']); await narr(`(남은 재료로 ${ITEMS[it].name}을(를) 만들었다. 모양은 서툴러도 마음은 들어갔다.)`); addItem(it); }
+    else if (i === 2) { await narr(wk ? '(아무것도 안 하기로 했다. 창으로 들어오는 볕이 이불 위를 천천히 지나간다.)' : '(씻고 일찍 누웠다. 몸이 하루치 피로를 천천히 내려놓는다.)'); G.fresh = G.day + (wk && G.slot < 2 ? 0 : 1); toast('<span class="ico">🌿</span><span>푹 쉬었다 · 다음 만남 <b>♥+1</b></span>'); }
+    else {
+      if (G.hob.quokka) { await narr('(게임에 접속하자마자 길드 초대가 왔다. 보낸 사람: 「고양이귀마스터」.)'); await sayLine('quokka', 'joy|{name} 님 접속하셨다! 파티 자리 비워 놨어요, 힐러 부탁드려요!'); addAff('quokka', 2); }
+      else await narr('(한 판만 하려던 게임이 세 판이 됐다. 이긴 판만 기억하기로 했다.)');
+    }
+    if (wk) { hm.rest = hm.restDay === G.day ? hm.rest + 1 : 1; hm.restDay = G.day; if (G.slot === 2 && hm.rest >= 2) { await hidden('rest'); await narr('(하루 종일 집에 있었다. …그런데 월요일이 조금 기다려진다. 이상한 일이다.)'); await cg(['off']); } }
+  }
+
+  // ── 편의점 ──
+  // 날마다 들어오는 간식 여섯 가지(날짜로 정해져서 다시 열어도 같다)
+  function stockOf(d) { let s = (d + 7) * 9301 + 49297; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280); return Object.keys(ITEMS).map(k => [k, r()]).sort((a, b) => a[1] - b[1]).slice(0, 6).map(a => a[0]); }
+  async function shop() {
+    $('#dlg').classList.add('hidden');
+    for (;;) {
+      const list = [...stockOf(G.day).map(k => [k, ITEMS[k], CHAR_IDS.filter(c => CHARS[c].love === k && G.flags['know_' + c]).map(c => CHARS[c].name + '의 최애').join(' ') || '누가 좋아할까?']), ...Object.entries(GOODS).map(([k, g]) => [k, g, g.desc])];
+      const k = await modal(`<h3>🏪 회사 앞 24시 편의점<small>지갑 <b class="won">${won(G.money)}</b> · 오늘 들어온 물건 (날마다 바뀝니다)</small></h3><div class="items shop">${list.map(([k, it, d]) => { const own = GOODS[k] ? (G.goods[k] || 0) : (G.items[k] || 0); return `<button data-it="${k}"${G.money < it.p ? ' disabled' : ''}><span class="ic">${it.icon}</span>${it.name}<small>${d}</small><span class="pr">${won(it.p)}</span>${own ? `<em>${own}</em>` : ''}</button>`; }).join('')}</div><div class="row"><button class="btn sub" data-close>계산 끝</button></div>`,
+        (m, done) => m.querySelectorAll('[data-it]').forEach(b => { b.onclick = () => done(b.dataset.it); }));
+      if (!k) break;
+      const it = ITEMS[k] || GOODS[k]; if (G.money < it.p) continue;
+      G.money -= it.p; SND.sfx('coin');
+      if (k === 'capsule') { const got = any(Object.keys(ITEMS)); toast(`<span class="ico">🎰</span><span>캡슐에서 ${ITEMS[got].name}!</span>`); addItem(got); }
+      else if (GOODS[k]) { G.goods[k] = (G.goods[k] || 0) + 1; toast(`<span class="ico">${it.icon}</span><span>${it.name} <b>구입</b></span>`); }
+      else addItem(k);
+      refreshHud();
+    }
+  }
+
+  // ── 아침 ──
+  async function morning() {
+    refreshHud(); SND.bgm('calm');
+    await setBg('home', 'day', 'cut'); await fadeIn();   // 집에서 나서기 전에 고른다
+    const k = await modal(`<h3>☀️ 출근 전 30분, 어디에 들를까?<small>지갑 ${won(G.money)} · 얼굴 옆 숫자는 마주칠 확률</small></h3><div class="items am">${Object.entries(AM_SPOTS).map(([k, s]) => `<button data-it="${k}"><span class="ic">${s.ic}</span>${s.name}<small>${s.desc}</small><span class="faces">${Object.entries(s.who).map(([id, p]) => `<i><img src="${facePath(id)}" alt="">${Math.min(90, p + hearts(G.aff[id]) * 3)}%</i>`).join('')}</span></button>`).join('')}</div>`,
+      (m, done) => m.querySelectorAll('[data-it]').forEach(b => { b.onclick = () => done(b.dataset.it); }), false);
+    const sp = AM_SPOTS[k], bg = { store: 'store', cafe: 'cafe', office: 'office', park: 'park' }[k];
+    await fadeOut(); await setBg(bg, 'day', 'cut'); await fadeIn();
+    if (k === 'store') { await narr('(출근길 편의점. 문 열리는 종소리가 오늘따라 경쾌하다.)'); await shop(); }
+    else {
+      if (k === 'cafe') { if (G.money >= MONEY.cafe) { await narr('(로비 카페에서 모닝커피를 한 잔 샀다. 사원증 할인 10%.)'); addMoney(-MONEY.cafe); } else await narr('(지갑이 가볍다. 커피 향만 맡고 가기로 했다.)'); }
+      if (k === 'office') { await narr('(8시 10분. 불 꺼진 사무실에 첫 번째로 불을 켰다.)'); addWork(2); }
+      if (k === 'park') await narr('(회사 앞 공원을 한 바퀴. 벚꽃이 출근길보다 먼저 와 있다.)');
+      const hit = Object.entries(sp.who).sort(() => Math.random() - .5).find(([id, p]) => Math.random() * 100 < p + hearts(G.aff[id]) * 3);
+      if (hit) {
+        const id = hit[0]; show(id, 'center'); await sleep(200);
+        await sayLine(id, AM_SAY[id + '.' + k]);
+        if (k === 'cafe' && G.money >= MONEY.cafe && await ask(`${CHARS[id].name}에게도 커피를 한 잔 살까?`, [`☕ 한 잔 더 산다 (${won(MONEY.cafe)})`, '인사만 한다']) === 0) { addMoney(-MONEY.cafe); emote(id, 'heart'); addAff(id, 4); }
+        else addAff(id, 2);
+        focusBonus(id); freshBonus(id);
+      } else await narr(any(['(아는 얼굴은 없었다. 대신 조용한 아침을 얻었다.)', '(오늘은 아무도 마주치지 않았다. 이것도 나쁘지 않다.)']));
+    }
+    await sleep(300); await fadeOut(); endScene();
+    const ev = CAL[G.day] && CAL[G.day].am;
+    if (ev && SCENES[ev]) { await fadeIn(); await run(ev); await fadeOut(); endScene(); }
+  }
+
+  // ── 돌발 상황: 평일 점심·퇴근 전에 가끔 끼어든다(하루 한 번, 같은 일은 한 번만) ──
+  const SUDDEN = ['sud1', 'sud2', 'sud3', 'sud4', 'sud5', 'sud6', 'sud7', 'sud8'];
+  async function sudden() {
+    if (G.today._sud || G.day < 2 || (CAL[G.day] && CAL[G.day].am) || Math.random() > .3) return;
+    const left = SUDDEN.filter(k => !G.flags[k] && SCENES[k]); if (!left.length) return;
+    const k = any(left); G.flags[k] = 1; G.today._sud = 1;
+    await fadeIn(); await run(k); await fadeOut(); endScene();
+  }
+
+  // ── 퇴근 후 ──
+  async function evening() {
+    refreshHud();
+    const ev = CAL[G.day] && CAL[G.day].eve;
+    if (ev && SCENES[ev]) { await fadeIn(); await run(ev); await fadeOut(); endScene(); return; }
+    await outsideSlot();
+  }
+
+  // ── 밤: 집 · 전화와 메시지 · 하루 정산 ──
+  function signals() {
+    G.sig = G.sig || {};
+    const msgs = [];
+    const first = CHAR_IDS.filter(id => G.ev[id] >= 1 && !G.msg[id] && SCENES[id + '_msg']).sort((a, b) => G.aff[b] - G.aff[a])[0];
+    if (first) msgs.push({ first, scene: first + '_msg', who: first });
+    const ok = SIGNALS.filter(s => !G.sig[s.k] && SCENES[s.scene] && s.ok(G));
+    const m2 = ok.find(s => s.kind === 'msg'); if (m2) msgs.push(m2);
+    return { call: ok.find(s => s.kind === 'call'), msgs };
+  }
+  async function night() {
+    refreshHud();
+    if (G.promise && G.promise.day === G.day) {
+      if (!G.promise.kept && CHARS[G.promise.id]) { toast(`<span class="ico">⌛</span><span>${CHARS[G.promise.id].name}와의 점심 약속을 <b>못 지켰다</b></span>`, 'minus'); addAff(G.promise.id, -3); }
+      G.promise = null;
+    }
+    const wd = WD(G.day), sig = signals();
+    await homeHub('night', { sig, intro: [isWk() ? `${DAY_NAMES[wd]} 밤. 신발을 벗으니 발이 먼저 「잘 놀았다」고 한다.` : CAL[G.day] && CAL[G.day].eve ? '집에 오니 행사장의 소리가 아직 귀에 남아 있다.' : any(['집에 돌아왔다. 구두를 벗자 하루가 어깨에서 내려간다.', '현관 불을 켰다. 「다녀왔습니다」는 오늘도 혼잣말이다.', '씻고 나오니 방이 조용하다. 자기 전에 할 일이 몇 가지 있다.'])] });
+    if (!isWk()) { G.money += MONEY.daily; }
+    const top = Object.entries(G.today).filter(([id, n]) => CHARS[id] && n > 0).sort((a, b) => b[1] - a[1]);
+    G.diary[G.day] = top.length ? top[0][0] : '';
+    await fadeIn();
+    await card(`${dayLabel(G)} 끝`, top.slice(0, 3).map(([id, n]) => `${CHARS[id].name} ♥+${n}`).join(' · ') || '오늘은 조용한 하루였다', `${isWk() ? '' : `💰 수습 수당 +${won(MONEY.daily)} · `}📈 업무 ${G.work} · 자동 저장되었습니다`, 1900);
+    await fadeOut();
+    for (const id of CHAR_IDS) if (G.aff[id] >= 6) G.flags['know_' + id] = 1;
+  }
+  // 전화 화면(걸려 온 전화 · 내가 건 전화). 통화 중에는 대사 창으로 이야기한다
+  let callTimer = 0;
+  function callUi(id, st) {
+    let el = $('#call');
+    if (!st) { clearInterval(callTimer); if (el) { el.classList.add('bye'); setTimeout(() => el.remove(), 380); } return; }
+    if (!el) { el = document.createElement('div'); el.id = 'call'; $('#stage').appendChild(el); }
+    el.className = st; const c = CHARS[id];
+    el.innerHTML = `<div class="ph" style="--c:${c.color}"><img src="${facePath(id)}" alt=""><b>${c.name}</b><small>${st === 'ring' ? '전화가 왔습니다…' : '통화 중 <span>00:00</span>'}</small></div>`;
+    clearInterval(callTimer);
+    if (st === 'on') { let t = 0; callTimer = setInterval(() => { t++; const s = el.querySelector('span'); if (s) s.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; }, 1000); }
+    SND.sfx(st === 'ring' ? 'ring' : 'pop');
+  }
+  async function incomingCall(s) {
+    G.sig[s.k] = 1; const id = s.who;
+    callUi(id, 'ring'); await narr(`(휴대폰이 울린다. 화면에 「${CHARS[id].name}」.)`);
+    if (await ask('전화를 받을까?', ['📞 받는다', '🔕 오늘은 못 받은 척한다']) === 1) { callUi(id, null); await narr('(진동이 멈췄다. …내일 뭐라고 하지.)'); addAff(id, -1); return; }
+    callUi(id, 'on'); await run(s.scene); callUi(id, null); await narr('(통화가 끝났다. 귀가 조금 뜨겁다.)');
+  }
+  const contacts = () => CHAR_IDS.filter(id => G.met[id] || G.talk[id] || G.ev[id]);
+  async function phoneMenu(mode, done) {
+    const opts = [['msg', '💬 메시지 보내기'], ['call', done.call ? '📞 전화 걸기 (오늘은 이미 통화했다)' : '📞 전화 걸기'], ...(mode === 'sat' ? [['status', '👀 동료들 상태 메시지 보기']] : []), ['x', '휴대폰 내려놓기']];
+    const i = await ask('휴대폰으로 무엇을 할까?', opts.map(o => o[1])), k = opts[i][0];
+    if (k === 'x') return;
+    if (k === 'status') {
+      await narr('(사내 메신저의 상태 메시지를 훑어봤다.)');
+      const tips = CHAR_IDS.map(id => { const best = Object.keys(ELOCS).filter(l => ELOCS[l].wk.length).map(l => [l, chance(id, l)]).sort((a, b) => b[1] - a[1])[0]; return [id, best]; }).filter(([, b]) => b && b[1] > 0).sort((a, b) => G.aff[b[0]] - G.aff[a[0]]).slice(0, 3);
+      for (const [id, [l]] of tips) await narr(`${CHARS[id].name} — 「${WEEKEND_SAY[id] && WEEKEND_SAY[id][WK_IDX(G.day) - 1] || `오늘은 ${ELOCS[l].name} 쪽에 있을지도`}」`);
+      await narr('(…주말 일정이 다들 훤히 보인다. 우연히 마주칠 수도 있겠다.)'); return;
+    }
+    if (k === 'call' && done.call) { await narr('(오늘은 이미 한 통 했다. 너무 자주 걸면 부담스러울지도.)'); return; }
+    $('#dlg').classList.add('hidden');
+    const list = contacts();
+    const id = await modal(`<h3>${k === 'msg' ? '💬 누구에게 보낼까?' : '📞 누구에게 걸까?'}<small>${k === 'msg' ? '사람마다 하루 한 통 · 가까운 사이일수록 답장이 길어집니다' : '하트 2개부터는 길게 통화할 수 있어요 · 아직 어색한 사이면 받지 않을 수도'}</small></h3><div class="scroll"><div class="pick">${list.map(id => `<button data-id="${id}"${k === 'msg' && G.texted[id] === G.day ? ' disabled' : ''}><img src="${facePath(id)}" alt=""><b>${CHARS[id].name}</b>${'♥'.repeat(hearts(G.aff[id]))}${'♡'.repeat(5 - hearts(G.aff[id]))}</button>`).join('')}</div></div><div class="row"><button class="btn sub" data-close>그만두기</button></div>`,
+      (m, d) => m.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => d(b.dataset.id); }));
+    if (!id) return;
+    const hi = hearts(G.aff[id]) >= 2;
+    if (k === 'msg') {
+      const tk = Object.keys(TOPICS), t = tk[await ask(`${CHARS[id].name}에게 뭐라고 보낼까?`, tk.map(x => '「' + TOPICS[x] + '」'))];
+      G.texted[id] = G.day;
+      await phone(['open', id]);
+      await msg({ a: ['me'], rest: 'me ' + TOPICS[t] });
+      for (const line of REPLY[id][t][hi ? 1 : 0].split('\n')) await msg({ a: [id], rest: id + ' ' + line });
+      await phone(['close']);
+      if (t === 'lunch') { if (G.promise && G.promise.id !== id && CHARS[G.promise.id]) await narr(`(…아, ${CHARS[G.promise.id].name}와의 약속은 취소해야겠다.)`); G.promise = { id, day: nextWorkday(G.day) }; toast(`<span class="ico">🤝</span><span>${CHARS[id].name}와 점심 <b>약속</b> · 로비 카페</span>`); addAff(id, hi ? 1 : 0); }
+      else addAff(id, hi ? 2 : 1);
+      return;
+    }
+    done.call = 1;
+    const h = hearts(G.aff[id]);
+    if (h < 1) { callUi(id, 'ring'); await narr('(신호음만 길게 간다… 받지 않는다.)'); callUi(id, null); await narr('(…아직 전화할 만큼 가까운 사이는 아니었나 보다.)'); addAff(id, -1); return; }
+    callUi(id, 'on');
+    for (const line of CALL_LINE[id][h >= 2 ? 1 : 0]) await sayLine(id, line);
+    callUi(id, null); addAff(id, h >= 2 ? 3 : 1);
+  }
+
+  // ── 달력 ──
+  function weekStrip(d) {
+    const mon = d - WD(d);
+    return `<div class="wkstrip">${[0, 1, 2, 3, 4, 5, 6].map(i => { const x = mon + i, ok = x >= 0 && x < TOTAL_DAYS, c = ok && CAL[x]; return `<span class="${x === d ? 'on' : x < d ? 'past' : ''}${i >= 5 ? ' we' : ''}"><small>${'월화수목금토일'[i]}</small>${ok ? x + 1 : x < 0 ? 29 + x + 3 : x - 29}${c && c.cal ? '<i></i>' : ''}</span>`; }).join('')}</div>`;
+  }
+  function calHtml() {
+    const cells = ['<div class="c off">29</div>', '<div class="c off">30</div>', '<div class="c off">31</div>'];
+    for (let d = 0; d < TOTAL_DAYS; d++) {
+      const c = CAL[d] || {}, who = G.diary[d];
+      cells.push(`<div class="c${d === G.day ? ' today' : d < G.day ? ' past' : ''}${WD(d) === 5 ? ' sat' : WD(d) === 6 ? ' sun' : ''}"><b>${d + 1}</b>${c.cal ? `<span class="ev">${c.cal}</span>` : ''}${who && CHARS[who] ? `<img src="${facePath(who)}" alt="" title="${CHARS[who].name}">` : d < G.day ? '<i class="st">✓</i>' : ''}${G.promise && G.promise.day === d ? '<span class="ev pr">점심 약속</span>' : ''}</div>`);
+    }
+    cells.push('<div class="c off">1</div>', '<div class="c off">2</div>');
+    return `<div class="cal"><div class="art"><div class="mon"><b>4</b><span>APRIL</span></div><p>${G.name} 사원의<br>수습 한 달</p></div><div class="grid">${'월화수목금토일'.split('').map((x, i) => `<div class="h${i === 5 ? ' sat' : i === 6 ? ' sun' : ''}">${x}</div>`).join('')}${cells.join('')}</div></div>`;
+  }
+  const openCal = () => G && modal(`<h3>📅 4월 달력<small>창립기념일까지 D-${TOTAL_DAYS - 1 - G.day} · 지난 날에는 그날 가장 가까워진 사람이 붙어 있어요</small></h3>${calHtml()}`);
+  async function dayCard() {
+    refreshHud(); await fadeIn();
+    const d = G.day, c = CAL[d], wk = isWk();
+    await card(`4월 ${d + 1}일 ${DAY_NAMES[WD(d)]}`, d === TOTAL_DAYS - 1 ? '오늘은 창립기념일' : `창립기념일까지 D-${TOTAL_DAYS - 1 - d}`, weekStrip(d) + `<div>${c && c.cal ? '📌 오늘: ' + c.cal : wk ? '주말 — 오전 · 오후 · 저녁, 세 번 나들이를 고를 수 있어요' : '아침 · 점심 · 퇴근 전 · 퇴근 후, 하루 네 번 고를 수 있어요'}</div>`, 2100);
+    await fadeOut();
+  }
+  // 수습 평가(대본의 @grade): 업무 점수 + 취미를 알게 된 사람 × 2
+  const GRADE_SAY = { S: '업무 평가, S. 일찍 나오고, 늦게까지 남고, 사내 소식지까지 만들었습니다. 지력상사 20년 역사에 처음 보는 점수입니다.', A: '업무 평가, A. 맡긴 일은 끝까지 했고, 사람들 이야기를 소식지에 담았습니다. 충분히 훌륭합니다.', B: '업무 평가, B. 솔직히 일보다 사람을 더 열심히 만났습니다. …그것도 이 회사에서는 재능입니다.' };
+  async function grade() {
+    const sc = G.work + Object.keys(G.hob).length * 2, g = sc >= GRADE.S ? 'S' : sc >= GRADE.A ? 'A' : 'B';
+    G.grade = g;
+    await say({ who: 'gpt', expr: g === 'B' ? 'think' : 'proud', text: GRADE_SAY[g] });
+  }
+
+  async function mainLoop() {
+    for (;;) {
+      const p = G.phase;
+      if (p === 'home0') { await homeHub('first', { scene: 'home_pro' }); G.phase = 'pro'; }
+      else if (p === 'pro') { refreshHud(); await fadeIn(); await run('pro'); await fadeOut(); endScene(); G.phase = 'lunch'; }
+      else if (p === 'morning') { await dayCard(); await morning(); G.phase = 'lunch'; }
+      else if (p === 'lunch') { G.slot = 0; await slotPhase(); G.phase = 'pm'; }
+      else if (p === 'pm') { G.slot = 1; await slotPhase(); G.phase = 'eve'; }
+      else if (p === 'eve') { G.slot = 2; await evening(); G.phase = 'night'; }
+      else if (p === 'wk_home') { await dayCard(); await homeHub('sat', { intro: [WD(G.day) === 5 ? '토요일 아침. 알람 없이 눈이 떠졌다. 창밖이 평일보다 조용하다.' : '일요일 아침. 이불 속에서 한참을 뒹굴었다. 내일이 월요일이라는 건 아직 생각하지 않기로 했다.'] }); G.phase = 'w0'; }
+      else if (/^w[012]$/.test(p)) { G.slot = +p[1]; await outsideSlot(); G.phase = p === 'w2' ? 'night' : 'w' + (G.slot + 1); }
+      else if (p === 'night') { await night(); G.day++; G.today = {}; G.slot = 0; G.phase = isWk() ? 'wk_home' : 'morning'; }
+      else G.phase = 'morning';
+      save();
+    }
+  }
+
   async function giftPrompt(id) {
+    if (G.giftDay && G.giftDay[id] === G.day) return;   // 같은 사람에게 선물은 하루 한 번
     const have = Object.entries(G.items).filter(([, n]) => n > 0);
     if (!have.length) return;
     $('#dlg').classList.add('hidden');
     const k = await modal(`<h3>🎁 ${CHARS[id].name}에게 선물할까요?<small>좋아하는 것을 건네면 호감도가 크게 올라요</small></h3><div class="items">${have.map(([it, n]) => `<button data-it="${it}"><span class="ic">${ITEMS[it].icon}</span>${ITEMS[it].name}<small>×${n}</small></button>`).join('')}</div><div class="row"><button class="btn sub" data-close>다음에 줄게요</button></div>`,
       (m, done) => m.querySelectorAll('[data-it]').forEach(b => { b.onclick = () => done(b.dataset.it); }));
     if (!k) return;
-    G.items[k]--;
+    G.items[k]--; (G.giftDay = G.giftDay || {})[id] = G.day;
     const c = CHARS[id], tier = c.love === k ? 'love' : c.like.includes(k) ? 'like' : 'ok';
     await say({ who: null, text: `${ITEMS[k].icon} ${ITEMS[k].name}을(를) 건넸다.` });
     if (tier === 'love') { emote(id, 'heart'); fx(['sparkle']); } else if (tier === 'like') emote(id, 'music');
     await say({ who: id, expr: tier === 'love' ? 'joy' : tier === 'like' ? 'happy' : 'smile', text: c.gift[tier] });
     addAff(id, tier === 'love' ? 6 : tier === 'like' ? 3 : 1);
+    if (G.goods.ribbon > 0) { G.goods.ribbon--; await sleep(300); addAff(id, 2); toast('<span class="ico">🎀</span><span>리본 포장 효과 <b>+2</b></span>'); }
     await sleep(500);
-  }
-  async function slotPhase() {
-    refreshHud(); SND.bgm(G.slot ? 'night' : 'calm');
-    $('#screen-map').classList.remove('hidden'); await fadeIn();
-    const { loc, id, ready } = await mapScreen();
-    await fadeOut(); $('#screen-map').classList.add('hidden'); $('#screen-map').innerHTML = '';
-    if (ready) {
-      const n = ++G.ev[id];
-      await fadeIn();
-      await card(`${CHARS[id].name} · ${['첫 번째', '두 번째', '세 번째'][n - 1]} 이야기`, SCENES[`${id}${n}`] && SCENES[`${id}${n}`].title || CHARS[id].tag, '', 1500);
-      await run(`${id}${n}`);
-      addAff(id, 4); focusBonus(id);
-    } else {
-      await setBg(loc, timeOf(), 'cut'); show(id, 'center'); await fadeIn();
-      const k = (G.talk[id]++ % 3) + 1;
-      await run(`${id}_t${k}`);
-      addAff(id, 3); focusBonus(id);
-    }
-    await sleep(500);
-    if (sprites[id]) await giftPrompt(id); else { await setBg(loc, timeOf(), 'cut'); show(id, 'center'); await giftPrompt(id); }
-    await fadeOut(); endScene(); save();
-  }
-  async function morning() {
-    refreshHud();
-    if (G.day % 2 === 1) {
-      const k = (G.day + 1) / 2;
-      if (SCENES['rnd' + k]) { await fadeIn(); await run('rnd' + k); await fadeOut(); endScene(); }
-      return;
-    }
-    await setBg('store', 'day', 'cut'); SND.bgm('fun'); await fadeIn();
-    await say({ who: null, text: '출근길, 회사 앞 편의점. 오늘은 누구에게 줄 간식을 살까?' });
-    const pool = Object.keys(ITEMS).sort(() => Math.random() - .5).slice(0, 3);
-    $('#dlg').classList.add('hidden');
-    const k = await modal(`<h3>🏪 오늘의 간식 고르기<small>하나만 살 수 있어요 · 만난 뒤에 선물할 수 있습니다</small></h3><div class="items">${pool.map(it => `<button data-it="${it}"><span class="ic">${ITEMS[it].icon}</span>${ITEMS[it].name}<small>${CHAR_IDS.filter(c => CHARS[c].love === it && G.flags['know_' + c]).map(c => CHARS[c].name + '의 최애').join('') || '누가 좋아할까?'}</small></button>`).join('')}</div>`,
-      (m, done) => m.querySelectorAll('[data-it]').forEach(b => { b.onclick = () => done(b.dataset.it); }), false);
-    addItem(k); await sleep(700); await fadeOut(); endScene();
-  }
-  async function night(sat) {
-    refreshHud();
-    const cand = CHAR_IDS.filter(id => G.ev[id] >= 1 && !G.msg[id] && SCENES[id + '_msg']).sort((a, b) => G.aff[b] - G.aff[a])[0];
-    await homeHub('night', { msg: cand, sat, intro: [sat ? '토요일 밤. 신발을 벗으니 발이 먼저 「잘 놀았다」고 한다.' : G.day % 5 === 4 ? '금요일 밤. 집에 오니 행사장의 소리가 아직 귀에 남아 있다.' : any(['집에 돌아왔다. 구두를 벗자 하루가 어깨에서 내려간다.', '현관 불을 켰다. 「다녀왔습니다」는 오늘도 혼잣말이다.', '씻고 나오니 방이 조용하다. 자기 전에 할 일이 몇 가지 있다.'])] });
-    const top = Object.entries(G.today).filter(([id, n]) => CHARS[id] && n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => `${CHARS[id].name} ♥+${n}`).join(' · ');
-    await fadeIn();
-    await card(`${dayLabel(G)} 끝`, top || '오늘은 조용한 하루였다', '자동 저장되었습니다', 1900);
-    await fadeOut();
-    for (const id of CHAR_IDS) if (G.aff[id] >= 6) G.flags['know_' + id] = 1;
-  }
-  async function friday() {
-    refreshHud();
-    const w = Math.floor(G.day / 5) + 1;
-    await fadeIn();
-    await run(w === 1 ? 'fri1' : w === 2 ? 'fri2' : 'fin');
-    await fadeOut(); endScene();
   }
   async function finale() {
     $('#dlg').classList.add('hidden');
@@ -621,26 +974,6 @@ const Game = (() => {
     localStorage.removeItem(SAVE_KEY);
     await new Promise(() => { el.onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'album') openAlbum(); else location.reload(); }; });
   }
-  async function mainLoop() {
-    for (;;) {
-      if (G.phase === 'home0') { await homeHub('first', { scene: 'home_pro' }); G.phase = 'pro'; save(); }
-      if (G.phase === 'pro') { refreshHud(); await fadeIn(); await run('pro'); await fadeOut(); endScene(); G.phase = 's0'; save(); }
-      if (G.phase === 'morning') {
-        refreshHud(); await fadeIn();
-        await card(`${Math.floor(G.day / 5) + 1}주차 · ${DAY_NAMES[G.day % 5]}`, `창립기념일까지 D-${TOTAL_DAYS - G.day}`, G.day % 5 === 4 ? '오늘 저녁에는 회사 행사가 있습니다' : '점심시간과 퇴근 후, 하루 두 번 누군가를 만날 수 있어요');
-        await fadeOut(); await morning(); G.phase = 's0'; save();
-      }
-      if (G.phase === 's0') { G.slot = 0; await slotPhase(); G.phase = 's1'; save(); }
-      if (G.phase === 's1') { G.slot = 1; if (G.day % 5 === 4) await friday(); else await slotPhase(); G.phase = 'night'; save(); }
-      if (G.phase === 'night') { await night(); if (G.day % 5 === 4 && G.day < TOTAL_DAYS - 1) { G.today = {}; G.phase = 'sat_home'; } else { G.day++; G.today = {}; G.phase = 'morning'; } save(); }
-      if (G.phase === 'sat_home') { await fadeIn(); await card(`${weekNo() + 1}주차 · 토요일`, '오늘은 회사 밖으로', '낮과 저녁, 두 번 나들이를 갈 수 있어요', 1900); await fadeOut(); await homeHub('sat', { intro: ['토요일 아침. 알람 없이 눈이 떠졌다. 창밖이 평일보다 조용하다.'] }); G.phase = 'sat0'; save(); }
-      if (G.phase === 'sat0') { G.slot = 0; await weekendSlot(); G.phase = 'sat1'; save(); }
-      if (G.phase === 'sat1') { G.slot = 1; await weekendSlot(); G.phase = 'sat_night'; save(); }
-      if (G.phase === 'sat_night') { await night(true); G.day++; G.today = {}; G.phase = 'morning'; save(); }
-    }
-  }
-
-
   // ───────── 집 ─────────
   // 방 그림 위 물건 자리(그림 가로·세로의 %). 누르면 homeAct 가 받는다
   const HOME_SPOTS = {
@@ -650,9 +983,7 @@ const Game = (() => {
   };
   const PLANT_SAY = ['(화분에 물을 줬다. 이사 올 때 엄마가 쥐여 준, 이름 모를 화분이다. 아직은 흙뿐이다.)', '(물을 줬다. 흙 사이로 연두색 점 하나가 보인다. …싹인가?)', '(싹이 손톱만큼 자랐다. 회사에서 버틴 날 수만큼 크는 것 같다.)',
     '(잎이 두 장이 됐다. 창 쪽으로 고개를 돌리고 있다.)', '(줄기 끝에 작은 봉오리가 맺혔다. 무슨 색 꽃일까.)', '(…꽃이 피었다! 하얀 꽃잎에 노란 꽃술. 아침 햇살에 꽃잎이 반쯤 비친다.)', '(꽃이 잘 버티고 있다. 물을 주고, 잎을 한 번 쓸어 줬다.)'];
-  const weekNo = () => Math.floor(G.day / 5);
-  const isSat = () => /^sat/.test(G.phase);
-  const dayLabel = st => `${Math.floor(st.day / 5) + 1}주차 ${/^sat/.test(st.phase) ? '토요일' : DAY_NAMES[st.day % 5]}`;
+  const dayLabel = st => `4월 ${st.day + 1}일 ${DAY_NAMES[WD(st.day)]}`;
   const narr = t => say({ who: null, text: t });
   const any = list => list[Math.floor(Math.random() * list.length)];
   // mode: 'first'(첫 출근 날 아침) · 'sat'(토요일 아침) · 'night'(밤). 침대(밤)나 현관(아침)을 누르면 끝난다
@@ -662,10 +993,12 @@ const Game = (() => {
     refreshHud(); await setBg('home', night ? 'night' : 'day', 'cut'); SND.bgm(night ? 'night' : 'calm'); await fadeIn();
     if (o.scene && SCENES[o.scene]) await run(o.scene);
     for (const t of o.intro || []) await narr(t);
+    if (o.sig && o.sig.call) await incomingCall(o.sig.call);
+    const unread = () => (o.sig && !done.phone ? o.sig.msgs.length : 0);
     for (;;) {
       $('#dlg').classList.add('hidden');
       layer.innerHTML = `<div class="tip">${night ? '🌙 방 안의 물건을 눌러 보세요 · <b>침대</b>를 누르면 하루가 끝납니다' : `☀️ 방 안의 물건을 눌러 보세요 · 준비가 끝나면 <b>현관</b>으로`}</div>` +
-        Object.entries(HOME_SPOTS).filter(([k]) => k !== (night ? 'door' : 'bed')).map(([k, s]) => `<button data-k="${k}" class="${done[k] ? 'done' : ''}${k === 'bed' || k === 'door' ? ' go' : ''}" style="left:${s.x}%;top:${s.y}%"><i>${s.ic}</i><b>${k === 'bed' ? '잠자기' : k === 'door' ? (mode === 'first' ? '출근하기' : '외출하기') : s.nm}</b>${k === 'phone' && o.msg && !done.phone ? '<em>1</em>' : ''}</button>`).join('');
+        Object.entries(HOME_SPOTS).filter(([k]) => k !== (night ? 'door' : 'bed')).map(([k, s]) => `<button data-k="${k}" class="${done[k] ? 'done' : ''}${k === 'bed' || k === 'door' ? ' go' : ''}" style="left:${s.x}%;top:${s.y}%"><i>${s.ic}</i><b>${k === 'bed' ? '잠자기' : k === 'door' ? (mode === 'first' ? '출근하기' : '외출하기') : s.nm}</b>${k === 'phone' && unread() ? `<em>${unread()}</em>` : ''}</button>`).join('');
       layer.classList.add('on');
       const k = await new Promise(r => { layer.onclick = e => { const b = e.target.closest('[data-k]'); if (b && !busyModal) r(b.dataset.k); }; });
       layer.classList.remove('on'); layer.onclick = null; SND.sfx('choice');
@@ -676,36 +1009,32 @@ const Game = (() => {
     layer.innerHTML = ''; await fadeOut(); endScene();
   }
   async function homeAct(k, mode, o, done) {
-    const night = mode === 'night', h = G.home, w = weekNo(), wd = G.day % 5;
-    if (k === 'door') { await narr(mode === 'first' ? '(구두를 신었다. 뒤꿈치가 조금 뻣뻣하다. 사원증은 오늘 받는다. 가자.)' : '(운동화 끈을 묶었다. 토요일이다. 오늘은 어디로든 갈 수 있다.)'); return true; }
+    const night = mode === 'night', h = G.home, wd = WD(G.day), unread = o.sig && !done.phone ? o.sig.msgs.length : 0;
+    if (k === 'door') { await narr(mode === 'first' ? '(구두를 신었다. 뒤꿈치가 조금 뻣뻣하다. 사원증은 오늘 받는다. 가자.)' : `(운동화 끈을 묶었다. ${DAY_NAMES[wd]}이다. 오늘은 어디로든 갈 수 있다.)`); return true; }
     if (k === 'bed') {
-      if (o.msg && !done.phone) { await narr('(휴대폰에 알림이 떠 있다. 확인하고 자자.)'); return false; }
+      if (unread) { await narr('(휴대폰에 알림이 떠 있다. 확인하고 자자.)'); return false; }
       await narr(any(['(불을 끄고 누웠다. 이불에서 오늘 하루 냄새가 난다.)', '(알람을 맞추고 누웠다. 천장에 오늘 만난 얼굴들이 지나간다.)', '(누우니까 다리가 녹는다. 내일의 나에게 맡기자.)'])); return true;
     }
     if (k === 'phone') {
-      if (night && o.msg && !done.phone) { G.msg[o.msg] = 1; await narr('사내 메신저 알림이 울렸다.'); await run(o.msg + '_msg'); await phone(['close']); return false; }
-      if (mode === 'first') await narr('(알람을 껐다. 7시 정각. 배경 화면에는 어젯밤에 써 둔 「오늘부터 직장인」이 떠 있다.)');
-      else if (mode === 'sat') {
-        const tips = CHAR_IDS.filter(id => WEEKEND[id] && WEEKEND[id][w]).sort((a, b) => G.aff[b] - G.aff[a]).slice(0, 3);
-        await narr('(사내 메신저의 상태 메시지를 훑어봤다.)');
-        for (const id of tips) await narr(`${CHARS[id].name} — 「${WEEKEND_SAY[id][w]}」`);
-        await narr('(…토요일 일정이 다들 훤히 보인다. 우연히 마주칠 수도 있겠다.)');
-      } else await narr(done.phone ? '(새 알림은 없다.)' : any(['(새 알림은 없다. 사내 메신저 프로필 사진만 한 바퀴 구경했다.)', '(엄마한테 「밥은 먹고 다니니」가 와 있다. 「네」라고 보냈다.)']));
-      return false;
+      if (unread) {
+        done.phone = 1;
+        for (const m of o.sig.msgs) { if (m.first) G.msg[m.first] = 1; else G.sig[m.k] = 1; await narr('사내 메신저 알림이 울렸다.'); await run(m.scene); await phone(['close']); }
+        return false;
+      }
+      if (mode === 'first') { await narr('(알람을 껐다. 7시 정각. 배경 화면에는 어젯밤에 써 둔 「오늘부터 직장인」이 떠 있다.)'); return false; }
+      await phoneMenu(mode, done); return false;
     }
     if (k === 'plant') {
       if (done.plant) { await narr('(흙이 아직 촉촉하다. 물은 한 번이면 된다.)'); return false; }
       // 꽃은 아침 햇살에 핀다. 밤에는 봉오리에서 하루 더 기다린다(마지막 주에는 밤에도 핀다)
-      if (h.plant === 5 && night && G.day < 11) { SND.sfx('pop'); await narr('(물을 줬다. 봉오리가 금방이라도 터질 것 같다. 아침 햇살을 받으면 필지도 모른다.)'); return false; }
+      if (h.plant === 5 && night && G.day < 25) { SND.sfx('pop'); await narr('(물을 줬다. 봉오리가 금방이라도 터질 것 같다. 아침 햇살을 받으면 필지도 모른다.)'); return false; }
       h.plant++; SND.sfx('pop'); await narr(h.plant === 6 && night ? '(…꽃이 피었다! 하얀 꽃잎에 노란 꽃술. 스탠드 불빛 아래에서도 환하다.)' : PLANT_SAY[Math.min(h.plant, PLANT_SAY.length) - 1]);
       if (h.plant === 6) { await hidden('flower'); await narr(night ? '(내일 아침 햇살에 다시 찍어야지. 누군가에게 보여 주고 싶다.)' : '(사진을 한 장 찍어 뒀다. 누군가에게 보여 주고 싶은 아침이다.)'); await cg(['off']); }
       return false;
     }
     if (k === 'cal') {
-      const ev = ['신입 환영 회식', '한강 야유회', '창립기념일 파티'][w];
-      await narr(`(탁상 달력. 오늘은 ${dayLabel(G)}. 창립기념일까지 D-${TOTAL_DAYS - G.day}.)`);
-      await narr(isSat() || (night && wd === 4) ? (w < 2 ? '(월요일 칸에 「다시 출근」이라고 적혀 있다. 누가 적었지. 나다.)' : '(달력의 빨간 동그라미가 코앞이다.)') : `(이번 주 금요일 칸에는 「${ev}」${w < 2 ? ', 토요일 칸에는 「자유」' : ''}라고 적어 놨다.)`);
-      return false;
+      await narr(`(벽에 건 4월 달력. 오늘은 ${dayLabel(G)}. 창립기념일까지 D-${TOTAL_DAYS - 1 - G.day}.)`);
+      $('#dlg').classList.add('hidden'); await openCal(); return false;
     }
     if (k === 'desk') { $('#dlg').classList.add('hidden'); await openNote(); return false; }
     if (k === 'mirror') {
@@ -718,7 +1047,7 @@ const Game = (() => {
       return false;
     }
     if (k === 'window') {
-      if (!night) { await narr(mode === 'first' ? '(창문을 열었다. 아침 공기가 차다. 저 멀리 유리 건물이 햇빛을 받아 반짝인다. …오늘부터 내 회사다.)' : '(창문을 열었다. 토요일의 골목은 평일보다 한 박자 느리다.)'); return false; }
+      if (!night) { await narr(mode === 'first' ? '(창문을 열었다. 아침 공기가 차다. 저 멀리 유리 건물이 햇빛을 받아 반짝인다. …오늘부터 내 회사다.)' : `(창문을 열었다. ${DAY_NAMES[wd]}의 골목은 평일보다 한 박자 느리다.)`); return false; }
       if (done.window) { await narr('(창밖은 그대로다. 불 켜진 창이 하나 줄었다.)'); return false; }
       await narr(any(['(창밖으로 낮은 지붕들과, 그 너머 회사 건물이 보인다.)', '(커튼을 걷었다. 밤공기에 어디선가 라면 냄새가 섞여 온다.)']));
       if (G.day >= 3 && !album().cgs.nightview) {
@@ -728,7 +1057,7 @@ const Game = (() => {
       return false;
     }
     if (k === 'fridge') {
-      if (night && !o.sat && G.day % 2 === 0 && h.fridge !== G.day) {
+      if (night && !isWk() && G.day % 2 === 0 && h.fridge !== G.day) {
         h.fridge = G.day; const it = any(Object.keys(ITEMS));
         await narr(`(냉장고 문 칸에 ${ITEMS[it].name}이(가) 하나 있다. 내일 누군가에게 건네야겠다.)`); addItem(it); return false;
       }
@@ -737,49 +1066,6 @@ const Game = (() => {
     return false;
   }
   function focusBonus(id) { if (G.focus !== id) return; G.focus = null; addAff(id, 2); toast('<span class="ico">🪞</span><span>인사 연습 효과 <b>+2</b></span>'); }
-
-  // ───────── 주말 ─────────
-  function weekendMap() {
-    return new Promise(res => {
-      const slot = G.slot, w = weekNo(), el = $('#screen-map'), time = slot ? 'eve' : 'day', pl = {};
-      for (const id of CHAR_IDS) { const at = WEEKEND[id] && WEEKEND[id][w]; if (at && at[1] === slot) (pl[at[0]] = pl[at[0]] || []).push(id); }
-      el.className = 'screen wk' + (slot ? ' eve' : '');
-      const areas = [...new Set(Object.values(WLOCS).map(l => l.area))];
-      const rows = areas.map((ar, fi) => `<div class="floor" style="animation-delay:${fi * .06}s"><div class="lab">${ar}</div>${Object.entries(WLOCS).filter(([, l]) => l.area === ar).map(([k, l]) => { const who = pl[k] || []; return `<button class="loc${who.length ? '' : ' empty'}" data-loc="${k}"><div class="thumb">${BG.render(k, time, true)}</div><div class="veil"></div><div class="nm">${l.name}</div><div class="ds">${who.length ? l.desc : '아는 얼굴이 안 보인다'}</div><div class="who">${who.map(id => `<div class="chip"><img src="${facePath(id)}" alt="${CHARS[id].name}"></div>`).join('')}</div></button>`; }).join('')}</div>`).join('');
-      el.innerHTML = `<h2>${slot ? '🌆 토요일 저녁, 어디로 갈까?' : '🎈 토요일 낮, 어디로 갈까?'}<small>주말에는 회사 밖을 돌아다닙니다 · 사복 차림의 동료를 만날 수 있어요</small></h2><div class="floors">${rows}</div><div class="tip"><button class="btn sub" data-rest>🏠 이번에는 집에서 쉰다</button></div>`;
-      el.onclick = async e => {
-        if (busyModal) return;
-        if (e.target.closest('[data-rest]')) { SND.sfx('choice'); el.onclick = null; return res(null); }
-        const b = e.target.closest('.loc'); if (!b || b.classList.contains('empty')) return;
-        const who = pl[b.dataset.loc]; SND.sfx('choice');
-        let id = who[0];
-        if (who.length > 1) { id = await pickChar(who, WLOCS[b.dataset.loc].name, '누구에게 말을 걸까?', '<div class="row"><button class="btn sub" data-close>다른 곳 보기</button></div>'); if (!id) return; }
-        el.onclick = null; res({ loc: b.dataset.loc, id });
-      };
-    });
-  }
-  async function weekendSlot() {
-    refreshHud(); SND.bgm(G.slot ? 'night' : 'fun');
-    $('#screen-map').classList.remove('hidden'); await fadeIn();
-    const go = await weekendMap();
-    await fadeOut(); $('#screen-map').classList.add('hidden'); $('#screen-map').innerHTML = '';
-    if (!go) {
-      await setBg('home', G.slot ? 'night' : 'day', 'cut'); await fadeIn();
-      const hm = G.home = G.home || { plant: 0 }; hm.rest = hm.restDay === G.day ? hm.rest + 1 : 1; hm.restDay = G.day;   // 오늘(G.today)은 사람별 호감 기록이라 여기에 두지 않는다
-      await narr(G.slot ? '(저녁은 배달 떡볶이. 밀린 빨래를 개면서 예능을 봤다. 이것도 주말이다.)' : '(이불 속에서 정오를 맞았다. 평일의 나에게 주는 포상이다.)');
-      if (G.slot === 1 && hm.rest === 2) { await hidden('rest'); await narr('(하루 종일 아무도 안 만났다. …그런데 월요일이 조금 기다려진다. 이상한 일이다.)'); await cg(['off']); }
-    } else {
-      const { loc, id } = go, n = weekNo() + 1, time = G.slot ? 'eve' : 'day';
-      await fadeIn();
-      await card(`토요일 · ${WLOCS[loc].name}`, SCENES[`${id}_w${n}`] && SCENES[`${id}_w${n}`].title || CHARS[id].name, '', 1400);
-      dress = 'casual'; await run(`${id}_w${n}`);
-      addAff(id, 5); focusBonus(id);
-      await sleep(500);
-      if (!sprites[id]) { await setBg(loc, time, 'cut'); show(id, 'center'); }
-      await giftPrompt(id);
-    }
-    await fadeOut(); endScene(); save();
-  }
 
   // ───────── 히든 컷 ─────────
   // 그림 파일(img/cg/<이름>.webp)이 있으면 그 일러스트를, 없으면 배경과 사복 그림을 겹친 사진 한 장을 보여 준다
@@ -814,14 +1100,14 @@ const Game = (() => {
     el.innerHTML = `<div class="back">${BG.render('rooftop', 'eve')}</div><div class="veil"></div><div class="deco">${deco}</div>
       <div class="cast"><div class="slot s1"><img alt=""><img alt=""></div><div class="slot s0"><img alt=""><img alt=""></div></div>
       <div class="bubble"><p></p><div class="who"><b></b><small></small></div></div>
-      <div class="logo"><div class="co">JIRYEOK TRADING CO. · 지력상사</div><h1><span>내 마음,</span><span><i>결재</i> 바랍니다</span></h1><div class="tagline">직장인 연애 시뮬레이션<em>수습 3주, 오늘은 누구와 퇴근하시겠습니까?</em></div><div class="stamp">결재<br>대기</div></div>
+      <div class="logo"><div class="co">JIRYEOK TRADING CO. · 지력상사</div><h1><span>내 마음,</span><span><i>결재</i> 바랍니다</span></h1><div class="tagline">직장인 연애 시뮬레이션<em>수습 한 달, 오늘은 누구와 퇴근하시겠습니까?</em></div><div class="stamp">결재<br>대기</div></div>
       <div class="menu">
         <button class="btn" data-go="${sv ? 'cont' : 'new'}"><span>${sv ? '📂' : '💌'}</span>${sv ? `이어하기<small>${week}</small>` : '새 게임<small>입사 첫날부터</small>'}</button>
         ${sv ? '<button class="btn sub" data-go="new"><span>💌</span>새 게임</button>' : ''}
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v1.1 · 지력상사 직원 10명 · 엔딩 11종</div>`;
+      <div class="ver">v2.0 · 4월 한 달 · 직원 10명 · 엔딩 11종</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -883,7 +1169,7 @@ const Game = (() => {
     $('#hud-btns').onclick = e => {
       const b = e.target.closest('button'); if (!b) return; SND.init(); SND.sfx('click');
       const act = b.dataset.act;
-      if (act === 'note') openNote(); else if (act === 'log') openLog(); else if (act === 'menu') openSettings(true); else if (act === 'hide') hideUi(true);
+      if (act === 'note') openNote(); else if (act === 'cal') openCal(); else if (act === 'log') openLog(); else if (act === 'menu') openSettings(true); else if (act === 'hide') hideUi(true);
       else if (act === 'auto') { auto = !auto; skip = false; if (auto) input(); }
       else if (act === 'skip') { skip = !skip; auto = false; if (skip) input(); }
       else if (act === 'sound') { opt.on = !opt.on; SND.set('on', opt.on); store(OPT_KEY, opt); }
@@ -945,6 +1231,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; } } };
+  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud } };
 })();
 const STORY = Game.story;

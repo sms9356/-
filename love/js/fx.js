@@ -124,6 +124,8 @@ const SND = (() => {
     boom: t => { tone(sfxGain, 90, t, .5, 'sine', .3, .4); noise(t, .5, .14, 1200); },
     fanfare: t => [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => tone(sfxGain, hz(72 + n), t + i * .09, .5, 'triangle', .1)),
     page: t => noise(t, .16, .1, 2600),
+    coin: t => { tone(sfxGain, hz(95), t, .08, 'square', .06); tone(sfxGain, hz(100), t + .07, .22, 'square', .06); },
+    ring: t => [0, .16, .32].forEach(d => { tone(sfxGain, hz(84), t + d, .12, 'sine', .12); tone(sfxGain, hz(88), t + d + .06, .1, 'sine', .1); }),
   };
   function sfx(name) { if (!ac || !st.on) return; (SFX[name] || SFX.click)(ac.currentTime); }
 
