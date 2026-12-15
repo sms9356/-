@@ -344,6 +344,71 @@ const Game = (() => {
     if (got) store(ALBUM_KEY, al);
   }
   const cntUp = k => { G.cnt = G.cnt || {}; G.cnt[k] = (G.cnt[k] || 0) + 1; };
+  // 낱말 뒤 조사를 받침에 맞게: withJ('메루 씨', '이랑') → '메루 씨랑'
+  const withJ = (w, j) => { const pr = JOSA.find(x => x.includes(j)); return pr ? w + (hasBat(w) ? pr[0] : pr[1]) : w + j; };
+  const putWord = (t, token, w) => t.replace(new RegExp(token.replace(/[{}]/g, '\\$&') + '(' + JOSA_RE + ')?', 'g'), (m, j) => (j ? withJ(w, j) : w));
+  // ── 질투 이벤트(v2.9.3): id 와 이야기한 뒤, 나를 꽤 좋아하는 다른 동료(b)가 그 장면을 본다 ──
+  // 고르기: 셋이 함께 / b를 따라간다 / id 곁에 남는다. 결과는 다음에 b를 만났을 때 한마디로 돌아온다
+  async function jealousy(id) {
+    if (typeof JEAL === 'undefined' || !JEAL[id] || G.today._jeal || G.day < 4 || G.aff[id] < 20 || Math.random() > JEAL_P) return null;
+    G.jeal = G.jeal || {};
+    const cand = CHAR_IDS.filter(b => b !== id && JEAL[b] && G.aff[b] >= JEAL_NEED && !G.jeal[b + '>' + id]).sort((x, y) => G.aff[y] - G.aff[x]);
+    if (!cand.length) return null;
+    const b = cand[0], A = JNAME[id], B = JNAME[b], J = JEAL[b], JA = JEAL[id];
+    G.today._jeal = 1; cntUp('jeal');
+    const line = (who, l, other) => sayLine(who, other ? putWord(l, '{other}', other) : l);
+    show(id, 'left'); await sleep(250);
+    await narr(pickVar('jealin', JEAL_IN));
+    show(b, 'right'); await sleep(350); emote(b, '!'); SND.sfx('shock');
+    await line(b, pickVar('jsee.' + b, J.see), A);
+    emote(id, 'sweat'); await line(id, JA.caught);
+    emote(b, 'anger');
+    const c = await ask(`${CHARS[b].name}의 표정이 미묘하다. 어떻게 할까?`, [`🤝 「${B}도 같이 가요!」`, `🏃 ${CHARS[b].name} 쪽으로 간다`, `🙇 「지금은 ${withJ(A, '이랑')} 이야기 중이라서요」`]);
+    G.jeal[b + '>' + id] = c + 1; (G.jealAfter = G.jealAfter || {})[b] = c;
+    if (c === 0) {
+      await say({ who: 'me', text: `${B}도 같이 가요! 셋이면 더 재밌잖아요.` });
+      await line(b, J.both); emote(b, 'music'); emote(id, 'music'); fx(['sparkle']);
+      addAff(b, 2); addAff(id, 1); cntUp('jealBoth');
+      await narr('(셋이 나란히 걸었다. 어색함은 몇 걸음 만에 웃음소리에 묻혔다.)');
+    } else if (c === 1) {
+      await say({ who: 'me', text: `${withJ(A, '이랑')}은 다음에 마저 얘기해요. 잠깐만요, ${B}!` });
+      await line(id, JA.left); emote(id, 'tear'); hide(id); await sleep(300);
+      show(b, 'center'); await line(b, J.won); emote(b, 'heart'); fx(['hearts']);
+      addAff(b, 5); addAff(id, -3);
+    } else {
+      await say({ who: 'me', text: `미안해요, ${B}. 지금은 ${withJ(A, '이랑')} 이야기하던 중이라서요.` });
+      await line(b, J.sulk); emote(b, 'dots'); hide(b); await sleep(300);
+      show(id, 'center'); await line(id, JA.kept); emote(id, 'heart');
+      addAff(id, 4); addAff(b, -3);
+    }
+    return c === 1 ? b : id;
+  }
+  // 질투 다음에 그 사람을 처음 만나면, 지난 일을 한마디 꺼낸다
+  async function jealousyAfter(id) {
+    const a = (G.jealAfter || {})[id]; if (a === undefined || !JEAL[id]) return;
+    delete G.jealAfter[id];
+    await sayLine(id, JEAL[id].after[a]); emote(id, a === 2 ? 'dots' : 'heart'); if (a === 2) addAff(id, 1);
+  }
+  // ── 휴대폰 사진첩(v2.9.3): 이번 4월에 본 컷·히든 컷·단체 사진을 날짜별로 모아 본다 ──
+  function openGallery() {
+    if (!G) return;
+    const list = (G.reel || []).map((r, i) => ({ src: r[0], day: r[1], t: r[2], i }));
+    const days = [...new Set(list.map(r => r.day))].sort((a, b) => (b ?? -1) - (a ?? -1));
+    const dl = d => (d == null ? '날짜 모름' : `4월 ${d + 1}일 ${DAY_NAMES[WD(d)]}`);
+    const grid = () => list.length ? days.map(d => `<div class="gday">${dl(d)}</div><div class="ggrid">${list.filter(r => r.day === d).reverse().map(r => `<button data-g="${r.i}" style="background-image:url(${r.src})" title="${fmt(r.t || '')}"></button>`).join('')}</div>`).join('') : '<div class="gnone">📷<br>아직 사진이 없어요<br><small>이야기 속 특별한 순간이 여기에 모여요</small></div>';
+    const head = `<div class="gtop"><b>📷 사진첩</b><small>이번 4월 · ${list.length}장</small></div>`;
+    return modal(`<div class="gal">${head}<div class="gscroll">${grid()}</div></div>`, (m, done) => {
+      const sheet = m.querySelector('.sheet'); sheet.classList.add('galsheet');
+      const view = i => {
+        const r = list[i]; if (!r) return;
+        sheet.innerHTML = `<button class="x" data-close>✕</button><div class="gal gview">${head}<div class="gpic" style="background-image:url(${r.src})"></div><div class="gcap"><b>${fmt(r.t || '')}</b><span>${dl(r.day)}</span></div><div class="gnav"><button class="btn sub" data-gv="${i - 1}"${i > 0 ? '' : ' disabled'}>◀ 이전</button><button class="btn sub" data-back>목록</button><button class="btn sub" data-gv="${i + 1}"${i < list.length - 1 ? '' : ' disabled'}>다음 ▶</button></div></div>`;
+        sheet.querySelectorAll('[data-gv]').forEach(b => { b.onclick = () => view(+b.dataset.gv); });
+        sheet.querySelector('[data-back]').onclick = () => { sheet.innerHTML = `<button class="x" data-close>✕</button><div class="gal">${head}<div class="gscroll">${grid()}</div></div>`; wire(); };
+      };
+      const wire = () => sheet.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => view(+b.dataset.g); });
+      wire();
+    });
+  }
   function addAff(id, n) {
     if (!CHARS[id] || !n) return;
     G.aff[id] = Math.max(0, G.aff[id] + n); G.today[id] = (G.today[id] || 0) + n;
@@ -906,7 +971,7 @@ const Game = (() => {
   // ── 만남 ──
   // kind: 'ev' = 이야기 장면, 'wk' = 토요일 나들이 장면, '' = 평소 만남(대화 + 상호작용)
   async function meet(o) {
-    const { id, loc, time } = o, c = CHARS[id];
+    const { id, loc, time } = o, c = CHARS[id]; let gid = id;
     if (o.kind === 'ev') {
       const n = ++G.ev[id]; await fadeIn();
       await card(`${c.name} · ${['첫 번째', '두 번째', '세 번째'][n - 1]} 이야기`, SCENES[`${id}${n}`] && SCENES[`${id}${n}`].title || c.tag, '', 1500);
@@ -932,16 +997,19 @@ const Game = (() => {
       else if (!o.out && G.talk[id] < 3) await run(`${id}_t${(G.talk[id]++ % 3) + 1}`);
       else { G.talk[id]++; await sayLine(id, pickVar('greet.' + id, GREET[id])); }
       if (BIRTHDAY[G.day] === id) await birthdayTalk(id);
+      await jealousyAfter(id);
       await tellCal(id, .4);
       addAff(id, 2);
       await interact(id);
-      if (o.out) await together(id, loc);
+      const jw = await jealousy(id);
+      if (jw) gid = jw;
+      else if (o.out) await together(id, loc);
       else if (Math.random() < .3) await inviteMaybe(id);
     }
     focusBonus(id); freshBonus(id);
     await sleep(400);
-    if (!sprites[id]) { await setBg(loc, time, 'cut'); show(id, 'center'); }
-    await giftPrompt(id);
+    if (!sprites[gid]) { await setBg(loc, time, 'cut'); hide('all'); show(gid, 'center'); }
+    await giftPrompt(gid);
   }
   // 포즈 그림이 있는 사람은 장소에 맞는 자세로 선다
   const POSE_AT = { singyu: { cafe: ['cafe'], office: ['open', 'cross'], meeting: ['cross'] }, byeong: { office: ['laptop', 'phone'], cafe: ['coffee'], rooftop: ['phone', 'cross'], store: ['hold'], copy: ['hold'], lobby: ['phone'] },
@@ -1324,9 +1392,10 @@ const Game = (() => {
   }
   const contacts = () => CHAR_IDS.filter(id => G.met[id] || G.talk[id] || G.ev[id]);
   async function phoneMenu(mode, done) {
-    const opts = [['msg', '💬 메시지 보내기'], ['call', done.call ? '📞 전화 걸기 (오늘은 이미 통화했다)' : '📞 전화 걸기'], ...(mode === 'sat' ? [['status', '👀 동료들 상태 메시지 보기']] : []), ['x', '휴대폰 내려놓기']];
+    const opts = [['gal', '📷 사진첩 보기'], ['msg', '💬 메시지 보내기'], ['call', done.call ? '📞 전화 걸기 (오늘은 이미 통화했다)' : '📞 전화 걸기'], ...(mode === 'sat' ? [['status', '👀 동료들 상태 메시지 보기']] : []), ['x', '휴대폰 내려놓기']];
     const i = await ask('휴대폰으로 무엇을 할까?', opts.map(o => o[1])), k = opts[i][0];
     if (k === 'x') return;
+    if (k === 'gal') { $('#dlg').classList.add('hidden'); await openGallery(); return; }
     if (k === 'status') {
       await narr('(사내 메신저의 상태 메시지를 훑어봤다.)');
       const tips = CHAR_IDS.map(id => { const best = Object.keys(ELOCS).filter(l => ELOCS[l].wk.length).map(l => [l, chance(id, l)]).sort((a, b) => b[1] - a[1])[0]; return [id, best]; }).filter(([, b]) => b && b[1] > 0).sort((a, b) => G.aff[b[0]] - G.aff[a[0]]).slice(0, 3);
@@ -1812,7 +1881,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v2.9.2 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v2.9.3 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -1885,7 +1954,7 @@ const Game = (() => {
     $('#hud-btns').onclick = e => {
       const b = e.target.closest('button'); if (!b) return; SND.init(); SND.sfx('click');
       const act = b.dataset.act;
-      if (act === 'note') openNote(); else if (act === 'cal') openCal(); else if (act === 'log') openLog(); else if (act === 'menu') openSettings(true); else if (act === 'hide') hideUi(true);
+      if (act === 'note') openNote(); else if (act === 'cal') openCal(); else if (act === 'photo') openGallery(); else if (act === 'log') openLog(); else if (act === 'menu') openSettings(true); else if (act === 'hide') hideUi(true);
       else if (act === 'auto') { auto = !auto; skip = false; if (auto) input(); }
       else if (act === 'skip') { skip = !skip; auto = false; if (skip) input(); }
       else if (act === 'sound') { opt.on = !opt.on; SND.set('on', opt.on); store(OPT_KEY, opt); }
@@ -1947,6 +2016,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openSlots, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say } };
+  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say } };
 })();
 const STORY = Game.story;
