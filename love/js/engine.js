@@ -471,6 +471,36 @@ const Game = (() => {
     await narr(RUMOR_AFTER.end[G.rumorPick === 1 ? 1 : 0]);
     await fadeOut(); endScene();
   }
+  // ── 「지력 위클리」 창간호(v2.9.9, 대본 @weekly): 이번 회차의 기록으로 기사를 채운 사내 소식지. 한 번 만들면 G.weekly 에 남아 휴대폰에서 다시 본다 ──
+  function weeklyBuild() {
+    const top = CHAR_IDS.slice().sort((a, b) => G.aff[b] - G.aff[a])[0];
+    const ph = (G.reel || []).filter(r => /ill_/.test(r[0]) && !/ill_news/.test(r[0])), pick = ph.length > 3 ? [ph[0], ph[Math.floor(ph.length / 2)], ph[ph.length - 1]] : ph;
+    return { name: G.name, work: G.work, met: CHAR_IDS.filter(id => G.aff[id] >= 10).length, hob: Object.keys(G.hob || {}).filter(id => HOBBY[id]),
+      photos: pick, rumor: G.flags.rumor && RUMOR[G.flags.rumor] ? RUMOR[G.flags.rumor].post[0] : '', snack: !!(G.cnt || {}).snack, mom: !!G.flags.mom,
+      bday: Object.entries(BIRTHDAY).map(([d, id]) => [+d, id]), quote: G.aff[top] >= 10 ? top : '', bits: WEEKLY_BITS.slice().sort(() => Math.random() - .5).slice(0, 2) };
+  }
+  function weeklyHtml(w) {
+    const art = (h, b, cls = '') => `<article class="${cls}"><h5>${h}</h5>${b}</article>`;
+    return `<div class="weekly"><header><small>지력상사 사내 소식지 · 제1호 · 4월 26일 월요일</small><h2>지력 위클리</h2><div class="ed">편집 · 기획전략팀 수습사원 ${w.name}</div></header>
+      <div class="lead"><h4>창립 20주년, 우리가 보낸 4월</h4><p>벚꽃 피크닉부터 볼링 대회, 로비 플리마켓까지. 한 달 사이 지력상사에는 행사도, 웃음도, 소문도 많았다. 이번 창간호는 그 4월의 기록이다.</p></div>
+      <div class="cols">
+      ${art('🌱 이달의 신입', `<p>기획전략팀 <b>${w.name}</b> 수습사원. 입사 한 달 만에 ${w.met ? `동료 <b>${w.met}명</b>과 가까워졌고,` : '아직 낯을 가리는 중이지만,'} 업무 점수 <b>${w.work}점</b>을 쌓았다. 이번 호의 편집장이기도 하다.</p>`)}
+      ${w.quote ? art('🎤 동료가 본 편집장', `<p class="q">「${WEEKLY_Q[w.quote]}」</p><p class="by">— ${CHARS[w.quote].role.split(' · ')[0]} ${CHARS[w.quote].name}</p>`) : ''}
+      ${w.photos.length ? art('📸 4월의 장면', `<div class="ph">${w.photos.map(p => `<figure><img src="${p[0]}" alt=""><figcaption>4/${p[1] + 1} ${p[2]}</figcaption></figure>`).join('')}</div>`, 'wide') : ''}
+      ${art('🔍 사원 탐구 — 퇴근 후의 동료들', w.hob.length ? `<ul>${w.hob.map(id => `<li><b>${CHARS[id].name}</b> ${HOBBY[id].h}</li>`).join('')}</ul>` : '<p>취재 중… 퇴근 후의 동료들을 아직 만나지 못했다. 다음 호에 계속.</p>')}
+      ${w.rumor ? art('🎋 대나무숲 이달의 인기글', `<p>「${w.rumor}」 — 조회 수가 직원 수의 세 배를 넘겼다. 편집부는 이 글에 대해 <b>논평하지 않기로</b> 했다.</p>`) : ''}
+      ${w.snack ? art('🍰 미담', `<p>첫 월급으로 팀 전체에 마카롱을 돌린 수습사원이 있다. 편집부는 이 사람이 누구인지 <b>밝히지 않기로</b> 했다. (편집장 요청)</p>`) : w.mom ? art('💐 미담', '<p>첫 월급으로 부모님께 꽃을 보낸 수습사원이 있다는 제보. 화장실에서 눈가를 닦는 모습이 목격되었다.</p>') : ''}
+      ${art('🎂 4월의 생일', `<p>${w.bday.map(([d, id]) => `${CHARS[id].name} (4/${d + 1})`).join(' · ')}<br><small>생일 축하는 미리미리. 운영팀 목추리 제공.</small></p>`)}
+      ${art('📌 단신', w.bits.map(b => `<p>${b}</p>`).join(''))}
+      </div></div>`;
+  }
+  async function weekly() {
+    if (typeof WEEKLY_Q === 'undefined') return;
+    if (!G.weekly) G.weekly = weeklyBuild();
+    $('#dlg').classList.add('hidden'); SND.sfx('page');
+    await modal(`<div class="scroll">${weeklyHtml(G.weekly)}</div><div class="row"><button class="btn" data-close>소식지 덮기</button></div>`, null, false);
+    achCheck();
+  }
   // ── 첫 월급날(v2.9.8): 급여 명세서를 보고, 이번 달 용돈을 어디에 쓸지 고른다 ──
   async function payday() {
     G.flags.pay = 1; await setBg('home', 'day', 'cut'); await fadeIn();
@@ -727,6 +757,7 @@ const Game = (() => {
       case 'grade': return grade();
       case 'mid': return midReview();
       case 'letter': return letterGive(a[0]);
+      case 'weekly': return weekly();
       case 'work': addWork(parseInt(a[0], 10) || 1); return sleep(fast() ? 0 : 300);
       case 'money': addMoney(parseInt(a[0], 10) || 0); return sleep(fast() ? 0 : 300);
       default: console.warn('모르는 명령:', o.op);
@@ -811,6 +842,18 @@ const Game = (() => {
       };
     });
   }
+  // 수습 안내서(v2.9.9): 늘어난 규칙을 한 화면에 정리
+  function openHelp() {
+    const sec = (ic, t, list) => `<section><h4>${ic} ${t}</h4><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul></section>`;
+    return modal(`<h3>📖 수습 안내서<small>지력상사 인사팀 발행 · 4월 한 달을 잘 보내는 법</small></h3><div class="scroll"><div class="help">
+      ${sec('🗓️', '하루의 흐름', ['평일: 출근 전 30분 → 오전 업무 → 점심 → 퇴근 전 → 퇴근 후 → 밤(집)', '주말: 오전 · 오후 · 저녁 세 번 나들이', '4월 30일 창립기념일 밤에 엔딩을 맞아요'])}
+      ${sec('💗', '호감도와 엔딩', [`하트 1개 = 호감도 ${NEED.end / 5}`, `인물마다 이야기 3편: 호감도 ${NEED.ev2} 이상(4월 ${EV_DAY[1] + 1}일부터), ${NEED.ev3} 이상(4월 ${EV_DAY[2] + 1}일부터)에 다음 편이 열려요. 지도에 <b>!</b> 표시`, `이야기 3편을 다 보고 호감도 ${NEED.end}(하트 5개)가 되면 창립기념일 밤에 마음을 전할 수 있어요`, `호감도 ${DATE_NEED} 이상이면 주말에 데이트 신청이 와요`])}
+      ${sec('🤝', '약속 · 메시지 · 선물', [`휴대폰 메시지로 점심·퇴근 후·주말 약속을 잡아요 (하루 최대 ${APPT_MAX}개). 어기면 호감도가 내려가요`, '수첩에 적힌 좋아하는 것을 선물하면 크게 올라요. 생일엔 두 배', '퇴근 후 동료의 취미 장소에서 마주치면 취미를 알게 돼요'])}
+      ${sec('📈', '수습 평가', [`평가 점수 = 업무 점수 + 알게 된 취미 × 2 (S ${GRADE.S} · A ${GRADE.A} 이상)`, '아침 일찍 출근 · 내 자리 업무 · 야근으로 업무 점수가 올라요', '4월 15일 중간 면담에서 정한 목표는 평가 날 지부장님이 확인해요'])}
+      ${sec('🎋', '사내 생활', ['누군가와 이야기할 때, 나를 좋아하는 다른 동료가 질투할 때가 있어요', '꽤 가까워지면 사내 익명 게시판에 소문이 날 수도…', '4월 23일은 첫 월급날 · 4월 26일엔 내가 만든 「지력 위클리」 창간호', '창립기념일 전날 밤, 마음 결재 서류를 써 둘 수 있어요'])}
+      ${sec('⌨️', '조작', ['Space · Enter · 클릭: 다음 대사 / 숫자 1~9: 선택지', 'Ctrl 누르고 있기: 빨리 넘기기 / H 또는 우클릭: 대화창 숨기기 / F: 전체 화면', '진행은 장면마다 자동 저장 · 설정에서 저장 슬롯과 백업 코드를 쓸 수 있어요'])}
+      </div></div><div class="row"><button class="btn" data-close>닫기</button></div>`);
+  }
   function openSettings(inGame) {
     return modal(`<h3>⚙ 설정</h3><div class="set">
       <label>글자 속도 <input type="range" min="15" max="120" value="${opt.cps}" data-k="cps"></label>
@@ -821,13 +864,13 @@ const Game = (() => {
       <label>자동 진행 속도 <input type="range" min="1" max="5" step="1" value="${opt.autoS}" data-o="autoS"></label>
       <label class="ck wide">빨리 넘기기 <select data-k="skipAll"><option value="0"${opt.skipAll ? '' : ' selected'}>읽은 대사만 (처음 보는 대사에서 멈춤)</option><option value="1"${opt.skipAll ? ' selected' : ''}>전부</option></select></label>
       </div><div class="row">${inGame ? '<button class="btn sub" data-go="slots">💾 저장 · 불러오기</button><button class="btn sub" data-go="title">타이틀로</button>' : '<button class="btn sub" data-go="wipe">저장 지우기</button>'}<button class="btn" data-close>닫기</button></div>
-      <div class="row"><button class="btn sub" data-go="fs">⛶ 전체 화면${document.fullscreenElement ? ' 끄기' : ''}</button><button class="btn sub" data-go="bak">📦 백업 · 복원</button></div>
+      <div class="row"><button class="btn sub" data-go="fs">⛶ 전체 화면${document.fullscreenElement ? ' 끄기' : ''}</button><button class="btn sub" data-go="bak">📦 백업 · 복원</button><button class="btn sub" data-go="help">📖 수습 안내서</button></div>
       <p style="font-size:14px;opacity:.7">진행은 장면이 바뀔 때마다 자동으로 저장됩니다 · Space/Enter 다음 · Ctrl 누르고 있으면 빨리 넘기기 · F 전체 화면</p>`,
       (m, done) => {
         m.querySelectorAll('[data-o]').forEach(i => { i[i.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => { opt[i.dataset.o] = +i.value; applyOpt(); store(OPT_KEY, opt); }; });
         m.querySelectorAll('input[data-k]').forEach(i => { i.oninput = () => { const k = i.dataset.k; opt[k] = k === 'cps' ? +i.value : i.value / 100; if (k !== 'cps') SND.set(k, opt[k]); store(OPT_KEY, opt); }; });
         m.querySelectorAll('select[data-k]').forEach(i => { i.onchange = () => { opt[i.dataset.k] = i.value === '1'; store(OPT_KEY, opt); }; });
-        m.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { if (b.dataset.go === 'fs') { toggleFs(); done(); } else if (b.dataset.go === 'bak') { done(); openBackup(); } else if (b.dataset.go === 'slots') { done(); openSlots(true); } else if (b.dataset.go === 'title') { save(); location.reload(); } else if (confirm('저장된 진행과 앨범을 모두 지울까요?')) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(ALBUM_KEY); localStorage.removeItem(READ_KEY); ['eve', 1, 2, 3].forEach(n => localStorage.removeItem(SLOT_KEY(n))); location.reload(); } }; });
+        m.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { if (b.dataset.go === 'fs') { toggleFs(); done(); } else if (b.dataset.go === 'help') { done(); openHelp(); } else if (b.dataset.go === 'bak') { done(); openBackup(); } else if (b.dataset.go === 'slots') { done(); openSlots(true); } else if (b.dataset.go === 'title') { save(); location.reload(); } else if (confirm('저장된 진행과 앨범을 모두 지울까요?')) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(ALBUM_KEY); localStorage.removeItem(READ_KEY); ['eve', 1, 2, 3].forEach(n => localStorage.removeItem(SLOT_KEY(n))); location.reload(); } }; });
       });
   }
   function openAlbum() {
@@ -1598,10 +1641,11 @@ const Game = (() => {
   }
   const contacts = () => CHAR_IDS.filter(id => G.met[id] || G.talk[id] || G.ev[id]);
   async function phoneMenu(mode, done) {
-    const opts = [['gal', '📷 사진첩 보기'], ['msg', '💬 메시지 보내기'], ['call', done.call ? '📞 전화 걸기 (오늘은 이미 통화했다)' : '📞 전화 걸기'], ...(mode === 'sat' ? [['status', '👀 동료들 상태 메시지 보기']] : []), ['x', '휴대폰 내려놓기']];
+    const opts = [['gal', '📷 사진첩 보기'], ...(G.weekly ? [['weekly', '📰 지력 위클리 창간호 보기']] : []), ['msg', '💬 메시지 보내기'], ['call', done.call ? '📞 전화 걸기 (오늘은 이미 통화했다)' : '📞 전화 걸기'], ...(mode === 'sat' ? [['status', '👀 동료들 상태 메시지 보기']] : []), ['x', '휴대폰 내려놓기']];
     const i = await ask('휴대폰으로 무엇을 할까?', opts.map(o => o[1])), k = opts[i][0];
     if (k === 'x') return;
     if (k === 'gal') { $('#dlg').classList.add('hidden'); await openGallery(); return; }
+    if (k === 'weekly') { await weekly(); return; }
     if (k === 'status') {
       await narr('(사내 메신저의 상태 메시지를 훑어봤다.)');
       const tips = CHAR_IDS.map(id => { const best = Object.keys(ELOCS).filter(l => ELOCS[l].wk.length).map(l => [l, chance(id, l)]).sort((a, b) => b[1] - a[1])[0]; return [id, best]; }).filter(([, b]) => b && b[1] > 0).sort((a, b) => G.aff[b[0]] - G.aff[a[0]]).slice(0, 3);
@@ -2108,7 +2152,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v2.9.8 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v2.9.9 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -2244,6 +2288,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday } };
+  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp } };
 })();
 const STORY = Game.story;

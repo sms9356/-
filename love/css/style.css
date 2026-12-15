@@ -918,3 +918,33 @@ button { font-family: inherit; cursor: pointer; border: 0; }
 .slip .auto i { font-style: normal; color: #6a7290; }
 .slip .pocket { margin: 12px 0 0; text-align: center; font-size: 16px; }
 .slip .pocket b { color: var(--coral); }
+
+/* v2.9.9 「지력 위클리」 창간호 */
+.weekly { width: 960px; max-width: 100%; margin: 0 auto; background: #fbf7ee; color: #2a2620; border: 1px solid #d8cfba; box-shadow: 0 4px 0 #e6dcc6, 0 10px 26px #0002; padding: 20px 30px 24px; text-align: left; font-size: 15px; }
+.weekly header { text-align: center; border-bottom: 4px double #2a2620; padding-bottom: 8px; }
+.weekly header small { font-size: 12px; letter-spacing: .08em; color: #6b6150; }
+.weekly header h2 { margin: 2px 0 0; font-family: var(--title); font-weight: 400; font-size: 54px; letter-spacing: .12em; color: #1f2a4a; line-height: 1.1; }
+.weekly header .ed { font-size: 13px; color: #6b6150; }
+.weekly .lead { border-bottom: 1px solid #2a2620; padding: 10px 0 12px; }
+.weekly .lead h4 { margin: 0 0 4px; font-size: 26px; font-weight: 800; }
+.weekly .lead p { margin: 0; line-height: 1.65; }
+.weekly .cols { columns: 2; column-gap: 30px; column-rule: 1px solid #cfc5ae; padding-top: 12px; }
+.weekly article { break-inside: avoid; margin-bottom: 14px; }
+.weekly article.wide { column-span: all; }
+.weekly h5 { margin: 0 0 5px; font-size: 17px; font-weight: 800; border-bottom: 2px solid #2a2620; display: inline-block; padding-bottom: 1px; }
+.weekly p { margin: 0 0 5px; line-height: 1.6; text-align: left; }
+.weekly .lead p { text-align: justify; }
+.weekly ul { margin: 0; padding-left: 18px; line-height: 1.6; }
+.weekly .q { font-size: 18px; font-style: italic; color: #3a3326; }
+.weekly .by { text-align: right; color: #6b6150; font-size: 13px; }
+.weekly .ph { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.weekly figure { margin: 0; }
+.weekly figure img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; filter: sepia(.25) contrast(1.05); border: 1px solid #bfb49b; }
+.weekly figcaption { font-size: 12px; color: #6b6150; margin-top: 2px; }
+
+/* v2.9.9 수습 안내서 */
+.help { width: 960px; max-width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; text-align: left; }
+.help section { background: #fff; border: 2px solid #e4e9f4; border-radius: 14px; padding: 12px 16px; }
+.help h4 { margin: 0 0 6px; font-size: 18px; color: var(--navy); }
+.help ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.6; color: #3a4260; }
+.help b { color: var(--coral); }
