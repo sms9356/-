@@ -410,7 +410,10 @@ for (const [k, t] of Object.entries(BG_IMG2)) BG_IMG[k] = [...new Set([...(BG_IM
 const CG_IMG2 = [
   ...['gpt', 'meru', 'singyu', 'byeong', 'itwo', 'quokka', 'ramu', 'mok', 'aryeon', 'mona'].flatMap(id => ['ill_end_' + id + '_a', 'ill_end_' + id + '_b']),
   ...'fri1b fri1c fri2b fri2c fin2 fin3 rnd7b popup picnic picnic2 bowl bowl2 market bbq bbq2 umbrella bday'.split(' ').map(n => 'ill_' + n),
+  ...['mok', 'ramu', 'quokka', 'aryeon'].map(id => 'ill_bday_' + id),
 ];
+// 생일 컷(v2.8.1): 생일인 사람이 직접 나오는 컷. 없으면 케이크만 있는 bday 컷
+for (const id of ['mok', 'ramu', 'quokka', 'aryeon']) STILLS['bday_' + id] = { t: '생일 케이크의 촛불', who: id };
 CG_IMG.push(...CG_IMG2.filter(n => !CG_IMG.includes(n)));
 // 엔딩 컷(v2.8): 고백의 순간(_a)과 한 달 뒤(_b). who 가 있으면 엔딩 화보 크레딧에도 나온다
 const END_TTL = { gpt: ['7년 만의 첫 기안', '계획표의 새 줄'], meru: ['결론부터 말해요', '사수 명령, 네 컷'], singyu: ['스물네 번째 불꽃', '1원도 틀림없이'], byeong: ['한가운데 직구', '한강의 캐치볼'],

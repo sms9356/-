@@ -997,8 +997,13 @@ const Game = (() => {
     if (knew) {
       if (await ask('오늘은 ' + CHARS[id].name + '의 생일이다.', ['🎂 「생일 축하해요!」', '🤫 모르는 척한다']) === 0) {
         await say({ who: 'me', text: '생일 축하해요! 오늘인 거 알고 있었어요.' });
-        if (illOn('bday') && !(G.ills || {}).bday) { (G.ills = G.ills || {}).bday = 1; await ill(['bday']); await narr('(탕비실 테이블 위, 미리 부탁해 둔 작은 케이크에 촛불이 켜졌다.)'); await ill(['off']); }
-        await sayLine(id, BDAY_SAY[id][0]); emote(id, 'heart'); fx(['sparkle']); await sayLine(id, BDAY_SAY[id][1]); addAff(id, 6);
+        const bi = illOn('bday_' + id) ? 'bday_' + id : illOn('bday') ? 'bday' : null;
+        if (bi) {
+          await ill([bi]); await narr('(탕비실 테이블 위, 미리 부탁해 둔 작은 케이크에 촛불이 켜졌다.)');
+          await sayLine(id, BDAY_SAY[id][0]); await sayLine(id, BDAY_SAY[id][1]); await ill(['off']);
+          emote(id, 'heart'); fx(['sparkle']);
+        } else { await sayLine(id, BDAY_SAY[id][0]); emote(id, 'heart'); fx(['sparkle']); await sayLine(id, BDAY_SAY[id][1]); }
+        addAff(id, 6);
         toast('<span class="ico">🎁</span><span>오늘 선물하면 효과 <b>두 배</b></span>');
       } else await narr('(…케이크는 다른 사람들이 챙기겠지. 그래도 마음 한쪽이 조금 찔린다.)');
     } else await narr(`(${CHARS[id].name}의 책상에 작은 선물 상자가 몇 개 놓여 있다. …오늘 무슨 날인가?)`);
