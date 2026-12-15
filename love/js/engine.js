@@ -41,7 +41,7 @@ const Game = (() => {
   const MOOD = { happy: '✨', joy: '✨', glad: '✨', proud: '⭐', wink: '⭐', surprise: '❗', flustered: '💦', shy: '💗', worry: '💧', tired: '💤', think: '💭' };
   // ───────── 블렌딩·감정·소품 ─────────
   // 머리 위치(전신 그림 높이의 %): [얼굴 중심 x, 머리 꼭대기, 눈높이, 턱, 머리 너비]
-  const ANCH = { gpt: [-2.4, .5, 7.7, 11.5, 10.8], meru: [.2, .6, 9.4, 13, 13], singyu: [-.8, .4, 9.6, 13.2, 13], byeong: [0, .6, 9, 13.2, 14.5], itwo: [.2, .4, 9.4, 13.4, 12.5], quokka: [-.2, 3.2, 11, 15.2, 15], ramu: [-.5, 2.4, 11.6, 15.6, 15], mok: [.3, 1.6, 8.9, 13.6, 15.2], aryeon: [0, 2.2, 11.2, 16.2, 13], mona: [.2, 1.6, 11.2, 16.4, 18.3] };
+  const ANCH = { gpt: [-2.7, .4, 7.8, 11.6, 11], meru: [-.4, .6, 10, 13.8, 13.8], singyu: [-.6, .6, 10.4, 14.2, 13.8], byeong: [0, .5, 9.2, 13.6, 15.1], itwo: [.1, .3, 9.7, 14.1, 13.5], quokka: [0, 3.4, 11.7, 16.1, 15.9], ramu: [-.9, 2.5, 12, 16.2, 15.6], mok: [.1, 1.4, 9, 13.9, 15.8], aryeon: [0, 1.9, 11.3, 16.5, 13.5], mona: [.2, 1.5, 11.5, 16.9, 19] };
   // 장소·시간대별 조명: [위에서 비추는 빛, 아래쪽 그림자, 공기 색]
   const LIGHT_T = { day: ['#fff1cf', '#5567a3', 'rgba(255,240,205,.10)'], eve: ['#ffb27a', '#5d3a78', 'rgba(255,146,92,.12)'], night: ['#a9c0ff', '#0f1638', 'rgba(36,54,130,.28)'] };
   const LIGHT_K = {
@@ -207,7 +207,7 @@ const Game = (() => {
       IMG.get(src, true).then(() => { if (st.src !== src || sprites[id] !== st) return; st.img.src = src; st.lit.style.webkitMaskImage = st.lit.style.maskImage = `url("${src}")`; requestAnimationFrame(() => st.el.classList.add('in')); if (swap) { st.el.classList.remove('swap'); void st.el.offsetWidth; st.el.classList.add('swap'); } });
     }
     s.el.classList.remove('out');
-    const hpx = Math.round(900 * (170 + (c.h - 170) * .6) / 170 * (alt === 'sit' ? .86 : 1));
+    const hpx = Math.round(900 * (170 + (c.h - 170) * .6) / 170 * (alt === 'sit' ? .74 : 1));
     s.el.style.height = hpx + 'px'; s.el.style.setProperty('--u', hpx / 100 + 'px');
     const A = OUTFIT_ANCH[id + '/' + look] || ANCH[id];
     ['cx', 'top', 'eye', 'chin', 'hw'].forEach((k, i) => s.el.style.setProperty('--' + k, A[i]));
