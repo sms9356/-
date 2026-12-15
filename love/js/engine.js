@@ -269,7 +269,7 @@ const Game = (() => {
 
   // ───────── 대사 ─────────
   async function say(o) {
-    const d = $('#dlg'), txt = $('#dlg-text'), text = fmt(o.text), c = CHARS[o.who];
+    const d = $('#dlg'), txt = $('#dlg-text'), text = fmt(addrize(o.text, o.who)), c = CHARS[o.who];
     const rk = readKey(o), wasRead = READ.has(rk);
     if (!wasRead) { READ.add(rk); if (++readDirty > 30) readFlush(); }
     if (skip && !wasRead && !opt.skipAll) { skip = false; refreshHud(); toast('<span class="ico">⏸</span><span>처음 보는 대사라 <b>빨리 넘기기</b>를 멈췄어요</span>'); }
@@ -307,9 +307,47 @@ const Game = (() => {
     SND.sfx('click');
   }
   function toast(html, cls = '') { const t = document.createElement('div'); t.className = 'toast ' + cls; t.innerHTML = html; $('#toasts').appendChild(t); setTimeout(() => t.remove(), 2700); }
+  // ── 호칭 변화(v2.9.2): 호감도가 ADDR_AT 을 넘으면 그 사람이 나를 부르는 말이 바뀐다(한 번 바뀌면 되돌아가지 않음) ──
+  const hasBat = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 !== 0; };
+  const givenName = () => { const n = G.name; return /^[가-힣]{3,4}$/.test(n) ? n.slice(1) : n; };
+  const JOSA = [['이에요', '예요'], ['이었', '였'], ['이니까', '니까'], ['이랑', '랑'], ['이야', '야'], ['이라', '라'], ['이지', '지'], ['이', '가'], ['은', '는'], ['을', '를'], ['과', '와']];
+  const JOSA_RE = JOSA.flat().sort((a, b) => b.length - a.length).join('|');
+  const addrOf = (id, tier) => { const r = ADDR[id] && ADDR[id][0]; if (!r) return ''; const g = givenName(); return fmt(r[tier].replace('{given}', g).replace('{ya}', hasBat(g) ? '아' : '야')); };
+  function addrize(t, id) {
+    if (!G || !ADDR[id]) return t;
+    const tier = G.ended === id ? 2 : ((G.addr || {})[id] || 0); if (!tier) return t;
+    const g = givenName();
+    for (const r of ADDR[id]) {
+      const to = fmt(r[tier].replace('{given}', g).replace('{ya}', hasBat(g) ? '아' : '야'));
+      if (r[3] === 'voc') { if (to !== r[0]) t = t.replace(/(^|[\s…「,(])신입(?=[.,])/g, (m, p) => p + to); continue; }
+      if (to === fmt(r[0])) continue;
+      const esc = r[0].replace(/[{}]/g, '\\$&');
+      t = t.replace(new RegExp(esc + '(' + JOSA_RE + ')?', 'g'), (m, j) => { if (!j) return to; const pr = JOSA.find(x => x.includes(j)); return to + (hasBat(to) ? pr[0] : pr[1]); });
+    }
+    return t;
+  }
+  function addrCheck(id) {
+    if (!ADDR[id]) return;
+    G.addr = G.addr || {};
+    const now = G.aff[id] >= ADDR_AT[1] ? 2 : G.aff[id] >= ADDR_AT[0] ? 1 : 0, was = G.addr[id] || 0;
+    if (now <= was) return;
+    G.addr[id] = now;
+    const msg = ADDR_SAY[id][now - 1]; if (!msg) return;
+    setTimeout(() => toast(`<img src="${facePath(id, 'happy')}"><span>💬 ${CHARS[id].name}: ${msg.replace('{a}', '<b>' + addrOf(id, now) + '</b>')}</span>`, 'addr'), 700);
+  }
+  // ── 업적(v2.9.2): 앨범에 남는다. 상황이 바뀔 때마다 확인하고, 처음 달성하면 알림 ──
+  function achCheck() {
+    if (typeof ACH === 'undefined') return;
+    const al = album(); al.ach = al.ach || {}; let got = 0;
+    for (const a of ACH) { if (al.ach[a.k]) continue; let ok = false; try { ok = a.ok(G, al); } catch (e) { ok = false; }
+      if (ok) { al.ach[a.k] = new Date().toISOString().slice(0, 10); got++; setTimeout(() => { toast(`<span class="ico">${a.ic}</span><span>🏆 업적 달성 · <b>${a.t}</b></span>`, 'ach'); SND.sfx('fanfare'); }, 900 + got * 700); } }
+    if (got) store(ALBUM_KEY, al);
+  }
+  const cntUp = k => { G.cnt = G.cnt || {}; G.cnt[k] = (G.cnt[k] || 0) + 1; };
   function addAff(id, n) {
     if (!CHARS[id] || !n) return;
     G.aff[id] = Math.max(0, G.aff[id] + n); G.today[id] = (G.today[id] || 0) + n;
+    addrCheck(id); achCheck();
     toast(`<img src="${facePath(id, n > 0 ? 'happy' : 'worry')}"><span>${CHARS[id].name} <b>${n > 0 ? '♥ +' + n : '♡ ' + n}</b></span>`, n < 0 ? 'minus' : '');
     if (n > 0) { SND.sfx('heart'); const s = sprites[id]; FX.burst(s ? 1280 * s.pos / 100 : 640, 260, 'heart', 6 + n * 2); } else SND.sfx('down');
   }
@@ -367,7 +405,7 @@ const Game = (() => {
     const name = a[0]; if (!illOn(name)) return;
     const src = `img/cg/ill_${name}.webp`; await IMG.get(src, true);
     const al = album(), first = !al.ills[name]; al.ills[name] = 1; store(ALBUM_KEY, al);
-    reelAdd(`img/cg/ill_${name}.webp`, STILLS[name].t);
+    reelAdd(`img/cg/ill_${name}.webp`, STILLS[name].t); achCheck();
     $('#dlg').classList.add('hidden');
     box.className = 'ill'; box.innerHTML = `<div class="pic" style="background-image:url(${src})"></div><div class="vig"></div><div class="bar t"></div><div class="bar b"></div><div class="ttl">🎬 ${fmt(STILLS[name].t)}</div>`;
     void box.offsetWidth; box.classList.add('on'); st.classList.add('cine'); SND.sfx('whoosh');
@@ -396,7 +434,7 @@ const Game = (() => {
   }
   async function msg(o) {
     const box = $('#phone .msgs'); if (!box) return;
-    const who = o.a[0], text = fmt(o.rest.slice(who.length).trim()), me = who === 'me';
+    const who = o.a[0], text = fmt(addrize(o.rest.slice(who.length).trim(), who)), me = who === 'me';
     if (!me && !fast()) { const t = document.createElement('div'); t.className = 'm typing'; t.textContent = '•••'; box.appendChild(t); box.scrollTop = box.scrollHeight; await sleep(520 + Math.min(700, text.length * 18)); t.remove(); }
     const m = document.createElement('div'); m.className = 'm' + (me ? ' me' : ''); m.textContent = text;
     if (phoneGroup && !me) { const n = document.createElement('small'); n.textContent = CHARS[who].name; m.prepend(n); } box.appendChild(m); box.scrollTop = box.scrollHeight;
@@ -508,7 +546,7 @@ const Game = (() => {
     const react = id => Object.keys(ACTS).filter(k => (k + '.' + id) in G.know).map(k => `<i class="${G.know[k + '.' + id] === 2 ? 'lk' : G.know[k + '.' + id] < 0 ? 'dk' : ''}">${ACTS[k].split(' ')[1]}</i>`).join('');
     return `<h3>📒 인사 수첩<small>${G.name} 사원의 비밀 메모 — 창립기념일까지 D-${TOTAL_DAYS - 1 - G.day}</small></h3>
       <div class="notetop"><span>💰 ${won(G.money)}</span><span>📈 업무 ${G.work}</span><span>📰 취재(취미 알아낸 사람) ${Object.keys(G.hob).length} / ${CHAR_IDS.length}</span><span>수습 평가 예상 <b>${gr}</b></span>${apptsFrom(G.day).slice(0, 2).map(a => `<span>🤝 ${a.day === G.day ? '오늘' : `${a.day + 1}일`} ${a.kind === 'lunch' ? '점심' : '약속'}: ${CHARS[a.id].name}</span>`).join('')}</div>
-      <div class="scroll"><div class="note">${CHAR_IDS.map(id => { const c = CHARS[id], a = G.aff[id], h = HOBBY[id]; return `<div class="nc" style="--c:${c.color}"><img src="${facePath(id, a >= NEED.ev3 ? 'happy' : 'smile')}" alt=""><div class="inf"><div class="n">${c.name}<small>${c.role} · ${c.age}세</small></div><div class="tg">${G.hob[id] ? '🎨 ' + h.h : G.mem && G.mem.hob[id] ? `🎨 <s class="mem">📝 ${h.h}</s> — 지난 회차 메모 · 퇴근 후 ${placeName(h.main)}에서 다시 확인` : `🎨 취미: ??? — 퇴근 후 ${placeName(h.main)}에서 마주치면 알 수 있을지도`}</div><div class="bar"><i style="width:${Math.min(100, a / NEED.end * 100)}%"></i></div><div class="st"><span>${nextHint(id)}</span><b>${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))} ${a}</b></div>${react(id) ? `<div class="rc">반응 ${react(id)}</div>` : ''}<div class="fc">${FACTS[id].map((f, i) => ((G.facts || {})[id] || []).includes(i) ? `<i>${f}</i>` : memFact(id, i) ? `<i class="mem" title="지난 회차 메모">📝 ${f}</i>` : '<i class="lk">🔒 ???</i>').join('')}</div></div></div>`; }).join('')}</div><div class="inv">🎁 가방: ${inv}</div></div>`;
+      <div class="scroll"><div class="note">${CHAR_IDS.map(id => { const c = CHARS[id], a = G.aff[id], h = HOBBY[id]; return `<div class="nc" style="--c:${c.color}"><img src="${facePath(id, a >= NEED.ev3 ? 'happy' : 'smile')}" alt=""><div class="inf"><div class="n">${c.name}<small>${c.role} · ${c.age}세</small>${ADDR[id] ? `<em class="addr" title="나를 부르는 말 — 호감도 ${ADDR_AT[0]}, ${ADDR_AT[1]}에서 바뀌어요">💬 「${addrOf(id, (G.addr || {})[id] || 0)}」</em>` : ''}</div><div class="tg">${G.hob[id] ? '🎨 ' + h.h : G.mem && G.mem.hob[id] ? `🎨 <s class="mem">📝 ${h.h}</s> — 지난 회차 메모 · 퇴근 후 ${placeName(h.main)}에서 다시 확인` : `🎨 취미: ??? — 퇴근 후 ${placeName(h.main)}에서 마주치면 알 수 있을지도`}</div><div class="bar"><i style="width:${Math.min(100, a / NEED.end * 100)}%"></i></div><div class="st"><span>${nextHint(id)}</span><b>${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))} ${a}</b></div>${react(id) ? `<div class="rc">반응 ${react(id)}</div>` : ''}<div class="fc">${FACTS[id].map((f, i) => ((G.facts || {})[id] || []).includes(i) ? `<i>${f}</i>` : memFact(id, i) ? `<i class="mem" title="지난 회차 메모">📝 ${f}</i>` : '<i class="lk">🔒 ???</i>').join('')}</div></div></div>`; }).join('')}</div><div class="inv">🎁 가방: ${inv}</div></div>`;
   }
   const openNote = () => G && modal(noteHtml());
   const openLog = () => modal(`<h3>📜 대화 기록</h3><div class="scroll"><div class="log">${logs.map(l => `<div>${l.n ? `<b>${l.n}</b>` : ''}${l.t}</div>`).join('') || '<div>아직 기록이 없어요</div>'}</div></div>`, m => { const s = m.querySelector('.scroll'); s.scrollTop = s.scrollHeight; });
@@ -528,7 +566,10 @@ const Game = (() => {
   }
   function openAlbum() {
     const al = album(), n = Object.keys(al.ends).length, hk = Object.keys(HIDDEN), hn = hk.filter(k => al.cgs[k]).length;
-    return modal(`<h3>💌 엔딩 앨범<small>${n} / ${CHAR_IDS.length + 1} 수집</small></h3><div class="scroll"><div class="album">${CHAR_IDS.map(id => `<div class="${al.ends[id] ? '' : 'lock'}"><img src="${facePath(id, 'happy')}" alt=""><b>${al.ends[id] ? CHARS[id].name : '???'}</b>${al.ends[id] ? '마음 결재 승인' : '아직 못 본 이야기'}</div>`).join('')}<div class="${al.ends.normal ? '' : 'lock'}"><img src="img/ch/gpt/f_proud.webp" alt=""><b>${al.ends.normal ? '정규직 전환' : '???'}</b>${al.ends.normal ? '모두의 동료 엔딩' : '아직 못 본 이야기'}</div></div>
+    const ach = al.ach || {}, an = ACH.filter(a => ach[a.k]).length;
+    return modal(`<h3>💌 엔딩 앨범<small>${n} / ${CHAR_IDS.length + 1} 수집 · 🏆 업적 ${an} / ${ACH.length}</small></h3><div class="scroll"><div class="album">${CHAR_IDS.map(id => `<div class="${al.ends[id] ? '' : 'lock'}"><img src="${facePath(id, 'happy')}" alt=""><b>${al.ends[id] ? CHARS[id].name : '???'}</b>${al.ends[id] ? '마음 결재 승인' : '아직 못 본 이야기'}</div>`).join('')}<div class="${al.ends.normal ? '' : 'lock'}"><img src="img/ch/gpt/f_proud.webp" alt=""><b>${al.ends.normal ? '정규직 전환' : '???'}</b>${al.ends.normal ? '모두의 동료 엔딩' : '아직 못 본 이야기'}</div></div>
+      <h3 style="margin-top:18px">🏆 업적<small>${an} / ${ACH.length} · 회차를 넘어 남아요</small></h3>
+      <div class="achs">${ACH.map(a => `<div class="${ach[a.k] ? 'on' : ''}"><i>${a.ic}</i><b>${a.t}</b><span>${a.d}</span>${ach[a.k] ? `<small>${ach[a.k]} 달성</small>` : ''}</div>`).join('')}</div>
       ${Object.keys(al.reels || {}).length ? `<h3 style="margin-top:18px">🎞 4월의 앨범 다시 보기<small>엔딩마다 그 회차에 본 장면이 흘러갑니다</small></h3><div class="reelbtns">${Object.entries(al.reels).map(([k, r]) => `<button data-reel="${k}"><img src="${CHARS[k] ? facePath(k, 'happy') : 'img/ch/gpt/f_proud.webp'}" alt=""><b>${CHARS[k] ? CHARS[k].name + ' 엔딩' : '정규직 엔딩'}</b><small>${r.name} 사원 · 사진 ${r.list.length}장</small></button>`).join('')}</div>` : ''}
       <h3 style="margin-top:18px">🎬 컷신<small>${Object.keys(STILLS).filter(k => al.ills[k]).length} / ${Object.keys(STILLS).length} · 이야기의 중요한 순간에 나옵니다</small></h3>
       <div class="album-hid ill">${Object.keys(STILLS).map(k => al.ills[k] && illOn(k) ? `<button data-ill="${k}" title="${STILLS[k].t}" style="background-image:url(img/cg/ill_${k}.webp)"><span>${STILLS[k].t}</span></button>` : '<button class="lock" disabled></button>').join('')}</div>
@@ -885,7 +926,7 @@ const Game = (() => {
       if (pk && illOn(pk[0]) && (!seen[pk[0]] || Math.random() < .35)) {   // 그 장소다운 모습: 처음엔 꼭, 그다음엔 가끔
         seen[pk[0]] = 1; await ill([pk[0]]); await sayLine(id, pk[1]); await ill(['off']); addAff(id, 1); greeted = true;
       }
-      if (o.promise) { o.promise.kept = 1; await narr(`(약속대로 ${c.name}${id === 'gpt' ? ' 지부장님' : ' 씨'}이(가) 먼저 와 있었다.)`); addAff(id, 2); }
+      if (o.promise) { o.promise.kept = 1; cntUp('kept'); await narr(`(약속대로 ${c.name}${id === 'gpt' ? ' 지부장님' : ' 씨'}이(가) 먼저 와 있었다.)`); addAff(id, 2); }
       const h = HOBBY[id];
       if (o.out && !greeted) await sayLine(id, loc === h.main && G.hob[id] ? pickVar('again.' + id, h.again) : h.say[loc] && Math.random() < .6 ? h.say[loc] : pickVar('outhi.' + id, isWk() ? [WK_HI[id], ...OUT_HI[id]] : OUT_HI[id]));
       else if (!o.out && G.talk[id] < 3) await run(`${id}_t${(G.talk[id]++ % 3) + 1}`);
@@ -1019,7 +1060,7 @@ const Game = (() => {
           await sayLine(id, BDAY_SAY[id][0]); await sayLine(id, BDAY_SAY[id][1]); await ill(['off']);
           emote(id, 'heart'); fx(['sparkle']);
         } else { await sayLine(id, BDAY_SAY[id][0]); emote(id, 'heart'); fx(['sparkle']); await sayLine(id, BDAY_SAY[id][1]); }
-        addAff(id, 6);
+        cntUp('bday'); addAff(id, 6);
         toast('<span class="ico">🎁</span><span>오늘 선물하면 효과 <b>두 배</b></span>');
       } else await narr('(…케이크는 다른 사람들이 챙기겠지. 그래도 마음 한쪽이 조금 찔린다.)');
     } else await narr(`(${CHARS[id].name}의 책상에 작은 선물 상자가 몇 개 놓여 있다. …오늘 무슨 날인가?)`);
@@ -1250,7 +1291,7 @@ const Game = (() => {
     return { call: ok.find(s => s.kind === 'call'), msgs };
   }
   async function night() {
-    refreshHud();
+    refreshHud(); achCheck();
     for (const a of G.appts.filter(a => a.day === G.day && !a.kept && !a.off)) { toast(`<span class="ico">⌛</span><span>${CHARS[a.id].name}와의 ${a.kind === 'lunch' ? '점심 ' : ''}약속을 <b>못 지켰다</b></span>`, 'minus'); addAff(a.id, -3); }
     G.appts = G.appts.filter(a => a.day > G.day);
     const wd = WD(G.day), sig = signals();
@@ -1403,7 +1444,7 @@ const Game = (() => {
   const GRADE_SAY = { S: '업무 평가, S. 일찍 나오고, 늦게까지 남고, 사내 소식지까지 만들었습니다. 지력상사 20년 역사에 처음 보는 점수입니다.', A: '업무 평가, A. 맡긴 일은 끝까지 했고, 사람들 이야기를 소식지에 담았습니다. 충분히 훌륭합니다.', B: '업무 평가, B. 솔직히 일보다 사람을 더 열심히 만났습니다. …그것도 이 회사에서는 재능입니다.' };
   async function grade() {
     const sc = G.work + Object.keys(G.hob).length * 2, g = sc >= GRADE.S ? 'S' : sc >= GRADE.A ? 'A' : 'B';
-    G.grade = g;
+    G.grade = g; achCheck();
     await say({ who: 'gpt', expr: g === 'B' ? 'think' : 'proud', text: GRADE_SAY[g] });
   }
 
@@ -1477,7 +1518,7 @@ const Game = (() => {
     G.items[k]--; (G.giftDay = G.giftDay || {})[id] = G.day;
     const c = CHARS[id], tier = c.love === k ? 'love' : c.like.includes(k) ? 'like' : 'ok';
     await say({ who: null, text: `${ITEMS[k].icon} ${ITEMS[k].name}을(를) 건넸다.` });
-    if (tier === 'love') { emote(id, 'heart'); fx(['sparkle']); } else if (tier === 'like') emote(id, 'music');
+    if (tier === 'love') { cntUp('gift'); emote(id, 'heart'); fx(['sparkle']); } else if (tier === 'like') emote(id, 'music');
     await say({ who: id, expr: tier === 'love' ? 'joy' : tier === 'like' ? 'happy' : 'smile', text: c.gift[tier] });
     const bd = BIRTHDAY[G.day] === id ? 2 : 1; if (bd > 1) toast('<span class="ico">🎂</span><span>생일 선물 <b>두 배</b></span>');
     addAff(id, (tier === 'love' ? 6 : tier === 'like' ? 3 : 1) * bd);
@@ -1492,7 +1533,7 @@ const Game = (() => {
     hide('all');
     G.ended = id || 'normal';
     if (id) await run(id + '_end'); else await run('end_normal');
-    const al = album(); al.ends[G.ended] = 1; store(ALBUM_KEY, al); memSave();
+    const al = album(); al.ends[G.ended] = 1; store(ALBUM_KEY, al); memSave(); achCheck();
     await fadeOut(); endScene(); await albumReel(id); await credits(id || 'normal'); await cookie(id); await endScreen(id);
   }
   // 「4월, 우리들의 앨범」(v2.9): 엔딩 장면이 끝나면 이번 회차에 본 컷이 본 순서대로 폴라로이드 사진이 되어
@@ -1534,6 +1575,7 @@ const Game = (() => {
           cur = ci; fl ^= 1; bks[fl].style.backgroundImage = `url(${list[ci][0]})`; bks[fl].classList.add('on'); bks[fl ^ 1].classList.remove('on');
           if (ci === n - 1) el.classList.add('end');
         }
+        if (x >= total && !stop) { const al = album(); al.reelDone = 1; store(ALBUM_KEY, al); achCheck(); }
         if (stop || x >= total) return res();
         requestAnimationFrame(tick);
       };
@@ -1739,7 +1781,7 @@ const Game = (() => {
   }
   async function hidden(name, min = 0) {
     if (!HIDDEN[name] || (CHARS[name] && G.aff[name] < min)) return;
-    const al = album(); al.cgs = al.cgs || {}; const first = !al.cgs[name]; al.cgs[name] = 1; store(ALBUM_KEY, al);
+    const al = album(); al.cgs = al.cgs || {}; const first = !al.cgs[name]; al.cgs[name] = 1; store(ALBUM_KEY, al); achCheck();
     if (CG_IMG.includes(name)) { await IMG.get(`img/cg/${name}.webp`, true); reelAdd(`img/cg/${name}.webp`, (CHARS[name] ? CHARS[name].name + ' · ' : '') + '히든 컷'); }
     const box = $('#cg'); box.className = 'hid'; box.innerHTML = hiddenHtml(name);
     void box.offsetWidth; box.classList.add('on'); fx(['flash', 'pink']); SND.sfx('fanfare');
@@ -1767,10 +1809,10 @@ const Game = (() => {
         <button class="btn" data-go="${sv ? 'cont' : 'new'}"><span>${sv ? '📂' : '💌'}</span>${sv ? `이어하기<small>${week}</small>` : '새 게임<small>입사 첫날부터</small>'}</button>
         ${sv ? '<button class="btn sub" data-go="new"><span>💌</span>새 게임</button>' : ''}
         ${anySlot() ? '<button class="btn sub" data-go="slots"><span>💾</span>불러오기</button>' : ''}
-        <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1}</small></button>
+        <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v2.9.1 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v2.9.2 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -1905,6 +1947,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openSlots, openAlbum, memSave, openNote, say } };
+  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openSlots, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say } };
 })();
 const STORY = Game.story;

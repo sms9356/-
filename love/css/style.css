@@ -803,3 +803,16 @@ button { font-family: inherit; cursor: pointer; border: 0; }
 .reelbtns img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; border: 3px solid var(--coral); }
 .reelbtns b { display: block; font: 400 16px/1.2 var(--title); color: var(--navy); }
 .set .ck select { width: 300px; flex: none; padding: 6px 8px; border-radius: 8px; border: 1px solid #c9d0e2; font-size: 14px; }
+
+/* 호칭 · 업적(v2.9.2) */
+.nc .n .addr { display: inline-block; margin-left: 8px; font-style: normal; font-size: 12px; color: #c2456b; background: #ffe8ef; border-radius: 10px; padding: 1px 8px; vertical-align: 2px; }
+.toast.addr { border-left: 4px solid #ff8fab; }
+.toast.ach { background: linear-gradient(90deg, #fff6d8, #fff); border-left: 4px solid #f3b53f; }
+.achs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 1000px; }
+.achs div { position: relative; background: #f1f3f8; border-radius: 14px; padding: 10px 10px 10px 56px; min-height: 64px; color: #8a93ab; font-size: 12px; line-height: 1.35; }
+.achs div i { position: absolute; left: 10px; top: 12px; width: 38px; height: 38px; border-radius: 50%; background: #dde2ec; display: grid; place-items: center; font-style: normal; font-size: 20px; filter: grayscale(1); opacity: .5; }
+.achs div b { display: block; font: 400 15px/1.3 var(--title); color: #8a93ab; }
+.achs div small { display: block; margin-top: 3px; color: #c49a3a; font-size: 11px; }
+.achs div.on { background: #fff; box-shadow: 0 3px 10px #0001; color: #5b6680; }
+.achs div.on i { background: linear-gradient(135deg, #ffe08a, #ffb347); filter: none; opacity: 1; box-shadow: 0 2px 6px #f3b53f66; }
+.achs div.on b { color: var(--navy); }
