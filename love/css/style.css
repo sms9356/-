@@ -782,3 +782,24 @@ button { font-family: inherit; cursor: pointer; border: 0; }
 #reel .sk:hover { background: #000a; color: #fff; }
 #reel .hint { position: absolute; right: 18px; bottom: 12px; font-size: 13px; color: #fff8; }
 @media (prefers-reduced-motion: reduce) { #reel .bk { transition: none; } }
+
+/* 저장 슬롯 · 지난 회차 메모 · 앨범 다시 보기(v2.9) */
+.slots { display: flex; flex-direction: column; gap: 10px; width: 760px; }
+.slotrow { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 14px; padding: 10px 14px; box-shadow: 0 3px 10px #0001; }
+.slotrow .no { width: 74px; text-align: center; font: 400 22px/1.1 var(--title); color: var(--navy); }
+.slotrow .no small { font: 12px/1.2 sans-serif; color: #8a93b0; }
+.slotrow .inf { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: #5b6680; }
+.slotrow .inf b { font: 400 19px/1.2 var(--title); color: var(--navy); }
+.slotrow .inf small { color: #a0a8bd; font-size: 12px; }
+.slotrow .inf .em { color: #b4bccd; font-style: normal; }
+.slotrow .bt { display: flex; gap: 8px; }
+.slotrow .btn { min-width: 0; padding: 8px 16px; font-size: 15px; }
+.nc .fc i.mem { color: #7c6a9e; background: #efe9fb; border: 1px dashed #b9a8dd; }
+.nc .tg s.mem { text-decoration: none; color: #7c6a9e; }
+.cal .ev.mem { background: #efe9fb; color: #6c5a92; border: 1px dashed #b9a8dd; }
+.reelbtns { display: flex; flex-wrap: wrap; gap: 10px; width: 1000px; }
+.reelbtns button { display: flex; align-items: center; gap: 10px; background: #fff; border: 0; border-radius: 14px; padding: 8px 14px 8px 8px; box-shadow: 0 3px 10px #0001; cursor: pointer; text-align: left; color: #6272a8; font-size: 12px; }
+.reelbtns button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px #0002; }
+.reelbtns img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; border: 3px solid var(--coral); }
+.reelbtns b { display: block; font: 400 16px/1.2 var(--title); color: var(--navy); }
+.set .ck select { width: 300px; flex: none; padding: 6px 8px; border-radius: 8px; border: 1px solid #c9d0e2; font-size: 14px; }
