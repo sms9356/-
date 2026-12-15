@@ -903,3 +903,18 @@ button { font-family: inherit; cursor: pointer; border: 0; }
 .stamp b { font-size: 20px; line-height: 1; letter-spacing: .1em; }
 .stamp small { font-size: 10px; margin-top: 2px; }
 @keyframes stampin { 0% { transform: rotate(-12deg) scale(2.4); opacity: 0; } 70% { transform: rotate(-12deg) scale(.92); opacity: 1; } 100% { transform: rotate(-12deg) scale(1); opacity: .92; } }
+
+/* v2.9.8 급여 명세서 */
+.slip { width: 560px; max-width: 100%; margin: 0 auto; background: #fff; border: 2px solid #dfe5f2; border-radius: 14px; padding: 16px 22px; text-align: left; color: #263050; }
+.slip table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.slip td { padding: 6px 4px; border-bottom: 1px dashed #e1e6f1; }
+.slip td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.slip td small { color: #8a93ad; }
+.slip td.minus { color: #c4384b; }
+.slip tr.sum td { border-bottom: none; border-top: 2px solid #263050; font-weight: 700; font-size: 18px; padding-top: 9px; }
+.slip .auto { margin-top: 12px; background: #f4f6fb; border-radius: 10px; padding: 10px 14px; font-size: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; }
+.slip .auto b { grid-column: 1 / -1; color: #4a5680; }
+.slip .auto span { display: flex; justify-content: space-between; }
+.slip .auto i { font-style: normal; color: #6a7290; }
+.slip .pocket { margin: 12px 0 0; text-align: center; font-size: 16px; }
+.slip .pocket b { color: var(--coral); }
