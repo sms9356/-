@@ -753,3 +753,9 @@ button { font-family: inherit; cursor: pointer; border: 0; }
 #choices button::before { content: counter(ch); position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 13px/1 var(--ui); color: #fff; background: rgba(42, 52, 98, .55); }
 #choices button:hover::before, #choices button:focus::before { background: rgba(255, 255, 255, .35); }
 #choices.phone button::before { display: none; }
+/* v2.8 */
+.cal .ev.unk { background: #e3e7f0; color: #5b6680; border: 1px dashed #9aa5bd; text-align: center; }
+.cal .ev.bd { background: #ffb347; color: #5a2d00; }
+.nc .fc { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.nc .fc i { font-style: normal; font-size: 12px; line-height: 1.3; padding: 2px 7px; border-radius: 8px; background: rgba(255,255,255,.75); color: #34405a; border: 1px solid rgba(0,0,0,.06); }
+.nc .fc i.lk { color: #a3abbb; background: rgba(255,255,255,.4); }
