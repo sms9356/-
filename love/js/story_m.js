@@ -134,8 +134,10 @@ gpt.proud: …수습 과제, 통과입니다. 정식 평가는 금요일입니�
 갑자기 5층 전체의 불이 꺼졌다. 모니터들이 동시에 꺼지며 탄식이 터져 나온다.
 @show quokka center
 @emo quokka !
+@ill sud1
 quokka.surprise: 으앗! 저장 안 하신 분?! 손 들지 마세요, 다 알아요!
 quokka.focus: 서버는 무정전 장치로 버티는데… 10분이에요. 그 안에 차단기를 올려야 해요!
+@ill off
 ? 어떻게 할까?
 - 휴대폰 손전등을 켜고 쿼카 씨를 따라 배전반으로 간다 | quokka+3
 @bg stairs day wipe
@@ -252,9 +254,11 @@ byeong.smile: 크크, 걸렸네.
 @show mona left
 @show aryeon right
 어디선가 「야옹」 소리. 치즈색 고양이 한 마리가 결재판 위에 떡하니 앉아 있다.
+@ill sud6
 @emo mona !
 mona.surprise: 겨, 결재?! 어떻게 5층까지…!
 aryeon.surprise: 내 시안 위에 앉지 마. …아, 털. 시안에 털.
+@ill off
 ? 어떻게 할까?
 - 모나양 씨와 고양이를 조심히 안아 1층으로 데려간다 | mona+3
 @emo mona heart
@@ -300,7 +304,10 @@ byeong.smile: 기획은 메루, 카피는 나. 나쁘지 않네.
 mok.joy: (속닥) 싱유 씨 들어오면 하나, 둘, 셋에 「축하해요」! 알았죠?
 singyu.surprise: …다들 여기서 뭐 해요? 탕비실에 왜 불이 꺼져—
 @fx confetti
+@ill sud8
 [모두]: 생일 축하해요!
+singyu.flustered: …이, 이게 다 뭐예요. 촛불이… 스물여덟 개.
+@ill off
 ? 뭐라고 할까?
 - "싱유 씨, 생일 축하해요! 케이크 첫 조각은 싱유 씨 거예요" | singyu+3
 @emo singyu blush

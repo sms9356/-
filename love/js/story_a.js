@@ -519,8 +519,8 @@ byeong.focus: 거기까지. 그건 2루 베이스야. 아직 1루도 안 밟았�
 # byeong2 | 편의점 파라솔 아래
 @bgm night
 @bg store night
-회사 앞 편의점. 파라솔 테이블에 병살 선배가 컵라면에 물을 붓고 앉아 있다.
-@show byeong sit
+회사 앞 편의점. 파라솔 테이블 옆에서 병살 선배가 컵라면에 물을 붓고 있다.
+@show byeong center
 @fx steam
 byeong.smile: 어, 신입. 앉아. 3분 남았어. 인생에서 제일 긴 3분.
 me: 저번에 못 물어본 거, 물어봐도 돼요? 1루는 밟은 것 같은데.

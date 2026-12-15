@@ -34,6 +34,9 @@ const Game = (() => {
     const all = (list, urgent) => Promise.all(list.map(s => get(s, urgent)));
     return { get, all };
   })();
+  // 이름표에 쓰는 팀명 · 직급 (role 예: '기획전략팀 사원 · 나의 사수', 지부장은 '지부장')
+  const teamOf = c => c.team || (/팀/.test(c.role) ? c.role.split(' ')[0] : '지력상사');
+  const rankOf = c => c.rank || (/팀/.test(c.role) ? c.role.split(' ')[1] : c.role.split(' ')[0]);
   const standPath = (id, alt) => `img/ch/${id}/${alt ? 'a_' + alt : 'stand'}.webp`;
   const cutPath = (id, key) => (key && key.startsWith('f_') ? `img/ch/${id}/${key}.webp` : `img/ch/${id}/c_${key || 'cg'}.webp`);
   const cgPath = a => (a[0] === 'group' ? 'img/group.webp' : `img/ch/${a[0]}/c_${a[1] || 'cg'}.webp`);
@@ -68,7 +71,9 @@ const Game = (() => {
   };
   // 소품이 어울리는 곳: 운동 소품은 야유회 장소, 파티 소품은 파티 자리에서만
   const WEAR_AT = { towel: ['river', 'park'], headband: ['river', 'park'], medal: ['river', 'park'], partyhat: ['hall', 'pub'], corsage: ['hall', 'pub', 'rooftop'] };
-  const wearOk = item => { const k = (curBg || '').split('/')[0]; return !!WEAR_AT[item] && WEAR_AT[item].includes(k); };
+  // v2.4: 코드로 그린 소품은 손그림 인물 위에서 오려 붙인 것처럼 보여서 끈다(파티·운동 옷 그림에 이미 그려져 있다).
+  // 대본의 @wear 는 그대로 두어도 아무 일도 하지 않는다. 다시 켜려면 아래를 WEAR_AT 검사로 되돌린다.
+  const wearOk = () => false;
   const worn = {};
   let dress = null;   // 장면 전체 옷차림(@dress sport|party|casual). 그 옷 그림이 있는 인물만 갈아입는다
   const hasLook = (c, k) => !!k && (c.alts.includes(k) || c.outfits.includes(k));
@@ -197,14 +202,15 @@ const Game = (() => {
     if (!s) {
       const el = document.createElement('div');
       el.className = 'spr'; el.dataset.id = id;
-      el.innerHTML = '<div class="in-wrap"><div class="body"><img alt=""><i class="lit"></i><div class="ovl"></div></div></div>';
+      // 같은 그림 두 장: 아래(lo)는 고정, 위(hi)는 허리를 축으로 숨쉬고 흔들린다(경계는 hi 의 흐린 아랫단이 덮는다)
+      el.innerHTML = '<div class="in-wrap"><div class="body"><img class="lo" alt=""><img class="hi" alt=""><i class="lit"></i><div class="ovl"></div></div></div>';
       $('#sprites').appendChild(el);
-      s = sprites[id] = { el, img: el.querySelector('img'), lit: el.querySelector('.lit'), ovl: el.querySelector('.ovl') };
+      s = sprites[id] = { el, img: el.querySelector('img.hi'), img2: el.querySelector('img.lo'), lit: el.querySelector('.lit'), ovl: el.querySelector('.ovl') };
       s.img.style.animationDuration = (3.3 + Math.random() * 1.4).toFixed(2) + 's'; s.img.style.animationDelay = -(Math.random() * 3).toFixed(2) + 's';   // 여러 명이 똑같이 숨 쉬지 않게
     }
     if (s.src !== src) {
       const swap = !!s.src; s.src = src; const st = s;
-      IMG.get(src, true).then(() => { if (st.src !== src || sprites[id] !== st) return; st.img.src = src; st.lit.style.webkitMaskImage = st.lit.style.maskImage = `url("${src}")`; requestAnimationFrame(() => st.el.classList.add('in')); if (swap) { st.el.classList.remove('swap'); void st.el.offsetWidth; st.el.classList.add('swap'); } });
+      IMG.get(src, true).then(() => { if (st.src !== src || sprites[id] !== st) return; st.img.src = st.img2.src = src; st.lit.style.webkitMaskImage = st.lit.style.maskImage = `url("${src}")`; requestAnimationFrame(() => st.el.classList.add('in')); if (swap) { st.el.classList.remove('swap'); void st.el.offsetWidth; st.el.classList.add('swap'); } });
     }
     s.el.classList.remove('out');
     const hpx = Math.round(900 * (170 + (c.h - 170) * .6) / 170 * (alt === 'sit' ? .74 : 1));
@@ -220,7 +226,7 @@ const Game = (() => {
     for (const i of ids) { delete worn[i]; const s = sprites[i]; if (!s) continue; s.el.classList.add('out'); const el = s.el; setTimeout(() => el.remove(), 420); delete sprites[i]; }
   }
   function speaker(id) {
-    for (const k in sprites) sprites[k].el.classList.toggle('speaking', k === id);
+    for (const k in sprites) { sprites[k].el.classList.toggle('speaking', k === id); sprites[k].el.classList.toggle('talk', k === id && !fast()); }
     if (id && sprites[id]) anim(id, 'hop');
   }
   function anim(id, cls) { const s = sprites[id]; if (!s) return; s.el.classList.remove('hop', 'nod', 'jolt', 'sink'); void s.el.offsetWidth; s.el.classList.add(cls); }
@@ -260,8 +266,14 @@ const Game = (() => {
     if (c) { name = c.name; d.style.setProperty('--who', c.color); const f = $('#dlg-face'); const im = f.querySelector('img'); const lk = sprites[o.who] ? sprites[o.who].look : dress, p = bustPath(o.who, o.expr, lk); f.classList.toggle('dressed', c.outfits.includes(lk)); if (f.dataset.src !== p) { f.dataset.src = p; IMG.get(p, true).then(() => { if (f.dataset.src !== p) return; im.src = p; f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); }); const md = $('#dlg-mood'); md.textContent = MOOD[o.expr] || ''; md.classList.remove('go'); void md.offsetWidth; if (md.textContent) md.classList.add('go'); } }
     else if (o.who === 'me') { name = G.name; d.style.setProperty('--who', '#ff6f91'); }
     else if (o.name) { name = o.name; d.style.setProperty('--who', '#5b6a8f'); }
-    const nm = $('#dlg-name'); nm.textContent = name;
-    if (c && G) { const h = hearts(G.aff[o.who]), i = document.createElement('i'); i.className = 'hp'; i.textContent = '♥'.repeat(h) + '♡'.repeat(5 - h); nm.appendChild(i); }
+    // 이름표: 위에 호감도 하트, 아래에 이름과 팀명 · 직급
+    const nm = $('#dlg-name'); nm.textContent = '';
+    if (name) {
+      if (c && G) { const h = hearts(G.aff[o.who]), i = document.createElement('i'); i.className = 'hp'; i.innerHTML = '<s>♥</s>'.repeat(h) + '<u>♥</u>'.repeat(5 - h); nm.appendChild(i); }
+      const b = document.createElement('b'); b.textContent = name; nm.appendChild(b);
+      const tr = c ? teamOf(c) + ' · ' + rankOf(c) : o.who === 'me' ? '기획전략팀 · 수습사원' : '';
+      if (tr) { const sm = document.createElement('small'); sm.textContent = tr; nm.appendChild(sm); }
+    }
     txt.classList.toggle('th', text[0] === '(');
     speaker(c ? o.who : (o.who === 'me' ? null : undefined));
     if (c && sprites[o.who] && sprites[o.who].expr !== o.expr) { sprites[o.who].expr = o.expr; if (!fast()) { if (MOOD_ACT[o.expr]) anim(o.who, MOOD_ACT[o.expr]); if (AURA_BY_EXPR[o.expr]) aura(o.who, AURA_BY_EXPR[o.expr]); } }
@@ -275,6 +287,7 @@ const Game = (() => {
       await sleep(/[.,!?…~]/.test(text[i - 1]) ? step * 3 : step);
     }
     txt.textContent = text; typing = false; d.classList.add('done');
+    for (const k in sprites) sprites[k].el.classList.remove('talk');   // 말이 끝나면 들썩임도 멈춘다
     await advance(text.length);
     SND.sfx('click');
   }
@@ -505,11 +518,13 @@ const Game = (() => {
     const hb = $('#hud-btns');
     hb.querySelector('[data-act=auto]').classList.toggle('on', auto);
     hb.querySelector('[data-act=skip]').classList.toggle('on', skip);
-    hb.querySelector('[data-act=sound]').textContent = opt.on ? '🔊' : '🔇';
+    hb.querySelector('[data-act=sound]').classList.toggle('mute', !opt.on);
     if (G) {
       const cur = phaseIdx();
-      $('#hud-date').innerHTML = `<span class="d">${dayLabel(G)}</span><span class="sl">${slotsOf().map((t, i) => `<i class="${i === cur ? 'on' : i < cur ? 'past' : ''}">${t}</i>`).join('')}</span>`;
-      $('#hud-stat').innerHTML = `<span>💰 ${won(G.money)}</span><span>📈 업무 ${G.work}</span><span>D-${TOTAL_DAYS - 1 - G.day}</span>`;
+      const SL_IC = { 아침: '☀', 오전: '☀', 점심: '🍱', 오후: '🌤', '퇴근 전': '💼', '퇴근 후': '🌆', 저녁: '🌆', 밤: '🌙' };
+      const dl = TOTAL_DAYS - 1 - G.day, wd = WD(G.day);
+      $('#hud-date').innerHTML = `<div class="cal${wd >= 5 ? ' wk' : ''}"><small>APR</small><b>${G.day + 1}</b></div><div class="inf"><div class="tp"><span class="wd">${DAY_NAMES[wd]}</span><span class="dd${dl <= 3 ? ' hot' : ''}">창립기념일 D-${dl}</span></div><div class="sl">${slotsOf().map((t, i) => `<i class="${i === cur ? 'on' : i < cur ? 'past' : ''}"><em>${SL_IC[t] || '•'}</em>${t}</i>`).join('')}</div></div>`;
+      $('#hud-stat').innerHTML = `<span class="mn"><em>₩</em>${G.money.toLocaleString('ko-KR')}</span><span class="wk"><em>▲</em>업무 ${G.work}</span>`;
     }
     $('#hud').classList.toggle('off', !G);
   }
@@ -639,7 +654,7 @@ const Game = (() => {
         chips: who.slice(0, 4).map(w => chip(w.id, w.kind ? '!' : w.p + '%', w.kind ? 'ev' : 'pc')) };
     })]).filter(g => g[1].length);
     const nm = ['오전', '오후', '저녁'][slot];
-    const r = await showMap({ title: wk ? `${['☀️', '🌤', '🌆'][slot]} ${DAY_NAMES[WD(G.day)]} ${nm}, 어디로 갈까?` : '🌇 퇴근 후, 어디로 갈까?',
+    const r = wk ? await townMap({ slot, data, tOf }) : await showMap({ title: wk ? `${['☀️', '🌤', '🌆'][slot]} ${DAY_NAMES[WD(G.day)]} ${nm}, 어디로 갈까?` : '🌇 퇴근 후, 어디로 갈까?',
       sub: '얼굴 옆 숫자는 그곳에서 마주칠 확률 · 아무도 없어도 갈 수 있어요', groups, cls: 'wk' + (!wk || slot === 2 ? ' eve' : ''),
       acts: [['home', wk ? '🏠 집에서 보낸다' : '🏠 곧장 집으로']], tip: wk ? '주말에는 사복 차림의 동료를 만날 수 있어요' : '' });
     if (r.act === 'home') await homeRest();
@@ -656,6 +671,73 @@ const Game = (() => {
       }
     }
     await fadeOut(); endScene(); save();
+  }
+  // ── 주말 동네 지도(v2.4): 누가 어디 있는지는 보여 주지 않는다. 가 보면 확률로 마주친다 ──
+  const TOWN = {
+    park: [15, 47, '🌸'], bakery: [29, 37, '🥐'], bookstore: [37, 23, '📚'], downtown: [48, 36, '🛍️'], cinema: [60, 21, '🎬'], karaoke: [70, 33, '🎤'],
+    amuse: [86, 22, '🎡'], pcbang: [57, 50, '🎮'], batting: [75, 51, '⚾'], store: [40, 55, '🏪'], pocha: [26, 63, '🏮'], bar: [47, 66, '🎹'],
+    river: [63, 75, '🌉'], aquarium: [71, 62, '🐠'], street: [36, 44, '🚶'],
+  };
+  function townSvg() {
+    const tree = (x, y, r, c) => `<circle cx="${x}" cy="${y + r * .5}" r="${r}" fill="#000" opacity=".08"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .45}" fill="#fff" opacity=".18"/>`;
+    let trees = ''; const T = [[70, 250, 26], [120, 300, 22], [60, 360, 24], [150, 380, 20], [210, 290, 18], [100, 440, 22], [180, 450, 19], [240, 370, 16], [40, 470, 18], [250, 470, 15]];
+    T.forEach(([x, y, r], i) => { trees += tree(x, y, r, i % 3 === 0 ? '#f5b7c8' : i % 3 === 1 ? '#7cc06c' : '#62ad5a'); });
+    let rt = ''; for (let i = 0; i < 26; i++) { const x = 700 + i * 23, y = 610 - Math.sin(i * .5) * 6; rt += tree(x, y - 40, 9, i % 2 ? '#7cc06c' : '#f5b7c8'); }
+    const bld = (x, y, w, h, c, r = '#e46f6f') => `<rect x="${x + 4}" y="${y + 6}" width="${w}" height="${h}" rx="5" fill="#000" opacity=".1"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="${Math.min(12, h * .3)}" rx="5" fill="${r}"/>` +
+      Array.from({ length: Math.floor((h - 16) / 14) }, (_, j) => Array.from({ length: Math.floor((w - 8) / 13) }, (_, k) => `<rect class="win" x="${x + 6 + k * 13}" y="${y + 16 + j * 14}" width="7" height="8" rx="1.5" fill="#cfe6ff"/>`).join('')).join('');
+    const B = [[430, 170, 70, 80, '#fff4e0', '#f08a5d'], [510, 190, 60, 60, '#ffe7ee', '#ff8fab'], [580, 160, 66, 90, '#eaf3ff', '#5b8fd8'], [420, 270, 56, 56, '#f4ecff', '#9b7be0'], [560, 280, 54, 50, '#fffbe6', '#e3b341'],
+      [330, 120, 60, 70, '#eef7ea', '#6bb26a'], [700, 120, 70, 66, '#fff0e6', '#e57c4b'], [780, 200, 60, 58, '#f0f4ff', '#6a7fd8'], [640, 330, 70, 60, '#fff2f6', '#d8607f'], [900, 330, 66, 60, '#eef9f4', '#3fa98a'],
+      [290, 400, 60, 50, '#fff6ea', '#c9773b'], [520, 420, 64, 54, '#f3f0ff', '#7b6fd0'], [820, 410, 56, 50, '#fffbe9', '#d9a62a'], [980, 200, 54, 50, '#ffeef0', '#e0607a']];
+    const wheel = `<g transform="translate(1100 130)"><circle r="78" fill="none" stroke="#ff8fab" stroke-width="6"/><circle r="70" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, x = Math.cos(a) * 78, y = Math.sin(a) * 78; return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#ffc1d1" stroke-width="2"/><rect x="${x - 8}" y="${y - 6}" width="16" height="13" rx="4" fill="${['#ffd56b', '#7fb2ff', '#8fd18a', '#ff9db5'][i % 4]}"/>`; }).join('')}<circle r="10" fill="#ff6f91"/><path d="M-40 110 L0 0 L40 110" stroke="#c97b93" stroke-width="7" fill="none"/></g>
+      <g transform="translate(1000 230)"><path d="M0 40 L30 0 L60 40 Z" fill="#ff9db5"/><path d="M30 0 L45 40 L15 40 Z" fill="#fff" opacity=".5"/><rect x="2" y="40" width="56" height="26" fill="#fff4f7"/><path d="M60 40 L90 6 L120 40 Z" fill="#7fb2ff"/><rect x="62" y="40" width="56" height="26" fill="#f2f7ff"/></g>`;
+    const aqua = `<g transform="translate(925 408) scale(.75)"><ellipse cx="20" cy="70" rx="95" ry="16" fill="#000" opacity=".08"/><path d="M-70 64 Q20 -40 110 64 Z" fill="#8fd0f5"/><path d="M-70 64 Q20 -40 110 64" fill="none" stroke="#fff" stroke-width="4" opacity=".6"/><path d="M-40 60 Q20 -10 80 60" fill="none" stroke="#5fb4e6" stroke-width="3"/><path d="M-6 36 q14 -12 28 0 q-14 12 -28 0 z M22 36 l9 -7 v14 z" fill="#ff9d5c"/></g>`;
+    return `<svg viewBox="0 0 1280 720" preserveAspectRatio="none" class="townart">
+      <defs><linearGradient id="tw-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6efd8"/><stop offset="1" stop-color="#efe4c6"/></linearGradient>
+      <linearGradient id="tw-river" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6fb8ea"/><stop offset=".5" stop-color="#8ccdf3"/><stop offset="1" stop-color="#6ab3e6"/></linearGradient>
+      <pattern id="tw-dot" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#d9caa3" opacity=".6"/></pattern></defs>
+      <rect width="1280" height="720" fill="url(#tw-land)"/><rect width="1280" height="720" fill="url(#tw-dot)"/>
+      <path d="M-20 150 Q60 120 200 170 Q300 210 300 330 Q300 470 200 520 Q80 560 -20 520 Z" fill="#bfe3a4"/><path d="M-20 150 Q60 120 200 170 Q300 210 300 330 Q300 470 200 520 Q80 560 -20 520" fill="none" stroke="#9fcf86" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>
+      <path d="M40 330 Q140 300 260 360" stroke="#f4e9c8" stroke-width="10" fill="none" stroke-linecap="round"/><ellipse cx="150" cy="340" rx="44" ry="20" fill="#9ed2ef"/>
+      <path d="M-20 560 Q300 520 640 590 T1300 560 L1300 720 L-20 720 Z" fill="#cfe9b4"/>
+      <path d="M-20 615 Q320 575 640 640 T1300 610 L1300 700 Q980 740 640 700 T-20 690 Z" fill="url(#tw-river)"/>
+      <g stroke="#fff" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round" class="waves"><path d="M80 640 q20 -8 40 0"/><path d="M300 625 q20 -8 40 0"/><path d="M520 660 q20 -8 40 0"/><path d="M860 650 q20 -8 40 0"/><path d="M1080 640 q20 -8 40 0"/><path d="M200 675 q20 -8 40 0"/><path d="M980 680 q20 -8 40 0"/></g>
+      <g><rect x="780" y="588" width="34" height="132" fill="#e8dcc0"/><rect x="776" y="586" width="42" height="8" fill="#c9b88f"/><path d="M780 610 h34 M780 640 h34 M780 670 h34" stroke="#fff" stroke-width="3" opacity=".5"/></g>
+      ${rt}
+      <g stroke="#fff" stroke-linecap="round" fill="none"><path d="M300 330 H1280" stroke-width="16"/><path d="M480 60 V600" stroke-width="16"/><path d="M860 40 V600" stroke-width="14"/><path d="M300 520 Q560 470 860 520 T1280 500" stroke-width="12"/><path d="M200 90 Q420 60 700 90 T1280 80" stroke-width="10"/></g>
+      <g stroke="#e7dbb9" stroke-linecap="round" fill="none" stroke-width="2" stroke-dasharray="10 12"><path d="M300 330 H1280"/><path d="M480 60 V600"/><path d="M860 40 V600"/></g>
+      ${B.map(b => bld(...b)).join('')}${trees}${wheel}${aqua}
+      <g class="clouds"><g opacity=".85"><ellipse cx="180" cy="70" rx="60" ry="20" fill="#fff"/><ellipse cx="220" cy="58" rx="40" ry="22" fill="#fff"/></g><g opacity=".75"><ellipse cx="760" cy="50" rx="70" ry="18" fill="#fff"/><ellipse cx="800" cy="40" rx="40" ry="18" fill="#fff"/></g></g>
+    </svg>`;
+  }
+  function townMap({ slot, data, tOf }) {
+    return new Promise(async res => {
+      const el = $('#screen-map'), nm = ['오전', '오후', '저녁'][slot], tcls = ['am', 'pm', 'ev'][slot];
+      el.className = 'screen town ' + tcls; el.classList.remove('hidden');
+      const locs = Object.keys(data).filter(k => TOWN[k]);
+      const lucky = k => data[k].some(w => w.kind);   // 토요일 나들이 장면이 있는 곳: 누구인지는 숨기고 반짝임만
+      el.innerHTML = `<div class="map">${townSvg()}<div class="tint"></div>${locs.map((k, i) => `<button class="pin${lucky(k) ? ' lucky' : ''}" data-loc="${k}" style="left:${TOWN[k][0]}%;top:${TOWN[k][1]}%;animation-delay:${.15 + i * .04}s"><i><span>${TOWN[k][2]}</span></i><b>${ELOCS[k].name}</b></button>`).join('')}</div>
+        <div class="head"><h2>${['☀️', '🌤', '🌆'][slot]} ${DAY_NAMES[WD(G.day)]} ${nm}, 어디로 나가 볼까?</h2><p>누가 어디 있는지는 가 봐야 알아요 · 좋아하는 곳에서 자주 마주칩니다</p></div>
+        <div class="card hidden"><div class="th"></div><div class="tx"><b></b><small></small><p></p></div><button class="btn go">🚶 여기로 간다</button></div>
+        <button class="btn sub home">🏠 집에서 보낸다</button>`;
+      await fadeIn();
+      const card = el.querySelector('.card'); let sel = null;
+      const pick = k => {
+        sel = k; el.querySelectorAll('.pin').forEach(p => p.classList.toggle('on', p.dataset.loc === k));
+        card.classList.remove('hidden'); card.querySelector('.th').innerHTML = BG.render(k, tOf(k), true);
+        card.querySelector('b').textContent = ELOCS[k].name; card.querySelector('small').textContent = `${ELOCS[k].area} · ${nm}`;
+        card.querySelector('p').textContent = (lucky(k) ? '✨ 왠지 좋은 일이 생길 것 같은 곳 · ' : '') + ELOCS[k].desc;
+        card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+      };
+      el.onclick = e => {
+        if (busyModal) return;
+        if (e.target.closest('.home')) { SND.sfx('choice'); el.onclick = null; return done({ act: 'home' }); }
+        if (e.target.closest('.go') && sel) { SND.sfx('choice'); el.onclick = null; return done({ loc: sel }); }
+        const p = e.target.closest('.pin'); if (!p) return;
+        SND.sfx('pop'); if (sel === p.dataset.loc && e.detail > 1) { el.onclick = null; return done({ loc: sel }); }
+        pick(p.dataset.loc);
+      };
+      async function done(r) { await fadeOut(); el.classList.add('hidden'); el.innerHTML = ''; el.className = 'screen hidden'; res(r); }
+    });
   }
   const WK_HI = {
     gpt: 'surprise|{name} 사원. …주말에 직원을 만나면 뭐라고 인사해야 하는지, 아직도 모르겠군요. 좋은 주말입니다.', meru: 'joy|어, 후배님?! 주말에 보니까 더 반갑다! 사복 잘 어울려요!',
@@ -684,9 +766,13 @@ const Game = (() => {
       toast(`<span class="ico">📒</span><span>${c.name}의 취미 <b>수첩에 기록</b></span>`);
     } else {
       await setBg(loc, time, 'cut'); show(id, 'center', poseFor(id, loc)); await fadeIn();
+      const pk = o.out && PLACE_ILL[id + '.' + loc], seen = G.ills = G.ills || {}; let greeted = false;
+      if (pk && illOn(pk[0]) && (!seen[pk[0]] || Math.random() < .35)) {   // 그 장소다운 모습: 처음엔 꼭, 그다음엔 가끔
+        seen[pk[0]] = 1; await ill([pk[0]]); await sayLine(id, pk[1]); await ill(['off']); addAff(id, 1); greeted = true;
+      }
       if (o.promise) { G.promise.kept = 1; await narr(`(약속대로 ${c.name}${id === 'gpt' ? ' 지부장님' : ' 씨'}이(가) 먼저 와 있었다.)`); addAff(id, 2); }
       const h = HOBBY[id];
-      if (o.out) await sayLine(id, loc === h.main && G.hob[id] ? any(h.again) : h.say[loc] || (isWk() ? WK_HI[id] : any(h.again)));
+      if (o.out && !greeted) await sayLine(id, loc === h.main && G.hob[id] ? any(h.again) : h.say[loc] || (isWk() ? WK_HI[id] : any(h.again)));
       else await run(`${id}_t${(G.talk[id]++ % 3) + 1}`);
       addAff(id, 2);
       await interact(id);
@@ -697,7 +783,7 @@ const Game = (() => {
     await giftPrompt(id);
   }
   // 포즈 그림이 있는 사람은 장소에 맞는 자세로 선다
-  const POSE_AT = { singyu: { cafe: ['cafe'], office: ['open', 'cross'], meeting: ['cross'] }, byeong: { office: ['laptop', 'phone'], cafe: ['coffee'], rooftop: ['phone', 'cross'], store: ['hold'], pocha: ['sit'], copy: ['hold'], lobby: ['phone'] },
+  const POSE_AT = { singyu: { cafe: ['cafe'], office: ['open', 'cross'], meeting: ['cross'] }, byeong: { office: ['laptop', 'phone'], cafe: ['coffee'], rooftop: ['phone', 'cross'], store: ['hold'], copy: ['hold'], lobby: ['phone'] },
     gpt: { chief: ['doc', 'watch'], office: ['doc'], meeting: ['doc'], lobby: ['watch'], cafeteria: ['watch'] },
     meru: { office: ['idea'], meeting: ['idea'], cafe: ['coffee'], pantry: ['coffee'], rooftop: ['coffee', 'idea'] },
     itwo: { pantry: ['tea'], cafe: ['tea'], office: ['wave'], lobby: ['wave'], rooftop: ['tea'] },
@@ -985,7 +1071,36 @@ const Game = (() => {
     G.ended = id || 'normal';
     if (id) await run(id + '_end'); else await run('end_normal');
     const al = album(); al.ends[G.ended] = 1; store(ALBUM_KEY, al);
-    await fadeOut(); endScene(); await endScreen(id);
+    await fadeOut(); endScene(); await credits(id || 'normal'); await endScreen(id);
+  }
+  // 엔딩 화보 크레딧: 왼쪽은 그 사람의 화보가 천천히 넘어가고, 오른쪽은 크레딧이 올라간다. 누르면 빨리 넘어간다
+  async function credits(k) {
+    const ec = END_CREDIT[k]; if (!ec) return;
+    const c = CHARS[k], mine = n => STILLS[n] && STILLS[n].who === k;
+    const pics = [...new Set(['end_' + k, k === 'normal' ? 'ill_fin' : 'ill_' + k + '3', ...Object.keys(STILLS).filter(mine).map(n => 'ill_' + n), ...(k === 'normal' ? ['ill_hands', 'ill_fri1', 'ill_fri2', 'ill_rnd4'] : [])])].filter(n => CG_IMG.includes(n));
+    if (!pics.length) return;
+    await Promise.all(pics.slice(0, 2).map(n => IMG.get(`img/cg/${n}.webp`, true)));
+    const tr = id => `<dd><b>${CHARS[id].name}</b>${teamOf(CHARS[id])} · ${rankOf(CHARS[id])}</dd>`;
+    const cast = (c ? [k] : []).concat(CHAR_IDS.filter(x => x !== k));
+    const el = document.createElement('div'); el.id = 'credits';
+    el.innerHTML = `<div class="sl">${pics.map((n, i) => `<div class="ph${i ? '' : ' on'}" style="background-image:url(img/cg/${n}.webp)"></div>`).join('')}<div class="fr"></div></div>
+      <div class="roll"><div class="in">
+        <h1>내 마음, 결재 바랍니다</h1><h2>${c ? c.name + ' 엔딩' : '정규직 엔딩'} · 「${ec[0]}」</h2>
+        <dl><dt>출연</dt><dd><b>${G.name}</b>기획전략팀 · 수습사원</dd>${cast.map(tr).join('')}<dd><b>지력상사 임직원 여러분</b></dd>
+        <dt>함께한 곳</dt><dd>지력상사 본사 · 옥상 정원</dd><dd>회사 앞 24시 편의점</dd><dd>동네 빵집 · 서점 · 번화가</dd><dd>한강공원 · 포장마차 · 재즈 바</dd>
+        <dt>특별히 고마운 것들</dt><dd>탕비실 커피 머신</dd><dd>4월의 벚꽃</dd><dd>야근하던 날의 형광등</dd><dd>답장을 기다리던 휴대폰</dd>
+        <dt>최종 결재</dt><dd><b>${c ? c.name : '지피티'}</b>${c ? '승인 — 마음 결재의 건' : '승인 — 정규직 전환의 건'}</dd></dl>
+        <p class="thx">그리고, 4월 한 달을 함께해 준 당신에게</p></div></div>
+      <div class="last"><q>${fmt(ec[1])}</q><b>— ${c ? c.name : '지력상사 일동'}</b></div><div class="hint">누르면 빨리 넘어갑니다</div>`;
+    $('#stage').appendChild(el); $('#hud').classList.add('off'); SND.bgm('love');
+    const phs = [...el.querySelectorAll('.ph')]; let i = 0;
+    pics.slice(2).forEach(n => IMG.get(`img/cg/${n}.webp`));
+    const tm = setInterval(() => { if (phs.length < 2) return; phs[i].classList.remove('on'); i = (i + 1) % phs.length; phs[i].classList.add('on'); }, 4600);
+    await sleep(60); el.classList.add('go');
+    const roll = el.querySelector('.in');
+    await new Promise(r => { const fin = () => { el.onclick = null; r(); }; roll.addEventListener('animationend', fin, { once: true }); el.onclick = () => { roll.style.animationDuration = '1.2s'; el.querySelector('.hint').remove(); }; });
+    el.classList.add('end'); await sleep(fast() ? 300 : 4200);
+    await fadeOut(); clearInterval(tm); el.remove();
   }
   async function endScreen(id) {
     const el = $('#screen-end'), al = album(), c = id && CHARS[id];
@@ -1034,12 +1149,20 @@ const Game = (() => {
     }
     layer.innerHTML = ''; await fadeOut(); endScene();
   }
+  // 잠들기 전 한마디: 오늘 가장 가까워진 사람 → 그 사람 생각, 아니면 요일·남은 날에 맞는 혼잣말
+  function bedLine() {
+    const top = Object.entries(G.today).filter(([id, n]) => CHARS[id] && n > 0).sort((a, b) => b[1] - a[1])[0];
+    if (top && BED_LINES[top[0]] && Math.random() < .7) return any(BED_LINES[top[0]]);
+    const wd = WD(G.day), dl = TOTAL_DAYS - 1 - G.day;
+    const pool = [...BED_LINES.any, ...(isWk() ? BED_LINES.wk : []), ...(wd === 6 ? BED_LINES.sun.concat(BED_LINES.sun) : []), ...(dl <= 5 ? BED_LINES.late.concat(BED_LINES.late) : [])];
+    return any(pool);
+  }
   async function homeAct(k, mode, o, done) {
     const night = mode === 'night', h = G.home, wd = WD(G.day), unread = o.sig && !done.phone ? o.sig.msgs.length : 0;
     if (k === 'door') { await narr(mode === 'first' ? '(구두를 신었다. 뒤꿈치가 조금 뻣뻣하다. 사원증은 오늘 받는다. 가자.)' : `(운동화 끈을 묶었다. ${DAY_NAMES[wd]}이다. 오늘은 어디로든 갈 수 있다.)`); return true; }
     if (k === 'bed') {
       if (unread) { await narr('(휴대폰에 알림이 떠 있다. 확인하고 자자.)'); return false; }
-      await narr(any(['(불을 끄고 누웠다. 이불에서 오늘 하루 냄새가 난다.)', '(알람을 맞추고 누웠다. 천장에 오늘 만난 얼굴들이 지나간다.)', '(누우니까 다리가 녹는다. 내일의 나에게 맡기자.)'])); return true;
+      await narr(bedLine()); return true;
     }
     if (k === 'phone') {
       if (unread) {
@@ -1133,7 +1256,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v2.0 · 4월 한 달 · 직원 10명 · 엔딩 11종</div>`;
+      <div class="ver">v2.4 · 4월 한 달 · 직원 10명 · 엔딩 11종</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -1191,6 +1314,10 @@ const Game = (() => {
     IMG.all(['img/group.webp', ...CHAR_IDS.flatMap(id => [facePath(id), standPath(id), bustPath(id)])]).then(() => {
       for (const id of CHAR_IDS) { const c = CHARS[id]; IMG.all([...c.faces.flatMap(k => [`img/ch/${id}/e_${k}.webp`, `img/ch/${id}/f_${k}.webp`]), ...c.alts.map(k => standPath(id, k)), ...c.cuts.map(k => cutPath(id, k))]); }
     });
+    // 시차: 마우스(손가락)를 따라 배경은 반대로, 인물은 같은 쪽으로 조금 움직여 깊이가 생긴다
+    { const st = $('#stage'), w = $('#world'); let raf = 0, px = 0, py = 0;
+      st.addEventListener('pointermove', e => { const r = st.getBoundingClientRect(); px = ((e.clientX - r.left) / r.width - .5) * 2; py = ((e.clientY - r.top) / r.height - .5) * 2;
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; w.style.setProperty('--px', px.toFixed(3)); w.style.setProperty('--py', py.toFixed(3)); }); }); }
     $('#stage').addEventListener('click', e => { if (e.target.closest('#hud-btns, #choices, #modal, .screen, #phone .top, #lab, #hot')) { SND.init(); return; } input(); });
     $('#hud-btns').onclick = e => {
       const b = e.target.closest('button'); if (!b) return; SND.init(); SND.sfx('click');
@@ -1257,6 +1384,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud } };
+  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud } };
 })();
 const STORY = Game.story;
