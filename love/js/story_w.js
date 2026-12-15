@@ -395,3 +395,195 @@ mona.happy: 저도 저 아이가 제일 좋아요. 느려도… 끝까지 가거
 @emo mona blush
 mona.proud: 저… 같이 봐요. 조금만 더요. …방금 건 안 고치고 말한 거예요.
 `);
+
+// ══════════ 4월 18일 일요일 — 해안도로 자전거 여행 (CAL wk: 오전·오후를 통째로 쓴다) ══════════
+STORY(`
+# bike | 해안도로 자전거 여행
+@title 4월 18일 일요일 | 해안도로 자전거 여행
+@bgm fun
+@bg coast day dip
+@dress sport
+@ill bike0
+아침 8시, 회사 앞. 대여 자전거 열 대가 줄지어 서 있었다. 버스로 한 시간을 달려 바다가 보이는 해안도로 입구에 내렸다.
+(앞에서부터 메루 선배, 신규 씨, 지부장님, 라무 씨… 알록달록한 헬멧이 바닷가 길을 따라 한 줄로 늘어섰다.)
+@ill off
+@show mok center
+@act mok hop
+@emo mok fire
+mok.joy: 제1회 지력상사 해안도로 라이딩! 오늘 코스는 총 32킬로미터! 중간 쉼터에서 단체 사진, 점심은 바닷가 칼국수입니다!
+@show mok left
+@show gpt right run
+gpt.focus: 출발 전 점검. 헬멧 턱끈은 손가락 두 개가 들어갈 만큼. 브레이크는 양쪽 다 쥐어 보십시오.
+@act gpt nod
+gpt.smile: …{name} 사원도. 턱끈이 조금 헐겁습니다.
+me: 앗, 네! 지금 조이겠습니다.
+mok.wink: 지부장님은 어제 코스 답사까지 다녀오셨대요. 계획서가 열두 장이에요!
+gpt.flustered: …열한 장입니다. 한 장은 표지라서.
+@hide all
+@sfx whoosh
+(출발. 바닷바람이 헬멧 틈으로 들어온다. 파도 소리가 페달 박자를 따라온다.)
+
+@show byeong center
+@emo byeong fire
+byeong.proud: 저기 오르막 보이지? 꼭대기까지 쉬지 않고 가는 사람이 오늘의 MVP.
+(눈앞에 꽤 가파른 오르막이 나타났다. 허벅지가 벌써 항의한다.)
+? 첫 오르막, 어떻게 할까
+- "끝까지 페달을 밟는다" | byeong+3
+@fx shake
+(기어를 내리고 엉덩이를 들었다. 숨이 턱까지 찼지만 바퀴는 멈추지 않았다.)
+@act byeong hop
+byeong.joy: 오, 따라오네! 좋아, 꼭대기에서 하이파이브!
+- "내려서 끌고 간다" | itwo+3
+@hide byeong
+@show itwo center
+itwo.smile: 저도 내릴래요. 걸으면 바다가 더 오래 보이거든요.
+(둘이 나란히 자전거를 끌고 올라갔다. 이투 씨는 숨이 찬 와중에도 갈매기 숫자를 셌다.)
+@emo itwo music
+itwo.happy: 일곱 마리. …아, 여덟.
+- "뒤처진 사람이 없는지 살핀다" | mona+3
+@hide byeong
+@show mona center
+@emo mona sweat
+mona.flustered: 저, 저는 괜찮아요! 먼저 가셔도… 진짜로요…
+me: 같이 가요. 저도 사실 힘들어요.
+@act mona nod
+mona.happy: …그럼, 제가 앞에서 끌어 드릴게요. 거짓말이에요. 옆에서만요.
+?end
+@hide all
+
+@sfx boom
+@fx shake
+(내리막 끝에서 「퍽!」 하는 소리. 라무 씨 자전거 뒷바퀴가 납작하게 주저앉았다.)
+@show ramu center
+@act ramu jolt
+@emo ramu sweat
+ramu.surprise: 으앗! 제 자전거가… 꿀단지처럼 찌그러졌어요!
+@show ramu left
+@show singyu right
+singyu.think: 펑크예요. 남은 거리는 쉼터까지 4.2킬로미터. 걸으면 50분, 고치면 15분이요.
+? 어떻게 할까
+- "예비 튜브 있어요. 제가 갈아 볼게요" | ramu+3, singyu+1
+(유튜브에서 본 대로 바퀴를 빼고 튜브를 갈았다. 손이 시커매졌지만 바람은 들어갔다.)
+@act ramu hop
+ramu.happy: 고쳤다! {name} 씨 손, 제가 물티슈로 닦아 드릴게요. 꿀 냄새 나는 거예요!
+singyu.smile: 12분. 예상보다 빨랐네요. …잘했어요.
+- "쉼터까지 같이 끌고 가요" | ramu+2, singyu+2
+@emo ramu heart
+ramu.wink: 그럼 걷는 동안 노래해요! 꿀, 단지, 꿀, 단지!
+singyu.happy: 박자가 일정해서 걷기 좋네요. 계산에 넣어 둘게요.
+?end
+@hide all
+
+@bgm calm
+@fx sparkle
+@ill bike1
+정오. 숲 그늘이 드리운 쉼터에 모두 모였다. 지부장님이 셀카봉을 꺼냈다.
+(메루 선배가 카메라 쪽으로 손을 뻗고, 라무 씨는 노란 장갑으로 손을 흔들고, 병살 씨는 핸들에 턱을 괴었다. 아련 씨는 담벼락에 앉아 구도를 고쳐 줬다.)
+@sfx pop
+(찰칵. 「신입은 가운데!」 등 떠밀려 한가운데에 섰다. 나까지 열한 명, 전부 웃고 있다. 회사 단톡방 사진첩에 「쉼터의 단체 사진」이 올라왔다.)
+@ill off
+@show aryeon center
+aryeon.think: …역광이었는데, 이 정도면 괜찮아. 다들 표정이 좋아서.
+@show aryeon left
+@show quokka right
+@emo quokka sparkle
+quokka.happy: 단체 사진 획득! 이건 레어 보상이에요. 배경화면 확정!
+@hide all
+(바닷가 칼국수로 점심을 먹었다. 오후 구간은 두 명씩 나란히 달리기로 했다.)
+@pick bike 오후 구간, 누구 옆에서 나란히 달릴까?
+
+@bg coast eve
+@bgm love
+@fx bokeh
+@ill bike2
+해 질 무렵. 마지막 쉼터 담벼락에 자전거 두 대가 나란히 기대 서 있다. 헬멧 두 개, 물병 두 개.
+(바다가 주황색으로 물들었다. 오늘 하루가 페달 한 바퀴처럼 동그랗게 끝나 간다.)
+@ill off
+@fx bokeh off
+@show gpt center run
+gpt.happy: 전원 무사고, 완주. 오늘 일정은 계획서보다 좋았습니다. …계획에 없던 일이 더 좋았던 것 같습니다.
+@show gpt right run
+@show mok left
+@act mok hop
+mok.joy: 다음엔 야간 라이딩이에요! 다들 반사판 준비!
+gpt.worry: 그건 결재한 기억이…
+mok.wink: 방금 웃으셨으니까 결재하신 걸로!
+@hide all
+(돌아가는 버스에서 거의 다 잠들었다. 허벅지는 내일 분명히 아플 것이다. 그래도 저녁은 아직 남아 있다.)
+
+# bike_gpt
+@show gpt center run
+gpt.focus: 케이던스 분당 85회. {name} 사원, 페이스 좋습니다.
+me: 지부장님, 라이딩도 숫자로 하세요?
+@act gpt nod
+gpt.smile: 숫자로 시작해서… 오늘은 바다를 보느라 세는 걸 잊었습니다. 보고서에는 적지 않겠습니다.
+
+# bike_meru
+@show meru center
+@act meru hop
+meru.joy: 후배님, 저기 등대까지 경주! 지는 사람이 아이스크림!
+me: 선배, 출발 신호도 안 했잖아요!
+@emo meru heart
+meru.wink: 신호는 마음으로 줬어! …에이, 같이 도착하자. 아이스크림은 반반.
+
+# bike_singyu
+@show singyu center
+singyu.think: 바람이 맞바람이라 제 뒤에 붙으면 힘이 18퍼센트 덜 들어요.
+me: 그럼 신규 씨 뒤에 붙을게요.
+@emo singyu blush
+singyu.flustered: …그 계산엔 뒤에서 들리는 숨소리가 신경 쓰인다는 변수가 없었네요.
+
+# bike_byeong
+@show byeong center
+@emo byeong fire
+byeong.proud: 나란히 달리는 거면 내가 바깥쪽. 차 오면 내가 먼저 보니까.
+me: 병살 씨, 의외로 세심하네요.
+@act byeong jolt
+byeong.flustered: 의외는 빼. …그냥 직구로 말하면, 옆에 있는 게 좋아서 그래.
+
+# bike_itwo
+@show itwo center
+itwo.smile: 천천히 가요. 바퀴 소리랑 파도 소리가 겹치는 게 좋아서요.
+me: 이투 씨랑 있으면 시간이 느리게 가요.
+@emo itwo blush
+itwo.wink: 후훗, 느리게 가는 거, 저는 좋아해요. 오래 가니까.
+
+# bike_quokka
+@show quokka center
+@emo quokka fire
+quokka.focus: 파티 이동 속도는 제일 느린 사람 기준. 그러니까 저한테 맞춰 주세요.
+me: 그럼 쿼카 씨가 파티장이에요?
+@act quokka hop
+quokka.joy: 네! 첫 번째 명령, 저기 편의점에서 아이스크림 버프 받기!
+
+# bike_ramu
+@show ramu center
+@emo ramu music
+ramu.happy: 아까 바퀴 고쳐 준 거, 아직 고마워서 계속 웃음이 나요!
+me: 라무 씨 바퀴는 이제 괜찮아요?
+@act ramu hop
+ramu.wink: 완전 빵빵해요! 갓 구운 식빵처럼요!
+
+# bike_mok
+@show mok center
+@act mok hop
+mok.joy: 사실 이 코스, 노을 시간 맞추려고 출발 시각을 세 번 바꿨어요!
+me: 그래서 이렇게 딱 맞았구나.
+@emo mok sparkle
+mok.wink: 행사는 타이밍이죠. …같이 보고 싶은 사람이 있으면 더 중요하고요.
+
+# bike_aryeon
+@show aryeon center
+aryeon.think: …잠깐 서. 저기 바위랑 바다랑 너, 삼분할로 딱 맞아.
+me: 저도 그림에 들어가요?
+@emo aryeon blush
+aryeon.smile: 풍경만 그리면 심심하니까. …여백이 하나 있으면 좋겠다고 생각했어.
+
+# bike_mona
+@show mona center
+@emo mona sweat
+mona.flustered: 저, 저 옆에서 달려도 돼요? 속도 못 맞추면 말해 주세요…
+me: 지금 딱 좋아요.
+@act mona nod
+mona.happy: …다행이다. 바퀴가 둘 다 같은 박자로 굴러가요. 그거면 돼요.
+`);

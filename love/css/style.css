@@ -614,6 +614,8 @@ button { font-family: inherit; cursor: pointer; border: 0; }
 #hud-date .tp { display: flex; align-items: center; gap: 8px; }
 #hud-date .wd { font: 400 19px/1 var(--title); letter-spacing: .5px; }
 #hud-date .dd { font-size: 11.5px; font-weight: 700; color: #4a3000; background: linear-gradient(180deg, #ffe08f, var(--gold)); padding: 3px 9px; border-radius: 10px; }
+#hud-date .clk { font-size: 11.5px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .28); padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+#hud-date .sl i small { font-size: 10px; font-weight: 700; color: var(--coral); margin-left: 3px; }
 #hud-date .dd.hot { background: linear-gradient(180deg, #ff9db5, var(--coral)); color: #fff; animation: ddp 1.6s ease-in-out infinite; }
 @keyframes ddp { 50% { box-shadow: 0 0 0 4px rgba(255, 111, 145, .3); } }
 #hud-date .sl { display: flex; align-items: center; gap: 0; }
