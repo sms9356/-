@@ -471,6 +471,49 @@ const Game = (() => {
     await narr(RUMOR_AFTER.end[G.rumorPick === 1 ? 1 : 0]);
     await fadeOut(); endScene();
   }
+  // ── 마음 결재 서류(v2.9.7): 창립기념일 전날 밤에 쓰고(letterWrite), 고백 엔딩에서 건네 도장을 받는다(대본 @letter → letterGive) ──
+  function docHtml(L, to, form) {
+    const radio = (name, list, cur) => list.map((t, i) => `<label class="opt"><input type="radio" name="${name}" value="${i}"${i === cur ? ' checked' : ''}><span>${t}</span></label>`).join('');
+    const photos = (G.reel || []).slice(-8).reverse();
+    return `<div class="apdoc"><div class="dtop"><b>결 재 서 류</b><table><tr><th>기안</th><th>결재</th></tr><tr><td><i class="sg">${G.name}</i></td><td class="stampbox">${to ? '' : '<small>내일 밤<br>직접 전달</small>'}</td></tr></table></div>
+      <dl><dt>문서 번호</dt><dd>지력-0430-♥-001</dd><dt>기안자</dt><dd>기획전략팀 수습사원 ${G.name}</dd><dt>수신</dt><dd>${to ? `<b>${CHARS[to].name}</b> (${CHARS[to].role})` : '<span class="blank">(비워 둠 · 내일 정하기)</span>'}</dd>
+      <dt>제목</dt><dd><b>마음 결재 요청의 건</b></dd>
+      <dt>사유</dt><dd>${form ? radio('r', LETTER_R, 1) : LETTER_R[L.r]}</dd>
+      <dt>기간</dt><dd>${form ? radio('p', LETTER_P, 0) : LETTER_P[L.p]}</dd>
+      <dt>첨부</dt><dd>${form ? `<select id="ld-a"><option value="">없음</option>${photos.map(p => `<option value="${p[0]}|${p[2]}">📷 ${p[2]} (4월 ${p[1] + 1}일)</option>`).join('')}</select>` : L.a ? `<span class="att"><img src="${L.a.split('|')[0]}" alt="">사진 1매 · ${L.a.split('|')[1]}</span>` : '없음'}</dd></dl>
+      <p class="foot">위와 같이 마음의 결재를 요청합니다.</p></div>`;
+  }
+  async function letterWrite() {
+    await setBg('home', 'night', 'cut'); await fadeIn();
+    await narr('(불을 끄려다 책상 위에 눈이 갔다. 리허설 때 남은 빈 결재 서류 한 장.)');
+    await narr('(…내일이 창립기념일이다. 말로 하기 어려운 건, 이 회사에서는 서류로 올린다.)');
+    if (await ask('마음 결재 서류를 써 볼까?', ['✍ 써 본다', '오늘은 그냥 잔다']) === 1) { await narr('(서류를 서랍에 넣었다. 내일의 나에게 맡기자.)'); await fadeOut(); endScene(); return; }
+    $('#dlg').classList.add('hidden');
+    const L = await modal(`<h3>✍ 마음 결재 서류<small>수신인은 비워 두세요. 내일 밤, 건넬 사람이 정해지면 그때 채워집니다</small></h3><div class="scroll">${docHtml(null, null, true)}</div><div class="row"><button class="btn" data-sign>✍ 서명하고 접어 두기</button></div>`,
+      (m, done) => { m.querySelector('[data-sign]').onclick = () => done({ r: +(m.querySelector('input[name=r]:checked') || { value: 1 }).value, p: +(m.querySelector('input[name=p]:checked') || { value: 0 }).value, a: m.querySelector('#ld-a').value }); }, false);
+    G.letter = L; SND.sfx('page');
+    await narr('(서류를 반으로 접어 내일 입을 재킷 안주머니에 넣었다. 심장이 서류보다 먼저 결재를 기다리고 있다.)');
+    await fadeOut(); endScene();
+  }
+  async function letterGive(id) {
+    const L = G && G.letter; if (!L || typeof LETTER_OK === 'undefined') return;
+    if (!sprites[id]) { show(id, 'center'); await sleep(250); }
+    await narr('(…아, 그리고. 안주머니에서 접어 둔 종이 한 장을 꺼냈다. 어젯밤에 쓴 서류다.)');
+    await say({ who: 'me', text: '이것도… 결재 부탁드려요. 정식으로요.' });
+    emote(id, '!'); $('#dlg').classList.add('hidden');
+    await modal(`<h3>📨 마음 결재 요청의 건</h3><div class="scroll">${docHtml(L, id, false)}</div><div class="row"><button class="btn" data-ok>✋ ${CHARS[id].name}에게 건넨다</button></div>`, (m, done) => {
+      const b = m.querySelector('[data-ok]');
+      b.onclick = () => {
+        if (b.dataset.st) return done(1);
+        b.dataset.st = 1; const box = m.querySelector('.stampbox');
+        box.innerHTML = `<span class="stamp"><b>승인</b><small>${CHARS[id].name}</small></span>`; SND.sfx('stamp'); FX.burst && FX.burst(640, 300);
+        b.textContent = '💗 결재 완료';
+      };
+    }, false);
+    G.letterOk = id; achCheck();
+    await sayLine(id, LETTER_OK[id].replace('{r}', LETTER_R[L.r]).replace('{p}', LETTER_P[L.p]));
+    emote(id, 'love'); fx(['hearts']);
+  }
   // ── 휴대폰 사진첩(v2.9.3): 이번 4월에 본 컷·히든 컷·단체 사진을 날짜별로 모아 본다 ──
   function openGallery() {
     if (!G) return;
@@ -643,6 +686,7 @@ const Game = (() => {
       case 'call': return run(a[0]);
       case 'grade': return grade();
       case 'mid': return midReview();
+      case 'letter': return letterGive(a[0]);
       case 'work': addWork(parseInt(a[0], 10) || 1); return sleep(fast() ? 0 : 300);
       case 'money': addMoney(parseInt(a[0], 10) || 0); return sleep(fast() ? 0 : 300);
       default: console.warn('모르는 명령:', o.op);
@@ -1483,6 +1527,7 @@ const Game = (() => {
     G.appts = G.appts.filter(a => a.day > G.day);
     const wd = WD(G.day), sig = signals();
     await homeHub('night', { sig, intro: [isWk() ? `${DAY_NAMES[wd]} 밤. 신발을 벗으니 발이 먼저 「잘 놀았다」고 한다.` : CAL[G.day] && CAL[G.day].eve ? '집에 오니 행사장의 소리가 아직 귀에 남아 있다.' : any(['집에 돌아왔다. 구두를 벗자 하루가 어깨에서 내려간다.', '현관 불을 켰다. 「다녀왔습니다」는 오늘도 혼잣말이다.', '씻고 나오니 방이 조용하다. 자기 전에 할 일이 몇 가지 있다.']), ...(isFri() ? ['(밤 11시. 불금은 짧고, 다행히 주말은 길다.)'] : []), ...(CAL[G.day + 1] && WK_EVE[CAL[G.day + 1].wk] ? [WK_EVE[CAL[G.day + 1].wk]] : [])] });
+    if (G.day === TOTAL_DAYS - 2 && typeof LETTER_OK !== 'undefined' && !G.letter && CHAR_IDS.some(id => G.aff[id] >= LETTER_NEED)) await letterWrite();
     if (!isWk()) { G.money += MONEY.daily; }
     const top = Object.entries(G.today).filter(([id, n]) => CHARS[id] && n > 0).sort((a, b) => b[1] - a[1]);
     G.diary[G.day] = top.length ? top[0][0] : '';
@@ -1726,7 +1771,7 @@ const Game = (() => {
     if (ok.length) id = await pickChar(ok, '불꽃놀이가 시작되기 전에', '마음 결재를 올릴 사람을 골라 주세요', '<div class="row"><button class="btn sub" data-id="">아직은… 모두와 함께 본다</button></div>');
     hide('all');
     G.ended = id || 'normal';
-    if (id) await run(id + '_end'); else await run('end_normal');
+    if (id) await run(id + '_end'); else { await run('end_normal'); if (G.letter) await narr('(안주머니 속 결재 서류는 끝내 꺼내지 못했다. 수신인 칸은 아직 비어 있다. …5월은 길다.)'); }
     const al = album(); al.ends[G.ended] = 1; store(ALBUM_KEY, al); memSave(); achCheck();
     await fadeOut(); endScene();
     if (id && typeof RUMOR_AFTER !== 'undefined' && G.flags.rumor === id) await rumorAfter(id);
@@ -2021,7 +2066,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v2.9.6 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v2.9.7 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -2157,6 +2202,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter } };
+  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive } };
 })();
 const STORY = Game.story;
