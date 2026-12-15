@@ -24,7 +24,7 @@ const CHARS = {
   gpt: {
     name: '지피티', role: '지부장', age: 33, h: 185, color: '#2f4f8f',
     faces: ['smile', 'happy', 'focus', 'think', 'surprise', 'wink', 'flustered', 'worry', 'proud', 'tired'],
-    cuts: ['doc', 'meeting', 'think', 'laptop', 'phone'], alts: ['doc', 'watch'],
+    cuts: ['doc', 'meeting', 'think', 'laptop', 'phone'], alts: ['doc', 'watch', 'run', 'stretch'],
     tag: '퇴근을 모르는 완벽주의 지부장', love: 'americano', like: ['darkchoco'],
     profile: '분석적이고 책임감 강한 지력상사 지부장. 공석인 기획전략팀장직까지 겸하고 있다. 직원은 칼퇴시키고 본인은 남는다. 칭찬이 서툴러서 결재 도장으로 대신한다.',
     gift: { love: '아메리카노… 샷 추가까지. 제 취향을 정확히 분석했군요. 합격입니다.', like: '고맙습니다. 야근할 때 딱 좋겠네요.', ok: '마음은 잘 받겠습니다. 다음엔 제가 사죠.' },
@@ -32,7 +32,7 @@ const CHARS = {
   meru: {
     name: '메루', role: '기획전략팀 사원 · 나의 사수', age: 26, h: 167, color: '#b0303f',
     faces: ['smile', 'happy', 'wink', 'surprise', 'think', 'focus', 'flustered', 'joy', 'work'],
-    cuts: ['cg', 'tablet', 'hug', 'phone', 'coffee'], alts: ['idea', 'coffee'],
+    cuts: ['cg', 'tablet', 'hug', 'phone', 'coffee'], alts: ['idea', 'coffee', 'wphone', 'wwave'],
     tag: '아이디어가 넘치는 햇살 사수', love: 'strawlatte', like: ['honeybread', 'macaron'],
     profile: '밝고 적극적인 기획전략팀 2년 차. 신입의 사수를 자청했다. 아이디어 노트를 늘 들고 다니고, 빨간 리본은 행운의 부적이라고.',
     gift: { love: '딸기라떼?! 꺄, 어떻게 알았어요? 오늘 기획안 세 개는 더 쓰겠다!', like: '와, 달달한 거! 당 떨어질 때 최고죠. 고마워요!', ok: '챙겨 주는 거예요? 후배가 사수를 챙기네, 기특해라.' },
@@ -40,7 +40,7 @@ const CHARS = {
   singyu: {
     name: '싱유', role: '재무팀 사원', age: 27, h: 170, color: '#3a3f9a',
     faces: ['smile', 'happy', 'focus', 'surprise', 'think', 'wink', 'joy', 'flustered'],
-    cuts: ['cg', 'hold', 'desk', 'idea', 'tablet', 'coffee', 'phone'], alts: ['cross', 'open', 'cafe'],
+    cuts: ['cg', 'hold', 'desk', 'idea', 'tablet', 'coffee', 'phone'], alts: ['cross', 'open', 'cafe', 'wsheet', 'wwave'],
     tag: '1원도 놓치지 않는 재무팀의 음표', love: 'darkchoco', like: ['herbtea', 'americano'],
     profile: '숫자에 강하고 차분한 재무팀 사원. 영수증 반려의 여왕이지만, 퇴근 후에는 피아노 앞에 앉는다. 머리의 음표 클립이 힌트.',
     gift: { love: '카카오 72퍼센트… 정확히 제가 먹는 함량이에요. 이건 반려할 수가 없네요.', like: '감사해요. 결산 시즌에 큰 힘이 되겠어요.', ok: '고마워요. 영수증은… 농담이에요.' },
@@ -48,7 +48,7 @@ const CHARS = {
   byeong: {
     name: '김병살', role: '마케팅팀 사원', age: 25, h: 165, color: '#8a4fd0',
     faces: ['smile', 'happy', 'focus', 'surprise', 'think', 'proud', 'flustered', 'joy', 'tired'],
-    cuts: ['cg'], alts: ['laptop', 'phone', 'coffee', 'cross', 'hold', 'sit'],
+    cuts: ['cg'], alts: ['laptop', 'phone', 'coffee', 'cross', 'hold', 'sit', 'wbat', 'wcan'],
     tag: '직구만 던지는 트렌드 헌터', love: 'energy', like: ['americano'],
     profile: '아이디어와 추진력의 마케터. 말은 직구, 신발은 워커. 야구광 아버지가 지어 준 이름에 대해서는 먼저 묻지 않는 게 좋다.',
     gift: { love: '오, 에너지드링크. 센스 뭐야? 오늘 카피 스무 개 뽑는다.', like: '땡큐. 카페인은 언제나 환영.', ok: '뭐야, 뇌물? …받긴 받을게.' },
@@ -56,7 +56,7 @@ const CHARS = {
   itwo: {
     name: '이투', role: '인사팀 사원', age: 26, h: 165, color: '#a33a3a',
     faces: ['smile', 'happy', 'surprise', 'think', 'flustered', 'worry', 'tired', 'proud', 'wink'],
-    cuts: [], alts: ['tea', 'wave'],
+    cuts: [], alts: ['tea', 'wave', 'wtea', 'wbook'],
     tag: '마음을 읽는 인사팀의 상담사', love: 'herbtea', like: ['yujatea', 'macaron'],
     profile: '공감력과 세심함의 인사팀 사원. 누구의 고민이든 들어 주지만, 자기 이야기는 좀처럼 하지 않는다. 수습사원 면담 담당.',
     gift: { love: '캐모마일이네요. 제 책상 서랍에 있는 거랑 같은 거… 관찰력이 좋으시네요, 후훗.', like: '따뜻한 거 좋아해요. 고마워요.', ok: '어머, 저 챙겨 주시는 거예요? 면담 점수에 반영할게요. 농담이에요.' },
@@ -64,7 +64,7 @@ const CHARS = {
   quokka: {
     name: '김쿼카', role: 'IT팀 사원', age: 24, h: 164, color: '#4a6fd8',
     faces: ['smile', 'happy', 'wink', 'think', 'surprise', 'flustered', 'focus', 'joy', 'tired'],
-    cuts: ['cg', 'laptop', 'tablet', 'cheer', 'back'], alts: ['laptop', 'phone'],
+    cuts: ['cg', 'laptop', 'tablet', 'cheer', 'back'], alts: ['laptop', 'phone', 'wgame', 'wbag'],
     bust: { casual: 'nh', party: 'nh' },   // 사복·파티 옷에서는 헤드셋을 벗은 초상화(e_nh_*)를 쓴다
     tag: '전산실에 사는 고양이 귀 해결사', love: 'jelly', like: ['energy'],
     profile: '고양이 귀 헤드셋이 트레이드마크인 IT팀 막내. "껐다 켜 보셨어요?"가 입버릇. 밤에는 길드 마스터로 변신한다.',
@@ -73,7 +73,7 @@ const CHARS = {
   ramu: {
     name: '라무', role: '영업팀 사원', age: 24, h: 167, color: '#c78a2a',
     faces: ['smile', 'happy', 'wink', 'focus', 'surprise', 'think'],
-    cuts: ['eye'], alts: ['phone', 'wave'],
+    cuts: ['eye'], alts: ['phone', 'wave', 'wbread', 'wwave'],
     tag: '거래처를 녹이는 곰돌이 영업왕', love: 'honeybread', like: ['strawlatte', 'jelly'],
     profile: '밝은 에너지로 팀 분위기를 이끄는 영업팀 사원. 곰돌이 텀블러에는 꿀차가 들어 있다. 웃는 얼굴 뒤에 책임감이 단단하다.',
     gift: { love: '허니브레드다아! 저 꿀 들어간 건 다 좋아하거든요. 반 나눠 먹어요, 우리!', like: '우와, 달콤한 거! 외근 가방에 넣어 둘게요.', ok: '헤헤, 고마워요. 저도 다음에 꼭 사 올게요!' },
@@ -81,7 +81,7 @@ const CHARS = {
   mok: {
     name: '목추리', role: '운영팀 사원', age: 24, h: 160, color: '#e0862a',
     faces: ['smile', 'happy', 'wink', 'surprise', 'focus', 'joy'],
-    cuts: ['cg', 'face'], alts: ['cheer', 'clip'],
+    cuts: ['cg', 'face'], alts: ['cheer', 'clip', 'wcamera', 'wmic'],
     tag: '회사 행사의 살아 있는 폭죽', love: 'macaron', like: ['strawlatte', 'jelly'],
     profile: '운영팀의 분위기 메이커. 일정·행사·현장 대응 담당. 카페와 디저트, 팀 회식을 사랑한다. "작은 일도 즐겁게, 함께!"',
     gift: { love: '마카롱!! 그것도 피스타치오!! 오늘부터 우리 베프예요, 아니 그 이상이에요!', like: '꺄, 디저트다! 사진 먼저 찍어도 돼요?', ok: '오오, 선물? 신난다! 잘 먹을게요!' },
@@ -89,7 +89,7 @@ const CHARS = {
   aryeon: {
     name: '한아련', role: '디자인팀 사원', age: 25, h: 165, color: '#3c3c46',
     faces: ['smile', 'happy', 'surprise', 'think', 'flustered', 'worry', 'tired', 'proud', 'wink'],
-    cuts: [], alts: ['tablet', 'cross'],
+    cuts: [], alts: ['tablet', 'cross', 'wsketch', 'wbook'],
     tag: '1픽셀도 양보 없는 시크한 디자이너', love: 'milktea', like: ['darkchoco', 'americano'],
     profile: '디테일과 감각의 디자인팀 사원. 자간 1포인트에 목숨을 건다. 차가워 보이지만 스케치북에는 회사 사람들이 따뜻하게 그려져 있다.',
     gift: { love: '…밀크티. 당도 30퍼센트. 어떻게 안 거야. …고마워. 진짜로.', like: '흥, 센스는 나쁘지 않네. 받을게.', ok: '갑자기 뭐야. …둘 데 없으면 내가 받아 주지 뭐.' },
@@ -97,7 +97,7 @@ const CHARS = {
   mona: {
     name: '모나양', role: '총무팀 사원', age: 24, h: 163, color: '#d8788a',
     faces: ['smile', 'happy', 'surprise', 'think', 'flustered', 'worry', 'tired', 'proud', 'wink'],
-    cuts: [], alts: ['postit', 'tray'],
+    cuts: [], alts: ['postit', 'tray', 'wplant', 'wbag'],
     tag: '포스트잇으로 말하는 탕비실 요정', love: 'yujatea', like: ['herbtea', 'macaron'],
     profile: '꼼꼼하고 배려 깊은 총무팀 사원. 비품과 화분과 사람을 조용히 챙긴다. 말보다 포스트잇 메모가 먼저 나가는 수줍은 성격.',
     gift: { love: '유, 유자차… 제가 좋아하는 거예요. 누가 저를 챙겨 준 건 처음이라… 감사합니다.', like: '따뜻한 거네요. 아껴 마실게요.', ok: '저, 저한테요? 감사합니다… 메모지에 적어 둘게요.' },
@@ -189,6 +189,8 @@ const OUTFIT_ANCH = {
   'gpt/coat': [-2.9, 0.4, 7.8, 11.6, 11.0],
   'gpt/doc': [-1.1, 3.2, 10.2, 14.0, 10.6],
   'gpt/party': [-0.1, 0.3, 8.3, 13.0, 13.0],
+  'gpt/run': [0.4, 0.8, 8.3, 12.3, 11.2],
+  'gpt/stretch': [-3.4, 1.8, 9.3, 13.3, 11.2],
   'gpt/watch': [-3.5, 1.3, 9.0, 13.0, 11.4],
   'meru/casual': [0.2, 0.8, 9.4, 13.0, 12.7],
   'meru/coat': [-0.1, 0.5, 9.9, 13.7, 13.8],
@@ -196,50 +198,68 @@ const OUTFIT_ANCH = {
   'meru/idea': [1.3, 0.4, 9.9, 13.8, 14.0],
   'meru/party': [0.0, 0.7, 9.5, 13.1, 13.0],
   'meru/sport': [0.0, 0.8, 9.8, 13.4, 13.3],
+  'meru/wphone': [-2.2, 1.6, 10.1, 13.5, 12.5],
+  'meru/wwave': [1.6, 0.8, 9.4, 13.0, 12.7],
   'singyu/casual': [-0.5, 0.9, 10.3, 13.9, 13.3],
   'singyu/coat': [-0.8, 0.6, 10.2, 14.0, 13.5],
   'singyu/party': [-1.6, 0.7, 9.9, 13.5, 13.0],
   'singyu/sport': [-0.8, 0.6, 10.4, 14.2, 13.8],
+  'singyu/wsheet': [-0.7, 0.9, 10.3, 13.9, 13.3],
+  'singyu/wwave': [0.0, 1.0, 10.2, 13.8, 13.0],
   'byeong/casual': [1.0, 0.6, 9.0, 13.2, 14.5],
   'byeong/coat': [0.5, 0.7, 9.3, 13.5, 14.8],
   'byeong/party': [0.6, 0.7, 9.1, 13.3, 14.5],
   'byeong/sport': [0.4, 0.8, 9.5, 13.9, 15.1],
+  'byeong/wbat': [2.6, 0.4, 8.8, 13.0, 14.5],
+  'byeong/wcan': [1.6, 0.5, 8.9, 13.1, 14.5],
   'itwo/casual': [-0.4, 0.7, 10.0, 14.2, 13.0],
   'itwo/coat': [-1.6, 0.3, 9.7, 13.9, 13.3],
   'itwo/party': [-0.4, 0.6, 9.6, 13.6, 12.5],
   'itwo/sport': [-0.2, 0.5, 9.8, 14.0, 13.0],
   'itwo/tea': [0.1, 0.3, 9.7, 13.9, 13.3],
   'itwo/wave': [1.8, 0.3, 9.6, 13.8, 13.0],
+  'itwo/wbook': [-1.1, 0.7, 10.0, 14.2, 13.0],
+  'itwo/wtea': [-0.3, 0.6, 9.9, 14.1, 13.0],
   'quokka/casual': [-0.6, 3.6, 12.4, 17.1, 16.8],
   'quokka/coat': [-1.1, 3.4, 11.4, 15.6, 15.3],
   'quokka/laptop': [-3.0, 4.3, 11.4, 15.3, 13.8],
   'quokka/party': [-0.6, 3.7, 12.5, 17.3, 17.1],
   'quokka/phone': [-0.7, 4.2, 12.2, 16.4, 15.3],
   'quokka/sport': [-0.4, 3.4, 11.5, 15.9, 15.6],
+  'quokka/wbag': [4.4, 3.5, 12.3, 17.0, 16.8],
+  'quokka/wgame': [-0.7, 4.2, 12.7, 17.2, 16.2],
   'ramu/casual': [-0.0, 2.7, 11.7, 15.7, 14.7],
   'ramu/coat': [1.8, 2.5, 12.0, 16.2, 15.6],
   'ramu/party': [0.4, 2.5, 11.5, 15.5, 14.7],
   'ramu/phone': [-0.6, 2.5, 11.9, 15.9, 15.3],
   'ramu/sport': [-0.3, 2.6, 11.8, 15.8, 15.0],
   'ramu/wave': [-4.4, 7.3, 16.2, 20.0, 14.4],
+  'ramu/wbread': [1.3, 2.7, 11.7, 15.7, 14.7],
+  'ramu/wwave': [5.2, 6.9, 15.4, 19.0, 13.8],
   'mok/casual': [-0.2, 2.0, 10.3, 15.6, 17.3],
   'mok/cheer': [0.1, 2.2, 9.9, 14.9, 16.1],
   'mok/clip': [6.1, 1.4, 9.0, 13.9, 15.8],
   'mok/coat': [2.0, 1.3, 9.0, 14.0, 16.1],
   'mok/party': [-0.2, 1.6, 9.8, 15.1, 17.0],
   'mok/sport': [-0.1, 2.1, 9.8, 14.8, 16.1],
+  'mok/wcamera': [3.0, 1.9, 10.4, 15.8, 17.6],
+  'mok/wmic': [-4.5, 1.0, 9.9, 15.6, 18.5],
   'aryeon/casual': [0.2, 2.1, 11.1, 16.1, 13.0],
   'aryeon/coat': [-1.0, 2.0, 11.4, 16.6, 13.5],
   'aryeon/cross': [-0.2, 2.3, 11.5, 16.6, 13.3],
   'aryeon/party': [0.0, 2.1, 11.1, 16.1, 13.0],
   'aryeon/sport': [0.0, 2.1, 11.1, 16.1, 13.0],
   'aryeon/tablet': [-2.7, 2.3, 11.5, 16.6, 13.3],
+  'aryeon/wbook': [-0.0, 2.1, 11.1, 16.1, 13.0],
+  'aryeon/wsketch': [-3.2, 2.1, 11.1, 16.1, 13.0],
   'mona/casual': [-0.4, 1.6, 11.2, 16.4, 18.3],
   'mona/coat': [-1.0, 1.5, 11.3, 16.6, 18.7],
   'mona/party': [-1.1, 1.6, 11.2, 16.4, 18.3],
   'mona/postit': [-0.1, 3.1, 12.5, 17.6, 17.9],
   'mona/sport': [-1.2, 1.5, 11.1, 16.3, 18.3],
   'mona/tray': [-0.7, 1.6, 11.4, 16.7, 18.7],
+  'mona/wbag': [-1.0, 1.5, 11.1, 16.3, 18.3],
+  'mona/wplant': [-1.0, 1.5, 11.1, 16.3, 18.3],
 };
 // </outfits>
 for (const id in CHARS) CHARS[id].outfits = OUTFITS[id] || [];
@@ -265,13 +285,13 @@ const WLOCS = {
 };
 // 인물별 [1주차 토요일, 2주차 토요일] 에 있는 곳: [장소, 0 = 낮 · 1 = 저녁]. 장면은 <id>_w1, <id>_w2 (story_w.js)
 const WEEKEND = {
-  gpt: [['park', 0], ['bookstore', 1]], meru: [['downtown', 0], ['amuse', 1]], singyu: [['bookstore', 0], ['cinema', 1]],
+  gpt: [['park', 0], ['river', 1]], meru: [['downtown', 0], ['amuse', 1]], singyu: [['bookstore', 0], ['cinema', 1]],
   byeong: [['river', 1], ['downtown', 0]], itwo: [['park', 1], ['aquarium', 0]], quokka: [['downtown', 1], ['pcbang', 0]],
   ramu: [['amuse', 0], ['downtown', 1]], mok: [['amuse', 1], ['park', 0]], aryeon: [['aquarium', 0], ['bookstore', 0]], mona: [['bookstore', 1], ['aquarium', 1]],
 };
 // 토요일 아침 휴대폰에서 보이는 상태 메시지 (어디에 있을지 알려 주는 단서)
 const WEEKEND_SAY = {
-  gpt: ['주말 일정: 10시 공원, 휴식(계획 중)', '저녁에 서점. 참고 도서 구입'], meru: ['번화가 소품 가게 털러 간다!!', '오늘 저녁은 놀이공원 야간 개장♪'],
+  gpt: ['주말 일정: 10시 공원, 휴식(계획 중)', '저녁에 한강. 10km 기록 측정'], meru: ['번화가 소품 가게 털러 간다!!', '오늘 저녁은 놀이공원 야간 개장♪'],
   singyu: ['낮에 서점. 악보 코너.', '저녁 7시 영화 예매 완료.'], byeong: ['저녁에 한강. 글러브 챙김', '낮에 번화가 시장 조사. 놀러 가는 거 아님'],
   itwo: ['해 질 때쯤 공원 산책해요', '낮에 수족관. 조용한 곳이 좋아서요'], quokka: ['저녁에 번화가 굿즈샵 오픈런(2회차)', '낮 PC방. 길드 정기 레이드'],
   ramu: ['놀이공원! 낮에! 츄러스!', '저녁에 번화가 빵집 신메뉴 나오는 날이에요!'], mok: ['놀이공원 야간 퍼레이드 답사 갑니다!', '낮에 공원에서 돗자리 폅니다! 오실 분!'],
@@ -279,7 +299,7 @@ const WEEKEND_SAY = {
 };
 // 히든 컷: bg·time = 사진의 배경, cap = 사진 아래 손글씨, at = 배경에서 보여 줄 자리. img/cg/<이름>.webp 가 있으면 그 그림을 대신 쓴다
 const HIDDEN = {
-  gpt: { bg: 'bookstore', time: 'eve', cap: '요리책 서가 앞의 지부장님 — 표정은 품의서를 볼 때와 같았다' },
+  gpt: { bg: 'river', time: 'eve', look: 'run', cap: '한강 러닝 코스의 지부장님 — 기록을 볼 때도 품의서를 볼 때와 같은 얼굴이었다' },
   meru: { bg: 'amuse', time: 'eve', cap: '관람차 불이 켜지던 순간 — "후배님, 저기 봐!"' },
   singyu: { bg: 'cinema', time: 'day', cap: '팝콘은 반반, 계산은 정확히 — 영화보다 옆자리가 기억난다' },
   byeong: { bg: 'downtown', time: 'day', cap: '"시장 조사야." 손에는 크레페 — 직구가 빗나간 날' },
@@ -350,9 +370,9 @@ const ELOCS = {
 // 취미와 저녁에 나타나는 곳: h = 수첩에 적히는 취미, main = 취미 장면(<id>_h)이 열리는 곳, at = 장소별 확률(%)
 // say = 다른 곳에서 마주쳤을 때 한마디, again = 취미 장면을 본 뒤 main 에서 다시 만났을 때 ('표정|대사')
 const HOBBY = {
-  gpt: { h: '요리책 모으기 · 퇴근 후 혼자 하는 요리 연습', main: 'bookstore', at: { bookstore: 36, store: 16, river: 10, bakery: 8 },
-    say: { bakery: 'think|식빵 한 봉지입니다. 내일 아침 계획표에 「토스트」라고 적었습니다. 계획은 지켜야죠.', store: 'flustered|…야근 간식이 아닙니다. 계란입니다. 오늘은 달걀말이에 재도전할 예정이라.', river: 'think|걷는 중입니다. 하루 7천 보. 계획표에 「산책」이라고 적어 놨더니 안 지키면 찜찜해서요.' },
-    again: ['smile|또 뵙는군요. 오늘은 「국물 요리의 기초」입니다. 육수에도 근거가 필요하더군요.', 'think|지난번 달걀말이는… 모양이 품의서 같았습니다. 네모나고 딱딱했습니다.', 'happy|{name} 사원이 고른 책이라면 믿고 사겠습니다. 이번 주 실습 과제로 하죠.'] },
+  gpt: { h: '운동 · 퇴근 후 한강 러닝 (계획표대로 주 4회)', main: 'river', at: { river: 38, park: 20, batting: 10, store: 8 },
+    say: { park: 'think|걷기 다음 단계로 가볍게 뛰는 중입니다. 계획표에 「인터벌 3세트」라고 적어 놨습니다.', batting: 'flustered|…스윙 연습입니다. 하체 운동에 좋다는 근거를 봤습니다. 스무 개 중 두 개 맞혔습니다.', store: 'flustered|…야근 간식이 아닙니다. 단백질 음료입니다. 운동 후 30분 이내가 원칙이라서요.' },
+    again: ['smile|또 뵙는군요. 오늘은 5킬로미터 기록 측정일입니다. 기록에도 근거가 필요하더군요.', 'think|지난번 기록은… 결재 서류처럼 정확히 1킬로미터에 6분이었습니다. 다음 목표는 5분 50초입니다.', 'happy|{name} 사원이 옆에서 뛰면 기록이 좋아지는군요. 이번 주는 공동 훈련으로 하죠.'] },
   meru: { h: '소품·문구 수집 · 인생네컷 찍기', main: 'downtown', at: { downtown: 40, cinema: 16, park: 10, karaoke: 14 },
     say: { karaoke: 'joy|후배님! 마침 잘 왔어, 듀엣 곡 하나 남았어요! 점수 90점 넘으면 내일 커피는 내가 쏜다!', cinema: 'happy|후배님도 영화? 나 팝콘은 캐러멜 반, 어니언 반이에요. 이건 양보 못 해!', park: 'think|아이디어가 막히면 걸어요. 걸으면 다리가 생각을 대신 해 주거든.' },
     again: ['joy|후배님! 이 스티커 봐요. 「회의는 짧게」래. 지부장님 결재판에 몰래 붙일까?', 'wink|오늘은 네컷 사진 찍는 날! 포즈는 내가 정해요. 1번, 보고서 들고 절규.', 'happy|이 메모지는 후배님 거. 사수가 사 주는 거니까 아이디어 열 개는 적어 와요!'] },

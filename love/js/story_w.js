@@ -32,31 +32,32 @@ gpt.smile: …좋습니다. 보폭은 제가 맞추겠습니다.
 @emo gpt shine
 gpt.happy: 오늘 「휴식」 항목은 달성으로 적겠습니다. 덕분입니다.
 
-# gpt_w2 | 참고 도서
-@bg bookstore eve
+# gpt_w2 | 페이스 메이커
+@bg river eve
 @dress casual
-토요일 저녁의 서점. 경영 서가를 지나는데, 요리책 서가 앞에 지부장님이 서 있다.
-@show gpt center
+토요일 저녁의 한강. 러닝 코스 끝에서 누가 무릎에 손을 짚고 숨을 고르고 있다. 지부장님이다.
+@show gpt center run
 gpt.surprise: …봤습니까.
-me: 『자취생도 끓이는 된장찌개』요?
-gpt.flustered: 정시에 퇴근하니 저녁 시간이 생겼습니다. 생긴 시간에는 계획이 필요하고요.
+me: 지금 그 시계에 뜬 거, 「10킬로미터 완주」요?
+gpt.flustered: 정시에 퇴근하니 저녁 시간이 생겼습니다. 생긴 시간에는 계획이 필요하고요. 다음 목표는 하프 마라톤입니다.
 @hidden gpt 30
-(책장을 넘기는 손이 진지하다. 품의서를 볼 때와 똑같은 얼굴이다.)
+(시계 기록을 들여다보는 얼굴이 진지하다. 품의서를 볼 때와 똑같은 얼굴이다.)
 @cg off
 ? 뭐라고 할까
-- "다 끓이면 제가 평가해 드릴게요" | gpt+3
-gpt.happy: 그럼 첫 시식 결재는 {name} 사원에게 올리겠습니다. 반려는… 살살 부탁합니다.
-- "지부장님도 못하는 게 있네요" | gpt+2
+- "다음엔 제가 옆에서 같이 뛰어 드릴게요" | gpt+3
+gpt.happy: 그럼 첫 공동 훈련 결재는 {name} 사원에게 올리겠습니다. 속도는… 살살 부탁합니다.
+- "지부장님도 힘든 게 있네요" | gpt+2
 gpt.smile: 많습니다. 보고하지 않았을 뿐입니다.
 ?end
-(계산대에서 그는 요리책 위에 경영서 한 권을 슬쩍 올려 덮었다. 누가 본다고.)
+@show gpt stretch
+(돌아가는 길에 그는 편의점에서 이온 음료 두 병을 사서, 한 병을 말없이 내밀었다.)
 
 // ══════════ 메루 ══════════
 # meru_w1 | 소품 가게 원정
 @bg downtown day
 @dress casual
 토요일 낮의 번화가. 소품 가게 앞에서 누가 양손에 쇼핑백을 든 채 손을 흔든다.
-@show meru center
+@show meru center wwave
 @emo meru music
 meru.joy: 후배님! 여기서 다 만나네! 마침 잘됐다, 이거 좀 들어 봐. 아니, 들어 달라는 게 아니라 골라 달라는 거야.
 meru.think: 팀 책상에 둘 화분 받침인데. 고양이랑 곰 중에 뭐가 더 「기획전략팀」 같아?
@@ -94,7 +95,7 @@ meru.smile: …그러게. 토요일의 나는 좀 쉬어도 되겠지.
 @bg bookstore day
 @dress casual
 토요일 낮의 서점. 악보 서가 앞에서 누군가 허공에 손가락을 움직이고 있다.
-@show singyu center
+@show singyu center wsheet
 @emo singyu !
 singyu.surprise: {name} 씨. …지금 건 운지 연습이에요. 계산기 두드리는 거 아니에요.
 me: 주말에도 숫자 세는 줄 알았어요.
@@ -170,7 +171,7 @@ byeong.surprise: 야. …여기. 딸기 많은 쪽으로 먹어.
 @bg park eve
 @dress casual
 토요일 해 질 무렵의 공원. 벤치에 이투 씨가 책을 덮어 놓고 앉아 있다.
-@show itwo center
+@show itwo center wbook
 itwo.smile: 어머, {name} 씨. 주말에 보니까 반갑네요. 오늘은 면담 아니니까 편하게 앉아요.
 me: 무슨 책이에요?
 itwo.think: 읽으려고 가져왔는데 한 장도 못 넘겼어요. 지나가는 사람들 표정 보는 게 더 재미있어서요.
@@ -263,7 +264,7 @@ ramu.smile: 비법은 하나예요. 좋은 건 좋다고 바로 말하기! 지�
 @bg downtown eve
 @dress casual
 토요일 저녁의 번화가. 빵집 앞에 「오늘의 신메뉴」 푯말이 서 있고, 라무 씨가 맨 앞에 서 있다.
-@show ramu center
+@show ramu center wwave
 ramu.happy: {name} 씨! 딱 맞춰 왔어요! 5분 뒤에 꿀빵이 나와요. 제가 한 시간 전부터 지켰어요!
 me: 한 시간이나요?
 ramu.focus: 거래처는 기다려 주지 않지만, 빵은 기다린 만큼 보답하거든요.
@@ -340,7 +341,7 @@ aryeon.surprise: …그걸 봤어? 눈이 있긴 하네.
 @bg bookstore day
 @dress casual
 토요일 낮의 서점. 디자인 서가 구석, 2인용 탁자에 아련 씨가 책을 쌓아 놓고 앉아 있다.
-@show aryeon center
+@show aryeon center wbook
 aryeon.think: 방해 금지라고 써 놨을 텐데.
 me: 맞은편 자리가 비어 있길래요.
 aryeon.flustered: …비워 둔 거야. 여백은 일부러 두는 거라고.
@@ -361,7 +362,7 @@ aryeon.smile: 그래. 넘기는 소리는 작게.
 @bg bookstore eve
 @dress casual
 토요일 저녁의 서점. 문구 서가 앞에서 누가 포스트잇 묶음을 색깔별로 들었다 놨다 하고 있다.
-@show mona center
+@show mona center wbag
 @emo mona !
 mona.surprise: 아…! {name} 님…! 저, 저는 그냥 메모지를 보충하러… 회사 건 회사 걸로 사야 하니까, 이건 제 거예요.
 me: 색깔을 엄청 신중하게 고르네요.

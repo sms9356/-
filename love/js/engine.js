@@ -706,7 +706,25 @@ const Game = (() => {
     mok: { office: ['clip'], meeting: ['clip', 'cheer'], cafeteria: ['cheer'], lobby: ['cheer', 'clip'], rooftop: ['cheer'] },
     aryeon: { studio: ['tablet', 'cross'], office: ['tablet'], meeting: ['cross'], rooftop: ['cross'] },
     mona: { pantry: ['tray', 'postit'], office: ['postit'], copy: ['postit'], cafe: ['tray'] } };
-  const poseFor = (id, loc) => { if (isWk() || dress) return undefined; const l = POSE_AT[id] && POSE_AT[id][loc]; return l && Math.random() < .75 ? any(l) : undefined; };
+  // 주말(사복)에는 사복 자세: 장소별 목록, 없으면 '_'(어디서나 어울리는 자세)
+  const WK_POSE_AT = {
+    gpt: { river: ['run', 'stretch'], park: ['run', 'stretch'], batting: ['stretch'] },
+    meru: { downtown: ['wphone', 'wwave'], park: ['wphone'], amuse: ['wphone', 'wwave'], aquarium: ['wphone'], _: ['wwave'] },
+    singyu: { bar: ['wsheet'], bookstore: ['wsheet'], _: ['wwave'] },
+    byeong: { batting: ['wbat'], _: ['wcan'] },
+    itwo: { park: ['wtea', 'wbook'], bookstore: ['wbook'], river: ['wtea'], bakery: ['wtea'], _: ['wtea'] },
+    quokka: { pcbang: ['wgame'], store: ['wbag'], downtown: ['wbag'], _: ['wgame'] },
+    ramu: { bakery: ['wbread'], _: ['wwave'] },
+    mok: { karaoke: ['wmic'], _: ['wcamera'] },
+    aryeon: { river: ['wsketch'], park: ['wsketch'], bookstore: ['wbook'], _: ['wsketch'] },
+    mona: { park: ['wplant'], _: ['wbag'] },
+  };
+  // 평일 퇴근 후(외투)라도 운동하러 나온 사람은 운동복 자세
+  const OUT_POSE_AT = { gpt: { river: ['run', 'stretch'], park: ['run'] } };
+  const poseFor = (id, loc) => {
+    if (dress === 'coat') { const l = OUT_POSE_AT[id] && OUT_POSE_AT[id][loc]; return l && Math.random() < .8 ? any(l) : undefined; }
+    if (dress === 'casual') { const m = WK_POSE_AT[id], l = m && (m[loc] || m._); return l && Math.random() < .8 ? any(l) : undefined; }
+    if (isWk() || dress) return undefined; const l = POSE_AT[id] && POSE_AT[id][loc]; return l && Math.random() < .75 ? any(l) : undefined; };
   async function interact(id) {
     const keys = Object.keys(ACTS), G0 = G.know = G.know || {};
     const i = await ask(`${CHARS[id].name}에게 무엇을 해 볼까?`, [...keys.map(k => ACTS[k] + (k + '.' + id in G0 ? (G0[k + '.' + id] === 2 ? ' 💗' : G0[k + '.' + id] < 0 ? ' 💧' : '') : '')), '👋 가볍게 인사만 하고 간다']);
@@ -1081,7 +1099,7 @@ const Game = (() => {
     const h = HIDDEN[name]; if (!h) return '';
     if (CG_IMG.includes(name)) return `<div class="hidcut full"><div class="pic" style="background-image:url(img/cg/${name}.webp)"></div><div class="cap">${fmt(h.cap)}</div></div>`;
     const c = CHARS[name], src = BG.img(h.bg, h.time) || '';
-    return `<div class="hidcut"><div class="blur" style="background-image:url(${src})"></div><div class="photo"><div class="pic" style="background-image:url(${src});background-position:${h.at || '50% 50%'}">${c ? `<img src="${standPath(name, c.outfits.includes('casual') ? 'casual' : '')}" alt="">` : ''}</div><div class="cap">${fmt(h.cap)}</div><div class="tape"></div></div></div>`;
+    return `<div class="hidcut"><div class="blur" style="background-image:url(${src})"></div><div class="photo"><div class="pic" style="background-image:url(${src});background-position:${h.at || '50% 50%'}">${c ? `<img src="${standPath(name, h.look || (c.outfits.includes('casual') ? 'casual' : ''))}" alt="">` : ''}</div><div class="cap">${fmt(h.cap)}</div><div class="tape"></div></div></div>`;
   }
   async function hidden(name, min = 0) {
     if (!HIDDEN[name] || (CHARS[name] && G.aff[name] < min)) return;
