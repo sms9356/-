@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 44 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) |
+| 완료 | 45 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) |
 | 진행 중 | 0 |
-| 미작업 | 60 |
+| 미작업 | 59 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -535,6 +535,17 @@
 - 하지 않은 것
   - 권장 수량(약 1,350장)보다 적음: 실사 473장 · B 35 · D 51장 · E 71세트. 버스 정류장 종류는 CC0에서 알맞은 사진이 모자라 뺌.
   - 3D 책상 · 모니터(DESK3D)는 공통 파일이라 그대로 둠.
+  - 모바일 실기기 터치, 사람 플레이 테스트.
+
+## v6.7 실행(파일이 사라졌다 리마스터)에서 한 일
+- 한 판 = 공유 드라이브 폴더 3개를 모두 열어 ‘수정한 시각’이 가장 늦은 파일 1개를 골라 제출. 폴더 이름 · 파일 이름 · 크기 · 형식은 매 판 새로 만듦(시드 재현 가능).
+- 파일 수: 쉬움 폴더마다 4개, 보통 5~6개, 어려움 7~8개. 이름 함정(‘최종’ · ‘진짜최종’ · ‘FINAL’ · v번호), 비슷한 시각(같은 날 몇 분 차이 · 어제 23:59 대 오늘 09:15) 섞음. 정답은 언제나 하나(동시각 없음).
+- 탐색기: 폴더 트리 · 목록 머리(이름 · 수정한 시각 · 크기 누르면 정렬, 다시 누르면 반대로) · 뒤로/앞으로 · 상태 줄 · 미리보기. 선택은 폴더를 옮겨도 유지, 세 폴더를 다 열기 전에는 제출 버튼이 잠김.
+- 화면: 3D 모니터 안 852×548 화면. 배경 5종(밤 · 아침 · 비 · 노을 · 주말)은 426×274 도트로 그림, 왼쪽 아래 직원 캐릭터는 ‘다른 그림 찾기’의 직원 도트(9명, 지부장 지피티 제외)를 다시 써서 표정 12개 + 팔 동작을 붙임.
+- 효과음 12종, 말풍선 · 알림 · 결과 도장, 키보드 조작(1/2/3 폴더 · ↑↓ · Enter · Esc · Backspace · Alt+←/→).
+- 시간: `time` 14 → 40초(요청서 권장 90초보다 짧게 잡음).
+- 하지 않은 것
+  - 요청서의 다른 모드(B~E: 가장 오래된 파일 · 가장 큰 파일 등)는 데이터 생성기에만 있고 게임에서는 쓰지 않음.
   - 모바일 실기기 터치, 사람 플레이 테스트.
 
 ## 다음 작업
