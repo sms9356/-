@@ -1382,8 +1382,18 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 <!-- patch notes: the single source. build/build.mjs copies this block to dist/web/version.json, which every running copy of the game polls -->
 <script type="application/json" id="patch-data">
 {
- "ver": "6.1",
+ "ver": "6.2",
  "notes": [
+  {
+   "v": "6.2",
+   "d": "2026.12.14",
+   "t": "지력상사 차량 퇴근 리마스터",
+   "n": [
+    "「킥보드 퇴근」 → 「지력상사 차량 퇴근」: 회사 차로 4차선 퇴근길.",
+    "길 10종 · 일반 차량 20종 · 장애물 15종, 빠져나갈 길은 늘 있음.",
+    "← → 또는 화면 좌우로 한 칸씩 · 부딪히면 실패 · 주행 10초 그대로."
+   ]
+  },
   {
    "v": "6.1",
    "d": "2026.12.14",
@@ -1796,7 +1806,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 6.1 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 6.2 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -14857,28 +14867,1002 @@ add({ id: 'jegi', name: '워크숍 제기차기', cmd: '제기가 발에 닿는 
     });
   } });
 
-add({ id: 'kick', name: '킥보드 퇴근', cmd: '차선을 바꿔 가며 퇴근길을 빠져나가라', hint: '← → 로 차선 변경 (화면 좌우 클릭도 가능) · 부딪히면 실패', boss: '차 막힌다고? 그럼 킥보드라도 타게.', time: 13, need: 10, lv: 2, icon: '🛴',
+/* ==== 지력상사 차량 퇴근(kick) v6.2 — 규칙 · 코스 생성 · 경로 검증 · 봇 (node에서도 require) ==== */
+const KK_DATA = (() => {
+  /* 화면(논리 픽셀 426×274, 4배로 그림) — 도로 4차선, 차선 폭 48, 주인공 앞머리 y 196 */
+  const W = 426, H = 274, VIEW = 244, RX0 = 112, LW = 48, LANES = 4, RX1 = RX0 + LW * LANES, LX = i => RX0 + LW / 2 + i * LW, HY = 196;
+  const HERO = { w: 22, h: 36, hx: 2, hy: 2 };        // 그림 22×36, 충돌 상자는 투명 여백 없는 몸통(좌우 2 · 앞뒤 2 안쪽)
+  const DUR = .2;                                      // 차선 변경 보간(게임 초) — 배속 1.04~1.3에서 실제 0.15~0.19초
+  const SPK = 426 / 213 * .8;                          // 기존 화면(213×137)의 진행 속도 (86 + 5t)px/s를 새 화면 비율에 맞춤 → 반응 거리 · 시간이 기존과 같음
+  const sp = (t, relax) => (86 + 5 * t) * SPK * (relax ? .85 : 1);
+  const S = (t, relax) => (86 * t + 2.5 * t * t) * SPK * (relax ? .85 : 1);
+  const tOfS = (s, relax) => { const k = SPK * (relax ? .85 : 1), a = 2.5 * k, b = 86 * k; return (-b + Math.sqrt(b * b + 4 * a * s)) / (2 * a); };
+  const goalT = relax => relax ? 8 : 10;               // 기존 목표 주행 시간 그대로(완화 8초)
+
+  /* 일반 차량 20종 — 모두 같은 방향(위)으로 달림. r: 화면에서 내려오는 상대 속도 범위(1 = 서 있음) */
+  const VEH = [
+    { id: 'mini_red', name: '빨강 소형차', w: 20, h: 30, c: '#D23B32', k: 'mini', r: [0.82, 0.92] },
+    { id: 'sedan_blue', name: '파랑 승용차', w: 22, h: 36, c: '#2F6FD6', k: 'sedan', r: [0.76, 0.90] },
+    { id: 'sedan_black', name: '검정 세단', w: 22, h: 38, c: '#2A2A33', k: 'sedan', r: [0.74, 0.88] },
+    { id: 'sedan_silver', name: '은색 세단', w: 22, h: 38, c: '#B8C0C8', k: 'sedan', r: [0.76, 0.90] },
+    { id: 'hatch_gray', name: '회색 해치백', w: 22, h: 32, c: '#7A7F88', k: 'hatch', r: [0.80, 0.92] },
+    { id: 'mini_green', name: '녹색 소형차', w: 20, h: 30, c: '#3E9A4A', k: 'mini', r: [0.82, 0.92] },
+    { id: 'taxi_yellow', name: '노랑 택시', w: 22, h: 36, c: '#F2C230', k: 'taxi', r: [0.69, 0.82] },
+    { id: 'taxi_orange', name: '주황 택시', w: 22, h: 36, c: '#EE8A2C', k: 'taxi', r: [0.69, 0.82] },
+    { id: 'suv_white', name: '흰색 SUV', w: 24, h: 38, c: '#E4E6E2', k: 'suv', r: [0.78, 0.90] },
+    { id: 'suv_black', name: '검정 SUV', w: 24, h: 38, c: '#26262E', k: 'suv', r: [0.78, 0.90] },
+    { id: 'suv_blue', name: '파랑 SUV', w: 24, h: 38, c: '#2B4F8E', k: 'suv', r: [0.78, 0.90] },
+    { id: 'pickup_brown', name: '갈색 픽업트럭', w: 24, h: 42, c: '#8A5A36', k: 'pickup', r: [0.84, 0.94] },
+    { id: 'van_white', name: '흰색 소형 택배차', w: 24, h: 40, c: '#EDEDE6', k: 'van', r: [0.84, 0.96] },
+    { id: 'truck_yellow', name: '노랑 화물트럭', w: 26, h: 50, c: '#E6B431', k: 'truck', r: [0.92, 0.97] },
+    { id: 'truck_blue', name: '파랑 화물트럭', w: 26, h: 50, c: '#3767B5', k: 'truck', r: [0.92, 0.97] },
+    { id: 'truck_big', name: '대형 트럭', w: 28, h: 64, c: '#C9473A', k: 'big', r: [0.95, 0.97], heavy: true },
+    { id: 'bus', name: '시내버스', w: 28, h: 72, c: '#3BA55C', k: 'bus', r: [0.94, 0.97], heavy: true },
+    { id: 'minivan', name: '미니밴', w: 24, h: 40, c: '#8FA8C8', k: 'minivan', r: [0.80, 0.92] },
+    { id: 'work', name: '공사 차량', w: 26, h: 46, c: '#F0A02C', k: 'work', r: [0.95, 0.97], heavy: true },
+    { id: 'plow', name: '제설 차량', w: 28, h: 50, c: '#E8862A', k: 'plow', r: [0.95, 0.97], heavy: true }
+  ];
+  /* 장애물 15종 — SOLID: 부딪히면 실패 · VISUAL: 지나가도 됨(물보라만). 모두 길에 서 있음(r = 1) */
+  const OBS = [
+    { id: 'cone_s', name: '소형 콘', w: 10, h: 12, cls: 'SOLID', hit: 'cone' },
+    { id: 'cone_l', name: '대형 콘', w: 12, h: 16, cls: 'SOLID', hit: 'cone' },
+    { id: 'cones', name: '콘 묶음', w: 30, h: 14, cls: 'SOLID', hit: 'cone' },
+    { id: 'barricade', name: '노랑·검정 바리케이드', w: 34, h: 12, cls: 'SOLID', hit: 'bar' },
+    { id: 'sign', name: '공사 안내판', w: 26, h: 16, cls: 'SOLID', hit: 'bar' },
+    { id: 'broken', name: '파손 도로', w: 30, h: 20, cls: 'SOLID', hit: 'hole' },
+    { id: 'pothole', name: '포트홀', w: 18, h: 12, cls: 'SOLID', hit: 'hole' },
+    { id: 'puddle', name: '물웅덩이', w: 30, h: 14, cls: 'VISUAL', hit: 'none' },
+    { id: 'parcel', name: '택배 상자', w: 14, h: 12, cls: 'SOLID', hit: 'box' },
+    { id: 'crate', name: '목재 상자', w: 16, h: 16, cls: 'SOLID', hit: 'box' },
+    { id: 'tire', name: '타이어', w: 14, h: 14, cls: 'SOLID', hit: 'box' },
+    { id: 'junk', name: '떨어진 사무용 의자', w: 16, h: 16, cls: 'SOLID', hit: 'box' },
+    { id: 'stopped', name: '정지한 작업 차량', w: 26, h: 44, cls: 'SOLID', hit: 'veh' },
+    { id: 'equip', name: '공사 장비', w: 24, h: 22, cls: 'SOLID', hit: 'bar' },
+    { id: 'snowpile', name: '눈더미', w: 30, h: 16, cls: 'SOLID', hit: 'snow' }
+  ];
+  const VI = {}, OI = {}; VEH.forEach((v, i) => VI[v.id] = i); OBS.forEach((o, i) => OI[o.id] = i);
+  const v_ = s => s.split(' ').map(x => VI[x]), o_ = s => s.split(' ').map(x => OI[x]);
+  /* 맵 10종 — 날씨 6종(CLEAR · NIGHT · RAIN · SUNSET · SNOW · CLOUDY), 맵마다 나오는 차량 · 장애물 */
+  const MAPS = [
+    { id: 'A', name: '퇴근길 (기본 도심도로)', wx: 'CLEAR', veh: v_('mini_red sedan_blue sedan_silver hatch_gray mini_green taxi_yellow suv_white pickup_brown van_white truck_yellow bus minivan'), obs: o_('cone_s cone_l barricade puddle parcel') },
+    { id: 'B', name: '야간 도심', wx: 'NIGHT', veh: v_('sedan_black sedan_blue taxi_yellow taxi_orange suv_black suv_blue hatch_gray van_white bus truck_blue'), obs: o_('cone_s cone_l barricade parcel pothole') },
+    { id: 'C', name: '비 오는 도로', wx: 'RAIN', veh: v_('sedan_blue sedan_black sedan_silver taxi_yellow suv_white suv_blue minivan bus truck_blue hatch_gray'), obs: o_('puddle cone_l pothole broken barricade') },
+    { id: 'D', name: '도로 공사 구간', wx: 'CLOUDY', veh: v_('work truck_yellow truck_big pickup_brown van_white sedan_silver hatch_gray suv_white'), obs: o_('cone_s cone_l cones barricade sign broken stopped equip') },
+    { id: 'E', name: '한강변 노을길', wx: 'SUNSET', veh: v_('sedan_blue mini_red sedan_silver suv_white suv_blue minivan taxi_orange mini_green bus'), obs: o_('cone_s cone_l crate puddle') },
+    { id: 'F', name: '고속도로', wx: 'CLEAR', veh: v_('truck_big truck_yellow truck_blue bus sedan_black sedan_silver suv_white suv_black suv_blue van_white'), obs: o_('tire crate parcel cone_l junk') },
+    { id: 'G', name: '상업지구', wx: 'NIGHT', veh: v_('taxi_yellow taxi_orange van_white mini_red mini_green hatch_gray sedan_blue minivan bus'), obs: o_('parcel cone_s junk barricade crate') },
+    { id: 'H', name: '지하차도 터널', wx: 'CLOUDY', veh: v_('sedan_black sedan_silver suv_black suv_white truck_blue truck_big van_white hatch_gray bus'), obs: o_('tire parcel cone_l junk crate') },
+    { id: 'I', name: '주택가 골목길', wx: 'SUNSET', veh: v_('mini_red mini_green hatch_gray minivan van_white sedan_silver suv_white pickup_brown taxi_yellow'), obs: o_('parcel junk cone_s crate tire') },
+    { id: 'J', name: '눈 오는 겨울길', wx: 'SNOW', veh: v_('plow suv_white suv_black sedan_silver sedan_blue taxi_yellow bus truck_yellow minivan'), obs: o_('snowpile cone_l barricade tire') }
+  ];
+  const WEATHER = ['CLEAR', 'NIGHT', 'RAIN', 'SUNSET', 'SNOW', 'CLOUDY'];
+
+  function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+  const ri = (r, a, b) => a + Math.floor(r() * (b - a + 1));
+  const pk = (r, a) => a[Math.floor(r() * a.length)];
+  /* 셔플 백 — 10판에 한 번씩, 백이 바뀌는 경계에서도 같은 맵 연속 금지 */
+  function bagNext(bag, r, last) {
+    if (!bag.length) { const b = MAPS.map((_, i) => i); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } if (b[0] === last && b.length > 1) { const j = 1 + Math.floor(r() * (b.length - 1)); [b[0], b[j]] = [b[j], b[0]]; } bag.push(...b); }
+    return bag.shift();
+  }
+
+  /* 교통 패턴 12종 — 각 물체: { l 차선, v | o 종류, dt 도착 시각 차(초), r 상대 속도 } */
+  const PAT = ['단일 차량', '양쪽 차량', '중앙 통과', '외곽 통과', '지그재그', '대형 트럭', '콘 구간', '택시+일반 혼합 속도', '바리케이드', '연속 등장', '복합', '최종 구간'];
+  const isTaxi = i => VEH[i].k === 'taxi', isBig = i => ['big', 'bus', 'truck', 'work', 'plow'].includes(VEH[i].k);
+  function patObjs(p, r, M, cur) {
+    const car = (pred) => { const pool = M.veh.filter(i => (!pred || pred(i)) && !VEH[i].heavy); return pk(r, pool.length ? pool : M.veh.filter(i => !VEH[i].heavy)); };
+    const anyCar = () => pk(r, M.veh);
+    const ob = pred => { const pool = M.obs.filter(i => OBS[i].cls === 'SOLID' && (!pred || pred(i))); return pool.length ? pk(r, pool) : OI.cone_l; };
+    const V = (l, v, dt, rr) => ({ l, v, dt: dt || 0, r: rr != null ? rr : VEH[v].r[0] + r() * (VEH[v].r[1] - VEH[v].r[0]) });
+    const O = (l, o, dt) => ({ l, o, dt: dt || 0, r: 1 });
+    const other = (ex) => { const a = [0, 1, 2, 3].filter(i => !ex.includes(i)); return pk(r, a); };
+    switch (p) {
+      case 0: return [V(ri(r, 0, 3), car())];
+      case 1: { const f = ri(r, 1, 2); return [V(f - 1, car()), V(f + 1, car(), r() * .08)]; }
+      case 2: return [V(0, car()), V(3, car(), r() * .1), ...(r() < .5 ? [O(pk(r, [1, 2]), ob(i => OBS[i].w <= 16), .55)] : [])];
+      case 3: return [V(1, car()), V(2, car(), r() * .1)];
+      case 4: { let f = cur != null ? cur : ri(r, 0, 3); const out = []; for (let k = 0; k < 3; k++) { if (k) { const d = f === 0 ? 1 : f === 3 ? -1 : (r() < .5 ? -1 : 1); f += d; } const bl = [0, 1, 2, 3].filter(i => i !== f).map(i => [i, Math.abs(i - f) + r() * .5]).sort((x, y) => x[1] - y[1]).slice(0, 2).map(x => x[0]);   /* 비교 함수 안에서 난수를 쓰지 않음(정렬 구현마다 호출 횟수가 달라 node와 브라우저 코스가 달라짐) */ bl.forEach((l, j) => out.push(r() < .7 ? V(l, car(), k * .72 + j * .05, .95) : O(l, ob(), k * .72 + j * .05))); } return out; }
+      case 5: { const big = M.veh.filter(i => isBig(i)); const b = big.length ? pk(r, big) : anyCar(), l = ri(r, 0, 3); return [V(l, b), ...(r() < .6 ? [V(l < 2 ? l + 2 : l - 2, car(), .3)] : [])]; }
+      case 6: { const l = r() < .5 ? 0 : 3, n = ri(r, 3, 4), out = [O(l, M.obs.includes(OI.sign) ? OI.sign : ob(i => OBS[i].hit === 'bar' || OBS[i].hit === 'cone'), 0)]; for (let k = 1; k <= n; k++) out.push(O(l, M.obs.includes(OI.cones) && k === n ? OI.cones : OI.cone_l, k * .11)); return out; }
+      case 7: { const a = ri(r, 0, 3), b = other([a]); const tx = M.veh.filter(isTaxi); return [V(a, tx.length ? pk(r, tx) : car(), 0, .66 + r() * .06), V(b, car(i => !isTaxi(i)), .3, .9 + r() * .05)]; }
+      case 8: { const s = ri(r, 0, 2), bars = M.obs.filter(i => OBS[i].hit === 'bar'); const b = bars.length ? pk(r, bars) : OI.barricade; return [O(s, b), O(s + 1, b, .02)]; }
+      case 9: { const a = ri(r, 0, 3), b = other([a]), c = other([b]); return [V(a, car(), 0), V(b, car(), .55), V(c, car(), 1.1)]; }
+      case 10: { const a = ri(r, 0, 3), b = other([a]); const out = [V(a, anyCar()), O(b, ob(), .32)]; const pud = M.obs.includes(OI.puddle); out.push(pud ? O(other([a, b]), OI.puddle, .15) : V(other([a, b]), car(), .62)); return out; }
+      case 11: { const f = cur != null ? cur : ri(r, 0, 3), g = f === 0 ? 1 : f === 3 ? 2 : f + (r() < .5 ? -1 : 1), bl = [0, 1, 2, 3].filter(i => i !== f && i !== g); const bars = M.obs.filter(i => OBS[i].hit === 'bar'); return [O(bl[0], bars.length ? pk(r, bars) : ob()), V(bl[1], car(), .06, .94)]; }
+    }
+    return [];
+  }
+
+  /* 물체 하나의 세계 거리 D0 — 도착 시각 ta에 물체 아래쪽이 주인공 앞머리에 닿음. y_top(t) = HY - D0 + r·S(t) */
+  const hitOf = o => o.v != null ? { w: VEH[o.v].w - 2, h: VEH[o.v].h - 2, ox: 1, oy: 1, W: VEH[o.v].w, H: VEH[o.v].h } : { w: OBS[o.o].w - 2, h: OBS[o.o].h - 2, ox: 1, oy: 1, W: OBS[o.o].w, H: OBS[o.o].h };
+  const solid = o => o.v != null || OBS[o.o].cls === 'SOLID';
+  const yTop = (o, t, relax) => HY - o.D0 + o.r * S(t, relax);
+  /* 주인공 줄(y)과 겹치는 시간 구간 — 앞뒤 1px 여유 */
+  function blockSpan(o, relax) {
+    const hb = hitOf(o), a = HY + HERO.hy - 1, b = HY + HERO.h - HERO.hy + 1;
+    /* 겹침: yTop + oy < b  &&  yTop + oy + h > a  →  S 범위 */
+    const s0 = (a - hb.oy - hb.h - HY + o.D0) / o.r, s1 = (b - hb.oy - HY + o.D0) / o.r;
+    return [tOfS(Math.max(0, s0), relax), tOfS(Math.max(0, s1), relax)];
+  }
+
+  /* 코스 만들기: 패턴을 도착 시각 순서로 놓고, 놓을 때마다 시간×차선 그래프로 검사(실패하면 다시 뽑기 · 몇 번 실패하면 검증된 기본 패턴) */
+  function course(opt) {
+    /* 사람처럼 0.3초 늦게 보는 봇이 끝까지 갈 수 있는 코스만 씀 — 5번 안에 못 만들면 검증된 기본 코스 */
+    const r = opt.r || Math.random;
+    /* 어느 쪽으로 피하든(왼쪽 먼저 · 오른쪽 먼저 · 더 오래 비는 쪽) 0.3초 늦게 보는 봇이 끝까지 가야 함 — 한쪽을 고르면 0.2초 틈만 남는 함정 코스를 거름 */
+    for (let k = 0; k < 8; k++) { const C = course1(Object.assign({}, opt, { r })); C.regen = k; if (C.ok && ['', 'L', 'R'].every(pf => bot(C, { r: rng(31 + k), delay: .3, every: .1, pref: pf }).win)) return C; }
+    const C = course1(Object.assign({}, opt, { r, basic: true })); C.regen = 8; C.basic = true; return C;
+  }
+  function course1(opt) {
+    const r = opt.r || Math.random, relax = !!opt.relax, M = MAPS[opt.map], T = goalT(relax), objs = [], log = [];
+    /* 첫 패턴 도착 시각 — 화면 밖(위)에서 나오려면 r·S(ta) ≥ HY + 높이(완화 모드는 느려서 조금 늦게) */
+    let tc = Math.max(1.75, tOfS((HY + 74) / .74, relax)), last = -1, fallbacks = 0, tries = 0, pi = 0;
+    const order = []; { const b = [...Array(11).keys()]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } order.push(...b); }
+    const early = [0, 1, 2, 3, 7];
+    while (tc < T - 1.75) {
+      let ok = false, p = -1, add = null;
+      for (let k = 0; k < 8 && !ok; k++) {
+        tries++;
+        p = opt.basic ? 0 : tc < 3.2 ? pk(r, early.filter(x => x !== last)) : order[pi % order.length]; if (p === last && !opt.basic) p = order[(pi + 1) % order.length];
+        const cur = pathLaneAt(objs, relax, T, tc);
+        add = patObjs(p, r, M, cur).map(o => Object.assign(o, { ta: tc + o.dt, pat: p }));
+        add.forEach(o => { const hb = hitOf(o); o.D0 = o.r * S(o.ta, relax) + hb.H; });
+        ok = add.every(o => o.D0 >= HY + hitOf(o).H + 2) && gapOk(objs, add, relax, T) && verify(objs.concat(add), relax, T).ok;
+      }
+      if (!ok) { fallbacks++; p = 0; const cur = pathLaneAt(objs, relax, T, tc); add = [];
+        for (const l of [0, 1, 2, 3].filter(l => l !== cur)) { const v = M.veh.find(i => !VEH[i].heavy); const o = { l, v, dt: 0, r: .9, ta: tc, pat: 0, fb: true }; o.D0 = o.r * S(tc, relax) + VEH[v].h; if (o.D0 >= HY + VEH[v].h + 2 && gapOk(objs, [o], relax, T) && verify(objs.concat([o]), relax, T).ok) { add = [o]; break; } } }
+      objs.push(...add); log.push({ p, tc: +tc.toFixed(2), n: add.length }); if (tc >= 3.2) pi++;
+      last = p;
+      const dur = add.reduce((m, o) => Math.max(m, o.dt), 0);
+      tc += dur + (opt.basic ? 1.1 : Math.max(.62, .84 - .02 * tc) + r() * .14);
+    }
+    /* 최종 구간 — 도착 1.2초 전쯤, 세 차선 막고 한 칸만 열어 둠 */
+    if (!opt.basic) { let ok = false; for (let k = 0; k < 8 && !ok; k++) { const cur = pathLaneAt(objs, relax, T, T - 1.35); const add = patObjs(11, r, M, cur).map(o => Object.assign(o, { ta: Math.max(tc, T - 1.35) + o.dt, pat: 11 })); add.forEach(o => { o.D0 = o.r * S(o.ta, relax) + hitOf(o).H; }); if (gapOk(objs, add, relax, T) && verify(objs.concat(add), relax, T).ok) { objs.push(...add); log.push({ p: 11, tc: +(T - 1.35).toFixed(2), n: add.length }); ok = true; } } if (!ok) fallbacks++; }
+    objs.forEach((o, i) => { o.id = i; const sp2 = blockSpan(o, relax); o.t0 = sp2[0]; o.t1 = sp2[1]; });
+    const V2 = verify(objs, relax, T);
+    return { objs, log, T, relax, map: opt.map, fallbacks, tries, path: V2.path, ok: V2.ok };
+  }
+  /* 지금까지의 물체로 찾은 길에서 t 시각에 있는 차선(지그재그 · 최종 구간이 그 길에서 이어지게) */
+  function pathLaneAt(objs, relax, T, t) { if (!objs.length) return 1; const v = verify(objs, relax, T); if (!v.ok) return 1; const k = Math.min(v.path.length - 1, Math.max(0, Math.round(t / STEP))); return v.path[k]; }
+
+  /* 같은 차선 물체끼리 화면에서 겹치지 않음(속도가 달라 따라잡는 경우 포함) — 4px 이상 떨어져 있어야 함 */
+  const GAP = 4;
+  function gapOk(objs, add, relax, T) {
+    const S1 = S(T, relax) + 400;
+    for (const a of add) for (const b of objs.concat(add)) { if (a === b || a.l !== b.l) continue;
+      /* 둘 중 하나라도 화면(-100 ~ VIEW)에 있는 S 구간에서 y 범위 사이 거리 — 직선이라 양 끝만 보면 됨 */
+      const ya = s2 => HY - a.D0 + a.r * s2, yb = s2 => HY - b.D0 + b.r * s2, ha = hitOf(a).H, hb = hitOf(b).H;
+      const vis = (o, h) => { const s0 = (o.D0 - HY - h - 100) / o.r, s1 = (o.D0 - HY + VIEW) / o.r; return [Math.max(0, s0), Math.min(S1, s1)]; };
+      const [p0, p1] = vis(a, ha), [q0, q1] = vis(b, hb), lo = Math.min(p0, q0), hi = Math.max(p1, q1);
+      if (lo > hi) continue; const d0 = ya(lo) - yb(lo), d1 = ya(hi) - yb(hi); if (d0 * d1 <= 0) return false;   /* 앞뒤가 바뀜 = 지나치며 겹침 */
+      for (const s2 of [lo, hi]) { const A0 = ya(s2), B0 = yb(s2); const gap = A0 < B0 ? B0 - (A0 + ha) : A0 - (B0 + hb); if (gap < GAP) return false; } }
+    return true;
+  }
+  /* 시간×차선 그래프: 1/60초 칸. 머물기 = 그 칸 동안 그 차선이 비어 있음, 차선 변경 = DUR 동안 두 차선 모두 비어 있음(보수적으로) */
+  const STEP = 1 / 60;
+  function verify(objs, relax, T, start) {
+    const N = Math.ceil((T + .05) / STEP), CH = Math.round(DUR / STEP), spans = [[], [], [], []];
+    for (const o of objs) { if (!solid(o)) continue; const s = blockSpan(o, relax); spans[o.l].push(s); }
+    const busy = (l, a, b) => { for (const s of spans[l]) if (s[0] < b && s[1] > a) return true; return false; };
+    const prev = [...Array(N + 1)].map(() => [-1, -1, -1, -1]);
+    const reach = [...Array(N + 1)].map(() => [false, false, false, false]);
+    const l0 = start != null ? start : 1; reach[0][l0] = true; prev[0][l0] = l0;
+    for (let k = 0; k < N; k++) for (let l = 0; l < 4; l++) {
+      if (!reach[k][l]) continue; const a = k * STEP;
+      if (!busy(l, a, a + STEP)) { reach[k + 1][l] = true; prev[k + 1][l] = l; }
+      for (const d of [-1, 1]) { const m = l + d; if (m < 0 || m > 3 || k + CH > N) continue; if (busy(l, a, a + DUR) || busy(m, a, a + DUR)) continue; if (!reach[k + CH][m]) { reach[k + CH][m] = true; prev[k + CH][m] = l + 10; } }
+    }
+    let end = -1; for (let l = 0; l < 4; l++) if (reach[N][l]) { end = l; break; }
+    if (end < 0) return { ok: false };
+    /* 길 되짚기 */
+    const path = new Array(N + 1); let k = N, l = end;
+    while (k > 0) { const p = prev[k][l]; path[k] = l; if (p >= 10) { const from = p - 10; for (let j = 1; j < CH; j++) path[k - j] = l; k -= CH; l = from; } else { k--; l = p; } }
+    path[0] = l;
+    return { ok: true, path };
+  }
+  /* 네 차선이 동시에 막힌 순간이 있는지 */
+  function allBlocked(objs, relax, T) { const ev = []; for (const o of objs) if (solid(o)) { const s = blockSpan(o, relax); ev.push([s[0], s[1], o.l]); } for (let t = 0; t < T; t += .01) { const set = new Set(); for (const e of ev) if (e[0] <= t && e[1] >= t) set.add(e[2]); if (set.size >= 4) return true; } return false; }
+
+  /* 주행 시뮬레이션(게임과 같은 판정 — 1/240초 하위 단계로 겹침 검사, 빠른 물체도 뚫고 지나가지 않음) */
+  const SUB = 1 / 240;
+  const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
+  function car(relax) {
+    const s = { lane: 1, x: LX(1), x0: LX(1), x1: LX(1), ct: 1, t: 0, moving: 0 };
+    s.press = d => { const nl = Math.max(0, Math.min(3, s.lane + d)); if (nl === s.lane) return false; s.lane = nl; s.x0 = s.x; s.x1 = LX(nl); s.ct = 0; s.moving = d; return true; };
+    s.step = dt => { s.t += dt; if (s.ct < 1) { s.ct = Math.min(1, s.ct + dt / DUR); s.x = s.x0 + (s.x1 - s.x0) * ease(s.ct); if (s.ct >= 1) s.moving = 0; } };
+    return s;
+  }
+  function hits(c, objs, relax) {
+    const ax0 = c.x - HERO.w / 2 + HERO.hx, ax1 = c.x + HERO.w / 2 - HERO.hx, ay0 = HY + HERO.hy, ay1 = HY + HERO.h - HERO.hy;
+    for (const o of objs) { if (!solid(o)) continue; const hb = hitOf(o), y = yTop(o, c.t, relax) + hb.oy, x = LX(o.l) - hb.W / 2 + hb.ox; if (y > ay1 || y + hb.h < ay0) continue; if (x < ax1 && x + hb.w > ax0) return o; }
+    return null;
+  }
+  /* 사람처럼 모는 봇: 화면에 들어온 물체만, delay초 늦게 보고 판단 · 판단은 0.1초마다 · 같은 그래프로 가까운 길을 찾음 */
+  function bot(C, o) {
+    o = o || {}; const delay = o.delay != null ? o.delay : .3, every = o.every || .1, relax = C.relax, T = C.T, rr = o.r || Math.random;
+    const c = car(relax); let nextThink = 0, plan = null; const presses = [];
+    for (let t = 0; t < T; t += SUB) {
+      if (t >= nextThink) { nextThink = t + every * (.8 + rr() * .4);
+        const seen = C.objs.filter(ob => { const hb = hitOf(ob); return yTop(ob, Math.max(0, t - delay), relax) + hb.H > 0; });
+        /* 지금 차선(이동 중이면 도착 차선)에서 남은 시간 동안 길 찾기 — 물체 시간을 t만큼 당김 */
+        const sh = seen.map(ob => Object.assign({}, ob));
+        const v = verifyFrom(sh, relax, t, Math.min(T, t + 1.6), c.lane, c.ct < 1 ? (1 - c.ct) * DUR : 0, o.pref === 'X' ? (rr() < .5 ? 'L' : 'R') : o.pref);
+        if (v.ok) { const nxt = v.next; if (nxt !== c.lane) { const d = nxt > c.lane ? 1 : -1; c.press(d); presses.push([t, d]); } }
+      }
+      c.step(SUB);
+      const h = hits(c, C.objs, relax); if (h) return { win: false, at: t, by: h, presses };
+    }
+    return { win: true, presses };
+  }
+  /* t0부터 t1까지, lane에서 시작(이동 중이면 wait초 뒤부터 움직임) — 첫 걸음에 갈 차선 */
+  function verifyFrom(objs, relax, t0, t1, lane, wait, pref) {
+    const N = Math.max(1, Math.ceil((t1 - t0) / STEP)), CH = Math.round(DUR / STEP), W0 = Math.min(N, Math.ceil((wait || 0) / STEP)), spans = [[], [], [], []];
+    for (const o of objs) { if (!solid(o)) continue; const s = blockSpan(o, relax); if (s[1] < t0) continue; spans[o.l].push([s[0] - t0, s[1] - t0]); }
+    const busy = (l, a, b) => { for (const s of spans[l]) if (s[0] < b && s[1] > a) return true; return false; };
+    /* k0 칸에 l 차선에 있으면 끝(N)까지 살아남는지 */
+    const live = (k0, l0) => { if (k0 >= N) return true; let cur = [false, false, false, false]; const R = [...Array(N + 1)].map(() => [false, false, false, false]); R[k0][l0] = true;
+      for (let k = k0; k < N; k++) for (let l = 0; l < 4; l++) { if (!R[k][l]) continue; const a = k * STEP; if (!busy(l, a, a + STEP)) R[k + 1][l] = true;
+        for (const d of [-1, 1]) { const m = l + d; if (m < 0 || m > 3) continue; if (busy(l, a, a + DUR) || busy(m, a, a + DUR)) continue; R[Math.min(N, k + CH)][m] = true; } }
+      return R[N].some(x => x); };
+    /* 이동 중이던 차선 변경이 끝날 때까지는 그대로 */
+    for (let k = 0; k < W0; k++) if (busy(lane, k * STEP, (k + 1) * STEP)) return { ok: false };
+    let free = true; for (let k = W0; k < N; k++) if (busy(lane, k * STEP, (k + 1) * STEP)) { free = false; break; }
+    if (free) return { ok: true, next: lane };
+    /* 지금 차선이 막힐 예정이면 옮겨 탈 차선 — 도착한 뒤 0.4초 이상 비어 있는 곳이면 바로 옮김(마지막 순간까지 버티지 않음).
+       그런 곳이 없으면 가장 오래 비는 곳으로. pref: 'L' · 'R'이면 그쪽 먼저(사람마다 피하는 쪽이 다름) */
+    const a = W0 * STEP, K1 = Math.min(N, W0 + CH);
+    const fr = m => { let n = 0; for (let k = K1; k < N; k++) if (!busy(m, k * STEP, (k + 1) * STEP)) n++; else break; return n * STEP + (K1 >= N ? 9 : 0); };
+    const mv = [lane - 1, lane + 1].filter(m => m >= 0 && m <= 3 && !busy(lane, a, a + DUR) && !busy(m, a, a + DUR) && live(K1, m));
+    const good = mv.filter(m => fr(m) >= .4 || K1 + Math.round(.4 / STEP) >= N);
+    const order = l => pref === 'L' ? l : pref === 'R' ? l.slice().reverse() : l.slice().sort((x, y) => fr(y) - fr(x));
+    if (good.length) return { ok: true, next: order(good)[0] };
+    if (mv.length) return { ok: true, next: mv.slice().sort((x, y) => fr(y) - fr(x))[0] };
+    return { ok: live(W0, lane), next: lane };
+  }
+
+  /* 아무것도 안 하는 경우 처음 부딪히는 시각 */
+  function idle(C) { const c = car(C.relax); for (let t = 0; t < C.T; t += SUB) { c.step(SUB); const h = hits(c, C.objs, C.relax); if (h) return { at: t, by: h }; } return null; }
+
+  const HIT_TEXT = { veh: '앞차를 그대로 들이받았습니다.', heavy: '대형 차량에 부딪혔습니다.', cone: '공사 콘을 들이받았습니다.', bar: '바리케이드에 부딪혔습니다.', hole: '타이어가 구덩이에 빠졌습니다.', box: '길 위의 물건에 부딪혔습니다.', snow: '눈더미에 처박혔습니다.' };
+  const failText = o => o.v != null ? (VEH[o.v].heavy ? HIT_TEXT.heavy : HIT_TEXT.veh) + `\n(${VEH[o.v].name})` : (HIT_TEXT[OBS[o.o].hit] || HIT_TEXT.box) + `\n(${OBS[o.o].name})`;
+
+  return { W, H, VIEW, RX0, RX1, LW, LANES, LX, HY, HERO, DUR, SPK, sp, S, tOfS, goalT, VEH, OBS, VI, OI, MAPS, WEATHER, PAT, rng, bagNext, patObjs, hitOf, solid, yTop, blockSpan, course, course1, verify, gapOk, GAP, verifyFrom, allBlocked, car, hits, bot, idle, SUB, STEP, ease, failText };
+})();
+
+/* ==== 지력상사 차량 퇴근(kick) v6.2 — 16비트풍 도트(코드로 그림): 주인공 차 · 일반 차량 20 · 장애물 15 · 소품 100 · 길가 10종 ==== */
+const KK_ART = (() => {
+  const D = KK_DATA;
+  const W = 426, H = 274, VIEW = 244;
+  const P = {
+    asp: ['#35313D', '#49434E', '#57515C', '#66606A'], lane: ['#D9A843', '#F4C65A', '#FFE19A'],
+    hero: ['#F1F4F7', '#D0D8E1', '#2166B4', '#16437D', '#252936'], tail: ['#A82126', '#ED4336', '#FF8158'],
+    grass: ['#345E24', '#60952F', '#89BC46', '#B6D85A'], bld: ['#484456', '#65617B', '#89839B'], lamp: ['#DB9D45', '#FFD477', '#FFF0B0'],
+    night: ['#21243D', '#363556', '#52416E'], rain: ['#293D54', '#3D5773', '#6583A0'], con: ['#C86C24', '#F0A02C', '#FFD061', '#27242B'],
+    ui: ['#2C2025', '#493039', '#A96C3F', '#F6BA5A', '#FFE8AE'], ink: '#1E1A22', glass: '#22304A', glass2: '#3A5478'
+  };
+  const mk = (w, h) => { if (typeof document === 'undefined') return null; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { c, g }; };
+  const R = (g, x, y, w, h, c) => { if (w <= 0 || h <= 0) return; g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const px = (g, x, y, c) => R(g, x, y, 1, 1, c);
+  const hex = c => { const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const sh = (c, k) => { if (c[0] !== '#') return c; const [r, g, b] = hex(c), f = v => Math.max(0, Math.min(255, Math.round(k >= 1 ? v + (255 - v) * (k - 1) : v * k))); return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join(''); };
+  const mix = (a, b, k) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+  const rng = D.rng;
+  /* 테두리 있는 상자(위 밝게 · 아래 어둡게) */
+  const box = (g, x, y, w, h, c, o) => { R(g, x, y, w, h, o || P.ink); R(g, x + 1, y + 1, w - 2, h - 2, c); R(g, x + 1, y + 1, w - 2, 1, sh(c, 1.25)); R(g, x + 1, y + h - 2, w - 2, 1, sh(c, .78)); };
+  const shadow = (g, x, y, w, h, a) => R(g, x, y, w, h, `rgba(10,8,16,${a || .28})`);
+  const oval = (g, cx, cy, rx, ry, c) => { g.fillStyle = c; for (let y = -ry; y <= ry; y++) { const k = Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + .01))), w = Math.round(rx * k); g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2 + 1, 1); } };
+  const speck = (g, x, y, w, h, cols, n, r) => { for (let i = 0; i < n; i++) R(g, x + Math.floor(r() * w), y + Math.floor(r() * h), 1, 1, cols[i % cols.length]); };
+
+  /* ---------------- 주인공: 흰 차체 + 파란 줄 2개 · 짙은 남색 유리 · 은색 테 · 지력상사 엠블럼 ---------------- */
+  /* 상태: body 'ok'|'front'|'sideL'|'sideR' · wheel 0/1 · blink 'L'|'R'|'H'(비상등)|'' · on(깜빡임 켜짐) · brake · head · lean -1|0|1 */
+  const HC = new Map();
+  function hero(st) {
+    const key = [st.body || 'ok', st.wheel | 0, st.blink || '', st.on ? 1 : 0, st.brake ? 1 : 0, st.lean | 0, st.gold ? 1 : 0].join('|');
+    if (HC.has(key)) return HC.get(key);
+    const K = mk(30, 44); if (!K) return null; const g = K.g, ox = 4, oy = 4, w = 22, h = 36, [Wt, Wt2, B1, B2, Dk] = P.hero;
+    /* 바퀴(옆으로 살짝 보임, 홈 무늬로 굴러감) */
+    for (const [wx, wy] of [[ox, oy + 6], [ox + w - 3, oy + 6], [ox, oy + 25], [ox + w - 3, oy + 25]]) { R(g, wx, wy, 3, 7, '#141218'); for (let j = 0; j < 7; j += 2) R(g, wx + (wx < ox + 5 ? 0 : 2), wy + j + (st.wheel ? 1 : 0), 1, 1, '#4a4652'); }
+    /* 차체 */
+    R(g, ox + 2, oy, w - 4, h, Dk); R(g, ox + 1, oy + 1, w - 2, h - 2, Dk);
+    R(g, ox + 2, oy + 1, w - 4, h - 2, Wt); R(g, ox + 2, oy + 1, 1, h - 2, Wt2); R(g, ox + w - 3, oy + 1, 1, h - 2, Wt2);
+    /* 파란 줄 2개(앞에서 뒤까지) */
+    for (const sx of [8, 12]) { R(g, ox + sx, oy + 1, 2, h - 2, B1); R(g, ox + sx, oy + 1, 1, h - 2, sh(B1, 1.2)); }
+    /* 앞 범퍼 · 전조등 · 그릴 · 엠블럼 */
+    R(g, ox + 3, oy, w - 6, 1, '#9AA3AE'); R(g, ox + 3, oy + 1, 3, 2, P.lamp[2]); R(g, ox + w - 6, oy + 1, 3, 2, P.lamp[2]); R(g, ox + 7, oy + 1, 8, 1, '#5A6270');
+    R(g, ox + 10, oy + 5, 2, 2, '#F6BA5A'); px(g, ox + 10, oy + 5, '#FFE8AE');
+    /* 앞유리(은색 테) · 지붕 · 뒷유리 */
+    R(g, ox + 3, oy + 10, w - 6, 6, '#B8C0C8'); R(g, ox + 4, oy + 11, w - 8, 4, P.glass); R(g, ox + 5, oy + 11, 3, 1, P.glass2); px(g, ox + 5, oy + 12, '#6f8db5');
+    R(g, ox + 3, oy + 16, 1, 9, '#2A3550'); R(g, ox + w - 4, oy + 16, 1, 9, '#2A3550');
+    R(g, ox + 4, oy + 16, w - 8, 9, Wt); for (const sx of [8, 12]) R(g, ox + sx, oy + 16, 2, 9, B2);
+    R(g, ox + 4, oy + 25, w - 8, 3, '#B8C0C8'); R(g, ox + 5, oy + 25, w - 10, 2, P.glass); px(g, ox + 6, oy + 25, P.glass2);
+    /* 사이드미러 */
+    R(g, ox, oy + 11, 2, 2, Dk); R(g, ox + w - 2, oy + 11, 2, 2, Dk); px(g, ox, oy + 11, '#B8C0C8'); px(g, ox + w - 1, oy + 11, '#B8C0C8');
+    /* 뒤 범퍼 · 후미등 · 배기구 */
+    R(g, ox + 3, oy + h - 3, w - 6, 2, '#3A3E48'); const tl = st.brake ? P.tail[2] : P.tail[1];
+    R(g, ox + 2, oy + h - 4, 4, 2, tl); R(g, ox + w - 6, oy + h - 4, 4, 2, tl); px(g, ox + 2, oy + h - 4, P.tail[0]); px(g, ox + w - 3, oy + h - 4, P.tail[0]);
+    R(g, ox + 5, oy + h - 1, 2, 1, '#777'); R(g, ox + 9, oy + h - 3, 4, 1, '#E8E8E8');
+    /* 방향지시등(네 모서리, 주황) */
+    const bl = (x, y, lit) => { R(g, x, y, 2, 1, lit ? '#FFC24A' : '#C46A1E'); };
+    const lit = s => st.on && (st.blink === 'H' || st.blink === s);
+    bl(ox + 1, oy + 3, lit('L')); bl(ox + 1, oy + h - 6, lit('L')); bl(ox + w - 3, oy + 3, lit('R')); bl(ox + w - 3, oy + h - 6, lit('R'));
+    if (st.on && st.blink) { g.fillStyle = 'rgba(255,190,80,.55)'; if (lit('L')) { g.fillRect(ox - 2, oy + 2, 2, 3); g.fillRect(ox - 2, oy + h - 7, 2, 3); } if (lit('R')) { g.fillRect(ox + w, oy + 2, 2, 3); g.fillRect(ox + w, oy + h - 7, 2, 3); } }
+    if (st.brake) { g.fillStyle = 'rgba(255,80,60,.5)'; g.fillRect(ox + 1, oy + h - 1, 6, 2); g.fillRect(ox + w - 7, oy + h - 1, 6, 2); }
+    /* 부딪힌 차체 */
+    if (st.body === 'front') { R(g, ox + 3, oy, w - 6, 4, '#8A919C'); for (let i = 0; i < 6; i++) px(g, ox + 4 + i * 3, oy + 1 + (i % 2), Dk); R(g, ox + 4, oy + 4, w - 8, 2, '#C8CED6'); px(g, ox + 6, oy + 12, '#cfe0f5'); px(g, ox + 7, oy + 13, '#cfe0f5'); px(g, ox + 14, oy + 12, '#cfe0f5'); }
+    if (st.body === 'sideL' || st.body === 'sideR') { const x = st.body === 'sideL' ? ox + 1 : ox + w - 4; R(g, x, oy + 8, 3, 14, '#A9B0BA'); for (let i = 0; i < 4; i++) px(g, x + 1, oy + 9 + i * 3, Dk); }
+    if (st.gold) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,214,110,.22)'; g.fillRect(0, 0, 30, 44); g.globalCompositeOperation = 'source-over'; }
+    let out = K.c;
+    if (st.lean) { const L2 = mk(30, 44); for (let y = 0; y < 44; y++) { const s = y < 16 ? st.lean : 0; L2.g.drawImage(K.c, 0, y, 30, 1, s, y, 30, 1); } out = L2.c; }
+    HC.set(key, out); return out;
+  }
+
+  /* ---------------- 일반 차량 20종(위에서 본 모습, 앞이 위) ---------------- */
+  const VC = new Map();
+  function veh(i, f) {
+    f = f || {}; const key = i + '|' + (f.wheel | 0) + '|' + (f.brake ? 1 : 0) + '|' + (f.beacon | 0);
+    if (VC.has(key)) return VC.get(key);
+    const V = D.VEH[i], w = V.w, h = V.h, K = mk(w + 4, h + 4); if (!K) return null; const g = K.g, ox = 2, oy = 2, c = V.c, ck = sh(c, .72), cl = sh(c, 1.25);
+    const wheels = ys => { for (const wy of ys) for (const wx of [ox - 1, ox + w - 2]) { R(g, wx, oy + wy, 3, 7, '#141218'); for (let j = 0; j < 7; j += 2) px(g, wx + 1, oy + wy + j + (f.wheel ? 1 : 0), '#4a4652'); } };
+    const tails = (y, ww) => { const t = f.brake ? P.tail[2] : P.tail[1]; R(g, ox + 2, oy + y, ww || 3, 2, t); R(g, ox + w - 2 - (ww || 3), oy + y, ww || 3, 2, t); if (f.brake) { g.fillStyle = 'rgba(255,80,60,.45)'; g.fillRect(ox + 1, oy + y + 2, 5, 2); g.fillRect(ox + w - 6, oy + y + 2, 5, 2); } };
+    const heads = () => { R(g, ox + 2, oy + 1, 3, 1, P.lamp[2]); R(g, ox + w - 5, oy + 1, 3, 1, P.lamp[2]); };
+    const glass = (x, y, ww, hh) => { R(g, ox + x, oy + y, ww, hh, P.glass); R(g, ox + x + 1, oy + y, Math.max(1, ww / 3 | 0), 1, P.glass2); };
+    const shell = (x, y, ww, hh, col) => { R(g, ox + x + 1, oy + y, ww - 2, hh, P.ink); R(g, ox + x, oy + y + 1, ww, hh - 2, P.ink); R(g, ox + x + 1, oy + y + 1, ww - 2, hh - 2, col); R(g, ox + x + 1, oy + y + 1, 1, hh - 2, sh(col, 1.15)); R(g, ox + x + ww - 2, oy + y + 1, 1, hh - 2, sh(col, .8)); };
+    const k = V.k;
+    if (k === 'truck' || k === 'big' || k === 'work' || k === 'plow') {
+      const cabH = k === 'big' ? 14 : 13, gap = 2, box2 = h - cabH - gap;
+      wheels(k === 'big' ? [3, cabH + 6, h - 20, h - 11] : [3, h - 14]);
+      /* 짐칸(뒤) */
+      const bc = k === 'big' ? '#D8D4CC' : k === 'work' ? '#5A5660' : k === 'plow' ? '#4A4E58' : (V.id === 'truck_yellow' ? '#EDE6D2' : '#DCE2EA');
+      shell(0, cabH + gap, w, box2, bc); for (let y = cabH + gap + 4; y < h - 4; y += 6) R(g, ox + 2, oy + y, w - 4, 1, sh(bc, .86));
+      if (k === 'big') { R(g, ox + 3, oy + cabH + gap + 3, w - 6, 2, c); R(g, ox + 3, oy + h - 8, w - 6, 2, c); }
+      if (k === 'work') { R(g, ox + 4, oy + cabH + 6, w - 8, 10, '#8A8590'); R(g, ox + 5, oy + cabH + 7, w - 10, 2, '#C8C2CC'); for (let x = 0; x < w - 4; x += 4) R(g, ox + 2 + x, oy + h - 5, 2, 2, x % 8 ? P.con[3] : P.con[2]); }
+      if (k === 'plow') { R(g, ox + 3, oy + cabH + 5, w - 6, box2 - 8, '#7A7E88'); speck(g, ox + 3, oy + cabH + 5, w - 6, box2 - 8, ['#9aa0aa', '#E8EEF4'], 30, rng(i + 5)); }
+      tails(h - 3, 3);
+      /* 운전석(앞) */
+      shell(1, 0, w - 2, cabH, c); glass(4, 3, w - 8, 4); R(g, ox + 3, oy + 8, w - 6, cabH - 9, cl); heads();
+      if (k === 'work' || k === 'plow') { const on = f.beacon; R(g, ox + w / 2 - 2, oy + 8, 4, 3, on ? '#FFD061' : '#C86C24'); if (on) { g.fillStyle = 'rgba(255,208,97,.5)'; g.fillRect(ox + w / 2 - 4, oy + 7, 8, 5); } }
+      if (k === 'plow') { R(g, ox - 2, oy - 2, w + 4, 3, '#F0C030'); R(g, ox - 2, oy - 2, w + 4, 1, '#FFE070'); for (let x = 0; x < w + 4; x += 4) px(g, ox - 2 + x, oy, P.ink); }
+    } else if (k === 'bus') {
+      wheels([6, h - 16]);
+      shell(0, 0, w, h, c); R(g, ox + 2, oy + 2, w - 4, 6, P.glass); R(g, ox + 3, oy + 2, 5, 1, P.glass2);
+      R(g, ox + 3, oy + 10, w - 6, h - 16, sh(c, 1.12)); for (let y = 14; y < h - 8; y += 12) { R(g, ox + 6, oy + y, w - 12, 6, '#DDE3E8'); R(g, ox + 7, oy + y + 1, w - 14, 4, '#B8C3CC'); }
+      R(g, ox + 1, oy + 9, 1, h - 14, '#2A3550'); R(g, ox + w - 2, oy + 9, 1, h - 14, '#2A3550');
+      R(g, ox + 4, oy + h - 6, w - 8, 3, '#F2E6A0'); heads(); tails(h - 3, 3);
+    } else if (k === 'van') {
+      wheels([4, h - 12]);
+      shell(0, 0, w, h, c); glass(3, 3, w - 6, 5); R(g, ox + 2, oy + 10, w - 4, h - 13, sh(c, .95)); R(g, ox + 2, oy + 10, w - 4, 1, sh(c, .8));
+      R(g, ox + 4, oy + 16, w - 8, 7, '#E06030'); R(g, ox + 6, oy + 18, w - 12, 3, '#FFE8AE'); R(g, ox + 3, oy + h - 5, w - 6, 1, sh(c, .7)); heads(); tails(h - 3, 3);
+    } else if (k === 'pickup') {
+      wheels([4, h - 12]);
+      shell(0, 0, w, h, c); glass(3, 4, w - 6, 5); R(g, ox + 3, oy + 9, w - 6, 9, cl); glass(4, 18, w - 8, 2);
+      R(g, ox + 2, oy + 21, w - 4, h - 24, '#3A2A20'); R(g, ox + 3, oy + 22, w - 6, h - 26, '#5A4232'); R(g, ox + 5, oy + 24, 6, 5, '#C89A5A'); R(g, ox + 12, oy + 27, 6, 6, '#9A7A50'); heads(); tails(h - 3, 3);
+    } else {
+      /* 승용 계열: mini · sedan · hatch · taxi · suv · minivan */
+      const long = k === 'minivan' || k === 'suv';
+      wheels([5, h - 12]);
+      shell(0, 0, w, h, c);
+      R(g, ox + 2, oy + 2, w - 4, 1, cl);
+      const ws = k === 'mini' ? 7 : 9, rs = k === 'hatch' || k === 'mini' ? h - 7 : h - 9;
+      glass(3, ws, w - 6, 4); R(g, ox + 3, oy + ws + 4, w - 6, rs - ws - 6, sh(c, 1.1)); glass(4, rs - 2, w - 8, 3);
+      R(g, ox + 2, oy + ws + 4, 1, rs - ws - 5, '#2A3550'); R(g, ox + w - 3, oy + ws + 4, 1, rs - ws - 5, '#2A3550');
+      if (long) { R(g, ox + 4, oy + ws + 6, 1, rs - ws - 10, '#9AA3AE'); R(g, ox + w - 5, oy + ws + 6, 1, rs - ws - 10, '#9AA3AE'); }
+      if (k === 'taxi') { R(g, ox + w / 2 - 4, oy + ws + 7, 8, 4, P.ink); R(g, ox + w / 2 - 3, oy + ws + 8, 6, 2, '#FFF0B0'); R(g, ox + w / 2 - 3, oy + ws + 8, 2, 1, '#2C2025'); R(g, ox + w / 2 + 1, oy + ws + 9, 2, 1, '#2C2025'); R(g, ox + 1, oy + ws + 10, 1, 4, '#2C2025'); R(g, ox + w - 2, oy + ws + 10, 1, 4, '#2C2025'); }
+      R(g, ox + 0, oy + ws + 1, 1, 2, P.ink); R(g, ox + w - 1, oy + ws + 1, 1, 2, P.ink);
+      heads(); tails(h - 3, 3); R(g, ox + 6, oy + h - 2, w - 12, 1, '#555');
+    }
+    VC.set(key, K.c); return K.c;
+  }
+
+  /* ---------------- 장애물 15종 ---------------- */
+  const OC = new Map();
+  function cone(g, x, y, s) { /* 바닥 가운데 (x, y) */ const hh = s ? 12 : 9; R(g, x - (s ? 5 : 4), y - 2, s ? 10 : 8, 3, P.ink); R(g, x - (s ? 4 : 3), y - 1, s ? 8 : 6, 1, '#3a3a3a'); for (let j = 0; j < hh; j++) { const ww = Math.max(1, Math.round((s ? 3.5 : 2.6) * (1 - j / hh)) + 1); R(g, x - ww, y - 2 - j, ww * 2, 1, (j > hh * .35 && j < hh * .6) ? '#F4F0E8' : j > hh * .8 ? '#FF9A5A' : '#E8622A'); } px(g, x - 1, y - 2 - hh + 2, '#FFB080'); }
+  function obs(i, f) {
+    f = f || 0; const key = i + '|' + f; if (OC.has(key)) return OC.get(key);
+    const O = D.OBS[i], K = mk(O.w + 6, O.h + 8); if (!K) return null; const g = K.g, x0 = 3, y0 = 6, w = O.w, h = O.h, bx = x0 + w / 2, by = y0 + h;
+    switch (O.id) {
+      case 'cone_s': shadow(g, bx - 4, by - 1, 9, 2); cone(g, bx, by - 1, 0); break;
+      case 'cone_l': shadow(g, bx - 5, by - 1, 11, 2); cone(g, bx, by - 1, 1); break;
+      case 'cones': shadow(g, x0, by - 1, w, 2); cone(g, x0 + 5, by - 2, 0); cone(g, x0 + 15, by - 1, 1); cone(g, x0 + 25, by - 2, 0); break;
+      case 'barricade': { shadow(g, x0, by - 1, w, 2); R(g, x0 + 2, y0 + 6, 2, h - 6, '#3a3a3a'); R(g, x0 + w - 4, y0 + 6, 2, h - 6, '#3a3a3a'); R(g, x0, y0 + 3, w, 6, P.ink); for (let x = 0; x < w - 2; x++) R(g, x0 + 1 + x, y0 + 4, 1, 4, ((x + 4) % 8) < 4 ? '#F2C230' : '#27242B');
+        const on = f % 2; for (const lx of [x0 + 4, x0 + w - 6]) { R(g, lx, y0, 3, 3, on ? '#FFD061' : '#C86C24'); if (on) { g.fillStyle = 'rgba(255,200,90,.5)'; g.fillRect(lx - 1, y0 - 1, 5, 5); } } break; }
+      case 'sign': { shadow(g, x0, by - 1, w, 2); R(g, x0 + 3, y0 + 10, 2, h - 10, '#3a3a3a'); R(g, x0 + w - 5, y0 + 10, 2, h - 10, '#3a3a3a'); box(g, x0, y0, w, 11, '#F0A02C'); R(g, x0 + 3, y0 + 3, w - 6, 5, '#FFD061'); for (let x = 0; x < w - 8; x += 3) R(g, x0 + 4 + x, y0 + 5, 2, 1, P.ink); R(g, x0 + w / 2 - 1, y0 + 2, 2, 7, P.ink); px(g, x0 + w / 2 - 2, y0 + 3, P.ink); break; }
+      case 'broken': { R(g, x0, y0 + 3, w, h - 4, '#2B2730'); for (let j = 0; j < 14; j++) { const r = rng(j + 3); R(g, x0 + 2 + r() * (w - 6), y0 + 4 + r() * (h - 8), 3 + r() * 4, 2, j % 2 ? '#57515C' : '#1E1A22'); } R(g, x0 + 2, y0 + 2, w - 4, 1, '#77707C'); R(g, x0 + 4, y0 + h - 2, w - 8, 1, '#77707C'); R(g, x0 + w - 7, y0, 5, 4, '#6E6873'); R(g, x0 + 1, y0 + h - 6, 4, 3, '#6E6873'); break; }
+      case 'pothole': { oval(g, bx, y0 + h / 2 + 1, w / 2, h / 2 - 1, '#6E6873'); oval(g, bx, y0 + h / 2 + 1, w / 2 - 2, h / 2 - 3, '#17141B'); R(g, bx - 3, y0 + h / 2 - 1, 5, 1, '#2C2832'); break; }
+      case 'puddle': { const k = f % 3; oval(g, bx, y0 + h / 2 + 1, w / 2, h / 2 - 1, 'rgba(70,120,190,.55)'); oval(g, bx, y0 + h / 2 + 1, w / 2 - 3, h / 2 - 3, 'rgba(110,170,230,.5)'); R(g, bx - 6 + k * 2, y0 + 5, 4, 1, 'rgba(230,245,255,.8)'); R(g, bx + 2 - k, y0 + 9, 5, 1, 'rgba(230,245,255,.6)'); break; }
+      case 'parcel': { shadow(g, x0 + 1, by - 1, w, 2); box(g, x0, y0 + 1, w, h - 2, '#C89A5A'); R(g, x0 + w / 2 - 1, y0 + 2, 2, h - 4, '#E8D49A'); R(g, x0 + 2, y0 + 3, 3, 2, '#FFF'); break; }
+      case 'crate': { shadow(g, x0 + 1, by - 1, w, 2); box(g, x0, y0, w, h - 1, '#A87A48'); for (let y = 3; y < h - 2; y += 4) R(g, x0 + 1, y0 + y, w - 2, 1, '#7A5530'); R(g, x0 + 2, y0 + 2, w - 4, 1, '#C89A5A'); for (let j = 1; j < w - 2; j++) px(g, x0 + j, y0 + 1 + Math.round(j * (h - 3) / w), '#7A5530'); break; }
+      case 'tire': { shadow(g, x0 + 1, by - 1, w, 2); oval(g, bx, y0 + h / 2, w / 2, h / 2 - 1, '#141218'); oval(g, bx, y0 + h / 2, w / 2 - 2, h / 2 - 3, '#2E2A34'); oval(g, bx, y0 + h / 2, 3, 2, '#77707C'); for (let a = 0; a < 8; a++) px(g, bx + Math.round(Math.cos(a + f) * (w / 2 - 1)), y0 + h / 2 + Math.round(Math.sin(a + f) * (h / 2 - 2)), '#4a4652'); break; }
+      case 'junk': { shadow(g, x0 + 1, by - 1, w, 2); R(g, x0 + 2, y0 + 3, w - 4, 8, P.ink); R(g, x0 + 3, y0 + 4, w - 6, 6, '#3B5DA8'); R(g, x0 + 3, y0 + 4, w - 6, 1, '#6A8AD0'); R(g, x0 + w / 2 - 1, y0 + 11, 2, 3, '#555'); R(g, x0 + 2, y0 + 13, w - 4, 1, '#555'); for (const xx of [x0 + 2, x0 + w - 3, x0 + w / 2 - 1]) R(g, xx, y0 + 14, 2, 2, '#222'); R(g, x0 + 4, y0, w - 8, 4, '#2E4C8E'); break; }
+      case 'stopped': { const c2 = veh(D.VI.work, { beacon: f % 2 }); if (c2) g.drawImage(c2, x0 - 2, y0 - 2); for (let x = 0; x < w; x += 6) R(g, x0 + x, y0 + h - 1, 3, 1, P.con[2]); break; }
+      case 'equip': { shadow(g, x0, by - 1, w, 2); box(g, x0 + 1, y0 + 4, w - 2, h - 6, '#F0A02C'); R(g, x0 + 3, y0 + 7, w - 6, 5, '#27242B'); for (let x = 0; x < w - 8; x += 2) px(g, x0 + 4 + x, y0 + 8 + (x % 4 ? 1 : 2), '#77707C'); R(g, x0 + 4, y0 + h - 4, 4, 3, '#141218'); R(g, x0 + w - 8, y0 + h - 4, 4, 3, '#141218'); const on = f % 2; R(g, x0 + w / 2 - 1, y0, 3, 4, on ? '#FFD061' : '#C86C24'); if (on) { g.fillStyle = 'rgba(255,208,97,.45)'; g.fillRect(x0 + w / 2 - 3, y0 - 2, 7, 7); } break; }
+      case 'snowpile': { shadow(g, x0, by - 2, w, 3); oval(g, bx, y0 + h / 2 + 2, w / 2, h / 2 - 1, '#B8C8D8'); oval(g, bx - 2, y0 + h / 2, w / 2 - 3, h / 2 - 3, '#E8F0F8'); oval(g, bx - 4, y0 + h / 2 - 2, w / 4, h / 4, '#FFFFFF'); speck(g, x0 + 3, y0 + 4, w - 6, h - 6, ['#C9D6E2'], 10, rng(7)); break; }
+    }
+    OC.set(key, K.c); return K.c;
+  }
+
+  /* ---------------- 소품 100종(바닥 기준점 x, y = 아래 가운데) ---------------- */
+  const PROPS = {}, USED = new Set(); let TEXTS = null;
+  const def = (cat, id, w, h, fn) => { PROPS[id] = { cat, id, w, h, fn }; };
+  const text = (s, x, y, sz, c) => { if (TEXTS) TEXTS.push({ s, x, y, sz, c }); };
+  const trunk = (g, x, y, hh, c) => { R(g, x - 1, y - hh, 3, hh, c || '#5A3A22'); px(g, x - 1, y - hh, '#7A5232'); };
+  const canopy = (g, x, y, r, cols) => { oval(g, x + 1, y + 2, r, r * .8, 'rgba(10,8,16,.25)'); oval(g, x, y, r, r * .85, cols[0]); oval(g, x - 1, y - 1, r - 2, r * .85 - 2, cols[1]); oval(g, x - 3, y - 3, r / 2, r * .4, cols[2]); px(g, x - 4, y - 4, cols[3] || cols[2]); };
+  const shop = (g, x, y, o) => { /* 가게 앞면: 폭 o.w, 높이 o.h — 지붕 · 간판 · 차양 · 창 · 문 */ const w = o.w, h = o.h, x0 = x - w / 2, y0 = y - h;
+    R(g, x0 + 2, y - 2, w, 3, 'rgba(10,8,16,.25)'); box(g, x0, y0, w, 8, o.roof || '#5A4A52'); box(g, x0, y0 + 7, w, h - 7, o.wall);
+    box(g, x0 + 2, y0 + 9, w - 4, 6, o.sign); text(o.name, x, y0 + 12.2, 4.4, o.signTx || '#FFF6D8');
+    for (let i = 0; i < w - 4; i += 4) R(g, x0 + 2 + i, y0 + 16, 4, 3, i % 8 ? o.awn : '#FFF6E8'); R(g, x0 + 2, y0 + 19, w - 4, 1, sh(o.awn, .6));
+    R(g, x0 + 3, y0 + 21, w - 14, h - 24, '#2A3A55'); R(g, x0 + 4, y0 + 22, w - 16, 2, o.glow || '#FFE19A'); R(g, x0 + w - 10, y0 + 21, 6, h - 22, '#5A3A2A'); px(g, x0 + w - 6, y0 + 21 + (h - 22) / 2, '#F6BA5A');
+    if (o.icon) o.icon(g, x0 + 4, y0 + 24); };
+  const bldg = (g, x, y, o) => { const w = o.w, h = o.h, x0 = x - w / 2, y0 = y - h, roofH = o.roofH || Math.round(h * .35);
+    R(g, x0 + 3, y - 2, w, 4, 'rgba(10,8,16,.3)'); box(g, x0, y0, w, roofH, o.roof); if (o.roofDeco) o.roofDeco(g, x0, y0, w, roofH);
+    box(g, x0, y0 + roofH - 1, w, h - roofH + 1, o.wall); const r = rng(o.seed || 1);
+    for (let yy = y0 + roofH + 3; yy < y - 8; yy += o.wy || 7) for (let xx = x0 + 3; xx < x0 + w - 5; xx += o.wx || 6) { const lit = r() < (o.lit != null ? o.lit : .45); R(g, xx, yy, 4, 4, P.ink); R(g, xx, yy, 3, 3, lit ? (o.win || '#FFD477') : (o.dark || '#2E3A52')); }
+    R(g, x - 4, y - 8, 8, 8, P.ink); R(g, x - 3, y - 7, 6, 7, o.door || '#3A2A22'); if (o.name) text(o.name, x, y0 + roofH + (o.nameY || 3), o.nameSz || 4.4, o.nameC || '#FFF6D8'); };
+  /* 도로 시설 20 */
+  def('road', 'lamp_vintage', 8, 30, (g, x, y) => { shadow(g, x - 2, y - 1, 6, 2); R(g, x - 1, y - 26, 2, 26, '#2E2A34'); R(g, x - 2, y - 3, 4, 3, '#2E2A34'); R(g, x - 3, y - 31, 6, 6, P.ink); R(g, x - 2, y - 30, 4, 4, P.lamp[1]); px(g, x - 1, y - 29, P.lamp[2]); R(g, x - 3, y - 32, 6, 1, '#2E2A34'); });
+  def('road', 'lamp_modern', 10, 34, (g, x, y) => { shadow(g, x - 2, y - 1, 5, 2); R(g, x - 1, y - 33, 2, 33, '#6A707A'); R(g, x - 1, y - 34, 8, 2, '#6A707A'); R(g, x + 3, y - 33, 5, 2, '#FFF0B0'); });
+  def('road', 'traffic_light', 10, 32, (g, x, y) => { shadow(g, x - 2, y - 1, 5, 2); R(g, x - 1, y - 24, 2, 24, '#2E2A34'); box(g, x - 3, y - 33, 7, 13, '#27242B'); R(g, x - 1, y - 31, 3, 2, '#5A2020'); R(g, x - 1, y - 28, 3, 2, '#5A4A20'); R(g, x - 1, y - 25, 3, 2, '#205A30'); });
+  def('road', 'bus_stop', 30, 34, (g, x, y) => { shadow(g, x - 13, y - 2, 30, 4); R(g, x - 13, y - 24, 2, 24, '#2E2A34'); R(g, x + 11, y - 24, 2, 24, '#2E2A34'); R(g, x - 15, y - 34, 30, 3, P.ink); box(g, x - 14, y - 33, 28, 10, '#2F6FD6'); R(g, x - 13, y - 32, 26, 2, '#6A9AF0'); R(g, x - 11, y - 22, 22, 13, 'rgba(160,200,230,.45)'); box(g, x - 10, y - 9, 20, 4, '#B07A4A'); box(g, x - 14, y - 22, 7, 12, '#F6F2E8'); R(g, x - 13, y - 20, 5, 4, '#2F6FD6'); px(g, x - 11, y - 19, '#FFF'); });
+  def('road', 'crosswalk_sign', 8, 22, (g, x, y) => { R(g, x, y - 16, 1, 16, '#6A707A'); R(g, x - 3, y - 22, 7, 7, P.ink); R(g, x - 2, y - 21, 5, 5, '#2F6FD6'); R(g, x - 1, y - 20, 1, 3, '#FFF'); R(g, x + 1, y - 19, 1, 2, '#FFF'); });
+  def('road', 'speed_sign', 8, 22, (g, x, y) => { R(g, x, y - 15, 1, 15, '#6A707A'); oval(g, x, y - 18, 4, 4, '#D23B32'); oval(g, x, y - 18, 3, 3, '#FFF'); R(g, x - 1, y - 19, 1, 3, P.ink); R(g, x + 1, y - 19, 1, 3, P.ink); });
+  def('road', 'dir_sign', 24, 28, (g, x, y) => { R(g, x - 8, y - 18, 2, 18, '#6A707A'); R(g, x + 7, y - 18, 2, 18, '#6A707A'); box(g, x - 12, y - 28, 24, 12, '#2E8A4E'); R(g, x - 10, y - 26, 20, 1, '#FFF'); text('집 →', x, y - 21.5, 4.6, '#FFFFFF'); });
+  def('road', 'guardrail', 6, 40, (g, x, y) => { for (let j = 0; j < 40; j += 10) { R(g, x - 1, y - j - 3, 2, 3, '#555A62'); } R(g, x - 2, y - 40, 4, 40, '#B8C0C8'); R(g, x - 2, y - 40, 1, 40, '#E8ECEF'); R(g, x + 1, y - 40, 1, 40, '#7A828C'); });
+  def('road', 'hydrant', 6, 9, (g, x, y) => { shadow(g, x - 2, y - 1, 6, 2); R(g, x - 2, y - 8, 5, 8, P.ink); R(g, x - 1, y - 7, 3, 7, '#D23B32'); R(g, x - 3, y - 5, 7, 2, '#B02A24'); px(g, x - 1, y - 7, '#FF7A6A'); });
+  def('road', 'manhole', 10, 6, (g, x, y) => { oval(g, x, y - 3, 5, 3, '#2E2A34'); oval(g, x, y - 3, 4, 2, '#5A5660'); R(g, x - 3, y - 3, 6, 1, '#3A3640'); });
+  def('road', 'drain', 10, 4, (g, x, y) => { R(g, x - 5, y - 4, 10, 4, '#1E1A22'); for (let i = 0; i < 9; i += 2) R(g, x - 4 + i, y - 3, 1, 2, '#5A5660'); });
+  def('road', 'bollard', 4, 8, (g, x, y) => { shadow(g, x - 1, y - 1, 4, 2); R(g, x - 1, y - 8, 3, 8, P.ink); R(g, x - 1, y - 7, 2, 7, '#C9C2B8'); R(g, x - 1, y - 6, 2, 1, '#F2C230'); });
+  def('road', 'bench', 16, 8, (g, x, y) => { shadow(g, x - 7, y - 1, 16, 2); R(g, x - 7, y - 3, 2, 3, '#2E2A34'); R(g, x + 5, y - 3, 2, 3, '#2E2A34'); box(g, x - 8, y - 8, 16, 3, '#B07A4A'); box(g, x - 8, y - 5, 16, 3, '#9A6A3E'); });
+  def('road', 'trash_bin', 6, 9, (g, x, y) => { shadow(g, x - 2, y - 1, 6, 2); box(g, x - 3, y - 9, 7, 9, '#3E7A4E'); R(g, x - 3, y - 10, 7, 2, '#2E5A3A'); R(g, x - 1, y - 6, 3, 1, '#9AD0A8'); });
+  def('road', 'mailbox', 6, 12, (g, x, y) => { R(g, x, y - 5, 1, 5, '#2E2A34'); box(g, x - 3, y - 12, 7, 8, '#D23B32'); R(g, x - 2, y - 9, 5, 1, P.ink); });
+  def('road', 'cctv', 8, 28, (g, x, y) => { R(g, x, y - 28, 1, 28, '#6A707A'); R(g, x, y - 28, 5, 1, '#6A707A'); box(g, x + 3, y - 29, 5, 4, '#E8ECEF'); px(g, x + 4, y - 27, '#D23B32'); });
+  def('road', 'emergency_phone', 8, 14, (g, x, y) => { shadow(g, x - 3, y - 1, 8, 2); box(g, x - 4, y - 14, 8, 14, '#F0A02C'); R(g, x - 2, y - 12, 4, 4, '#FFF6E8'); R(g, x - 1, y - 11, 2, 2, '#D23B32'); R(g, x - 2, y - 6, 4, 3, '#27242B'); text('SOS', x, y - 16, 3.6, '#FFD061'); });
+  def('road', 'exit_sign', 12, 8, (g, x, y) => { box(g, x - 6, y - 8, 12, 7, '#2E9A4E'); R(g, x - 4, y - 6, 2, 3, '#FFF'); R(g, x - 1, y - 5, 4, 1, '#FFF'); px(g, x + 2, y - 6, '#FFF'); px(g, x + 2, y - 4, '#FFF'); });
+  def('road', 'tunnel_lamp', 6, 4, (g, x, y) => { R(g, x - 3, y - 4, 6, 4, P.ink); R(g, x - 2, y - 3, 4, 2, '#FF9A3A'); });
+  def('road', 'delineator', 4, 10, (g, x, y) => { R(g, x - 1, y - 10, 2, 10, '#F4F0E8'); R(g, x - 1, y - 9, 2, 2, '#F2A030'); });
+  /* 도시 환경 20 */
+  const TREE = ['#2E5A22', '#4E8A2E', '#7AB43E', '#A6D054'];
+  def('city', 'tree_round', 22, 30, (g, x, y) => { shadow(g, x - 6, y - 1, 14, 3); trunk(g, x, y, 10); canopy(g, x, y - 16, 10, TREE); });
+  def('city', 'tree_tall', 14, 34, (g, x, y) => { shadow(g, x - 4, y - 1, 10, 3); trunk(g, x, y, 8); oval(g, x, y - 20, 6, 13, TREE[0]); oval(g, x - 1, y - 21, 4, 11, TREE[1]); oval(g, x - 2, y - 24, 2, 5, TREE[2]); });
+  def('city', 'bush', 14, 9, (g, x, y) => { oval(g, x, y - 4, 7, 4, TREE[0]); oval(g, x - 1, y - 5, 5, 3, TREE[1]); px(g, x - 3, y - 6, TREE[2]); px(g, x + 2, y - 5, TREE[2]); });
+  def('city', 'flowerbed', 26, 10, (g, x, y) => { box(g, x - 13, y - 6, 26, 6, '#8A6A5A'); oval(g, x, y - 7, 12, 4, TREE[1]); const r = rng(x * 7 + y); for (let i = 0; i < 12; i++) R(g, x - 11 + r() * 22, y - 10 + r() * 5, 2, 2, ['#F07A9A', '#FFD061', '#FFFFFF', '#E86A4A'][i % 4]); });
+  def('city', 'grass_tuft', 6, 4, (g, x, y) => { px(g, x - 2, y - 2, TREE[2]); px(g, x, y - 3, TREE[3]); px(g, x + 2, y - 2, TREE[2]); R(g, x - 2, y - 1, 5, 1, TREE[1]); });
+  def('city', 'planter', 12, 12, (g, x, y) => { box(g, x - 6, y - 6, 12, 6, '#B07A4A'); oval(g, x, y - 8, 5, 4, TREE[1]); px(g, x - 1, y - 10, '#F07A9A'); px(g, x + 2, y - 9, '#FFD061'); });
+  def('city', 'bicycle', 14, 9, (g, x, y) => { oval(g, x - 4, y - 3, 3, 3, P.ink); oval(g, x - 4, y - 3, 2, 2, 'rgba(0,0,0,0)'); oval(g, x + 4, y - 3, 3, 3, P.ink); R(g, x - 4, y - 5, 8, 1, '#D23B32'); R(g, x, y - 7, 1, 3, '#D23B32'); R(g, x - 1, y - 8, 3, 1, P.ink); });
+  def('city', 'bike_rack', 16, 6, (g, x, y) => { for (let i = 0; i < 4; i++) R(g, x - 7 + i * 4, y - 6, 2, 6, '#9AA3AE'); R(g, x - 8, y - 1, 16, 1, '#6A707A'); });
+  def('city', 'vending', 10, 16, (g, x, y) => { shadow(g, x - 4, y - 1, 10, 2); box(g, x - 5, y - 16, 10, 16, '#D23B32'); R(g, x - 3, y - 14, 6, 7, '#DDE8F0'); for (let i = 0; i < 3; i++) R(g, x - 3 + i * 2, y - 12, 1, 3, ['#2F6FD6', '#3E9A4A', '#F2C230'][i]); R(g, x - 3, y - 4, 6, 2, P.ink); });
+  def('city', 'newsstand', 12, 12, (g, x, y) => { box(g, x - 6, y - 12, 12, 12, '#2E5A8E'); R(g, x - 4, y - 9, 8, 4, '#F4F0E8'); R(g, x - 3, y - 8, 6, 1, '#555'); });
+  def('city', 'phone_booth', 10, 20, (g, x, y) => { shadow(g, x - 4, y - 1, 10, 2); box(g, x - 5, y - 20, 10, 20, '#C83A2E'); R(g, x - 3, y - 17, 6, 12, 'rgba(180,220,240,.6)'); R(g, x - 3, y - 19, 6, 1, '#FFD061'); });
+  def('city', 'street_clock', 8, 26, (g, x, y) => { R(g, x, y - 20, 1, 20, '#2E2A34'); oval(g, x, y - 23, 4, 4, P.ink); oval(g, x, y - 23, 3, 3, '#F4F0E8'); R(g, x, y - 25, 1, 2, P.ink); R(g, x, y - 23, 2, 1, P.ink); });
+  def('city', 'flagpole', 10, 34, (g, x, y) => { R(g, x, y - 34, 1, 34, '#B8C0C8'); R(g, x + 1, y - 33, 8, 5, '#2166B4'); R(g, x + 1, y - 31, 8, 1, '#FFF'); });
+  def('city', 'parking_meter', 4, 10, (g, x, y) => { R(g, x, y - 6, 1, 6, '#555'); box(g, x - 2, y - 10, 5, 5, '#6A707A'); px(g, x, y - 8, '#9AD0FF'); });
+  def('city', 'scooter', 10, 10, (g, x, y) => { R(g, x - 4, y - 2, 9, 2, '#3BA55C'); R(g, x + 3, y - 10, 1, 9, '#555'); R(g, x + 2, y - 10, 3, 1, P.ink); px(g, x - 4, y, P.ink); px(g, x + 4, y, P.ink); });
+  def('city', 'a_board', 8, 10, (g, x, y) => { box(g, x - 4, y - 10, 8, 10, '#2C2A30'); R(g, x - 3, y - 8, 6, 1, '#FFF'); R(g, x - 3, y - 6, 4, 1, '#F6BA5A'); R(g, x - 3, y - 4, 5, 1, '#FFF'); });
+  def('city', 'fence_low', 6, 40, (g, x, y) => { R(g, x - 1, y - 40, 3, 40, '#E8E0D0'); for (let j = 0; j < 40; j += 6) R(g, x - 2, y - j - 2, 5, 2, '#C8B8A0'); });
+  def('city', 'slide', 20, 18, (g, x, y) => { shadow(g, x - 9, y - 1, 20, 3); R(g, x - 8, y - 16, 2, 16, '#D23B32'); R(g, x - 4, y - 16, 2, 16, '#D23B32'); for (let j = 0; j < 14; j += 3) R(g, x - 7, y - 3 - j, 4, 1, '#F2C230'); for (let j = 0; j < 12; j++) R(g, x - 2 + j, y - 15 + j, 3, 2, '#2F9ADF'); });
+  def('city', 'swing', 22, 18, (g, x, y) => { R(g, x - 10, y - 18, 2, 18, '#2E5A8E'); R(g, x + 8, y - 18, 2, 18, '#2E5A8E'); R(g, x - 10, y - 18, 20, 2, '#2E5A8E'); for (const sx of [-4, 3]) { R(g, x + sx, y - 16, 1, 10, '#777'); R(g, x + sx - 2, y - 6, 5, 2, '#F2C230'); } });
+  def('city', 'fountain', 22, 12, (g, x, y) => { oval(g, x, y - 5, 11, 5, '#9AA3AE'); oval(g, x, y - 5, 9, 4, '#4A88C8'); R(g, x - 1, y - 12, 2, 7, '#B8C0C8'); });
+  /* 상업 시설 20 */
+  const sp1 = (name, wall, sign, awn, icon) => (g, x, y) => shop(g, x, y, { w: 40, h: 40, name, wall, sign, awn, icon });
+  def('shop', 'cafe', 40, 40, sp1('카페', '#E8D8C0', '#5A3A2A', '#3E7A4E', (g, x, y) => { R(g, x, y, 4, 3, '#FFF'); R(g, x + 4, y + 1, 1, 1, '#FFF'); }));
+  def('shop', 'conv_store', 40, 40, sp1('편의점', '#F4F4F0', '#2F6FD6', '#3EB05A', (g, x, y) => { R(g, x, y, 10, 2, '#FFD061'); }));
+  def('shop', 'restaurant', 40, 40, sp1('한식당', '#D8B890', '#8A2A22', '#D23B32', (g, x, y) => { R(g, x + 1, y, 6, 3, '#FFF6E8'); }));
+  def('shop', 'bakery', 40, 40, sp1('빵집', '#F2E0C8', '#B07A4A', '#E8A05A', (g, x, y) => { oval(g, x + 4, y + 1, 3, 2, '#C88A4A'); }));
+  def('shop', 'chicken', 40, 40, sp1('치킨', '#F4D8A0', '#E8622A', '#F2C230', (g, x, y) => { oval(g, x + 3, y + 1, 3, 2, '#D88A3A'); }));
+  def('shop', 'flower_shop', 40, 40, sp1('꽃집', '#F0E4E8', '#C84A7A', '#F07A9A', (g, x, y) => { for (let i = 0; i < 4; i++) px(g, x + i * 2, y + 1, ['#F07A9A', '#FFD061', '#FFF', '#E86A4A'][i]); }));
+  def('shop', 'bookstore', 40, 40, sp1('서점', '#C8B8A0', '#2E4C8E', '#6A8AD0', (g, x, y) => { for (let i = 0; i < 4; i++) R(g, x + i * 2, y, 1, 4, ['#D23B32', '#2F6FD6', '#3E9A4A', '#F2C230'][i]); }));
+  def('shop', 'pharmacy', 40, 40, sp1('약국', '#F4F4F0', '#2E9A4E', '#9AD0A8', (g, x, y) => { R(g, x + 2, y, 2, 5, '#2E9A4E'); R(g, x, y + 2, 6, 1, '#2E9A4E'); }));
+  def('shop', 'karaoke', 40, 40, sp1('노래방', '#3A2A4A', '#C83AC8', '#7A3AC8', (g, x, y) => { R(g, x + 1, y, 2, 4, '#FFD061'); px(g, x + 3, y, '#FFD061'); }));
+  def('shop', 'bank', 40, 40, sp1('은행', '#D8DCE4', '#1E3A6E', '#4A6AA8', (g, x, y) => { R(g, x, y + 3, 8, 1, '#888'); for (let i = 0; i < 3; i++) R(g, x + 1 + i * 3, y, 1, 3, '#888'); }));
+  def('shop', 'salon', 40, 40, sp1('미용실', '#F0E8F4', '#7A4A9A', '#C8A0E0', (g, x, y) => { R(g, x + 2, y - 1, 2, 6, '#D23B32'); px(g, x + 2, y + 1, '#FFF'); px(g, x + 3, y + 3, '#2F6FD6'); }));
+  def('shop', 'laundry', 40, 40, sp1('세탁소', '#E0ECF4', '#2F8AC8', '#8AC8F0', (g, x, y) => { oval(g, x + 3, y + 2, 3, 3, '#8A99A8'); oval(g, x + 3, y + 2, 2, 2, '#4A88C8'); }));
+  def('shop', 'neon_open', 16, 8, (g, x, y) => { box(g, x - 8, y - 8, 16, 7, '#2A1A2A'); text('OPEN', x, y - 4.4, 4.2, '#FF6AC8'); });
+  def('shop', 'billboard', 30, 30, (g, x, y) => { R(g, x - 1, y - 14, 2, 14, '#555'); box(g, x - 15, y - 30, 30, 17, '#F4F0E8'); R(g, x - 13, y - 28, 26, 13, '#2166B4'); text('지력상사', x, y - 25.5, 4.8, '#FFFFFF'); });
+  def('shop', 'stall', 22, 16, (g, x, y) => { shadow(g, x - 10, y - 1, 22, 3); box(g, x - 11, y - 16, 22, 6, '#E8622A'); for (let i = 0; i < 20; i += 4) R(g, x - 10 + i, y - 11, 2, 1, '#FFF'); box(g, x - 10, y - 8, 20, 8, '#8A6A4A'); R(g, x - 8, y - 9, 4, 2, '#F6BA5A'); R(g, x - 2, y - 9, 4, 2, '#D88A3A'); });
+  def('shop', 'patio', 22, 12, (g, x, y) => { for (const sx of [-6, 6]) { oval(g, x + sx, y - 6, 4, 3, '#F4F0E8'); R(g, x + sx, y - 3, 1, 3, '#555'); R(g, x + sx - 5, y - 4, 2, 4, '#B07A4A'); R(g, x + sx + 4, y - 4, 2, 4, '#B07A4A'); } });
+  def('shop', 'food_truck', 26, 18, (g, x, y) => { shadow(g, x - 12, y - 1, 26, 3); box(g, x - 13, y - 16, 26, 14, '#F2C230'); R(g, x - 10, y - 13, 12, 5, '#2A3A55'); R(g, x - 11, y - 14, 14, 1, '#E8622A'); R(g, x + 5, y - 13, 6, 5, '#DDE8F0'); oval(g, x - 7, y - 2, 2, 2, P.ink); oval(g, x + 7, y - 2, 2, 2, P.ink); });
+  def('shop', 'taxi_stand', 10, 24, (g, x, y) => { R(g, x, y - 18, 1, 18, '#6A707A'); box(g, x - 5, y - 25, 11, 8, '#F2C230'); text('TAXI', x + .5, y - 21.2, 3.6, '#2C2025'); });
+  def('shop', 'delivery_bike', 14, 10, (g, x, y) => { oval(g, x - 4, y - 2, 2, 2, P.ink); oval(g, x + 4, y - 2, 2, 2, P.ink); R(g, x - 5, y - 6, 10, 3, '#D23B32'); box(g, x - 6, y - 11, 6, 6, '#F4F0E8'); R(g, x + 3, y - 9, 1, 3, '#555'); });
+  def('shop', 'atm', 10, 14, (g, x, y) => { box(g, x - 5, y - 14, 10, 14, '#4A6AA8'); R(g, x - 3, y - 12, 6, 4, '#9AD0FF'); R(g, x - 3, y - 6, 6, 1, P.ink); });
+  /* 건물 · 배경 15 */
+  def('bldg', 'jiryeok_hq', 64, 72, (g, x, y) => { bldg(g, x, y, { w: 64, h: 72, roof: '#3A3A4A', wall: '#2166B4', win: '#FFE19A', dark: '#16437D', lit: .6, seed: 11, roofDeco: (g, x0, y0, w) => { R(g, x0 + 6, y0 + 4, w - 12, 4, '#F1F4F7'); R(g, x0 + 6, y0 + 9, w - 12, 2, '#2166B4'); R(g, x0 + 6, y0 + 12, w - 12, 2, '#2166B4'); }, name: '지력상사 사옥', nameY: 3.5, nameSz: 5 }); });
+  def('bldg', 'office_tower', 44, 70, (g, x, y) => bldg(g, x, y, { w: 44, h: 70, roof: '#4A4656', wall: P.bld[1], seed: 3 }));
+  def('bldg', 'apartment', 50, 64, (g, x, y) => bldg(g, x, y, { w: 50, h: 64, roof: '#A04A3A', wall: '#E8E0D0', win: '#FFD477', dark: '#6A7A8A', seed: 5, wy: 8, roofDeco: (g, x0, y0, w) => text('101동', x0 + w / 2, y0 + 12, 4.4, '#FFF6D8') }));
+  def('bldg', 'house_red', 34, 30, (g, x, y) => bldg(g, x, y, { w: 34, h: 30, roof: '#B8402F', wall: '#F0E0C8', roofH: 14, seed: 7, wx: 9, roofDeco: (g, x0, y0, w, rh) => { for (let i = 2; i < rh - 1; i += 3) R(g, x0 + 1, y0 + i, w - 2, 1, '#8A2A22'); } }));
+  def('bldg', 'house_blue', 34, 30, (g, x, y) => bldg(g, x, y, { w: 34, h: 30, roof: '#2E5A8E', wall: '#F4ECD8', roofH: 14, seed: 8, wx: 9, roofDeco: (g, x0, y0, w, rh) => { for (let i = 2; i < rh - 1; i += 3) R(g, x0 + 1, y0 + i, w - 2, 1, '#1E3A6E'); } }));
+  def('bldg', 'brick_bldg', 44, 54, (g, x, y) => bldg(g, x, y, { w: 44, h: 54, roof: '#5A3A32', wall: '#A0523E', seed: 9, roofDeco: (g, x0, y0, w, rh) => R(g, x0 + 4, y0 + 4, 8, 6, '#7A7A7A') }));
+  def('bldg', 'glass_tower', 44, 76, (g, x, y) => bldg(g, x, y, { w: 44, h: 76, roof: '#3E5A7A', wall: '#4A7AA8', win: '#BFE4FF', dark: '#2E4C6E', lit: .55, seed: 10, wx: 5, wy: 5 }));
+  def('bldg', 'midrise', 44, 56, (g, x, y) => bldg(g, x, y, { w: 44, h: 56, roof: '#555060', wall: '#C8B8A0', seed: 12 }));
+  def('bldg', 'warehouse', 50, 40, (g, x, y) => bldg(g, x, y, { w: 50, h: 40, roof: '#7A828C', wall: '#9AA3AE', lit: .1, seed: 13, roofDeco: (g, x0, y0, w, rh) => { for (let i = 3; i < w - 2; i += 4) R(g, x0 + i, y0 + 1, 1, rh - 2, '#5A626C'); } }));
+  def('bldg', 'parking_garage', 50, 50, (g, x, y) => bldg(g, x, y, { w: 50, h: 50, roof: '#6A6A72', wall: '#8A8A92', win: '#3A3A42', dark: '#2A2A32', lit: 0, seed: 14, wx: 8, roofDeco: (g, x0, y0, w) => text('P', x0 + w / 2, y0 + 8, 7, '#2F6FD6') }));
+  def('bldg', 'shop_row', 56, 36, (g, x, y) => bldg(g, x, y, { w: 56, h: 36, roof: '#6A4A3A', wall: '#E0C8A0', seed: 15, roofH: 12 }));
+  def('bldg', 'villa', 40, 44, (g, x, y) => bldg(g, x, y, { w: 40, h: 44, roof: '#8A6A5A', wall: '#F0E8DC', seed: 16, wx: 8 }));
+  def('bldg', 'clinic', 44, 50, (g, x, y) => bldg(g, x, y, { w: 44, h: 50, roof: '#D8DCE4', wall: '#F4F4F0', seed: 17, roofDeco: (g, x0, y0, w) => { R(g, x0 + w / 2 - 1, y0 + 4, 3, 9, '#2E9A4E'); R(g, x0 + w / 2 - 4, y0 + 7, 9, 3, '#2E9A4E'); } }));
+  def('bldg', 'school', 56, 46, (g, x, y) => bldg(g, x, y, { w: 56, h: 46, roof: '#8A3A2E', wall: '#E8D8B8', seed: 18, wx: 7, roofDeco: (g, x0, y0, w) => { oval(g, x0 + w / 2, y0 + 7, 4, 4, '#F4F0E8'); R(g, x0 + w / 2, y0 + 5, 1, 2, P.ink); } }));
+  def('bldg', 'factory', 56, 44, (g, x, y) => bldg(g, x, y, { w: 56, h: 44, roof: '#5A626C', wall: '#7A828C', seed: 19, lit: .2, roofDeco: (g, x0, y0, w) => { for (let i = 0; i < 3; i++) R(g, x0 + 6 + i * 14, y0 - 6, 4, 10, '#9A5A4A'); } }));
+  /* 공사 10 */
+  def('con', 'fence_panel', 6, 40, (g, x, y) => { R(g, x - 2, y - 40, 4, 40, '#E8E0D0'); for (let j = 0; j < 40; j += 8) { R(g, x - 2, y - j - 4, 4, 4, P.con[1]); } R(g, x - 3, y - 2, 6, 2, '#555'); });
+  def('con', 'excavator', 40, 30, (g, x, y) => { shadow(g, x - 18, y - 2, 40, 4); R(g, x - 16, y - 8, 30, 8, P.con[3]); for (let i = 0; i < 28; i += 3) px(g, x - 15 + i, y - 4, '#555'); box(g, x - 12, y - 20, 20, 13, P.con[1]); R(g, x - 4, y - 18, 8, 6, '#2A3A55'); R(g, x + 6, y - 28, 4, 14, P.con[0]); R(g, x + 8, y - 30, 12, 4, P.con[0]); R(g, x + 16, y - 28, 6, 8, '#555'); for (let i = 0; i < 3; i++) px(g, x + 17 + i * 2, y - 20, '#999'); });
+  def('con', 'dump_truck', 36, 24, (g, x, y) => { shadow(g, x - 16, y - 2, 36, 4); box(g, x - 16, y - 18, 22, 14, P.con[1]); R(g, x - 14, y - 16, 18, 3, P.con[2]); box(g, x + 6, y - 16, 12, 12, '#E8E0D0'); R(g, x + 8, y - 14, 8, 4, '#2A3A55'); for (const wx of [-12, -2, 12]) oval(g, x + wx, y - 3, 3, 3, P.ink); });
+  def('con', 'warn_lamp', 6, 10, (g, x, y) => { R(g, x - 1, y - 6, 2, 6, '#555'); R(g, x - 3, y - 10, 6, 4, P.ink); R(g, x - 2, y - 9, 4, 2, P.con[0]); });
+  def('con', 'notice_board', 22, 22, (g, x, y) => { R(g, x - 8, y - 10, 2, 10, '#555'); R(g, x + 6, y - 10, 2, 10, '#555'); box(g, x - 11, y - 22, 22, 13, '#F4F0E8'); R(g, x - 10, y - 21, 20, 3, P.con[1]); text('공사 중', x, y - 13.5, 4.2, '#2C2025'); });
+  def('con', 'sandbags', 18, 8, (g, x, y) => { for (let i = 0; i < 3; i++) oval(g, x - 6 + i * 6, y - 2, 3, 2, '#B8A07A'); for (let i = 0; i < 2; i++) oval(g, x - 3 + i * 6, y - 5, 3, 2, '#C8B08A'); });
+  def('con', 'pipe_stack', 24, 12, (g, x, y) => { for (let r2 = 0; r2 < 2; r2++) for (let i = 0; i < 4 - r2; i++) { oval(g, x - 9 + i * 6 + r2 * 3, y - 3 - r2 * 5, 3, 3, '#5A626C'); oval(g, x - 9 + i * 6 + r2 * 3, y - 3 - r2 * 5, 1, 1, '#1E1A22'); } });
+  def('con', 'scaffold', 24, 40, (g, x, y) => { for (const sx of [-10, 0, 10]) R(g, x + sx, y - 40, 1, 40, '#9AA3AE'); for (let j = 0; j < 40; j += 10) { R(g, x - 10, y - j - 1, 21, 1, '#9AA3AE'); R(g, x - 10, y - j - 4, 21, 2, '#B07A4A'); } for (let j = 0; j < 30; j += 10) for (let i = 0; i < 10; i++) px(g, x - 10 + i, y - j - 5 - i, '#7A828C'); });
+  def('con', 'porta_toilet', 10, 18, (g, x, y) => { shadow(g, x - 4, y - 1, 10, 2); box(g, x - 5, y - 18, 10, 18, '#2F6FD6'); R(g, x - 5, y - 19, 10, 2, '#1E4A9E'); R(g, x - 3, y - 15, 6, 1, '#9AD0FF'); });
+  def('con', 'generator', 16, 12, (g, x, y) => { shadow(g, x - 7, y - 1, 16, 2); box(g, x - 8, y - 12, 16, 11, P.con[1]); for (let i = 0; i < 10; i += 2) R(g, x - 6 + i, y - 9, 1, 5, P.con[3]); oval(g, x - 5, y - 1, 2, 1, P.ink); oval(g, x + 5, y - 1, 2, 1, P.ink); });
+  /* 날씨 · 자연 15 */
+  def('nat', 'tree_snow', 22, 30, (g, x, y) => { shadow(g, x - 6, y - 1, 14, 3); trunk(g, x, y, 10, '#4A3428'); canopy(g, x, y - 16, 10, ['#2E4A3A', '#3E6A4A', '#E8F0F8', '#FFFFFF']); oval(g, x - 1, y - 21, 7, 3, '#F4F8FC'); });
+  def('nat', 'pine_snow', 16, 32, (g, x, y) => { trunk(g, x, y, 5, '#4A3428'); for (let j = 0; j < 3; j++) { const ww = 8 - j * 2, yy = y - 8 - j * 8; for (let k = 0; k < 9; k++) R(g, x - Math.round(ww * k / 9), yy - k, Math.round(ww * k / 9) * 2 + 1, 1, k < 3 ? '#F4F8FC' : '#2E5A3A'); } });
+  def('nat', 'snowman', 12, 18, (g, x, y) => { shadow(g, x - 5, y - 1, 12, 2); oval(g, x, y - 5, 5, 5, '#F4F8FC'); oval(g, x, y - 13, 4, 4, '#FFFFFF'); px(g, x - 1, y - 14, P.ink); px(g, x + 1, y - 14, P.ink); px(g, x, y - 12, '#F07A2A'); R(g, x - 3, y - 10, 7, 1, '#D23B32'); R(g, x - 2, y - 19, 5, 2, P.ink); });
+  def('nat', 'snow_side', 26, 10, (g, x, y) => { oval(g, x, y - 4, 13, 5, '#C9D6E2'); oval(g, x - 2, y - 5, 10, 4, '#F4F8FC'); });
+  def('nat', 'puddle_side', 18, 6, (g, x, y) => { oval(g, x, y - 3, 9, 3, 'rgba(70,120,190,.6)'); R(g, x - 4, y - 4, 4, 1, 'rgba(230,245,255,.7)'); });
+  def('nat', 'river', 80, 40, (g, x, y) => { R(g, x - 40, y - 40, 80, 40, '#3E5A8A'); for (let i = 0; i < 18; i++) R(g, x - 38 + (i * 13) % 74, y - 38 + (i * 7) % 36, 6, 1, i % 3 ? '#5A7AB0' : '#8AA8D8'); });
+  def('nat', 'railing', 6, 40, (g, x, y) => { R(g, x - 1, y - 40, 3, 40, '#C8C0B0'); for (let j = 0; j < 40; j += 8) R(g, x - 2, y - j - 3, 5, 3, '#8A8070'); });
+  def('nat', 'reeds', 12, 10, (g, x, y) => { for (let i = 0; i < 6; i++) { R(g, x - 5 + i * 2, y - 6 - (i % 3) * 2, 1, 6 + (i % 3) * 2, '#8A9A4A'); px(g, x - 5 + i * 2, y - 7 - (i % 3) * 2, '#C8A060'); } });
+  def('nat', 'mountains', 60, 30, (g, x, y) => { for (let i = 0; i < 30; i++) { R(g, x - 30 + i, y - i, 60 - i * 2, 1, i > 22 ? '#6A8A6A' : '#3E5A4A'); } for (let i = 0; i < 16; i++) R(g, x - 10 + i, y - 18 + Math.abs(i - 8), 20 - i * 2 > 0 ? 2 : 0, 1, '#2E4A3A'); });
+  def('nat', 'rock', 12, 8, (g, x, y) => { oval(g, x, y - 3, 6, 4, '#6A6470'); oval(g, x - 1, y - 4, 4, 2, '#8A8490'); });
+  def('nat', 'pine', 16, 32, (g, x, y) => { shadow(g, x - 4, y - 1, 10, 3); trunk(g, x, y, 5); for (let j = 0; j < 3; j++) { const ww = 8 - j * 2, yy = y - 8 - j * 8; for (let k = 0; k < 9; k++) R(g, x - Math.round(ww * k / 9), yy - k, Math.round(ww * k / 9) * 2 + 1, 1, k < 2 ? '#4E8A3E' : '#2E5A2E'); } });
+  def('nat', 'flower_patch', 16, 6, (g, x, y) => { const r = rng(x + y * 3); for (let i = 0; i < 9; i++) R(g, x - 7 + r() * 14, y - 5 + r() * 4, 2, 1, ['#F07A9A', '#FFD061', '#FFFFFF'][i % 3]); });
+  def('nat', 'maple', 22, 30, (g, x, y) => { shadow(g, x - 6, y - 1, 14, 3); trunk(g, x, y, 10); canopy(g, x, y - 16, 10, ['#8A2A1E', '#C8462E', '#F07A3A', '#FFB060']); });
+  def('nat', 'willow', 24, 34, (g, x, y) => { shadow(g, x - 6, y - 1, 16, 3); trunk(g, x, y, 12); canopy(g, x, y - 20, 11, ['#3E6A2E', '#6A9A3E', '#9AC85A']); for (let i = 0; i < 9; i++) R(g, x - 10 + i * 2.5, y - 18, 1, 8 + (i % 3) * 3, '#6A9A3E'); });
+  def('nat', 'bridge_far', 80, 16, (g, x, y) => { R(g, x - 40, y - 8, 80, 5, '#8A8070'); R(g, x - 40, y - 9, 80, 1, '#C8C0B0'); for (let i = 0; i < 80; i += 16) R(g, x - 38 + i, y - 3, 3, 3, '#6A6050'); for (let i = 0; i < 5; i++) R(g, x - 36 + i * 18, y - 16, 1, 7, '#C8C0B0'); });
+
+  /* ---------------- 길가(왼쪽 0~112 · 오른쪽 304~426) 한 판 길이로 미리 그림 ---------------- */
+  /* 맵마다: 바닥 · 보도 · 연석 색과 보도 소품 · 바깥 소품 목록, 움직이는 것(가로등 불빛 · 네온 · 창문 · 강물 …)은 anims로 */
+  const SIDE = {
+    A: { gnd: P.grass, walk: ['#B98E6E', '#A47A5C'], curb: '#C9C2B8', near: ['lamp_vintage', 'bus_stop', 'bench', 'hydrant', 'trash_bin', 'lamp_vintage', 'crosswalk_sign', 'mailbox', 'bollard'], far: ['tree_round', 'flowerbed', 'tree_round', 'bush', 'tree_tall', 'flower_patch', 'planter', 'fountain', 'street_clock', 'bicycle', 'bike_rack', 'grass_tuft'] },
+    B: { gnd: ['#2A2838', '#34324A', '#3E3C54', '#48465E'], walk: ['#4A4658', '#3E3A4C'], curb: '#8A8494', near: ['lamp_modern', 'traffic_light', 'bollard', 'phone_booth', 'vending', 'lamp_modern', 'cctv', 'neon_open', 'atm'], far: ['glass_tower', 'office_tower', 'karaoke', 'conv_store', 'jiryeok_hq', 'billboard', 'bank', 'midrise', 'parking_garage'] },
+    C: { gnd: ['#2E3A3A', '#3A4848', '#46585A', '#58706E'], walk: ['#3E4652', '#353C48'], curb: '#7A8494', near: ['lamp_modern', 'drain', 'bus_stop', 'mailbox', 'puddle_side', 'lamp_modern', 'manhole', 'newsstand', 'trash_bin'], far: ['cafe', 'bakery', 'pharmacy', 'brick_bldg', 'bookstore', 'midrise', 'tree_tall', 'bush'] },
+    D: { gnd: ['#6E5236', '#8A6A48', '#9A7A58', '#B08E6A'], walk: ['#9A948C', '#86807A'], curb: '#B8B0A6', near: ['warn_lamp', 'fence_panel', 'notice_board', 'warn_lamp', 'sandbags', 'delineator', 'lamp_modern'], far: ['excavator', 'dump_truck', 'pipe_stack', 'scaffold', 'porta_toilet', 'generator', 'sandbags', 'warehouse', 'rock'] },
+    E: { gnd: ['#4A5A2E', '#6A7A3A', '#8A9A4A', '#B0B866'], walk: ['#C8A880', '#B09070'], curb: '#D8CCB8', near: ['lamp_vintage', 'bench', 'lamp_vintage', 'trash_bin', 'bicycle', 'flower_patch'], far: ['willow', 'maple', 'tree_round', 'bench', 'reeds', 'flowerbed', 'rock'], river: true },
+    F: { gnd: ['#3E5A2E', '#5A7A3A', '#7A9A4A', '#9AB860'], walk: ['#7A7A80', '#6A6A70'], curb: '#9AA3AE', near: ['guardrail', 'delineator', 'dir_sign', 'emergency_phone', 'speed_sign', 'cctv'], far: ['mountains', 'pine', 'tree_tall', 'factory', 'warehouse', 'rock', 'pine', 'flagpole'] },
+    G: { gnd: ['#3A3040', '#463A4E', '#52465A', '#5E5266'], walk: ['#6A5A64', '#5A4C56'], curb: '#9A8A94', near: ['taxi_stand', 'a_board', 'lamp_modern', 'delivery_bike', 'neon_open', 'patio', 'scooter', 'parking_meter'], far: ['restaurant', 'chicken', 'cafe', 'conv_store', 'flower_shop', 'salon', 'laundry', 'stall', 'food_truck', 'shop_row', 'billboard'] },
+    H: { gnd: ['#3E3A44', '#4A4650', '#56525C', '#625E68'], walk: ['#5A5660', '#4E4A54'], curb: '#8A8690', tunnel: true, near: ['tunnel_lamp', 'emergency_phone', 'exit_sign', 'tunnel_lamp', 'delineator', 'drain'], far: [] },
+    I: { gnd: P.grass, walk: ['#C8B8A0', '#B8A890'], curb: '#D8D0C4', near: ['lamp_vintage', 'mailbox', 'fence_low', 'bicycle', 'trash_bin', 'parking_meter'], far: ['house_red', 'house_blue', 'villa', 'apartment', 'slide', 'swing', 'shop_row', 'school', 'clinic', 'tree_round', 'bush'] },
+    J: { gnd: ['#B8C8D8', '#D8E2EC', '#E8EEF4', '#FFFFFF'], walk: ['#C8D0DA', '#B8C0CA'], curb: '#E8EEF4', near: ['lamp_vintage', 'snow_side', 'bench', 'lamp_vintage', 'hydrant', 'bollard'], far: ['tree_snow', 'pine_snow', 'snowman', 'snow_side', 'house_red', 'tree_snow', 'pine_snow'] }
+  };
+  const NEAR_W = 30;  /* 보도 폭 */
+  function strip(mapId, side, len, seed) {
+    const cfg = SIDE[mapId], r = rng(seed), w = side === 'L' ? 112 : 122, K = mk(w, len); if (!K) return null; const g = K.g;
+    const anims = [], items = [];
+    TEXTS = [];
+    /* 바닥 */
+    R(g, 0, 0, w, len, cfg.gnd[1]); speck(g, 0, 0, w, len, [cfg.gnd[0], cfg.gnd[2], cfg.gnd[3]], Math.floor(w * len / 22), r);
+    /* 보도 · 연석 (도로 쪽) */
+    const wx = side === 'L' ? w - 6 - NEAR_W : 6, cx = side === 'L' ? w - 6 : 0;
+    R(g, wx, 0, NEAR_W, len, cfg.walk[0]); for (let y = 0; y < len; y += 6) { R(g, wx, y, NEAR_W, 1, cfg.walk[1]); for (let x = wx + ((y / 6) % 2 ? 0 : 5); x < wx + NEAR_W; x += 10) R(g, x, y, 1, 6, cfg.walk[1]); }
+    R(g, cx, 0, 6, len, cfg.curb); R(g, side === 'L' ? cx + 5 : cx, 0, 1, len, sh(cfg.curb, .6)); for (let y = 0; y < len; y += 12) R(g, cx, y, 6, 1, sh(cfg.curb, .8));
+    if (mapId === 'A' || mapId === 'C' || mapId === 'G') for (let y = 40 + r() * 80; y < len; y += 160 + r() * 120) { R(g, wx + 4, y, NEAR_W - 8, 14, '#F2C230'); for (let i = 0; i < NEAR_W - 8; i += 3) for (let j = 0; j < 14; j += 3) px(g, wx + 5 + i, y + 1 + j, '#D8A820'); }
+    /* 터널: 벽 */
+    if (cfg.tunnel) { const tx = side === 'L' ? 0 : 36; const tw = side === 'L' ? w - 36 : w - 36; R(g, tx, 0, tw, len, '#2E2A34'); for (let y = 0; y < len; y += 16) R(g, tx, y, tw, 1, '#3E3A44'); for (let x = tx; x < tx + tw; x += 14) R(g, x, 0, 1, len, '#36323C'); R(g, side === 'L' ? tw - 4 : tx, 0, 4, len, '#5A5660'); R(g, side === 'L' ? tw - 2 : tx + 1, 0, 1, len, '#8A8690');
+      for (let y = 30; y < len; y += 64) anims.push({ k: 'tunnel_wall_lamp', y, x: side === 'L' ? tw - 3 : tx + 2 }); }
+    /* 강(오른쪽) */
+    if (cfg.river && side === 'R') { const rx = 52; R(g, rx, 0, w - rx, len, '#3E5A8A'); for (let i = 0; i < len * 1.2; i++) R(g, rx + 2 + r() * (w - rx - 6), r() * len, 4 + r() * 6, 1, r() < .6 ? '#4E6A9A' : '#6A8AC0'); R(g, rx - 4, 0, 4, len, '#8A9A6A'); for (let y = 0; y < len; y += 8) { R(g, rx - 3, y, 2, 5, '#C8C0B0'); } R(g, rx - 4, 0, 1, len, '#C8C0B0');
+      anims.push({ k: 'river', x: rx, w: w - rx }); USED.add('river'); USED.add('railing');
+      for (let y = 140 + r() * 200; y < len; y += 420 + r() * 260) { items.push({ id: 'bridge_far', x: rx + 40, y }); }
+      for (let y = 20; y < len; y += 30 + r() * 40) items.push({ id: 'reeds', x: rx - 10 + r() * 6, y }); }
+    /* 보도 소품 */
+    const nx = side === 'L' ? wx + 8 : wx + NEAR_W - 8;
+    let y = 30 + r() * 30, ni = Math.floor(r() * cfg.near.length);
+    while (y < len) { const id = cfg.near[ni++ % cfg.near.length]; if (id === 'bus_stop') items.push({ id, x: side === 'L' ? wx + 14 : wx + NEAR_W - 14, y: y + 20 }); else if (id === 'guardrail' || id === 'fence_low' || id === 'fence_panel') { for (let k = 0; k < 3; k++) items.push({ id, x: side === 'L' ? w - 9 : 9, y: y + 40 * k }); y += 80; } else items.push({ id, x: nx + (r() - .5) * 6, y }); y += 38 + r() * 46; }
+    /* 바깥쪽 소품(건물 · 나무 · 공원 …) */
+    if (!cfg.tunnel && !(cfg.river && side === 'R')) { const fx0 = side === 'L' ? 4 : NEAR_W + 12, fw = side === 'L' ? wx - 8 : (cfg.river ? 40 : w - NEAR_W - 18 - 26);
+      let y2 = 10 + r() * 20, fi = Math.floor(r() * cfg.far.length);
+      while (y2 < len + 60) { const id = cfg.far[fi++ % cfg.far.length], p = PROPS[id], cx2 = fx0 + Math.min(fw, Math.max(p.w, fw * .5)) / 2 + r() * Math.max(0, fw - p.w); items.push({ id, x: Math.round(cx2), y: Math.round(y2 + p.h) }); y2 += p.h + 6 + r() * 18;
+        if (r() < .5) { const sm = pick2(r, ['grass_tuft', 'bush', 'rock', 'flower_patch'].filter(s => cfg.gnd === P.grass || mapId === 'E' || mapId === 'F' ? true : s === 'rock')); items.push({ id: sm, x: fx0 + r() * fw, y: y2 - 4 }); } } }
+    /* 오른쪽은 진행 게이지 뒤라 가장 바깥은 나무 · 덤불만 */
+    if (side === 'R' && !cfg.tunnel && !cfg.river) for (let y3 = 20; y3 < len; y3 += 34 + r() * 30) items.push({ id: mapId === 'J' ? 'pine_snow' : mapId === 'D' ? 'rock' : mapId === 'B' || mapId === 'G' || mapId === 'H' ? 'bollard' : 'tree_tall', x: w - 12 - r() * 6, y: y3 });
+    items.sort((a, b) => a.y - b.y);
+    for (const it of items) { const p = PROPS[it.id]; if (!p) continue; USED.add(it.id); const t0 = TEXTS.length; p.fn(g, it.x, it.y); for (let i = t0; i < TEXTS.length; i++) TEXTS[i].row = TEXTS[i].y;
+      /* 움직이는 것 */
+      if (it.id === 'lamp_vintage') anims.push({ k: 'lamp', x: it.x, y: it.y - 28, r: 16 });
+      if (it.id === 'lamp_modern') anims.push({ k: 'lamp', x: it.x + 5, y: it.y - 32, r: 18 });
+      if (it.id === 'traffic_light') anims.push({ k: 'signal', x: it.x, y: it.y - 31, ph: r() * 9 });
+      if (it.id === 'neon_open' || it.id === 'karaoke') anims.push({ k: 'neon', x: it.x, y: it.y - (it.id === 'karaoke' ? 28 : 5), ph: r() * 5, w: it.id === 'karaoke' ? 36 : 14 });
+      if (it.id === 'billboard' || it.id === 'jiryeok_hq') anims.push({ k: 'bill', x: it.x, y: it.y - (it.id === 'billboard' ? 22 : 40), w: it.id === 'billboard' ? 26 : 50, ph: r() * 6 });
+      if (it.id === 'bus_stop') anims.push({ k: 'ad', x: it.x - 11, y: it.y - 20, ph: r() * 4 });
+      if (PROPS[it.id].cat === 'bldg' && it.id !== 'jiryeok_hq' || PROPS[it.id].cat === 'shop' && PROPS[it.id].w >= 40) anims.push({ k: 'window', x: it.x, y: it.y, w: p.w, h: p.h, ph: r() * 20, seed: Math.floor(r() * 1e6) });
+      if (it.id === 'warn_lamp') anims.push({ k: 'warn', x: it.x, y: it.y - 8, ph: r() * 2 });
+      if (it.id === 'excavator' || it.id === 'dump_truck') anims.push({ k: 'beacon', x: it.x - 2, y: it.y - (it.id === 'excavator' ? 22 : 20), ph: r() * 2 });
+      if (it.id === 'tree_round' || it.id === 'maple' || it.id === 'willow' || it.id === 'tree_tall') anims.push({ k: 'leaf', x: it.x, y: it.y - 18, ph: r() * 9, col: it.id === 'maple' ? '#F07A3A' : '#7AB43E' });
+      if (it.id === 'flowerbed' || it.id === 'flower_patch') anims.push({ k: 'flower', x: it.x, y: it.y - 6, ph: r() * 6 });
+      if (it.id === 'fountain') anims.push({ k: 'fountain', x: it.x, y: it.y - 12 });
+      if (it.id === 'tunnel_lamp') anims.push({ k: 'tunnel_wall_lamp', x: it.x, y: it.y - 2 });
+      if (it.id === 'puddle_side') anims.push({ k: 'ripple', x: it.x, y: it.y - 3, ph: r() * 3 });
+    }
+    const texts = TEXTS; TEXTS = null;
+    return { cv: K.c, w, len, anims, texts };
+  }
+  const pick2 = (r, a) => a[Math.floor(r() * a.length)];
+
+  /* ---------------- 도로 바탕(맵별 아스팔트 · 128 높이 반복, 이음매 없음) ---------------- */
+  const ROAD = { A: P.asp, B: ['#2A2638', '#383246', '#443E54', '#524A62'], C: ['#262C38', '#323A48', '#3E4858', '#4E5A6C'], D: ['#3A3438', '#4A4248', '#585058', '#686068'], E: ['#3A2E44', '#4A3C54', '#584860', '#685670'], F: ['#3E3E46', '#4E4E56', '#5E5E66', '#6E6E76'], G: ['#2E2836', '#3C3446', '#4A4254', '#585062'], H: ['#2E2A2E', '#3E383C', '#4C4448', '#5A5256'], I: ['#45414A', '#55515A', '#625E68', '#726E78'], J: ['#4A505A', '#5A606A', '#6A7480', '#9AA6B4'] };
+  const RC = new Map();
+  function roadTile(mapId) {
+    if (RC.has(mapId)) return RC.get(mapId); const c = ROAD[mapId] || P.asp, K = mk(192, 128); if (!K) return null; const g = K.g, r = rng(mapId.charCodeAt(0) * 99);
+    R(g, 0, 0, 192, 128, c[1]); speck(g, 0, 0, 192, 128, [c[0], c[2], c[2], c[3]], 1400, r);
+    for (let i = 0; i < 6; i++) { const x = r() * 180, y = r() * 120; R(g, x, y, 6 + r() * 8, 1, c[0]); }
+    for (let i = 0; i < 4; i++) { const x = 30 + r() * 140, y = r() * 120; R(g, x, y, 10, 6, c[2]); R(g, x, y, 10, 1, c[3]); }
+    if (mapId === 'J') { for (let i = 0; i < 60; i++) R(g, r() * 192, r() * 128, 3 + r() * 6, 1, '#C8D2DC'); for (let y = 0; y < 128; y++) { R(g, 0, y, 6 + Math.round(Math.sin(y * .2) * 2), 1, '#E8EEF4'); R(g, 186 - Math.round(Math.sin(y * .23) * 2), y, 8, 1, '#E8EEF4'); } }
+    if (mapId === 'C') for (let i = 0; i < 40; i++) R(g, r() * 192, r() * 128, 1, 3 + r() * 5, 'rgba(120,150,190,.25)');
+    if (mapId === 'D') for (let i = 0; i < 30; i++) R(g, r() * 192, r() * 128, 2, 2, '#7A6048');
+    RC.set(mapId, K.c); return K.c;
+  }
+
+  return { W, H, VIEW, P, R, px, sh, mix, box, oval, shadow, speck, rng, hero, veh, obs, PROPS, USED, strip, roadTile, SIDE };
+})();
+
+/* 지력상사 차량 퇴근 전용 스타일 — 모든 선택자는 kkw- 접두사(공통 CSS · 다른 게임과 겹치지 않게) */
+const KICK_CSS = [
+  '.kkw-root{overflow:hidden;background:#2C2025;user-select:none;-webkit-user-select:none;touch-action:none}',
+  '.kkw-cv{position:absolute;left:0;top:0;width:852px;height:548px;touch-action:none;cursor:pointer;image-rendering:pixelated}'
+].join('');
+
+/* ==== 지력상사 차량 퇴근(kick) v6.2 리마스터 ==== */
+let KK_BAG = [], KK_LAST = -1;
+const KK_ARRIVE = ['무사히 퇴근했다!', '드디어 집에 도착!', '오늘도 칼퇴근 성공!', '퇴근길 탈출 성공!'];
+add({ id: 'kick', name: '지력상사 차량 퇴근', cmd: '차선을 바꿔 가며 퇴근길을 빠져나가라!', hint: '← → 로 차선 변경 · 화면 좌우 클릭 가능 · 부딪히면 실패!', boss: '회사 차 키 줄 테니까, 막히기 전에 빠져나가 보게.', time: 13, need: 10, lv: 2, icon: '🚗',
   setup(root, c) {
-    const k = KD(root, c), g = k.g, LN = 4, LX = i => 61 + i * 30, T = c.relax ? 8 : 10, obs = [];
-    const bg = DOT.pre(q => { q.fillStyle = '#6fae62'; q.fillRect(0, 0, 213, 137); q.fillStyle = '#62a057'; for (let i = 0; i < 90; i++) q.fillRect((i * 59) % 213, (i * 31) % 137, 2, 1); q.fillStyle = '#241C1A'; q.fillRect(44, 0, 125, 137); q.fillStyle = '#3a3340'; q.fillRect(46, 0, 121, 137); q.fillStyle = '#c9d0dc'; q.fillRect(46, 0, 1, 137); q.fillRect(166, 0, 1, 137); }),
-      car = ['R', 'c', 'e', 'u', 'Y'].map(ch => spr(['..KKKKKK..', '.KRRRRRRK.', 'KRRRRRRRRK', 'KRCCCCCCRK', 'KRCCCCCCRK', 'KRRRRRRRRK', 'KRRRRRRRRK', 'KRRRRRRRRK', 'KRCCCCCCRK', 'KRRRRRRRRK', 'KYRRRRRRYK', '.KKKKKKKK.'].map(r => r.replace(/R/g, ch))));
-    let lane = 1, sx = LX(1), t = 0, next = .7, scroll = 0, lastFree = 1;
-    const mv = d => { const nl = clamp(lane + d, 0, LN - 1); if (nl !== lane) { lane = nl; tone(440, .03, 'square', .03); } };
-    k.onKey = code => { const d = k.dir(code); if (d && d[0]) mv(d[0]); }; k.onTap = x => mv(x < sx ? -1 : 1);
+    /* v6.2: 직원이 도로를 걷던 방식 → 지력상사 차량을 직접 운전. 4차선 탑뷰 수직 스크롤 · 맵 10종(셔플 백) · 일반 차량 20 · 장애물 15 · 교통 패턴 12.
+       목표 주행 시간(기본 10초 · 완화 8초)과 진행 속도 곡선 (86 + 5t)은 기존 그대로(화면 비율만 맞춤) — '집까지'가 성공 조건, 남은 시간은 공통 시계.
+       코스는 시작할 때 한 번에 만들고(KK_DATA.course), 시간×차선 그래프와 0.3초 늦게 보는 봇으로 끝까지 갈 수 있는지 검사한 것만 씀. */
+    if (!document.getElementById('kkw-css')) document.head.append(h('style', { id: 'kkw-css' }, KICK_CSS));
+    const D = KK_DATA, A = KK_ART, TT = window.__kickTest || null, W = 426, H = 274, VIEW = 244, HY = D.HY;
+    const FNT = "'Galmuri Display','Galmuri11','Malgun Gothic',sans-serif";
+    root.classList.add('kkw-root');
+    const cv = h('canvas', { class: 'kkw-cv', width: W * 4, height: H * 4 }); root.append(cv);
+    const g = cv.getContext('2d'); g.setTransform(4, 0, 0, 4, 0, 0); g.imageSmoothingEnabled = false;
+    const R = A.R, px = A.px;
+    const txt = (s, x, y, sz, col, al, stroke) => { g.font = `bold ${sz}px ${FNT}`; g.textAlign = al || 'left'; g.textBaseline = 'middle'; if (stroke) { g.lineWidth = sz * .3; g.strokeStyle = stroke; g.lineJoin = 'round'; g.strokeText(s, x, y); } g.fillStyle = col; g.fillText(s, x, y); };
+
+    /* ---------- 판 설정 ---------- */
+    const rnd = Math.random, relax = !!c.relax;
+    const mi = TT && TT.map != null ? TT.map : D.bagNext(KK_BAG, rnd, KK_LAST); KK_LAST = mi;
+    const MAP = D.MAPS[mi], WX = MAP.wx, T = D.goalT(relax);
+    const C = D.course({ r: TT && TT.seed ? D.rng(TT.seed) : rnd, map: mi, relax });
+    const OBJ = TT && TT.empty ? [] : C.objs;
+    const S_END = D.S(T, relax) + 360, DTOP = Math.ceil(S_END + HY + 40), LEN = DTOP + 70;
+    const seedB = Math.floor(rnd() * 1e9);
+    const SL = A.strip(MAP.id, 'L', LEN, seedB), SR = A.strip(MAP.id, 'R', LEN, seedB + 77), ROAD = A.roadTile(MAP.id);
+    const RXR = D.RX1;   /* 오른쪽 길가 시작 x */
+    const rowY = (row, S) => HY - DTOP + row + S;            /* 길가 그림의 행 → 화면 y */
+    const FIN = D.S(T, relax);                                /* 도착선(세계 거리) — t = T에 주인공 앞머리에 닿음 */
+
+    /* ---------- 소리(합성 20종 + 환경음 6 · 공통 음소거 · 끝나면 모두 정지) ---------- */
+    const lastS = {}, gate = (n, ms) => { const t2 = performance.now(); if (lastS[n] && t2 - lastS[n] < ms) return false; lastS[n] = t2; return true; };
+    const nbuf = (() => { let b = null; return () => { if (!actx) return null; if (b) return b; const n = actx.sampleRate * 2; b = actx.createBuffer(1, n, actx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }; })();
+    const noise = (sec, type, f, vol, q, when) => { if (opt.muted || !actx) return; try { const s = actx.createBufferSource(), fl = actx.createBiquadFilter(), gg = actx.createGain(), t0 = actx.currentTime + (when || 0); s.buffer = nbuf(); fl.type = type; fl.frequency.value = f; fl.Q.value = q || 1; gg.gain.setValueAtTime(vol, t0); gg.gain.exponentialRampToValueAtTime(.0001, t0 + sec); s.connect(fl); fl.connect(gg); gg.connect(out()); s.start(t0); s.stop(t0 + sec + .05); } catch (e) {} };
+    const loops = [];
+    const loop = (type, f, q, vol) => { if (opt.muted || !actx) return null; try { const s = actx.createBufferSource(), fl = actx.createBiquadFilter(), gg = actx.createGain(); s.buffer = nbuf(); s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q; gg.gain.value = vol; s.connect(fl); fl.connect(gg); gg.connect(out()); s.start(); const L = { s, g: gg, fl }; loops.push(L); return L; } catch (e) { return null; } };
+    const stopLoop = L => { if (!L) return; try { L.g.gain.setTargetAtTime(0, actx.currentTime, .05); L.s.stop(actx.currentTime + .25); } catch (e) {} const i = loops.indexOf(L); if (i >= 0) loops.splice(i, 1); };
+    let eng = null;
+    const engine = () => { if (opt.muted || !actx || eng) return; try { const o = actx.createOscillator(), o2 = actx.createOscillator(), fl = actx.createBiquadFilter(), gg = actx.createGain(); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 52; o2.frequency.value = 26; fl.type = 'lowpass'; fl.frequency.value = 260; gg.gain.value = 0; o.connect(fl); o2.connect(fl); fl.connect(gg); gg.connect(out()); o.start(); o2.start(); gg.gain.setTargetAtTime(.012, actx.currentTime, .15); eng = { o, o2, gg, fl }; } catch (e) {} };
+    const engineSet = (f) => { if (!eng) return; try { eng.o.frequency.setTargetAtTime(f, actx.currentTime, .08); eng.o2.frequency.setTargetAtTime(f / 2, actx.currentTime, .08); eng.fl.frequency.setTargetAtTime(200 + f * 2, actx.currentTime, .1); } catch (e) {} };
+    const engineStop = () => { if (!eng) return; try { eng.gg.gain.setTargetAtTime(0, actx.currentTime, .06); eng.o.stop(actx.currentTime + .3); eng.o2.stop(actx.currentTime + .3); } catch (e) {} eng = null; };
+    const SND_N = {};
+    const SFX = {
+      start: () => { [523, 659, 784].forEach((f, i) => tone(f, .07, 'square', .018, i * .07)); },                                   // 1 시작
+      ignite: () => { noise(.35, 'lowpass', 300, .03, .8); tone(70, .3, 'sawtooth', .014); tone(110, .2, 'sawtooth', .012, .18); }, // 2 시동
+      engine: () => engine(),                                                                                                       // 3 엔진(계속)
+      drive: () => {},                                                                                                              // 4 주행(도로 소음 계속 — 아래 환경음과 함께)
+      laneL: () => { tone(620, .04, 'square', .016); tone(520, .05, 'square', .014, .04); },                                       // 5 왼쪽 차선 변경
+      laneR: () => { tone(520, .04, 'square', .016); tone(620, .05, 'square', .014, .04); },                                       // 6 오른쪽 차선 변경
+      blink: () => tone(1400, .02, 'square', .008),                                                                                 // 7 방향지시등 똑딱
+      pass: () => noise(.32, 'bandpass', 900, .022, 1.2),                                                                            // 8 차량 통과
+      truck: () => { noise(.5, 'lowpass', 260, .04, .9); tone(55, .4, 'sawtooth', .01); },                                         // 9 트럭 통과
+      wet: () => {},                                                                                                                // 10 빗길 주행(계속)
+      splash: () => { noise(.3, 'highpass', 1800, .03, .7); noise(.2, 'bandpass', 700, .02, 1, .05); },                           // 11 물보라
+      site: () => { tone(880, .03, 'square', .01); tone(660, .03, 'square', .01, .12); noise(.08, 'bandpass', 2500, .012, 5, .2); }, // 12 공사장
+      tunnel: () => {},                                                                                                             // 13 터널(계속)
+      timeWarn: () => tone(1320, .05, 'square', .02),                                                                               // 14 시간 경고
+      crashCar: () => { noise(.5, 'lowpass', 1200, .07, .6); tone(90, .3, 'square', .03); noise(.25, 'highpass', 4000, .03, 1, .08); }, // 15 차량 충돌
+      crashCone: () => { tone(300, .06, 'square', .03); tone(200, .1, 'triangle', .03, .05); noise(.2, 'bandpass', 1200, .03, 1.5); }, // 16 콘 충돌
+      crashBar: () => { noise(.3, 'bandpass', 2600, .05, 2); tone(1200, .08, 'square', .02); tone(900, .12, 'square', .02, .06); },   // 17 바리케이드 충돌
+      stop: () => { noise(.45, 'bandpass', 3200, .03, 3); },                                                                         // 18 정지(끼익)
+      arrive: () => { tone(988, .08, 'triangle', .03); tone(1319, .12, 'triangle', .03, .09); },                                    // 19 도착
+      win: () => { [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, .12, 'triangle', .03, .25 + i * .08)); },               // 20 성공
+      fail: () => { tone(330, .18, 'sawtooth', .022, .25); tone(247, .22, 'sawtooth', .022, .43); }
+    };
+    const play = (k, ...a) => { SND_N[k] = (SND_N[k] || 0) + 1; SFX[k](...a); };
+    const AMB = {};
+    AMB.traffic = loop('lowpass', 320, .5, .008);                                                                                  // 교통 소음
+    if (MAP.id === 'E' || MAP.id === 'F') AMB.wind = loop('bandpass', 600, .7, .004);                                            // 바람
+    if (WX === 'RAIN') { AMB.rain = loop('highpass', 2400, .4, .012); SND_N.wet = 1; }                                            // 비 · 빗길
+    if (MAP.id === 'E') AMB.river = loop('lowpass', 180, 1.2, .006);                                                               // 강변
+    if (MAP.id === 'H') { AMB.tunnel = loop('bandpass', 140, 2, .012); SND_N.tunnel = 1; }                                        // 터널
+    if (WX === 'SNOW') AMB.winter = loop('bandpass', 1300, 3, .004);                                                               // 겨울바람
+    SND_N.drive = 1;
+    c.cleanup(() => { [...loops].forEach(stopLoop); engineStop(); });
+
+    /* ---------- 주행 상태 ---------- */
+    const car = D.car(relax);              /* KK_DATA의 차(차선 보간 · 판정이 node 검사와 같음) */
+    let phase = 'play', ended = false, result = null, endT = 0, rt = 0, S = 0, sNow = D.sp(0, relax), shake = 0, flash = 0, redT = 0;
+    let blinkDir = '', blinkUntil = 0, lastBlinkOn = false, lastPressT = -9, crashBody = 'ok', crashBy = null, arriveS = 0, arriveV = 0, arriveMsg = '';
+    let btnL = 0, btnR = 0, toast = null, lastSec = 99, splashGate = 0, cbN = 0;
+    const heroSeen = new Set(), animSeen = new Set(), envSeen = new Set(), vehSeen = new Set(), obsSeen = new Set(), fbSeen = new Set(), passed = new Set();
+    const say = (s, col, life, big) => { toast = { s, col, t: 0, life: life || 1.2, big: !!big }; fbSeen.add(s); };
+
+    /* ---------- 입자(최대 220) ---------- */
+    const PT = [];
+    const part = p => { if (PT.length > 220) PT.shift(); p.t = 0; PT.push(p); };
+    const stepParts = dt => { for (let i = PT.length - 1; i >= 0; i--) { const p = PT[i]; p.t += dt; if (p.t > p.life) { PT.splice(i, 1); continue; } p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt + (p.scroll ? p.scroll * dt : 0); if (p.g) p.vy += p.g * dt; } };
+    const drawParts = () => { for (const p of PT) { const k = 1 - p.t / p.life, X = Math.round(p.x), Y = Math.round(p.y);
+      if (p.k === 'spark') { R(g, X, Y, 1, 1, k > .5 ? '#FFF0B0' : '#FFB040'); if (k > .6) R(g, X - 1, Y, 3, 1, 'rgba(255,220,120,.5)'); }
+      else if (p.k === 'smoke') { const s = Math.round(2 + (1 - k) * 4); R(g, X - s / 2, Y - s / 2, s, s, `rgba(${p.dark ? '60,56,64' : '200,200,210'},${.5 * k})`); }
+      else if (p.k === 'exhaust') { const s = Math.round(1 + (1 - k) * 3); R(g, X, Y, s, s, `rgba(210,210,220,${.35 * k})`); }
+      else if (p.k === 'splash') R(g, X, Y, 1, 2, `rgba(190,220,255,${.9 * k})`);
+      else if (p.k === 'snowpuff') R(g, X, Y, 2, 2, `rgba(255,255,255,${.9 * k})`);
+      else if (p.k === 'cone') R(g, X, Y, 2, 2, k > .5 ? '#FF8A3A' : '#E8622A');
+      else if (p.k === 'confetti') R(g, X, Y, 2, 2, p.c);
+      else if (p.k === 'star') { R(g, X, Y - 1, 1, 3, p.c); R(g, X - 1, Y, 3, 1, p.c); }
+      else if (p.k === 'leaf') R(g, X, Y, 2, 1, p.c);
+      else if (p.k === 'dust') R(g, X, Y, 1, 1, `rgba(200,180,140,${.8 * k})`);
+      else if (p.k === 'warn') { const on = Math.floor(p.t * 6) % 2; if (on) { R(g, X - 3, Y - 6, 7, 7, '#2C2025'); R(g, X - 2, Y - 5, 5, 5, '#ED4336'); R(g, X, Y - 4, 1, 2, '#FFF'); px(g, X, Y - 1, '#FFF'); } }
+    } };
+
+    /* ---------- 배경 시민(직원 10명 중 몇 명, 인물 찾기 그림을 읽기만 해서 1/3로 줄임) — 부딪히는 대상 아님 ---------- */
+    const STAFF = ['지피티', '김병살', '싱유', '목츄리', '라무', '메루', '김쿼카', '한아련', '이투', '모나양'];
+    const PEOPLE = [];
+    const PC = new Map();
+    const mini = (ci, pose, fr, dir) => { const key = ci + pose + fr + dir; if (PC.has(key)) return PC.get(key);
+      let out = null; try { if (typeof SPOT_PAINT === 'undefined' || typeof SPOT === 'undefined') return null; const L = SPOT.spotLook(SPOT.spotStaff(ci, 0)); delete L.held;
+        const d = SPOT_PAINT.paint(L, { pose: pose === 'walk' ? 'walk' : pose, walk: pose === 'walk' ? fr : -1, t: fr, dir: dir || 'F' }), SW = SPOT_PAINT.W, SH2 = SPOT_PAINT.H, w = Math.ceil(SW / 3), hh = Math.ceil(SH2 / 3);
+        const k = document.createElement('canvas'); k.width = w; k.height = hh; const q = k.getContext('2d'), im = q.createImageData(w, hh);
+        for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) { let n = 0, pick = -1; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const sx = x * 3 + i, sy = y * 3 + j; if (sx >= SW || sy >= SH2) continue; const o = (sy * SW + sx) * 4; if (d[o + 3] > 128) { n++; if (pick < 0 || (i === 1 && j === 1)) pick = o; } } if (n >= 4) { const o2 = (y * w + x) * 4; im.data[o2] = d[pick]; im.data[o2 + 1] = d[pick + 1]; im.data[o2 + 2] = d[pick + 2]; im.data[o2 + 3] = 255; } }
+        q.putImageData(im, 0, 0); out = k; } catch (e) { out = null; }
+      PC.set(key, out); return out; };
+    if (['A', 'B', 'C', 'E', 'G', 'I', 'J'].includes(MAP.id)) {
+      const pool = [...Array(10).keys()]; for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      const n = 3 + Math.floor(rnd() * 2), poses = ['wait', 'phone', 'walk', 'coffee', 'happy'];
+      for (let i = 0; i < n; i++) { const side = rnd() < .5 ? 'L' : 'R', d0 = 160 + (i + rnd() * .8) * (FIN / n);
+        PEOPLE.push({ ci: pool[i], side, D: d0, pose: poses[i % poses.length], x: side === 'L' ? 112 - 6 - 30 + 8 + rnd() * 12 : RXR + 6 + 6 + rnd() * 12, ph: rnd() * 5, umb: WX === 'RAIN' || (WX === 'SNOW' && rnd() < .3), dir: rnd() < .5 ? 'F' : 'B' }); }
+    }
+
+    /* ---------- 끝내기(콜백 한 번) ---------- */
+    const finishWin = () => {
+      if (ended) return; ended = true; phase = 'arrive'; result = 'win'; endT = rt; c.pause(true); arriveS = S; arriveV = sNow; arriveMsg = KK_ARRIVE[Math.floor(rnd() * KK_ARRIVE.length)];
+      play('arrive'); play('win'); say(arriveMsg, '#B1ED73', 9, true); blinkDir = '';
+      for (let i = 0; i < 40; i++) part({ k: rnd() < .5 ? 'confetti' : 'star', x: 112 + rnd() * 192, y: 20 + rnd() * 60, vx: (rnd() - .5) * 60, vy: 10 + rnd() * 40, g: 40, life: 1.4 + rnd() * .8, c: ['#F6BA5A', '#FFE8AE', '#62C65A', '#B1ED73'][i % 4] });
+      c.after(1500, () => { cbN++; c.win(); });
+    };
+    const finishFail = (o) => {
+      if (ended) return; ended = true; phase = 'crash'; result = 'crash'; endT = rt; c.pause(true); crashBy = o;
+      const ox = D.LX(o.l), dx = ox - car.x; crashBody = Math.abs(dx) < 10 ? 'front' : dx < 0 ? 'sideL' : 'sideR';
+      const isV = o.v != null, hit = isV ? (D.VEH[o.v].heavy ? 'heavy' : 'veh') : D.OBS[o.o].hit;
+      shake = hit === 'heavy' ? .55 : .35; flash = .35; redT = 1.2; engineStop(); play('stop');
+      if (isV) play('crashCar'); else if (hit === 'cone') play('crashCone'); else if (hit === 'bar') play('crashBar'); else play('crashCar');
+      const cx = car.x + (crashBody === 'sideL' ? -10 : crashBody === 'sideR' ? 10 : 0), cy = crashBody === 'front' ? HY + 2 : HY + 16;
+      for (let i = 0; i < 18; i++) part({ k: 'spark', x: cx, y: cy, vx: (rnd() - .5) * 140, vy: -rnd() * 90, g: 160, life: .5 + rnd() * .3 });
+      if (hit === 'cone') for (let i = 0; i < 10; i++) part({ k: 'cone', x: ox, y: cy - 4, vx: (rnd() - .5) * 80, vy: -rnd() * 70, g: 140, life: .8 });
+      if (hit === 'bar') for (let i = 0; i < 10; i++) part({ k: 'spark', x: ox + (rnd() - .5) * 20, y: cy, vx: (rnd() - .5) * 60, vy: -rnd() * 60, g: 120, life: .7 });
+      if (hit === 'snow') for (let i = 0; i < 16; i++) part({ k: 'snowpuff', x: ox, y: cy, vx: (rnd() - .5) * 90, vy: -rnd() * 60, g: 80, life: .9 });
+      part({ k: 'warn', x: car.x, y: HY - 10, life: 1.2 });
+      say(pick2(['쾅!', '앗!', '부딪혔다!']), '#ff6a5a', 9, true);
+      c.after(350, () => play('fail'));
+      c.after(1200, () => { cbN++; c.fail(D.failText(o)); });
+    };
+    const pick2 = a => a[Math.floor(rnd() * a.length)];
+
+    /* ---------- 입력: ←/A · →/D 한 번에 한 칸(누르고 있어도 한 칸) · 화면 왼쪽/오른쪽 누르기(포인터 한 번 = 한 칸, 터치와 클릭이 겹쳐도 한 칸) ---------- */
+    const press = d => {
+      if (ended) return false; const ok = car.press(d);
+      if (d < 0) btnL = .18; else btnR = .18;
+      if (!ok) return false;
+      blinkDir = d < 0 ? 'L' : 'R'; blinkUntil = car.t + D.DUR + .3; lastPressT = car.t; play(d < 0 ? 'laneL' : 'laneR'); return true;
+    };
+    c.on(window, 'keydown', e => { const d = e.code === 'ArrowLeft' || e.code === 'KeyA' ? -1 : e.code === 'ArrowRight' || e.code === 'KeyD' ? 1 : 0; if (!d) return; e.preventDefault(); if (e.repeat) return; press(d); });
+    c.on(cv, 'pointerdown', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); press((e.clientX - r.left) / r.width < .5 ? -1 : 1); });
+
+    /* ---------- 테스트 연결(검수용) ---------- */
+    if (TT && window.__toegun) {
+      const api = window.__toegun.kick = {
+        info: () => ({ map: MAP.id, mapName: MAP.name, wx: WX, t: +car.t.toFixed(3), T, S: +S.toFixed(1), lane: car.lane, x: +car.x.toFixed(2), phase, result, ended, speed: c.speed, limit: c.limit, elapsed: c.elapsed(), relax, objs: OBJ.length, pats: C.log.map(l => D.PAT[l.p]), regen: C.regen, basic: !!C.basic, fallbacks: C.fallbacks, hero: [...heroSeen], anims: [...animSeen], env: [...envSeen], veh: [...vehSeen], obs: [...obsSeen], fb: [...fbSeen], snd: Object.assign({}, SND_N), used: [...A.USED], people: PEOPLE.map(p => STAFF[p.ci] + ':' + p.pose), cb: cbN, crashBy: crashBy ? (crashBy.v != null ? D.VEH[crashBy.v].id : D.OBS[crashBy.o].id) : null, parts: PT.length, cmd: (document.getElementById('cmd') || {}).textContent }),
+        /* 다음에 누를 방향(검사용: 화면에 있는 물체만 보고 같은 그래프로) */
+        advise: () => { const seen = OBJ.filter(o => D.yTop(o, car.t, relax) + D.hitOf(o).H > -40); const v = D.verifyFrom(seen, relax, car.t, Math.min(T, car.t + 1.6), car.lane, car.ct < 1 ? (1 - car.ct) * D.DUR : 0); return v.ok ? Math.sign(v.next - car.lane) : 0; },
+        /* 지금 상태에서 이 차선으로 계속 가면 부딪히는 물체(충돌 검사용) */
+        threat: () => { let best = null; for (const o of OBJ) { if (!D.solid(o)) continue; const y = D.yTop(o, car.t, relax); if (y < -80 || y > HY + 40) continue; if (!best || y > best.y) best = { l: o.l, y }; } return best; },
+        /* 앞으로 올 물체 중 종류가 맞는 첫 것의 차선(veh · cone · bar …) — 충돌 연출 검사용 */
+        find: kind => { let best = null; for (const o of OBJ) { if (!D.solid(o)) continue; const k = o.v != null ? 'veh' : D.OBS[o.o].hit; if (k !== kind) continue; const y = D.yTop(o, car.t, relax); if (y > HY - 30) continue; if (!best || y > best.y) best = { l: o.l, y, id: o.id }; } return best; },
+        course: () => C,
+        sheet: kind => sheet(kind)
+      };
+      c.cleanup(() => { const cv2 = window.__kickCov || (window.__kickCov = {}); const i = api.info(); for (const k of ['hero', 'anims', 'env', 'veh', 'obs', 'fb', 'used', 'people']) { const s2 = new Set(cv2[k] || []); i[k].forEach(x => s2.add(x)); cv2[k] = [...s2]; } const sn = cv2.snd || (cv2.snd = {}); for (const k in i.snd) sn[k] = (sn[k] || 0) + i.snd[k]; const mp = cv2.maps || (cv2.maps = []); if (!mp.includes(i.map)) mp.push(i.map); (cv2.cbs || (cv2.cbs = [])).push(i.cb);
+        if (window.__toegun && window.__toegun.kick === api) delete window.__toegun.kick; });
+    }
+    function sheet(kind) {
+      const k = document.createElement('canvas'), q = k.getContext('2d'); q.imageSmoothingEnabled = false;
+      if (kind === 'hero') { const ST = heroStates(); k.width = ST.length * 34; k.height = 50; q.fillStyle = '#49434E'; q.fillRect(0, 0, k.width, k.height); ST.forEach((s, i) => { q.drawImage(A.hero(s[1]), i * 34 + 2, 2); }); return { url: k.toDataURL(), names: ST.map(s => s[0]) }; }
+      if (kind === 'veh') { k.width = 20 * 36; k.height = 2 * 82; q.fillStyle = '#49434E'; q.fillRect(0, 0, k.width, k.height); D.VEH.forEach((v, i) => { q.drawImage(A.veh(i, {}), i * 36 + 2, 2); q.drawImage(A.veh(i, { wheel: 1, brake: 1, beacon: 1 }), i * 36 + 2, 84); }); return { url: k.toDataURL(), names: D.VEH.map(v => v.name) }; }
+      if (kind === 'obs') { k.width = 15 * 42; k.height = 2 * 54; q.fillStyle = '#49434E'; q.fillRect(0, 0, k.width, k.height); D.OBS.forEach((o, i) => { q.drawImage(A.obs(i, 0), i * 42 + 2, 2); q.drawImage(A.obs(i, 1), i * 42 + 2, 56); }); return { url: k.toDataURL(), names: D.OBS.map(o => o.name) }; }
+      if (kind === 'props') { const ids = Object.keys(A.PROPS), cols = 10, cw = 84, chh = 84; k.width = cols * cw; k.height = Math.ceil(ids.length / cols) * chh; q.fillStyle = '#6A8A4A'; q.fillRect(0, 0, k.width, k.height); const texts = [];
+        ids.forEach((id, i) => { const p = A.PROPS[id], x = (i % cols) * cw + cw / 2, y = Math.floor(i / cols) * chh + chh - 12; q.fillStyle = (i + Math.floor(i / cols)) % 2 ? '#5E7E40' : '#6A8A4A'; q.fillRect(x - cw / 2, y - chh + 12, cw, chh); p.fn(q, x, y); q.fillStyle = '#FFF'; q.font = '8px sans-serif'; q.textAlign = 'center'; q.fillText(id, x, y + 9); });
+        return { url: k.toDataURL(), n: ids.length, cats: ids.reduce((m, id) => (m[A.PROPS[id].cat] = (m[A.PROPS[id].cat] || 0) + 1, m), {}) }; }
+      if (kind === 'people') { k.width = 10 * 5 * 18; k.height = 30; q.fillStyle = '#B98E6E'; q.fillRect(0, 0, k.width, k.height); let x = 0; for (let ci = 0; ci < 10; ci++) for (const p of ['wait', 'phone', 'walk', 'coffee', 'happy']) { const m = mini(ci, p, 0, 'F'); if (m) q.drawImage(m, x, 3); x += 18; } return { url: k.toDataURL() }; }
+      return null;
+    }
+    function heroStates() {
+      return [['주행', { wheel: 0 }], ['주행(바퀴)', { wheel: 1 }], ['정지', { brake: 1 }], ['좌 변경 시작', { blink: 'L', on: 1 }], ['좌 변경 중', { blink: 'L', on: 1, lean: -1 }], ['좌 변경 완료', { blink: 'L', on: 0 }], ['우 변경 시작', { blink: 'R', on: 1 }], ['우 변경 중', { blink: 'R', on: 1, lean: 1 }], ['우 변경 완료', { blink: 'R', on: 0 }],
+        ['좌 지시등', { blink: 'L', on: 1, wheel: 1 }], ['우 지시등', { blink: 'R', on: 1, wheel: 1 }], ['후미등', { brake: 1, wheel: 1 }], ['헤드라이트', { wheel: 0 }], ['빠른 주행', { wheel: 1 }], ['충돌 직전', { brake: 1, blink: 'H', on: 1 }], ['정면 충돌', { body: 'front', brake: 1 }], ['측면 충돌', { body: 'sideL', brake: 1 }], ['충돌 후 정지', { body: 'front', blink: 'H', on: 1 }], ['연기', { body: 'front', blink: 'H', on: 0 }], ['도착 감속', { brake: 1 }], ['도착 성공', { gold: 1 }]];
+    }
+    play('start'); play('ignite'); c.after(260, () => { play('engine'); });
+    say('출발!', '#FFE8AE', .9);
+
+    /* ---------- 그리기 도우미 ---------- */
+    const glow = (x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0)); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+    const NIGHT = WX === 'NIGHT' || MAP.id === 'H', DARK = NIGHT || WX === 'RAIN';
+    const beam = (x, y, len, w0, w1, a) => { const gr = g.createLinearGradient(0, y, 0, y - len); gr.addColorStop(0, `rgba(255,240,180,${a})`); gr.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x - w0 / 2, y); g.lineTo(x + w0 / 2, y); g.lineTo(x + w1 / 2, y - len); g.lineTo(x - w1 / 2, y - len); g.closePath(); g.fill(); };
+    const lampOn = (a) => { const k = rt * 1.6 - ((a.x * 13 + a.y * 7) % 100) / 100 * .9; return k > 1 ? 1 : k > 0 ? (Math.floor(rt * 18 + a.x) % 3 ? 1 : .3) : 0; };
+    function drawSide(SD, x0, S2) {
+      const sy = DTOP - HY - S2; g.drawImage(SD.cv, 0, Math.max(0, Math.round(sy)), SD.w, VIEW, x0, Math.round(Math.max(0, sy) - sy), SD.w, VIEW);
+      for (const t of SD.texts) { const y = rowY(t.row, S2); if (y < -6 || y > VIEW + 6) continue; txt(t.s, x0 + t.x, y, t.sz, t.c, 'center'); }
+    }
+    function sideAnims(SD, x0, S2, pass) {
+      for (const a of SD.anims) {
+        if (a.k === 'river') { if (pass) continue; envSeen.add('강물'); for (let i = 0; i < 26; i++) { const yy = ((i * 37 + rt * 14) % (VIEW + 20)) - 10, xx = x0 + a.x + 4 + (i * 23) % (a.w - 10); R(g, xx, yy, 5, 1, i % 3 ? 'rgba(140,180,230,.45)' : 'rgba(255,220,160,.5)'); }
+          if (WX === 'SUNSET') { envSeen.add('노을 반사'); for (let y = 0; y < VIEW; y += 3) { const w2 = 8 + Math.sin(y * .3 + rt * 3) * 4; R(g, x0 + a.x + a.w / 2 - w2 / 2, y, w2, 1, 'rgba(255,170,90,.35)'); } } envSeen.add('반짝임'); if (Math.floor(rt * 5) % 2) px(g, x0 + a.x + 10 + (Math.floor(rt * 7) * 17) % (a.w - 14), (Math.floor(rt * 5) * 53) % VIEW, '#FFF6D8'); continue; }
+        const y = rowY(a.y, S2); if (y < -30 || y > VIEW + 30) continue; const x = x0 + a.x;
+        if (pass === 0) {
+          if (a.k === 'signal') { envSeen.add('신호등'); const ph = Math.floor((rt + a.ph) / 1.6) % 3; R(g, x - 1, y + [0, 3, 6][ph], 3, 2, ['#FF4A3A', '#FFC24A', '#4AE87A'][ph]); }
+          else if (a.k === 'ad') { envSeen.add('정류장 광고'); const ph = Math.floor((rt + a.ph) / 1.2) % 3; R(g, x, y, 5, 4, ['#2F6FD6', '#E8622A', '#3E9A4A'][ph]); px(g, x + 2, y + 1, '#FFF'); }
+          else if (a.k === 'window') { envSeen.add('창문 조명'); const r = A.rng(a.seed + Math.floor((rt + a.ph) / 2.2)); for (let i = 0; i < 2; i++) { const xx = x - a.w / 2 + 3 + Math.floor(r() * (a.w / 6)) * 6, yy = y - a.h * .55 + Math.floor(r() * (a.h * .4 / 7)) * 7; if (yy < y - 10) R(g, xx, yy, 3, 3, r() < .5 ? '#FFE19A' : '#2E3A52'); } }
+          else if (a.k === 'warn') { envSeen.add('공사 경고등'); if (Math.floor((rt + a.ph) * 3) % 2) { R(g, x - 2, y - 1, 4, 2, '#FFD061'); } }
+          else if (a.k === 'beacon') { envSeen.add('공사 차량 경고등'); if (Math.floor((rt + a.ph) * 4) % 2) R(g, x, y, 3, 2, '#FFD061'); }
+          else if (a.k === 'leaf') { envSeen.add('잎'); const k2 = ((rt + a.ph) % 3) / 3; if (k2 < .7) px(g, x - 6 + Math.round(Math.sin(rt * 3 + a.ph) * 4), y + Math.round(k2 * 16), a.col); envSeen.add('나무 · 가로등 이동'); }
+          else if (a.k === 'flower') { envSeen.add('꽃'); const o = Math.round(Math.sin(rt * 4 + a.ph)); px(g, x - 3 + o, y - 1, '#F07A9A'); px(g, x + 3 - o, y, '#FFD061'); }
+          else if (a.k === 'fountain') { for (let i = 0; i < 5; i++) { const k2 = ((rt * 2 + i * .2) % 1); px(g, x - 3 + i * 1.5, y - Math.round(Math.sin(k2 * Math.PI) * 6), '#BFE4FF'); } }
+          else if (a.k === 'ripple') { envSeen.add('웅덩이 잔물결'); const k2 = (rt + a.ph) % 1.2; if (k2 < .8) { const rr = Math.round(2 + k2 * 6); R(g, x - rr, y, rr * 2, 1, 'rgba(200,230,255,.5)'); } }
+          else if (a.k === 'bill') { envSeen.add('광고판'); const k2 = ((rt * 10 + a.ph * 10) % (a.w + 60)); R(g, x - a.w / 2, y - 3, a.w, 7, '#1E1A22'); g.save(); g.beginPath(); g.rect(x - a.w / 2, y - 3, a.w, 7); g.clip(); txt('오늘도 수고하셨습니다 · 지력상사', x + a.w / 2 + 30 - k2, y + .5, 4, '#FFE8AE', 'left'); g.restore(); }
+        } else {
+          /* 빛(덧그리기) */
+          if (a.k === 'lamp') { const on = lampOn(a); if (on) { envSeen.add('가로등 점등'); glow(x, y, a.r * (DARK ? 1.6 : 1), 'rgba(255,212,119,A)', (DARK ? .55 : .3) * on); R(g, x - 1, y - 1, 3, 2, on > .5 ? '#FFF0B0' : '#DB9D45'); if (WX === 'RAIN') { envSeen.add('젖은 반사'); for (let j = 0; j < 7; j++) R(g, x - 1 + (j % 2), y + 18 + j * 4, 2, 2, `rgba(255,212,119,${.25 - j * .03})`); } } }
+          else if (a.k === 'neon') { envSeen.add('네온'); envSeen.add('간판 점멸'); const on = Math.floor((rt + a.ph) * 2.5) % 5 !== 0; if (on) glow(x, y, a.w * .7, 'rgba(255,90,200,A)', DARK ? .45 : .25); }
+          else if (a.k === 'tunnel_wall_lamp') { envSeen.add('터널 조명'); glow(x, y, 14, 'rgba(255,150,60,A)', .5); R(g, x - 1, y - 1, 3, 2, '#FFC27A'); }
+          else if (a.k === 'window' && DARK) { glow(x, y - a.h * .4, a.w * .5, 'rgba(255,220,140,A)', .12); }
+        }
+      }
+    }
+    function drawRoad(S2) {
+      const y0 = (S2 % 128) - 128; for (let y = y0; y < VIEW; y += 128) g.drawImage(ROAD, D.RX0, Math.round(y));
+      /* 가장자리 흰 실선 · 차선 노란 점선(움직임) */
+      R(g, D.RX0 + 2, 0, 2, VIEW, '#E8E4DC'); R(g, D.RX1 - 4, 0, 2, VIEW, '#E8E4DC');
+      const off = S2 % 28; envSeen.add('차선 스크롤');
+      for (let i = 1; i < 4; i++) { const x = D.RX0 + i * D.LW - 1; for (let y = off - 28; y < VIEW; y += 28) { R(g, x, Math.round(y), 3, 14, A.P.lane[1]); R(g, x, Math.round(y), 1, 14, A.P.lane[2]); R(g, x + 2, Math.round(y), 1, 14, A.P.lane[0]); } }
+      /* 도착선 · 깃발 */
+      const fy = HY - (FIN - S2); if (fy > -20 && fy < VIEW + 10) { for (let x = 0; x < 192; x += 4) for (let j = 0; j < 2; j++) R(g, D.RX0 + x, Math.round(fy) + j * 4, 4, 4, ((x / 4 + j) % 2) ? '#F4F0E8' : '#1E1A22');
+        for (const fx of [D.RX0 - 10, D.RX1 + 8]) { R(g, fx, Math.round(fy) - 24, 1, 26, '#D0D8E1'); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) R(g, fx + 1 + i * 2, Math.round(fy) - 24 + j * 2 + Math.round(Math.sin(rt * 6 + i) * .6), 2, 2, (i + j) % 2 ? '#F4F0E8' : '#1E1A22'); }
+        txt('HOME', 208, Math.round(fy) - 8, 7, '#FFE8AE', 'center', '#2C2025'); }
+      /* 터널 천장 조명 띠 */
+      if (MAP.id === 'H') { for (let d = Math.floor((S2 - 80) / 72) * 72; d < S2 + 300; d += 72) { const y = HY - (d - S2); if (y < -10 || y > VIEW) continue; R(g, D.RX0, Math.round(y), 192, 6, 'rgba(255,170,80,.16)'); R(g, D.RX0, Math.round(y) + 2, 192, 2, 'rgba(255,190,110,.18)'); } }
+    }
+    function drawPeople(S2) {
+      for (const p of PEOPLE) { const walkD = p.pose === 'walk' ? (p.dir === 'F' ? -1 : 1) * rt * 10 : 0, y = HY - (p.D + walkD - S2); if (y < -30 || y > VIEW + 10) continue;
+        const fr = p.pose === 'walk' ? Math.floor(rt * 6 + p.ph) % 4 : p.pose === 'happy' ? Math.floor(rt * 4 + p.ph) % 2 * 6 : 0, m = mini(p.ci, p.pose, fr, p.pose === 'walk' ? p.dir : 'F');
+        animSeen.add('시민:' + p.pose); if (!m) continue; R(g, Math.round(p.x) + 3, Math.round(y) + m.height - 2, m.width - 6, 2, 'rgba(10,8,16,.3)'); g.drawImage(m, Math.round(p.x), Math.round(y));
+        if (p.umb) { const ux = Math.round(p.x) + 8, uy = Math.round(y) + 1; A.oval(g, ux, uy, 9, 4, WX === 'SNOW' ? '#2E5A8E' : '#D23B32'); A.oval(g, ux - 1, uy - 1, 7, 2, WX === 'SNOW' ? '#4A7AB8' : '#F06A5A'); R(g, ux, uy, 1, 8, '#333'); animSeen.add('시민:우산'); } }
+    }
+
+    /* ---------- 매 프레임 ---------- */
     c.frame(dt => {
-      t += dt; const sp = (86 + t * 5) * (c.relax ? .85 : 1); scroll += sp * dt; next -= dt;
-      if (t >= T) { c.win(); return; }
-      if (next <= 0 && t < T - 1.2) { next = Math.max(.42, .66 - t * .02); const free = clamp(lastFree + irand(-1, 1), 0, LN - 1); lastFree = free; const nb = irand(1, 2), ls = shuffle([0, 1, 2, 3].filter(i => i !== free)).slice(0, nb); for (const l of ls) obs.push({ l, y: -16, type: Math.random() < .25 ? 1 : 0, s: pick(car) }); }
-      sx += (LX(lane) - sx) * Math.min(1, dt * 20);
-      g.drawImage(bg, 0, 0); g.fillStyle = '#F2BB66'; for (let i = 1; i < LN; i++) for (let y = (scroll % 20) - 20; y < 137; y += 20) g.fillRect(LX(i) - 15, Math.round(y), 1, 9);
-      for (let y = (scroll * .9 % 48) - 48; y < 137; y += 48) { g.drawImage(SQ.plant, 20, Math.round(y)); g.drawImage(SQ.plant, 184, Math.round(y) + 20); }
-      for (let i = obs.length - 1; i >= 0; i--) { const o = obs[i]; o.y += sp * dt; if (o.y > 150) { obs.splice(i, 1); continue; } const X = LX(o.l), Y = Math.round(o.y);
-        if (o.type) { g.fillStyle = '#241C1A'; g.fillRect(X - 5, Y + 6, 10, 3); g.fillRect(X - 3, Y - 2, 6, 9); g.fillStyle = '#e59a5f'; g.fillRect(X - 2, Y - 1, 4, 7); g.fillStyle = '#FFFDF8'; g.fillRect(X - 2, Y + 2, 4, 1); } else { g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(X - 4, Y + 12, 10, 1); g.drawImage(o.s, X - 5, Y); }
-        if (o.l === lane && Math.abs(sx - X) < 8 && Y + (o.type ? 8 : 12) > 108 && Y < 122) { c.fail(o.type ? '공사 고깔에 걸려 넘어졌습니다.' : '앞차를 그대로 들이받았습니다.'); return; } }
-      const X = Math.round(sx); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(X - 3, 123, 7, 1); g.drawImage(SP.meA, X - 4, 108); g.fillStyle = '#241C1A'; g.fillRect(X - 1, 119, 3, 5); g.fillRect(X - 4, 107, 9, 1); g.fillStyle = '#B8402F'; g.fillRect(X, 120, 1, 3);
-      DOT.bev(g, 174, 20, 8, 100, '#3a3340'); g.fillStyle = '#F2BB66'; const ph = Math.round(96 * Math.min(1, t / T)); g.fillRect(176, 118 - ph, 4, ph);
-      k.hud(`집까지 ${Math.max(0, T - t).toFixed(1)}초`);
+      const sp = c.speed || 1, dtr = dt / sp; rt += dtr;
+      /* 주행: 1/240초 하위 단계로 진행 · 판정(게임 시간 — 공통 배속 그대로) */
+      if (phase === 'play') {
+        let left = dt;
+        while (left > 1e-9 && phase === 'play') { const h2 = Math.min(D.SUB, left); left -= h2; car.step(h2);
+          if (car.t >= T) { S = D.S(T, relax); finishWin(); break; }
+          const o = D.hits(car, OBJ, relax); if (o) { S = D.S(car.t, relax); finishFail(o); break; }
+          /* 볼거리용(부딪히지 않는 물웅덩이) */
+          for (const q of OBJ) { if (D.solid(q) || q.splashed) continue; const hb = D.hitOf(q), y = D.yTop(q, car.t, relax); if (q.l === car.lane && y + hb.H > HY + 4 && y < HY + 30) { q.splashed = true; play('splash'); say('첨벙!', '#BFE4FF', .7); animSeen.add('물보라'); for (let i = 0; i < 14; i++) part({ k: 'splash', x: car.x + (rnd() - .5) * 20, y: HY + 20 + rnd() * 10, vx: (rnd() - .5) * 70, vy: -rnd() * 50, g: 120, life: .5 }); } }
+        }
+        if (phase === 'play') S = D.S(car.t, relax);
+        sNow = D.sp(car.t, relax);
+      } else if (phase === 'arrive') { arriveV = Math.max(0, arriveV - (sNow * 1.1) * dtr); S += arriveV * dtr; }
+      const t = car.t;
+      /* 방향지시등(0.36초 주기) */
+      const blinkOn = blinkDir && t < blinkUntil ? Math.floor(rt / .18) % 2 === 0 : false; if (blinkOn && !lastBlinkOn) play('blink'); lastBlinkOn = blinkOn; if (t >= blinkUntil && phase === 'play') blinkDir = '';
+      /* 엔진 소리 · 시간 경고 · 공사장 소리 */
+      if (phase === 'play') { engineSet(48 + (sNow / D.sp(0, relax) - 1) * 50); const rem = (T - t) / sp, sec = Math.ceil(rem); if (rem <= 3 && sec < lastSec && sec > 0) { play('timeWarn'); if (sec === 3) say('조금만 더!', '#FFD061', .9); } lastSec = sec; if (MAP.id === 'D' && gate('site', 1700)) play('site'); }
+      /* 지나가는 차 소리 */
+      if (phase === 'play') for (const o of OBJ) { if (o.v == null || passed.has(o.id)) continue; const y = D.yTop(o, t, relax); if (y > HY + 10) { passed.add(o.id); if (Math.abs(o.l - car.lane) <= 1) { if (D.VEH[o.v].heavy || D.VEH[o.v].k === 'truck') { if (gate('truck', 500)) play('truck'); } else if (gate('pass', 300)) play('pass'); } } }
+      btnL = Math.max(0, btnL - dtr); btnR = Math.max(0, btnR - dtr); shake = Math.max(0, shake - dtr); flash = Math.max(0, flash - dtr); redT = Math.max(0, redT - dtr);
+      /* 입자: 배기 · 빗물 튐 · 눈 · 연기 */
+      if (phase === 'play' && Math.floor(rt * 12) !== Math.floor((rt - dtr) * 12)) { part({ k: 'exhaust', x: car.x - 5, y: HY + 36, vx: (rnd() - .5) * 6, vy: 18, life: .6 }); animSeen.add('배기'); if (WX === 'RAIN') { animSeen.add('물보라'); envSeen.add('물보라'); for (let i = 0; i < 2; i++) part({ k: 'splash', x: car.x + (i ? 9 : -9), y: HY + 34, vx: (i ? 1 : -1) * 20, vy: 20, life: .35 }); } if (MAP.id === 'D') part({ k: 'dust', x: car.x + (rnd() - .5) * 18, y: HY + 36, vx: (rnd() - .5) * 10, vy: 20, life: .6 }); if (WX === 'SNOW') part({ k: 'snowpuff', x: car.x + (rnd() - .5) * 18, y: HY + 36, vx: (rnd() - .5) * 10, vy: 22, life: .5 }); }
+      if (phase === 'crash' && rt - endT > .25 && Math.floor(rt * 14) !== Math.floor((rt - dtr) * 14)) { part({ k: 'smoke', x: car.x + (rnd() - .5) * 8, y: HY + (crashBody === 'front' ? 4 : 14), vx: (rnd() - .5) * 8, vy: -12, life: 1.1, dark: rnd() < .4 }); heroSeen.add('연기'); envSeen.add('연기'); }
+      if (phase === 'arrive' && Math.floor(rt * 10) !== Math.floor((rt - dtr) * 10)) part({ k: rnd() < .5 ? 'star' : 'confetti', x: car.x + (rnd() - .5) * 40, y: HY + rnd() * 30, vx: (rnd() - .5) * 30, vy: -20 - rnd() * 20, life: .9, c: rnd() < .5 ? '#F6BA5A' : '#62C65A' });
+      stepParts(dtr);
+      if (toast) { toast.t += dtr; if (toast.t > toast.life) toast = null; }
+
+      /* ---------- 그리기 ---------- */
+      g.imageSmoothingEnabled = false;
+      g.save();
+      if (shake > 0) g.translate(Math.round((rnd() - .5) * 6 * shake / .35), Math.round((rnd() - .5) * 4 * shake / .35));
+      drawSide(SL, 0, S); drawSide(SR, RXR, S);
+      sideAnims(SL, 0, S, 0); sideAnims(SR, RXR, S, 0);
+      drawRoad(S);
+      drawPeople(S);
+      /* 물체(위에서 아래 순서) */
+      const wheel = Math.floor(S / 6) % 2; animSeen.add('바퀴 회전');
+      const yAt = o => HY - o.D0 + o.r * S;   /* 도착 감속 중에도 같은 식(S만 늘어남) */
+      const vis = OBJ.filter(o => { const y = yAt(o); return y > -90 && y < VIEW + 10; }).sort((a, b) => yAt(a) - yAt(b));
+      for (const o of vis) {
+        const y = yAt(o), x = D.LX(o.l);
+        if (o.v != null) { const V = D.VEH[o.v], brake = o.r >= .9 && Math.floor(rt * 1.5 + o.id) % 3 === 0, sway = V.heavy || V.k === 'bus' ? Math.round(Math.sin(rt * 5 + o.id) * .6) : 0;
+          const im = A.veh(o.v, { wheel, brake, beacon: Math.floor(rt * 4) % 2 }); g.fillStyle = 'rgba(10,8,16,.3)'; g.fillRect(Math.round(x - V.w / 2 + 2), Math.round(y + 3), V.w, V.h);
+          g.drawImage(im, Math.round(x - V.w / 2 - 2 + sway), Math.round(y - 2)); vehSeen.add(V.id);
+          animSeen.add(o.r < .78 ? '빠른 주행' : o.r > .9 ? '느린 주행' : '주행'); if (brake) animSeen.add('브레이크등'); animSeen.add('후미등'); if (sway) animSeen.add('차체 흔들림'); if (V.k === 'work' || V.k === 'plow') animSeen.add('경고등');
+          if (Math.floor(rt * 8 + o.id) % 5 === 0 && rnd() < .3) part({ k: 'exhaust', x: x - V.w / 2 + 4, y: y + V.h, vx: 0, vy: 10, life: .5 });
+          if (WX === 'RAIN' && rnd() < .3) { part({ k: 'splash', x: x + (rnd() < .5 ? -1 : 1) * V.w / 2, y: y + V.h - 4, vx: (rnd() - .5) * 20, vy: 16, life: .3 }); }
+          if (WX === 'SNOW' && V.k === 'plow' && rnd() < .5 && animSeen.add('제설 눈 날림')) part({ k: 'snowpuff', x: x + (rnd() - .5) * V.w, y: y - 2, vx: (rnd() - .5) * 30, vy: -10, life: .5 });
+        } else { const O = D.OBS[o.o], fr = O.id === 'puddle' ? Math.floor(rt * 4) % 3 : Math.floor(rt * 3) % 2; g.drawImage(A.obs(o.o, fr), Math.round(x - O.w / 2 - 3), Math.round(y - 6)); obsSeen.add(O.id); }
+      }
+      /* 주인공 */
+      const ct = car.ct < 1 ? car.ct : 1, mv = car.moving;
+      let st; if (phase === 'crash') { st = { body: crashBody, blink: rt - endT > .4 ? 'H' : '', on: Math.floor(rt * 4) % 2, brake: 1 }; heroSeen.add(crashBody === 'front' ? '정면 충돌' : '측면 충돌'); if (rt - endT > .4) { heroSeen.add('충돌 후 정지'); heroSeen.add('정지'); } }
+      else if (phase === 'arrive') { st = { brake: arriveV > 5 ? 1 : 0, gold: arriveV <= 5 ? 1 : 0, wheel: Math.floor(S / 6) % 2 }; heroSeen.add(arriveV > 5 ? '도착 감속' : '도착 성공'); }
+      else { st = { wheel, blink: blinkDir, on: blinkOn ? 1 : 0, lean: mv && ct > .2 && ct < .8 ? mv : 0 }; heroSeen.add('주행'); if (blinkDir) heroSeen.add(blinkDir === 'L' ? '좌 지시등' : '우 지시등'); if (mv) heroSeen.add((mv < 0 ? '좌' : '우') + (ct < .2 ? ' 변경 시작' : ct < .8 ? ' 변경 중' : ' 변경 완료')); else if (blinkDir) heroSeen.add((blinkDir === 'L' ? '좌' : '우') + ' 변경 완료');
+        const th = api_threat(); if (th) { st.brake = 1; st.blink = 'H'; st.on = Math.floor(rt * 8) % 2; heroSeen.add('충돌 직전'); } else if (t > T * .55) heroSeen.add('빠른 주행'); heroSeen.add('후미등'); }
+      if (DARK || WX === 'SUNSET') heroSeen.add('헤드라이트');
+      const hx = Math.round(car.x - 15), hy = HY - 4 + (phase === 'play' ? Math.round(Math.sin(rt * 30) * .4) : 0);
+      R(g, hx + 5, hy + 6, 22, 38, 'rgba(10,8,16,.32)');
+      g.drawImage(A.hero(st), hx, hy);
+      if (phase === 'play' && t > T * .55) { for (let i = 0; i < 4; i++) { const yy = (rt * 300 + i * 61) % VIEW; R(g, D.RX0 + 8 + i * 47, yy, 1, 10, 'rgba(255,255,255,.18)'); } animSeen.add('빠른 주행선'); }
+      if (rt < 2.2 && phase === 'play') { const bw = 50, bx = Math.round(car.x - bw / 2), by = HY - 20; A.box(g, bx, by, bw, 12, '#FFE8AE', '#493039'); R(g, bx + 3, by + 3, 6, 6, '#2166B4'); txt('Z', bx + 6, by + 6.2, 5, '#FFF', 'center'); txt('지력상사 차량', bx + 29, by + 6.3, 5.4, '#2C2025', 'center'); R(g, bx + bw / 2 - 1, by + 12, 3, 2, '#493039'); }
+      drawParts();
+      /* 날씨 · 빛 */
+      if (WX === 'NIGHT') { R(g, 0, 0, W, VIEW, 'rgba(20,18,52,.36)'); envSeen.add('야간'); }
+      if (MAP.id === 'H') R(g, 0, 0, W, VIEW, 'rgba(30,18,10,.32)');
+      if (WX === 'RAIN') R(g, 0, 0, W, VIEW, 'rgba(30,50,85,.26)');
+      if (WX === 'CLOUDY' && MAP.id !== 'H') R(g, 0, 0, W, VIEW, 'rgba(110,110,125,.14)');
+      if (WX === 'SUNSET') { const gr = g.createLinearGradient(0, 0, 0, VIEW); gr.addColorStop(0, 'rgba(255,120,70,.28)'); gr.addColorStop(1, 'rgba(120,60,140,.1)'); g.fillStyle = gr; g.fillRect(0, 0, W, VIEW); }
+      if (WX === 'CLEAR') R(g, 0, 0, W, VIEW, 'rgba(255,190,110,.07)');
+      if (WX === 'SNOW') R(g, 0, 0, W, VIEW, 'rgba(210,225,245,.1)');
+      g.globalCompositeOperation = 'lighter';
+      sideAnims(SL, 0, S, 1); sideAnims(SR, RXR, S, 1);
+      if (DARK || WX === 'SUNSET') { /* 전조등(앞으로 퍼지는 빛) */ beam(car.x, HY - 2, 60, 14, 34, DARK ? .2 : .1); envSeen.add('전조등');
+        for (const o of vis) if (o.v != null) { const y = yAt(o), V = D.VEH[o.v]; glow(D.LX(o.l) - V.w / 2 + 3, y + V.h, 7, 'rgba(255,60,50,A)', .45); glow(D.LX(o.l) + V.w / 2 - 3, y + V.h, 7, 'rgba(255,60,50,A)', .45); if (DARK) beam(D.LX(o.l), y, 34, V.w - 6, V.w + 10, .13); animSeen.add('야간 전조등'); } }
+      if (blinkOn && DARK) { glow(car.x + (blinkDir === 'L' ? -11 : 11), HY + 3, 8, 'rgba(255,190,80,A)', .5); }
+      if (phase === 'play' && DARK) { glow(car.x - 7, HY + 34, 8, 'rgba(255,60,50,A)', .4); glow(car.x + 7, HY + 34, 8, 'rgba(255,60,50,A)', .4); }
+      g.globalCompositeOperation = 'source-over';
+      /* 비 · 눈 */
+      if (WX === 'RAIN') { envSeen.add('비'); envSeen.add('빗방울 튐'); for (let i = 0; i < 70; i++) { const x = (i * 61.3 + rt * 40) % W, y = (i * 37.7 + rt * 330) % VIEW; R(g, x, y, 1, 5, 'rgba(180,210,240,.45)'); } for (let i = 0; i < 14; i++) { const k2 = (rt * 3 + i * .37) % 1; if (k2 < .3) { const x = D.RX0 + (i * 53) % 192, y = (i * 97 + Math.floor(rt * 3 + i * .37) * 41) % VIEW; R(g, x - 1, y, 3, 1, 'rgba(200,230,255,.6)'); px(g, x, y - 1, 'rgba(200,230,255,.5)'); } } }
+      if (WX === 'SNOW') { envSeen.add('눈'); envSeen.add('눈 입자'); for (let i = 0; i < 60; i++) { const x = (i * 71.9 + Math.sin(rt + i) * 6 + rt * 8) % W, y = (i * 41.3 + rt * (30 + (i % 3) * 14)) % VIEW; R(g, x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2, 'rgba(255,255,255,.85)'); } }
+      if (redT > 0) R(g, 0, 0, W, VIEW, `rgba(237,67,54,${Math.min(.28, redT * .3) * (Math.floor(rt * 6) % 2 ? 1 : .5)})`);
+      if (flash > 0) R(g, 0, 0, W, VIEW, `rgba(255,250,230,${flash * .7})`);
+      if (phase === 'arrive') { R(g, 0, 0, W, VIEW, `rgba(255,240,190,${.08 + .06 * Math.sin(rt * 6)})`); envSeen.add('도착 파티클'); }
+      if (phase === 'crash') envSeen.add('스파크');
+      envSeen.add('타이어'); envSeen.add('배기');
+      g.restore();
+      /* 가운데 안내 */
+      if (toast) { const a = Math.min(1, (toast.life - toast.t) / .25, toast.t / .08); g.globalAlpha = Math.max(0, a); txt(toast.s, 208, toast.big ? 110 : 96, toast.big ? 16 : 10.5, toast.col, 'center', '#2C2025'); g.globalAlpha = 1; }
+      hud(t);
     });
+    function api_threat() { /* 바로 앞(주인공 차선 · 가까움)에 단단한 것이 있음 — 충돌 직전 표시용 */ for (const o of OBJ) { if (!D.solid(o) || o.l !== car.lane || car.ct < 1) continue; const y = D.yTop(o, car.t, relax) + D.hitOf(o).H; if (y > HY - 26 && y < HY + 2) return o; } return null; }
+
+    /* ---------- HUD ---------- */
+    function chip(x, y, w, hh) { A.box(g, x, y, w, hh, '#FFE8AE', '#493039'); R(g, x + 1, y + hh - 2, w - 2, 1, '#A96C3F'); }
+    function hud(t) {
+      const sp = c.speed || 1;
+      /* 왼쪽 위: 체크 깃발 + 집까지 (남은 주행, 실제 초) */
+      const home = phase === 'arrive' ? 0 : Math.max(0, (T - t) / sp);
+      chip(4, 4, 96, 18); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) R(g, 9 + i * 2, 8 + j * 2, 2, 2, (i + j) % 2 ? '#FFF' : '#2C2025'); R(g, 8, 8, 1, 11, '#2C2025');
+      txt(`집까지 ${home.toFixed(1)}초`, 56, 13.5, 8.2, '#2C2025', 'center');
+      /* 오른쪽 위: 맵 이름 · 남은 시간(공통 시계) */
+      const rem = Math.max(0, c.limit - c.elapsed()) / 1000;
+      chip(310, 4, 112, 13); txt(MAP.name, 366, 10.8, 5.8, '#2C2025', 'center');
+      chip(310, 19, 112, 16); oval2(318, 27); txt('남은 시간', 326, 27.5, 6.4, '#2C2025'); txt(`${rem.toFixed(1)}초`, 416, 27.5, 8, rem < 4 ? '#D23B32' : '#A82126', 'right');
+      /* 오른쪽 세로 진행 게이지 */
+      const GX = 398, GY = 52, GH = 168, f = phase === 'arrive' ? 1 : Math.min(1, t / T);
+      A.box(g, GX - 4, GY - 4, 16, GH + 8, '#A96C3F', '#2C2025'); R(g, GX - 1, GY - 1, 10, GH + 2, '#2C2025'); R(g, GX, GY, 8, GH, '#3A2E30');
+      const fh = Math.round(GH * f); R(g, GX, GY + GH - fh, 8, fh, f >= 1 ? '#62C65A' : '#F6BA5A'); R(g, GX, GY + GH - fh, 2, fh, f >= 1 ? '#B1ED73' : '#FFE8AE'); for (let y = GY + 8; y < GY + GH; y += 14) R(g, GX, y, 8, 1, 'rgba(44,32,37,.35)');
+      R(g, GX + 3, GY - 18, 1, 16, '#D0D8E1'); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) R(g, GX + 4 + i * 2, GY - 18 + j * 2, 2, 2, (i + j) % 2 ? '#FFF' : '#2C2025'); if (f >= 1) { glow(GX + 8, GY - 14, 10, 'rgba(255,230,120,A)', .6); }
+      const my = GY + GH - fh - 6; R(g, GX - 1, my, 10, 11, '#2C2025'); R(g, GX, my + 1, 8, 9, '#F1F4F7'); R(g, GX + 2, my + 1, 1, 9, '#2166B4'); R(g, GX + 5, my + 1, 1, 9, '#2166B4'); R(g, GX + 1, my + 3, 6, 2, '#22304A'); R(g, GX + 1, my + 9, 2, 1, '#ED4336'); R(g, GX + 5, my + 9, 2, 1, '#ED4336');
+      /* 아래: 버튼 · 현재 차선 */
+      R(g, 0, VIEW, W, H - VIEW, '#2C2025'); R(g, 0, VIEW, W, 1, '#A96C3F'); R(g, 0, VIEW + 1, W, 1, '#493039');
+      btn(6, VIEW + 5, 140, 22, '←  차선 왼쪽 변경', btnL > 0); btn(W - 146, VIEW + 5, 140, 22, '차선 오른쪽 변경  →', btnR > 0);
+      for (let i = 0; i < 4; i++) { const x = 182 + i * 18; R(g, x, VIEW + 15, 14, 3, i === car.lane ? '#F6BA5A' : '#493039'); } for (let x = 156; x < 176; x += 6) R(g, x, VIEW + 16, 3, 1, '#A96C3F'); for (let x = 256; x < 272; x += 6) R(g, x, VIEW + 16, 3, 1, '#A96C3F');
+      R(g, 182 + car.lane * 18 + 3, VIEW + 6, 8, 8, '#F6BA5A'); R(g, 182 + car.lane * 18 + 4, VIEW + 7, 6, 3, '#2C2025');
+      txt(['1차선', '2차선', '3차선', '4차선'][car.lane], 213, VIEW + 24, 5.6, '#FFE8AE', 'center');
+    }
+    function oval2(x, y) { A.oval(g, x, y, 4, 4, '#2C2025'); A.oval(g, x, y, 3, 3, '#FFF'); R(g, x, y - 2, 1, 2, '#2C2025'); R(g, x, y, 2, 1, '#2C2025'); R(g, x - 1, y - 6, 3, 1, '#2C2025'); }
+    function btn(x, y, w, hh, s, on) { A.box(g, x, y + (on ? 1 : 0), w, hh - (on ? 1 : 0), on ? '#FFD884' : '#F6BA5A', '#2C2025'); if (!on) R(g, x + 1, y + hh - 1, w - 2, 1, '#6A3A20'); R(g, x + 2, y + 2 + (on ? 1 : 0), w - 4, 1, '#FFE8AE'); txt(s, x + w / 2, y + hh / 2 + (on ? 1.5 : .5), 7.6, '#2C2025', 'center'); }
   } });
 
 add({ id: 'alkkagi', name: '책상 알까기', cmd: '검은 돌을 전부 책상 밖으로 튕겨 내라', hint: '흰 돌을 뒤로 끌었다 놓으면 발사 · 네 번 · 흰 돌이 떨어지면 실패', boss: '점심 내기 알까기 한 판. 지면 야근이야.', time: 26, lv: 3, icon: '⚫',
