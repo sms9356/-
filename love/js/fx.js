@@ -125,6 +125,8 @@ const SND = (() => {
     fanfare: t => [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => tone(sfxGain, hz(72 + n), t + i * .09, .5, 'triangle', .1)),
     page: t => noise(t, .16, .1, 2600),
     coin: t => { tone(sfxGain, hz(95), t, .08, 'square', .06); tone(sfxGain, hz(100), t + .07, .22, 'square', .06); },
+    door: t => { tone(sfxGain, hz(91), t, .5, 'sine', .1); tone(sfxGain, hz(87), t + .18, .6, 'sine', .1); },
+    type: t => [0, .06, .13, .2, .26].forEach(d => noise(t + d, .03, .08, 3200)),
     ring: t => [0, .16, .32].forEach(d => { tone(sfxGain, hz(84), t + d, .12, 'sine', .12); tone(sfxGain, hz(88), t + d + .06, .1, 'sine', .1); }),
   };
   function sfx(name) { if (!ac || !st.on) return; (SFX[name] || SFX.click)(ac.currentTime); }
@@ -137,6 +139,8 @@ const SND = (() => {
     fun: { bpm: 126, wave: 'square', chords: [[60, 64, 67, 72], [65, 69, 72, 77], [67, 71, 74, 79], [60, 64, 67, 72]], pat: [0, 2, 1, 2, 3, 2, 1, 2], oct: 0, vol: .5 },
     tense: { bpm: 104, wave: 'triangle', chords: [[50, 53, 57, 62], [46, 50, 53, 58], [43, 46, 50, 55], [45, 49, 52, 57]], pat: [0, 0, 2, 0, 1, 0, 3, 0], oct: 12 },
     jazz: { bpm: 84, wave: 'triangle', chords: [[50, 53, 57, 60], [55, 59, 62, 65], [48, 52, 55, 59], [57, 61, 64, 67]], pat: [0, 3, 1, 2, 3, 1, 2, 0], oct: 12, swing: .34 },
+    rain: { bpm: 70, wave: 'sine', chords: [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [52, 55, 59, 64]], pat: [0, 2, 3, 1, 2, 3, 1, 2], oct: 12, bell: 1, vol: .8 },
+    morning: { bpm: 108, wave: 'triangle', chords: [[60, 64, 67, 72], [62, 65, 69, 74], [65, 69, 72, 77], [67, 71, 74, 79]], pat: [0, 1, 2, 1, 3, 2, 1, 2], oct: 12, vol: .8 },
     party: { bpm: 122, wave: 'triangle', chords: [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]], pat: [0, 1, 2, 3, 2, 3, 1, 3], oct: 12, bell: 1 },
   };
   function schedule() {
