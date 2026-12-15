@@ -411,7 +411,10 @@ const CG_IMG2 = [
   ...['gpt', 'meru', 'singyu', 'byeong', 'itwo', 'quokka', 'ramu', 'mok', 'aryeon', 'mona'].flatMap(id => ['ill_end_' + id + '_a', 'ill_end_' + id + '_b']),
   ...'fri1b fri1c fri2b fri2c fin2 fin3 rnd7b popup picnic picnic2 bowl bowl2 market bbq bbq2 umbrella bday'.split(' ').map(n => 'ill_' + n),
   ...['mok', 'ramu', 'quokka', 'aryeon'].map(id => 'ill_bday_' + id),
+  'ill_cake_all',
 ];
+// 창립기념일 케이크 커팅(v2.9): 열 명 모두와 주인공이 무대 앞에서 함께 케이크를 자른다
+STILLS.cake_all = { t: '스무 번째 생일, 다 같이 케이크 커팅' };
 // 생일 컷(v2.8.1): 생일인 사람이 직접 나오는 컷. 없으면 케이크만 있는 bday 컷
 for (const id of ['mok', 'ramu', 'quokka', 'aryeon']) STILLS['bday_' + id] = { t: '생일 케이크의 촛불', who: id };
 CG_IMG.push(...CG_IMG2.filter(n => !CG_IMG.includes(n)));

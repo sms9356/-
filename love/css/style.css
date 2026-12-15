@@ -759,3 +759,26 @@ button { font-family: inherit; cursor: pointer; border: 0; }
 .nc .fc { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .nc .fc i { font-style: normal; font-size: 12px; line-height: 1.3; padding: 2px 7px; border-radius: 8px; background: rgba(255,255,255,.75); color: #34405a; border: 1px solid rgba(0,0,0,.06); }
 .nc .fc i.lk { color: #a3abbb; background: rgba(255,255,255,.4); }
+
+/* 「4월, 우리들의 앨범」(v2.9): 엔딩 뒤 이번 회차의 컷이 폴라로이드로 흘러간다 */
+#reel { position: absolute; inset: 0; z-index: 45; background: #140f0c; overflow: hidden; cursor: pointer; opacity: 0; transition: opacity 1s; }
+#reel.on { opacity: 1; }
+#reel .bk { position: absolute; inset: -40px; background: center / cover; filter: blur(16px) saturate(1.15) brightness(.62); opacity: 0; transition: opacity 1.6s ease; }
+#reel .bk.on { opacity: 1; }
+#reel .dim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 52%, transparent 35%, #000a 100%), linear-gradient(180deg, #0008, transparent 24%, transparent 76%, #000a); }
+#reel .hd { position: absolute; left: 0; right: 0; top: 30px; text-align: center; color: #fff; text-shadow: 0 2px 12px #000c; }
+#reel .hd small { font-size: 14px; letter-spacing: 3px; color: #ffd6e0; }
+#reel .hd h2 { margin: 6px 0 0; font: 400 34px/1.2 var(--title); }
+#reel .trk { position: absolute; inset: 0; }
+#reel .pc { position: absolute; left: 0; top: 222px; width: 400px; padding: 12px 12px 0; box-sizing: border-box; background: #fffdf7; border-radius: 3px; box-shadow: 0 18px 40px #000b, 0 2px 4px #0006; will-change: transform; visibility: hidden; }
+#reel .pc .im { width: 376px; height: 211px; background: center / cover #2a2a2a; }
+#reel .pc .cp { height: 58px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #3b2f2a; text-align: center; }
+#reel .pc .cp b { font: 400 18px/1.25 var(--title); max-width: 370px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#reel .pc .cp span { font-size: 12px; color: #9a8a80; letter-spacing: 1px; margin-top: 3px; }
+#reel .pc .tp { position: absolute; top: -12px; left: 50%; width: 110px; height: 26px; margin-left: -55px; background: #ffe9a8c8; transform: rotate(-3deg); box-shadow: 0 1px 3px #0003; }
+#reel .ft { position: absolute; left: 0; right: 0; bottom: 52px; text-align: center; color: #fff; font: 400 24px/1.5 var(--title); text-shadow: 0 2px 12px #000; opacity: 0; transform: translateY(10px); transition: opacity 1.4s, transform 1.4s; }
+#reel.end .ft { opacity: 1; transform: none; }
+#reel .sk { position: absolute; right: 18px; top: 16px; padding: 6px 14px; border: 1px solid #fff6; border-radius: 20px; background: #0006; color: #fffc; font-size: 13px; cursor: pointer; }
+#reel .sk:hover { background: #000a; color: #fff; }
+#reel .hint { position: absolute; right: 18px; bottom: 12px; font-size: 13px; color: #fff8; }
+@media (prefers-reduced-motion: reduce) { #reel .bk { transition: none; } }

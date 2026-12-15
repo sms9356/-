@@ -342,6 +342,7 @@ const Game = (() => {
     const box = $('#cg');
     if (a[0] === 'off' || !a[0]) { box.classList.remove('on'); await sleep(fast() ? 50 : 600); box.innerHTML = ''; return; }
     const src = cgPath(a);
+    if (a[0] === 'group') reelAdd(src, '열한 명의 단체 사진');
     box.className = a[0] === 'group' ? 'wide' : '';
     box.innerHTML = `<div class="back" style="background-image:url(${src})"></div><div class="main"><img src="${src}" alt=""></div><div class="glow"></div>`;
     void box.offsetWidth; box.classList.add('on'); fx(['flash', 'pink']); SND.sfx('whoosh');
@@ -349,12 +350,15 @@ const Game = (() => {
   }
   // 컷신 일러스트: 화면 가득 그림 + 위아래 검은 띠 + 자막식 대사. 그림 파일이 아직 없으면 조용히 건너뛴다
   const illOn = name => CG_IMG.includes('ill_' + name) && !!STILLS[name];
+  // 이번 회차에 본 컷을 본 순서대로 모아 둔다 → 엔딩 뒤 「4월의 앨범」(albumReel)이 이 순서로 흘려 보낸다
+  function reelAdd(src, t) { if (!G || !G.aff) return; G.reel = G.reel || []; if (!G.reel.some(r => r[0] === src)) G.reel.push([src, G.day, t]); }
   async function ill(a) {
     const box = $('#cg'), st = $('#stage');
     if (a[0] === 'off' || !a[0]) { if (!st.classList.contains('cine')) return; st.classList.remove('cine'); box.classList.remove('on'); await sleep(fast() ? 50 : 700); box.innerHTML = ''; box.className = ''; return; }
     const name = a[0]; if (!illOn(name)) return;
     const src = `img/cg/ill_${name}.webp`; await IMG.get(src, true);
     const al = album(), first = !al.ills[name]; al.ills[name] = 1; store(ALBUM_KEY, al);
+    reelAdd(`img/cg/ill_${name}.webp`, STILLS[name].t);
     $('#dlg').classList.add('hidden');
     box.className = 'ill'; box.innerHTML = `<div class="pic" style="background-image:url(${src})"></div><div class="vig"></div><div class="bar t"></div><div class="bar b"></div><div class="ttl">🎬 ${fmt(STILLS[name].t)}</div>`;
     void box.offsetWidth; box.classList.add('on'); st.classList.add('cine'); SND.sfx('whoosh');
@@ -1475,7 +1479,54 @@ const Game = (() => {
     G.ended = id || 'normal';
     if (id) await run(id + '_end'); else await run('end_normal');
     const al = album(); al.ends[G.ended] = 1; store(ALBUM_KEY, al);
-    await fadeOut(); endScene(); await credits(id || 'normal'); await cookie(id); await endScreen(id);
+    await fadeOut(); endScene(); await albumReel(id); await credits(id || 'normal'); await cookie(id); await endScreen(id);
+  }
+  // 「4월, 우리들의 앨범」(v2.9): 엔딩 장면이 끝나면 이번 회차에 본 컷이 본 순서대로 폴라로이드 사진이 되어
+  // 오른쪽에서 왼쪽으로 흘러간다. 가운데에 온 사진이 떠오르고, 뒤 배경도 그 사진으로 바뀐다. 누르면 빨라진다
+  async function albumReel(id) {
+    let list = (G.reel || []).slice();
+    if (list.length < 4) { const al = album(); list = Object.keys(STILLS).filter(k => al.ills[k] && illOn(k)).map(k => [`img/cg/ill_${k}.webp`, null, STILLS[k].t]); }
+    if (list.length < 3) return;
+    await Promise.all(list.slice(0, 4).map(r => IMG.get(r[0], true)));
+    list.slice(4).forEach(r => IMG.get(r[0]));
+    const c = id && CHARS[id], n = list.length, W = 1280, CW = 400, GAP = 440, START = W + CW / 2 + 20;
+    const tilt = i => (((i * 7919) % 13) / 13 * 2 - 1) * 4;   // 장마다 정해진 기울기(-4~4도)
+    const el = document.createElement('div'); el.id = 'reel';
+    el.innerHTML = `<div class="bk"></div><div class="bk"></div><div class="dim"></div>
+      <div class="hd"><small>${fmt(G.name)} 사원의 한 달 · 사진 ${n}장</small><h2>📖 4월, 우리들의 앨범</h2></div>
+      <div class="trk">${list.map((r, i) => `<div class="pc"><div class="im" style="background-image:url(${r[0]})"></div><div class="cp"><b>${fmt(r[2] || '')}</b>${r[1] != null ? `<span>4월 ${r[1] + 1}일</span>` : ''}</div>${i % 3 === 0 ? '<i class="tp"></i>' : ''}</div>`).join('')}</div>
+      <div class="ft">${c ? `그리고 그 장면들 가장 가까운 곳에, ${c.name} ${id === 'gpt' ? '지부장님' : '씨'}가 있었다.` : '한 달 전에는 이름도 몰랐던 사람들과, 이만큼의 장면이 생겼다.'}</div>
+      <button class="sk">넘기기 ▶▶</button><div class="hint">누르면 빨리 넘어갑니다</div>`;
+    $('#stage').appendChild(el); $('#hud').classList.add('off'); SND.bgm('love');
+    const pcs = [...el.querySelectorAll('.pc')], bks = [...el.querySelectorAll('.bk')];
+    const total = START + (n - 1) * GAP + CW / 2 + 40;   // 마지막 장이 왼쪽 밖으로 나갈 때까지
+    let x = 0, boost = fast() ? 6 : 1, cur = -1, fl = 0, stop = false;
+    const spd = Math.max(160, total / 80);   // 사진이 많아도 80초 안쪽
+    el.onclick = e => { if (e.target.closest('.sk')) stop = true; else { boost = 4; const h = el.querySelector('.hint'); if (h) h.remove(); } };
+    await sleep(60); el.classList.add('on'); await fadeIn();
+    await new Promise(res => {
+      let last = performance.now();
+      const tick = now => {
+        const dt = Math.min(.05, (now - last) / 1000); last = now; x += spd * boost * dt;
+        for (let i = 0; i < n; i++) {
+          const cx = START + i * GAP - x;
+          if (cx < -CW || cx > W + CW) { pcs[i].style.visibility = 'hidden'; continue; }
+          const d = Math.min(1, Math.abs(cx - W / 2) / (W / 2)), s = 1 + .2 * Math.max(0, 1 - d * 2.2);
+          pcs[i].style.visibility = 'visible'; pcs[i].style.zIndex = 100 - Math.round(d * 50);
+          pcs[i].style.transform = `translate3d(${(cx - CW / 2).toFixed(1)}px, ${(i % 2 ? 24 : -20) * d}px, 0) rotate(${(tilt(i) * (.25 + d)).toFixed(2)}deg) scale(${s.toFixed(3)})`;
+        }
+        const ci = Math.round((x + W / 2 - START) / GAP);
+        if (ci !== cur && ci >= 0 && ci < n) {
+          cur = ci; fl ^= 1; bks[fl].style.backgroundImage = `url(${list[ci][0]})`; bks[fl].classList.add('on'); bks[fl ^ 1].classList.remove('on');
+          if (ci === n - 1) el.classList.add('end');
+        }
+        if (stop || x >= total) return res();
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    el.classList.add('end'); await sleep(stop || fast() ? 200 : 1800);
+    await fadeOut(); el.remove();
   }
   // 엔딩 화보 크레딧: 왼쪽은 그 사람의 화보가 천천히 넘어가고, 오른쪽은 크레딧이 올라간다. 누르면 빨리 넘어간다
   // 크레딧 뒤 쿠키: 다음 이야기를 암시한다. 공통 장면(cookie) 뒤에 함께한 사람의 한마디(cookie_<id>)
@@ -1649,7 +1700,7 @@ const Game = (() => {
   async function hidden(name, min = 0) {
     if (!HIDDEN[name] || (CHARS[name] && G.aff[name] < min)) return;
     const al = album(); al.cgs = al.cgs || {}; const first = !al.cgs[name]; al.cgs[name] = 1; store(ALBUM_KEY, al);
-    if (CG_IMG.includes(name)) await IMG.get(`img/cg/${name}.webp`, true);
+    if (CG_IMG.includes(name)) { await IMG.get(`img/cg/${name}.webp`, true); reelAdd(`img/cg/${name}.webp`, (CHARS[name] ? CHARS[name].name + ' · ' : '') + '히든 컷'); }
     const box = $('#cg'); box.className = 'hid'; box.innerHTML = hiddenHtml(name);
     void box.offsetWidth; box.classList.add('on'); fx(['flash', 'pink']); SND.sfx('fanfare');
     await sleep(fast() ? 50 : 900);
@@ -1678,7 +1729,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v2.8 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v2.9 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -1806,6 +1857,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk } };
+  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill } };
 })();
 const STORY = Game.story;
