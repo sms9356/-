@@ -111,7 +111,7 @@
 | 95 | `claw` | 인형뽑기 | 3 | three.js r128(WebGL) | F 스포츠·물리 | P3 | 미작업 |
 | 96 | `roulette` | 점심 룰렛 | 2 | three.js r128(WebGL) | G 음식·생활 | P3 | 미작업 |
 | 97 | `golf` | 접대 퍼팅 | 2 | three.js r128(WebGL) | F 스포츠·물리 | P3 | 미작업 |
-| 98 | `curling` | 의자 컬링 | 2 | three.js r128(WebGL) | F 스포츠·물리 | P3 | 미작업 |
+| 98 | `curling` | 의자 컬링 | 2 | three.js r128(WebGL, 코드 모델) | F 스포츠·물리 | 완료 | v6.0: 3D 사무실 10종 · 책상 3 중 목표 · 방향 3 직선 · 장애물 20종(경로 검증) · 의자 10종 · 소품 98종 · 조명 5, 20초 · 기회 3 그대로 — `art/curling/` |
 | 99 | `rubber` | 고무줄 사격 | 2 | three.js r128(WebGL) | F 스포츠·물리 | P3 | 미작업 |
 | 100 | `hanoi` | 서류철 옮기기 | 2 | three.js r128(WebGL) | I 퍼즐·논리 | 완료 | 2차 배치 완료(3D 공정 시험) |
 | 101 | `cubes` | 창고 재고 세기 | 2 | three.js r128(WebGL) | I 퍼즐·논리 | P3 | 미작업 |
