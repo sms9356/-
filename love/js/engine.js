@@ -389,6 +389,69 @@ const Game = (() => {
     delete G.jealAfter[id];
     await sayLine(id, JEAL[id].after[a]); emote(id, a === 2 ? 'dots' : 'heart'); if (a === 2) addAff(id, 1);
   }
+  // ── 수습 중간 면담(v2.9.5, 대본의 @mid): 이투가 지금까지를 짚어 주고, 남은 2주 목표를 정한다. 목표는 수습 평가 날 지부장이 확인한다 ──
+  const MID_NAME = { work: '일로 인정받기', people: '모두와 가까워지기', heart: '한 사람에게 마음 전하기' };
+  async function midReview() {
+    if (typeof MID_GOAL === 'undefined') return;
+    const hob = Object.keys(G.hob || {}).length, proj = (G.work + hob * 2) * (TOTAL_DAYS - 1) / Math.max(1, G.day);
+    await sayLine('itwo', MID_PACE[proj >= GRADE.S ? 'S' : proj >= GRADE.A ? 'A' : 'B']);
+    await sayLine('itwo', MID_HOB[hob >= 4 ? 0 : 1].replace('{n}', hob));
+    const low = CHAR_IDS.filter(id => id !== 'itwo' && G.aff[id] < 15).sort((a, b) => G.aff[a] - G.aff[b])[0];
+    if (low) await sayLine('itwo', putWord(MID_HINT, '{who}', JNAME[low]));
+    const top = CHAR_IDS.slice().sort((a, b) => G.aff[b] - G.aff[a])[0];
+    if (G.aff[top] >= 15) {
+      const mine = top === 'itwo', opts = mine ? MID_SEEN_ME_ANS : MID_SEEN_ANS;
+      emote('itwo', mine ? 'blush' : 'idea');
+      await sayLine('itwo', mine ? MID_SEEN_ME : putWord(MID_SEEN, '{who}', JNAME[top]));
+      const c = await ask('뭐라고 대답할까?', opts.map(o => `「${o[0]}」`));
+      await say({ who: 'me', text: opts[c][0] }); await sayLine('itwo', opts[c][1]); addAff('itwo', opts[c][2]);
+    }
+    await sayLine('itwo', 'smile|마지막으로, 남은 2주 목표를 하나 정해 볼까요? 평가 날 지부장님이 이 기록을 보세요.');
+    const ks = Object.keys(MID_GOAL), k = ks[await ask('남은 2주, 내 목표는?', ks.map(x => MID_GOAL[x][0]))];
+    await say({ who: 'me', text: MID_GOAL[k][0].replace(/^\S+ 「|」$/g, '') });
+    await sayLine('itwo', MID_GOAL[k][1]);
+    G.mid = { goal: k, w: G.work };
+    toast(`<span class="ico">📝</span><span>남은 2주 목표 · <b>${MID_NAME[k]}</b> (달력에 표시)</span>`); SND.sfx('stamp');
+  }
+  const midKept = () => { const m = G.mid; if (!m) return false;
+    if (m.goal === 'work') return G.work - m.w >= MID_KEEP.work;
+    if (m.goal === 'people') return CHAR_IDS.filter(id => G.aff[id] >= 30).length >= MID_KEEP.people;
+    return CHAR_IDS.some(id => G.aff[id] >= MID_KEEP.heart); };
+  const midNow = () => { const m = G.mid; if (!m) return '';
+    return m.goal === 'work' ? `업무 +${G.work - m.w} / +${MID_KEEP.work}` : m.goal === 'people' ? `호감도 30 이상 ${CHAR_IDS.filter(id => G.aff[id] >= 30).length} / ${MID_KEEP.people}명` : `가장 가까운 사람 ${Math.max(...CHAR_IDS.map(id => G.aff[id]))} / ${MID_KEEP.heart}`; };
+  // ── 사내 익명 게시판 「지력 대나무숲」 소문(v2.9.5): 누군가와 꽤 가까워진 어느 아침, 둘 이야기가 게시판에 올라온다(한 달에 한 번) ──
+  function rumorBoard([title, body]) {
+    const cm = RUMOR_CMT.slice().sort(() => Math.random() - .5).slice(0, 3 + Math.floor(Math.random() * 2));
+    return modal(`<div class="board"><div class="bh">🎋 지력 대나무숲 <small>사내 익명 게시판 · 오늘 07:12 · 익명</small></div><h4>${fmt(title)}</h4><p>${fmt(body)}</p>
+      <div class="bm">👁 ${312 + Math.floor(Math.random() * 200)} · ♥ ${40 + Math.floor(Math.random() * 60)} · 💬 ${cm.length}</div><ul>${cm.map((t, i) => `<li><b>익명${i * 3 + 2}</b>${t}</li>`).join('')}</ul></div>
+      <div class="row"><button class="btn" data-close>휴대폰 내려놓기</button></div>`, null, false);
+  }
+  async function rumor() {
+    if (typeof RUMOR === 'undefined' || G.flags.rumor || G.day < RUMOR_DAYS[0] || G.day > RUMOR_DAYS[1] || isWk() || Math.random() > RUMOR_P) return;
+    const id = CHAR_IDS.filter(i => RUMOR[i] && G.aff[i] >= RUMOR_NEED).sort((a, b) => G.aff[b] - G.aff[a])[0];
+    if (!id) return;
+    G.flags.rumor = id; cntUp('rumor');
+    const R = RUMOR[id], [tw, tl] = RUMOR_TELL.find(t => t[0] !== id);
+    SND.bgm('calm'); await setBg('office', 'day', 'cut'); await fadeIn();
+    await narr('(출근하자마자 사무실 공기가 이상하다. 다들 휴대폰을 보다가, 나와 눈이 마주치면 화면을 엎는다.)');
+    show(tw, 'center'); await sleep(200); emote(tw, '!'); SND.sfx('shock');
+    await sayLine(tw, tl);
+    hide(tw); $('#dlg').classList.add('hidden'); SND.sfx('notify');
+    await rumorBoard(R.post);
+    await narr('(…얼굴이 뜨거워졌다. 그때, 하필이면—)');
+    show(id, 'center'); await sleep(300); emote(id, 'sweat');
+    await sayLine(id, R.react);
+    const said = ['소문은 소문일 뿐이에요. 신경 쓰지 마세요.', '…소문이 사실이면, 안 되나요?', '글쓴이부터 같이 찾아봐요.'];
+    const c = await ask(`${withJ(CHARS[id].name, '이')} 내 대답을 기다린다. 뭐라고 할까?`, ['🙅 「' + said[0] + '」', '💗 「' + said[1] + '」', '🔍 「' + said[2] + '」']);
+    await say({ who: 'me', text: said[c] });
+    await sayLine(id, [R.deny, R.yes, R.hunt][c]);
+    if (c === 1) { emote(id, 'heart'); fx(['hearts']); SND.sfx('heart'); addAff(id, 6); }
+    else if (c === 2) { emote(id, 'music'); addAff(id, 3); }
+    else { emote(id, 'dots'); addAff(id, -1); }
+    G.rumorPick = c;
+    await sleep(300); hide(id); await narr(RUMOR_END[c]);
+    await fadeOut(); endScene();
+  }
   // ── 휴대폰 사진첩(v2.9.3): 이번 4월에 본 컷·히든 컷·단체 사진을 날짜별로 모아 본다 ──
   function openGallery() {
     if (!G) return;
@@ -560,6 +623,7 @@ const Game = (() => {
       case 'finale': return finale();
       case 'call': return run(a[0]);
       case 'grade': return grade();
+      case 'mid': return midReview();
       case 'work': addWork(parseInt(a[0], 10) || 1); return sleep(fast() ? 0 : 300);
       case 'money': addMoney(parseInt(a[0], 10) || 0); return sleep(fast() ? 0 : 300);
       default: console.warn('모르는 명령:', o.op);
@@ -805,7 +869,9 @@ const Game = (() => {
   // ── 오전 9시 업무 시간(v2.7): 업무 시작 전 아침 이야기 → 사내 지도 ──
   const BRIEFS = ['brief1', 'brief2', 'brief3', 'brief4', 'brief5', 'brief6', 'brief7', 'brief8'];
   async function amWork() {
-    refreshHud(); SND.bgm(wxOf() === 'r' ? 'rain' : 'morning');
+    refreshHud();
+    if (!G.today._am && !G.today._rumor) { G.today._rumor = 1; await rumor(); }
+    SND.bgm(wxOf() === 'r' ? 'rain' : 'morning');
     if (!G.today._am) {
       G.brief = (G.brief || 0) + 1; const k = BRIEFS[(G.brief - 1) % BRIEFS.length];
       if (SCENES[k]) { await setBg('office', 'day', 'cut'); await fadeIn(); await narr(any(WX_SAY[wxOf()])); await run(k); await fadeOut(); endScene(); }
@@ -1531,7 +1597,7 @@ const Game = (() => {
     cells.push('<div class="c off">1</div>', '<div class="c off">2</div>');
     return `<div class="cal"><div class="art"><div class="mon"><b>4</b><span>APRIL</span></div><p>${G.name} 사원의<br>수습 한 달</p></div><div class="grid">${'월화수목금토일'.split('').map((x, i) => `<div class="h${i === 5 ? ' sat' : i === 6 ? ' sun' : ''}">${x}</div>`).join('')}${cells.join('')}</div></div>`;
   }
-  const openCal = () => G && modal(`<h3>📅 4월 달력<small>창립기념일까지 D-${TOTAL_DAYS - 1 - G.day} · 🍱 점심 · 🌆 퇴근 후 · ☀️🌤 주말 약속 · ? 비공개 일정(동료와 이야기하면 알게 돼요) · 🎂 생일</small></h3>${calHtml()}`);
+  const openCal = () => G && modal(`<h3>📅 4월 달력<small>${G.mid ? `📝 면담 목표: ${MID_NAME[G.mid.goal]} (${midNow()}) · ` : ''}창립기념일까지 D-${TOTAL_DAYS - 1 - G.day} · 🍱 점심 · 🌆 퇴근 후 · ☀️🌤 주말 약속 · ? 비공개 일정(동료와 이야기하면 알게 돼요) · 🎂 생일</small></h3>${calHtml()}`);
   async function dayCard() {
     refreshHud(); await fadeIn();
     const d = G.day, c = CAL[d], wk = isWk();
@@ -1545,6 +1611,12 @@ const Game = (() => {
     const sc = G.work + Object.keys(G.hob).length * 2, g = sc >= GRADE.S ? 'S' : sc >= GRADE.A ? 'A' : 'B';
     G.grade = g; achCheck();
     await say({ who: 'gpt', expr: g === 'B' ? 'think' : 'proud', text: GRADE_SAY[g] });
+    if (G.mid && typeof MID_GOAL !== 'undefined') {   // 중간 면담에서 정한 목표를 지켰는지
+      const ok = midKept(); if (ok) G.midKept = 1;
+      if (G.mid.goal === 'heart') await narr(ok ? '(…중간 면담 때 이투 씨에게 했던 말이 떠올랐다. 「한 사람에게 마음을 전하고 싶어요.」 오늘 밤, 그 약속을 지킬 차례다.)' : '(…중간 면담 때 이투 씨에게 했던 말이 떠올랐다. 「한 사람에게 마음을 전하고 싶어요.」 …그 한 사람에게, 아직 마음이 다 닿지 못했다.)');
+      else await sayLine('gpt', MID_GOAL[G.mid.goal][ok ? 2 : 3]);
+      achCheck();
+    }
   }
 
   // ── 주말 데이트 신청: 하트 3개(DATE_NEED) 이상인 사람 중 가장 가까운 사람이, 아직 데이트하지 않았다면 주말 아침에 연락한다 ──
@@ -1744,6 +1816,19 @@ const Game = (() => {
   const PLANT_SAY = ['(화분에 물을 줬다. 이사 올 때 엄마가 쥐여 준, 이름 모를 화분이다. 아직은 흙뿐이다.)', '(물을 줬다. 흙 사이로 연두색 점 하나가 보인다. …싹인가?)', '(싹이 손톱만큼 자랐다. 회사에서 버틴 날 수만큼 크는 것 같다.)',
     '(잎이 두 장이 됐다. 창 쪽으로 고개를 돌리고 있다.)', '(줄기 끝에 작은 봉오리가 맺혔다. 무슨 색 꽃일까.)', '(…꽃이 피었다! 하얀 꽃잎에 노란 꽃술. 아침 햇살에 꽃잎이 반쯤 비친다.)', '(꽃이 잘 버티고 있다. 물을 주고, 잎을 한 번 쓸어 줬다.)'];
   const dayLabel = st => `4월 ${st.day + 1}일 ${DAY_NAMES[WD(st.day)]}`;
+  // 이어하기 카드의 「지난 이야기」(v2.9.5): 어제 가까워진 사람 · 가장 가까운 사람 · 다음 약속 · 다가오는 일정
+  function recap() {
+    const out = [], y = G.diary && G.diary[G.day - 1];
+    if (y && CHARS[y]) out.push(`어제는 ${withJ(CHARS[y].name, '과')} 가장 가까워졌다`);
+    const top = CHAR_IDS.filter(id => G.aff[id] > 0).sort((a, b) => G.aff[b] - G.aff[a]).slice(0, 3);
+    if (top.length) out.push('💗 ' + top.map(id => `${CHARS[id].name} ${'♥'.repeat(Math.max(1, hearts(G.aff[id])))}`).join(' · '));
+    const ap = (G.appts || []).filter(a => a.day >= G.day && !a.off && !a.kept && CHARS[a.id]).sort((a, b) => a.day - b.day)[0];
+    if (ap) out.push(`🤝 다음 약속: ${ap.day === G.day ? '오늘' : `${ap.day + 1}일`} ${apptLabel(ap)} · ${CHARS[ap.id].name}`);
+    const nx = Object.keys(CAL).map(Number).filter(d => d >= G.day && CAL[d].cal && calKnown(d)).sort((a, b) => a - b)[0];
+    if (nx !== undefined) out.push(`📌 ${nx === G.day ? '오늘' : `D-${nx - G.day}`} ${CAL[nx].cal}`);
+    if (G.mid) out.push(`📝 면담 목표: ${MID_NAME[G.mid.goal]}`);
+    return `<b>지난 이야기</b><br>${out.join('<br>') || `${G.name} 사원, 다시 출근했습니다`}`;
+  }
   // ── 2회차(v2.9): 지난 회차에 알아낸 것(수첩 사실·취미·일정)을 엔딩 때 앨범에 모아 두고, 새 게임에서 「지난 회차 메모」로 흐리게 보여 준다
   const memFact = (id, i) => !!(G && G.mem && ((G.mem.facts || {})[id] || []).includes(i));
   function memSave() {
@@ -1911,7 +1996,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v2.9.4 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v2.9.5 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -1957,7 +2042,7 @@ const Game = (() => {
           (m, done) => m.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => done(b.dataset.v === '1'); }), false)) G.mem = JSON.parse(JSON.stringify(mem));
       } else G = sv;
       el.onclick = null; clearInterval(titleTimer); await fadeOut(); el.classList.add('hidden'); el.innerHTML = ''; $('#stage').classList.remove('on-title'); FX.clear(true); logs = [];
-      if (go === 'cont' && !['pro', 'home0', 'interview'].includes(G.phase)) { await fadeIn(); await card('이어하기', dayLabel(G), `${G.name} 사원, 다시 출근했습니다`, 1300); await fadeOut(); }
+      if (go === 'cont' && !['pro', 'home0', 'interview'].includes(G.phase)) { await fadeIn(); await card('이어하기', dayLabel(G), recap(), 3400); await fadeOut(); }
       if (location.hash !== "#hold") mainLoop();   // #hold: 점검 도구용(본편 흐름을 시작하지 않는다)
     };
   }
@@ -2047,6 +2132,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say } };
+  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card } };
 })();
 const STORY = Game.story;
