@@ -1384,6 +1384,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud } };
+  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud } };
 })();
 const STORY = Game.story;

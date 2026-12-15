@@ -24,7 +24,7 @@ const CHARS = {
   gpt: {
     name: '지피티', role: '지부장', age: 33, h: 185, color: '#2f4f8f',
     faces: ['smile', 'happy', 'focus', 'think', 'surprise', 'wink', 'flustered', 'worry', 'proud', 'tired'],
-    cuts: ['doc', 'meeting', 'think', 'laptop', 'phone'], alts: ['doc', 'watch', 'run', 'stretch'],
+    cuts: ['doc', 'meeting', 'think', 'laptop', 'phone'], alts: ['doc', 'watch', 'run', 'stretch', 'pdoc'],
     tag: '퇴근을 모르는 완벽주의 지부장', love: 'americano', like: ['darkchoco'],
     profile: '분석적이고 책임감 강한 지력상사 지부장. 공석인 기획전략팀장직까지 겸하고 있다. 직원은 칼퇴시키고 본인은 남는다. 칭찬이 서툴러서 결재 도장으로 대신한다.',
     gift: { love: '아메리카노… 샷 추가까지. 제 취향을 정확히 분석했군요. 합격입니다.', like: '고맙습니다. 야근할 때 딱 좋겠네요.', ok: '마음은 잘 받겠습니다. 다음엔 제가 사죠.' },
@@ -32,7 +32,7 @@ const CHARS = {
   meru: {
     name: '메루', role: '기획전략팀 사원 · 나의 사수', age: 26, h: 167, color: '#b0303f',
     faces: ['smile', 'happy', 'wink', 'surprise', 'think', 'focus', 'flustered', 'joy', 'work'],
-    cuts: ['cg', 'tablet', 'hug', 'phone', 'coffee'], alts: ['idea', 'coffee', 'wphone', 'wwave'],
+    cuts: ['cg', 'tablet', 'hug', 'phone', 'coffee'], alts: ['idea', 'coffee', 'wphone', 'wwave', 'pglass'],
     tag: '아이디어가 넘치는 햇살 사수', love: 'strawlatte', like: ['honeybread', 'macaron'],
     profile: '밝고 적극적인 기획전략팀 2년 차. 신입의 사수를 자청했다. 아이디어 노트를 늘 들고 다니고, 빨간 리본은 행운의 부적이라고.',
     gift: { love: '딸기라떼?! 꺄, 어떻게 알았어요? 오늘 기획안 세 개는 더 쓰겠다!', like: '와, 달달한 거! 당 떨어질 때 최고죠. 고마워요!', ok: '챙겨 주는 거예요? 후배가 사수를 챙기네, 기특해라.' },
@@ -40,7 +40,7 @@ const CHARS = {
   singyu: {
     name: '싱유', role: '재무팀 사원', age: 27, h: 170, color: '#3a3f9a',
     faces: ['smile', 'happy', 'focus', 'surprise', 'think', 'wink', 'joy', 'flustered'],
-    cuts: ['cg', 'hold', 'desk', 'idea', 'tablet', 'coffee', 'phone'], alts: ['cross', 'open', 'cafe', 'wsheet', 'wwave'],
+    cuts: ['cg', 'hold', 'desk', 'idea', 'tablet', 'coffee', 'phone'], alts: ['cross', 'open', 'cafe', 'wsheet', 'wwave', 'pcross'],
     tag: '1원도 놓치지 않는 재무팀의 음표', love: 'darkchoco', like: ['herbtea', 'americano'],
     profile: '숫자에 강하고 차분한 재무팀 사원. 영수증 반려의 여왕이지만, 퇴근 후에는 피아노 앞에 앉는다. 머리의 음표 클립이 힌트.',
     gift: { love: '카카오 72퍼센트… 정확히 제가 먹는 함량이에요. 이건 반려할 수가 없네요.', like: '감사해요. 결산 시즌에 큰 힘이 되겠어요.', ok: '고마워요. 영수증은… 농담이에요.' },
@@ -48,7 +48,7 @@ const CHARS = {
   byeong: {
     name: '김병살', role: '마케팅팀 사원', age: 25, h: 165, color: '#8a4fd0',
     faces: ['smile', 'happy', 'focus', 'surprise', 'think', 'proud', 'flustered', 'joy', 'tired'],
-    cuts: ['cg'], alts: ['laptop', 'phone', 'coffee', 'cross', 'hold', 'sit', 'wbat', 'wcan'],
+    cuts: ['cg'], alts: ['laptop', 'phone', 'coffee', 'cross', 'hold', 'sit', 'wbat', 'wcan', 'pglass'],
     tag: '직구만 던지는 트렌드 헌터', love: 'energy', like: ['americano'],
     profile: '아이디어와 추진력의 마케터. 말은 직구, 신발은 워커. 야구광 아버지가 지어 준 이름에 대해서는 먼저 묻지 않는 게 좋다.',
     gift: { love: '오, 에너지드링크. 센스 뭐야? 오늘 카피 스무 개 뽑는다.', like: '땡큐. 카페인은 언제나 환영.', ok: '뭐야, 뇌물? …받긴 받을게.' },
@@ -56,7 +56,7 @@ const CHARS = {
   itwo: {
     name: '이투', role: '인사팀 사원', age: 26, h: 165, color: '#a33a3a',
     faces: ['smile', 'happy', 'surprise', 'think', 'flustered', 'worry', 'tired', 'proud', 'wink'],
-    cuts: [], alts: ['tea', 'wave', 'wtea', 'wbook'],
+    cuts: [], alts: ['tea', 'wave', 'wtea', 'wbook', 'pglass'],
     tag: '마음을 읽는 인사팀의 상담사', love: 'herbtea', like: ['yujatea', 'macaron'],
     profile: '공감력과 세심함의 인사팀 사원. 누구의 고민이든 들어 주지만, 자기 이야기는 좀처럼 하지 않는다. 수습사원 면담 담당.',
     gift: { love: '캐모마일이네요. 제 책상 서랍에 있는 거랑 같은 거… 관찰력이 좋으시네요, 후훗.', like: '따뜻한 거 좋아해요. 고마워요.', ok: '어머, 저 챙겨 주시는 거예요? 면담 점수에 반영할게요. 농담이에요.' },
@@ -64,7 +64,7 @@ const CHARS = {
   quokka: {
     name: '김쿼카', role: 'IT팀 사원', age: 24, h: 164, color: '#4a6fd8',
     faces: ['smile', 'happy', 'wink', 'think', 'surprise', 'flustered', 'focus', 'joy', 'tired'],
-    cuts: ['cg', 'laptop', 'tablet', 'cheer', 'back'], alts: ['laptop', 'phone', 'wgame', 'wbag'],
+    cuts: ['cg', 'laptop', 'tablet', 'cheer', 'back'], alts: ['laptop', 'phone', 'wgame', 'wbag', 'pwave'],
     bust: { casual: 'nh', party: 'nh' },   // 사복·파티 옷에서는 헤드셋을 벗은 초상화(e_nh_*)를 쓴다
     tag: '전산실에 사는 고양이 귀 해결사', love: 'jelly', like: ['energy'],
     profile: '고양이 귀 헤드셋이 트레이드마크인 IT팀 막내. "껐다 켜 보셨어요?"가 입버릇. 밤에는 길드 마스터로 변신한다.',
@@ -73,7 +73,7 @@ const CHARS = {
   ramu: {
     name: '라무', role: '영업팀 사원', age: 24, h: 167, color: '#c78a2a',
     faces: ['smile', 'happy', 'wink', 'focus', 'surprise', 'think'],
-    cuts: ['eye'], alts: ['phone', 'wave', 'wbread', 'wwave'],
+    cuts: ['eye'], alts: ['phone', 'wave', 'wbread', 'wwave', 'pglass'],
     tag: '거래처를 녹이는 곰돌이 영업왕', love: 'honeybread', like: ['strawlatte', 'jelly'],
     profile: '밝은 에너지로 팀 분위기를 이끄는 영업팀 사원. 곰돌이 텀블러에는 꿀차가 들어 있다. 웃는 얼굴 뒤에 책임감이 단단하다.',
     gift: { love: '허니브레드다아! 저 꿀 들어간 건 다 좋아하거든요. 반 나눠 먹어요, 우리!', like: '우와, 달콤한 거! 외근 가방에 넣어 둘게요.', ok: '헤헤, 고마워요. 저도 다음에 꼭 사 올게요!' },
@@ -81,7 +81,7 @@ const CHARS = {
   mok: {
     name: '목추리', role: '운영팀 사원', age: 24, h: 160, color: '#e0862a',
     faces: ['smile', 'happy', 'wink', 'surprise', 'focus', 'joy'],
-    cuts: ['cg', 'face'], alts: ['cheer', 'clip', 'wcamera', 'wmic'],
+    cuts: ['cg', 'face'], alts: ['cheer', 'clip', 'wcamera', 'wmic', 'pballoon'],
     tag: '회사 행사의 살아 있는 폭죽', love: 'macaron', like: ['strawlatte', 'jelly'],
     profile: '운영팀의 분위기 메이커. 일정·행사·현장 대응 담당. 카페와 디저트, 팀 회식을 사랑한다. "작은 일도 즐겁게, 함께!"',
     gift: { love: '마카롱!! 그것도 피스타치오!! 오늘부터 우리 베프예요, 아니 그 이상이에요!', like: '꺄, 디저트다! 사진 먼저 찍어도 돼요?', ok: '오오, 선물? 신난다! 잘 먹을게요!' },
@@ -89,7 +89,7 @@ const CHARS = {
   aryeon: {
     name: '한아련', role: '디자인팀 사원', age: 25, h: 165, color: '#3c3c46',
     faces: ['smile', 'happy', 'surprise', 'think', 'flustered', 'worry', 'tired', 'proud', 'wink'],
-    cuts: [], alts: ['tablet', 'cross', 'wsketch', 'wbook'],
+    cuts: [], alts: ['tablet', 'cross', 'wsketch', 'wbook', 'psketch'],
     tag: '1픽셀도 양보 없는 시크한 디자이너', love: 'milktea', like: ['darkchoco', 'americano'],
     profile: '디테일과 감각의 디자인팀 사원. 자간 1포인트에 목숨을 건다. 차가워 보이지만 스케치북에는 회사 사람들이 따뜻하게 그려져 있다.',
     gift: { love: '…밀크티. 당도 30퍼센트. 어떻게 안 거야. …고마워. 진짜로.', like: '흥, 센스는 나쁘지 않네. 받을게.', ok: '갑자기 뭐야. …둘 데 없으면 내가 받아 주지 뭐.' },
@@ -97,7 +97,7 @@ const CHARS = {
   mona: {
     name: '모나양', role: '총무팀 사원', age: 24, h: 163, color: '#d8788a',
     faces: ['smile', 'happy', 'surprise', 'think', 'flustered', 'worry', 'tired', 'proud', 'wink'],
-    cuts: [], alts: ['postit', 'tray', 'wplant', 'wbag'],
+    cuts: [], alts: ['postit', 'tray', 'wplant', 'wbag', 'pshy'],
     tag: '포스트잇으로 말하는 탕비실 요정', love: 'yujatea', like: ['herbtea', 'macaron'],
     profile: '꼼꼼하고 배려 깊은 총무팀 사원. 비품과 화분과 사람을 조용히 챙긴다. 말보다 포스트잇 메모가 먼저 나가는 수줍은 성격.',
     gift: { love: '유, 유자차… 제가 좋아하는 거예요. 누가 저를 챙겨 준 건 처음이라… 감사합니다.', like: '따뜻한 거네요. 아껴 마실게요.', ok: '저, 저한테요? 감사합니다… 메모지에 적어 둘게요.' },
@@ -189,6 +189,7 @@ const OUTFIT_ANCH = {
   'gpt/coat': [-2.9, 0.6, 7.8, 11.6, 10.8],
   'gpt/doc': [-1.3, 3.3, 10.4, 14.0, 10.6],
   'gpt/party': [-0.1, 0.3, 8.3, 13.0, 13.0],
+  'gpt/pdoc': [-0.8, 0.8, 8.5, 12.5, 11.4],
   'gpt/run': [0.4, 0.9, 8.5, 12.3, 11.2],
   'gpt/stretch': [-3.5, 1.7, 9.4, 13.4, 11.4],
   'gpt/watch': [-3.6, 1.2, 9.1, 13.1, 11.7],
@@ -197,6 +198,7 @@ const OUTFIT_ANCH = {
   'meru/coffee': [-0.3, 0.5, 9.9, 13.7, 13.8],
   'meru/idea': [1.3, 0.5, 9.9, 13.7, 13.8],
   'meru/party': [-0.0, 0.7, 9.5, 13.1, 13.0],
+  'meru/pglass': [3.8, 2.2, 10.9, 14.4, 12.7],
   'meru/sport': [-0.0, 0.8, 9.8, 13.4, 13.2],
   'meru/wphone': [-2.3, 1.9, 10.2, 13.5, 12.1],
   'meru/wwave': [1.6, 0.8, 9.5, 13.0, 12.7],
@@ -206,6 +208,7 @@ const OUTFIT_ANCH = {
   'singyu/cross': [-0.7, 0.5, 10.1, 13.9, 13.5],
   'singyu/open': [-2.6, 1.7, 10.9, 14.5, 13.0],
   'singyu/party': [-1.6, 0.7, 9.9, 13.5, 13.0],
+  'singyu/pcross': [-1.6, 0.7, 9.9, 13.5, 13.0],
   'singyu/sport': [-1.0, 0.6, 10.4, 14.2, 13.8],
   'singyu/wsheet': [-0.8, 0.9, 10.3, 13.9, 13.2],
   'singyu/wwave': [-0.0, 0.8, 10.2, 13.8, 13.2],
@@ -216,6 +219,7 @@ const OUTFIT_ANCH = {
   'byeong/hold': [0.0, 0.5, 9.2, 13.6, 15.1],
   'byeong/laptop': [-4.8, 0.6, 9.1, 13.4, 14.8],
   'byeong/party': [0.6, 0.7, 9.1, 13.3, 14.5],
+  'byeong/pglass': [-1.6, 0.6, 9.0, 13.2, 14.5],
   'byeong/phone': [1.0, 0.3, 9.0, 13.4, 15.1],
   'byeong/sit': [2.3, 0.8, 11.4, 16.8, 18.4],
   'byeong/sport': [0.4, 0.8, 9.5, 13.9, 15.1],
@@ -224,6 +228,7 @@ const OUTFIT_ANCH = {
   'itwo/casual': [-0.4, 0.7, 9.9, 14.2, 13.2],
   'itwo/coat': [-1.7, 0.4, 9.6, 13.9, 13.2],
   'itwo/party': [-0.4, 1.0, 9.6, 13.7, 12.4],
+  'itwo/pglass': [-0.4, 0.9, 9.5, 13.6, 12.4],
   'itwo/sport': [-0.3, 0.7, 9.8, 14.0, 13.0],
   'itwo/tea': [0.1, 0.4, 9.6, 13.9, 13.2],
   'itwo/wave': [1.8, 0.3, 9.5, 13.8, 13.2],
@@ -234,12 +239,14 @@ const OUTFIT_ANCH = {
   'quokka/laptop': [-2.9, 4.2, 11.5, 15.4, 14.0],
   'quokka/party': [-0.4, 3.7, 12.7, 17.4, 17.2],
   'quokka/phone': [-0.6, 4.0, 12.1, 16.4, 15.6],
+  'quokka/pwave': [-5.5, 5.5, 14.3, 19.0, 16.9],
   'quokka/sport': [-0.3, 3.5, 11.6, 15.9, 15.6],
   'quokka/wbag': [4.4, 3.5, 12.3, 17.0, 16.9],
   'quokka/wgame': [-0.6, 4.2, 12.7, 17.2, 16.2],
   'ramu/casual': [-0.1, 2.8, 11.7, 15.7, 14.7],
   'ramu/coat': [1.8, 2.5, 12.0, 16.2, 15.6],
   'ramu/party': [0.4, 2.5, 11.4, 15.4, 14.7],
+  'ramu/pglass': [-3.1, 8.3, 16.6, 20.3, 13.7],
   'ramu/phone': [-0.8, 2.4, 11.7, 15.9, 15.3],
   'ramu/sport': [-0.3, 2.7, 11.8, 15.8, 15.0],
   'ramu/wave': [-4.4, 7.2, 16.1, 20.1, 14.7],
@@ -250,6 +257,7 @@ const OUTFIT_ANCH = {
   'mok/clip': [6.1, 1.4, 9.0, 13.9, 15.8],
   'mok/coat': [1.8, 1.5, 9.1, 14.0, 15.8],
   'mok/party': [-0.2, 1.6, 9.8, 15.1, 17.1],
+  'mok/pballoon': [-1.7, 7.1, 14.7, 19.6, 15.8],
   'mok/sport': [-0.3, 2.0, 9.8, 14.8, 16.1],
   'mok/wcamera': [3.0, 1.8, 10.3, 15.8, 17.7],
   'mok/wmic': [-4.3, 1.7, 10.1, 15.5, 17.4],
@@ -257,6 +265,7 @@ const OUTFIT_ANCH = {
   'aryeon/coat': [-1.0, 2.0, 11.4, 16.6, 13.5],
   'aryeon/cross': [-0.1, 2.1, 11.5, 16.7, 13.5],
   'aryeon/party': [-0.0, 1.9, 11.1, 16.2, 13.2],
+  'aryeon/psketch': [-0.0, 2.1, 11.1, 16.1, 13.0],
   'aryeon/sport': [-0.0, 2.1, 11.1, 16.1, 13.0],
   'aryeon/tablet': [-2.7, 2.3, 11.5, 16.6, 13.3],
   'aryeon/wbook': [-0.1, 1.9, 11.1, 16.2, 13.2],
@@ -265,6 +274,7 @@ const OUTFIT_ANCH = {
   'mona/coat': [-1.0, 1.4, 11.4, 16.8, 19.0],
   'mona/party': [-1.1, 1.4, 11.2, 16.5, 18.6],
   'mona/postit': [-0.3, 2.9, 12.5, 17.7, 18.2],
+  'mona/pshy': [-1.8, 2.0, 11.8, 17.1, 18.6],
   'mona/sport': [-1.3, 1.6, 11.2, 16.4, 18.2],
   'mona/tray': [-0.7, 1.7, 11.5, 16.8, 18.6],
   'mona/wbag': [-1.0, 1.4, 11.2, 16.5, 18.6],
@@ -277,7 +287,8 @@ for (const id in CHARS) CHARS[id].outfits = OUTFITS[id] || [];
 // tools/bgs.py 가 src_sheets/bg 폴더를 보고 다시 써넣는다 (직접 고치지 말 것). 그림이 없는 장소는 bg.js 의 SVG 배경을 쓴다
 // <bgimg>
 const BG_IMG = { amuse: ['day', 'eve'], aquarium: ['day'], bakery: ['eve'], bar: ['night'], batting: ['night'], bookstore: ['day'], busstop: ['day', 'night'], cafe: ['day'], cafeteria: ['day'], chief: ['day', 'night'], cinema: ['day'], copy: ['day'], downtown: ['day', 'eve'], elevator: ['day'], hall: ['day', 'night'], home: ['day', 'night'], karaoke: ['night'], lobby: ['day', 'night'], meeting: ['day'], office: ['day', 'night'], pantry: ['day', 'night'], park: ['day', 'eve'], pcbang: ['day'], pocha: ['eve', 'night'], pub: ['night'], river: ['eve', 'night'], rooftop: ['day', 'eve', 'night'], server: ['day', 'night'], stairs: ['day', 'night'], store: ['night'], street: ['eve', 'night'], studio: ['day', 'night'] };
-const CG_IMG = ['flower', 'ill_aryeon3', 'ill_byeong3', 'ill_cat', 'ill_fin', 'ill_fri1', 'ill_fri2', 'ill_gpt3', 'ill_hands', 'ill_itwo3', 'ill_meru3', 'ill_mok3', 'ill_mona3', 'ill_news', 'ill_piano', 'ill_pocha', 'ill_pro', 'ill_quokka3', 'ill_ramu3', 'ill_rnd1', 'ill_rnd4', 'ill_rnd7', 'ill_singyu3', 'ill_sketch', 'nightview', 'rest'];
+const CG_IMG = ['flower', 'ill_aryeon3', 'ill_byeong3', 'ill_cat', 'ill_fin', 'ill_fri1', 'ill_fri2', 'ill_gpt3', 'ill_hands', 'ill_itwo3', 'ill_meru3', 'ill_mok3', 'ill_mona3', 'ill_news', 'ill_piano', 'ill_pocha', 'ill_pro', 'ill_quokka3', 'ill_ramu3', 'ill_rnd1', 'ill_rnd4', 'ill_rnd7', 'ill_singyu3', 'ill_sketch', 'nightview', 'rest',
+  'ill_pl_quokka', 'ill_pl_gpt', 'ill_pl_meru', 'ill_pl_byeong', 'ill_pl_itwo', 'ill_pl_ramu', 'ill_pl_mok', 'ill_pl_singyu', 'ill_pl_aryeon', 'ill_pl_mona', 'ill_sud1', 'ill_sud6', 'ill_sud8', 'end_gpt', 'end_meru', 'end_singyu', 'end_byeong', 'end_itwo', 'end_quokka', 'end_ramu', 'end_mok', 'end_aryeon', 'end_mona'];
 // </bgimg>
 
 // ───────── 주말 ─────────

@@ -724,3 +724,4 @@ button { font-family: inherit; cursor: pointer; border: 0; }
 #credits .last b { display: block; margin-top: 8px; font-weight: 400; color: var(--gold); font-size: 17px; }
 #credits .hint { position: absolute; right: 18px; bottom: 12px; font-size: 13px; color: #fff8; }
 @media (prefers-reduced-motion: reduce) { #credits .ph { transition: opacity 1.6s; transform: none; } }
+#stage.cine #hud-stat { opacity: 0; transition: opacity .3s; }

@@ -128,10 +128,10 @@ quokka.surprise: 당장 바꾸세요! 제가 옆에서 지켜볼게요! 눈은 �
 @dress party
 @fx fireworks
 @bgm love
-@show quokka center
+@show quokka center pwave
 @wear quokka corsage
 quokka.happy: {name} 님! 여기요! 불꽃놀이 소리 커서 헤드셋 쓸까 했는데… 안 썼어요. 오늘은 다 듣고 싶어서.
-(가슴에는 파티 코사지. 오늘 그녀의 장비는 그게 전부다.)
+(헤드셋도 노트북도 없다. 오늘 그녀의 장비는 흔드는 손 하나가 전부다.)
 me: 그럼 잘 들어요. 한 번만 말할 거니까.
 @fx zoom
 @fx spot
@@ -284,10 +284,10 @@ ramu.happy: 헤헤, 그럼 이건 제 명함 2호예요.
 @dress party
 @fx fireworks
 @bgm love
-@show ramu center
+@show ramu center pglass
 @wear ramu corsage
 ramu.happy: 와아, 불꽃 진짜 크다! 저 영업 3년 차인데 창립기념일에 누구랑 같이 보는 건 처음이에요.
-(가슴의 코사지에 꿀차 얼룩이 한 방울 묻어 있다. 건배를 열 번쯤 한 사람의 얼룩이다.)
+(높이 든 잔에 꿀차 자국이 남아 있다. 건배를 열 번쯤 한 사람의 잔이다.)
 me: 라무 씨. 수첩 좀 빌려줄래요? 제 장에 한 줄 추가할 게 있어서.
 ramu.surprise: 네? 여, 여기요. 뭘 쓰려고…
 @fx zoom
@@ -443,10 +443,10 @@ mok.wink: 알려 주는 것보다… 같이 가는 게 더 정확하지 않을�
 @dress party
 @fx fireworks
 @bgm love
-@show mok center
+@show mok center pballoon
 @wear mok corsage
 mok.joy: 찾았다! 초대장 받았죠? 손님 한 명짜리 파티! 장소는 옥상 난간 왼쪽 끝, 시간은 지금!
-(가슴의 코사지에 작은 풍선이 하나 더 묶여 있다. 주최자는 소품도 대충 달지 않는다.)
+(손에 든 분홍 풍선 끈이 바람에 흔들린다. 주최자는 소품도 대충 고르지 않는다.)
 me: 주최자가 먼저 와 있네요.
 mok.smile: 오늘 불꽃놀이, 제가 기획했어요. 순서도 제가 짰고요. 마지막 한 발이 제일 커요. 그게 터질 때… 말하려고 했는데.
 @fx zoom
@@ -606,10 +606,10 @@ aryeon.flustered: …그걸 왜 봐. 아니, 봐도 돼. 맞게 맸으니까.
 @dress party
 @fx fireworks
 @bgm love
-@show aryeon center
+@show aryeon center psketch
 @wear aryeon corsage
 aryeon.smile: 늦었어. 불꽃놀이 구도는 여기가 제일 좋아. 네 자리 비워 놨어. 왼쪽으로 반 걸음.
-(가슴의 코사지는 정확히 수평이다. 핀을 세 번은 고쳐 꽂았을 것이다.)
+(작은 스케치북을 품에 꼭 안고 있다. 파티에도 들고 오는 사람이다.)
 me: 아련 씨. 저도 그림 하나 그려 왔어요.
 aryeon.surprise: 네가? …줘 봐.
 @fx zoom
@@ -770,10 +770,10 @@ mona.wink: 비밀인데… {name} 님한테만. 탕비실 냉장고 옆이에요
 @dress party
 @fx fireworks
 @bgm love
-@show mona center
+@show mona center pshy
 @wear mona corsage
 mona.surprise: 아, {name} 님…! 사람이 많아서 구석에 있었어요. 여기서도 잘 보여요.
-(가슴의 코사지보다 볼이 더 분홍색이다.)
+(손에 쥔 포스트잇보다 볼이 더 분홍색이다.)
 그녀가 떨리는 손으로 포스트잇 한 장을 내민다. 분홍색. 글씨가 평소보다 삐뚤다.
 (「좋아합니다. — 모나양」)
 @fx zoom

@@ -145,7 +145,7 @@ gpt.smile: {name} 사원이 온 뒤로 지부 분위기가 좋아졌다는 것. 
 @fx fireworks
 @bgm love
 난간 끝, 사람들과 조금 떨어진 자리에 지부장님이 서 있다. 손에는 서류 한 장.
-@show gpt center
+@show gpt center pdoc
 @wear gpt corsage
 gpt.flustered: 왔군요. 마침… 올릴 문서가 하나 있었습니다.
 (파티에서 달아 준 코사지가 가슴에 그대로다. 떼는 것도 잊은 모양이다.)
@@ -308,10 +308,10 @@ meru.flustered: …그런 말 갑자기 하면 선배 심장에 안 좋아.
 @dress party
 @fx fireworks
 @bgm love
-@show meru center
+@show meru center pglass
 @wear meru corsage
 meru.happy: 여기 있었네! 한참 찾았잖아. 사수를 이렇게 뛰게 만드는 후배가 어디 있어.
-(가슴의 코사지가 옆으로 돌아가 있다. 정말로 뛰어다닌 모양이다.)
+(손에 든 샴페인 잔이 아슬아슬하게 찰랑인다. 정말로 뛰어다닌 모양이다.)
 me: 선배한테 보고드릴 게 있어서요.
 meru.think: 보고? 지금? …결론부터 말해요. 내가 가르쳤잖아.
 @fx zoom
@@ -460,7 +460,7 @@ singyu.flustered: …들켰네요. 기분 좋을 때만 나오는 버릇이에�
 @dress party
 @fx fireworks
 @bgm love
-@show singyu cross
+@show singyu pcross
 singyu.smile: 불꽃 한 발에 평균 4만 원이래요. 지금까지 스물세 발. …아, 또 세고 있었네요.
 (파티에서 받은 코사지를 그녀는 가슴이 아니라 손목에 묶었다. 드레스에 핀 자국이 남는 건 반려라고 한다.)
 me: 그럼 오늘 밤 전부 얼마예요?
@@ -612,10 +612,10 @@ byeong.smile: 길든 게 좋아. 사람도 그래. …뭘 봐. 일반론이야.
 @dress party
 @fx fireworks
 @bgm love
-@show byeong center
+@show byeong center pglass
 @wear byeong corsage
 byeong.smile: 왔네. 자리 맡아 놨어. 불꽃놀이는 여기가 명당이야.
-(재킷에 분홍 코사지. 선배 취향은 절대 아니다. 인사팀이 달아 줬고, 떼면 인사 기록에 남긴다고 했단다.)
+(양손에 잔이 하나씩. 하나는 처음부터 내 몫이었던 모양이다. 선배는 그런 걸 말로 하지 않는다.)
 me: 선배. 저 직구 하나 던질게요. 피하지 말고 받으세요.
 @emo byeong !
 byeong.surprise: …야, 그거 내 대사인데.
@@ -763,10 +763,10 @@ itwo.flustered: '평가자가 객관성을 잃음'이라고 써야 할 것 같�
 @dress party
 @fx fireworks
 @bgm love
-@show itwo center
+@show itwo center pglass
 @wear itwo corsage
 itwo.smile: 정규직 전환 축하해요. 이제 제 면담 대상이 아니네요. 조금 아쉽다.
-(가슴의 코사지는 인사팀이 전 직원에게 달아 준 것이다. 그녀 것만 조금 시들었다. 남의 것부터 달아 주느라.)
+(그녀의 잔만 아직 가득하다. 남의 잔부터 채워 주느라 정작 자기는 한 모금도 못 마신 모양이다.)
 me: 그래서 왔어요. 면담 말고, 다른 걸 신청하려고요.
 itwo.surprise: 어머, 뭘요? 인사팀은 신청서가 있어야 접수돼요.
 @fx zoom
