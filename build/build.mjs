@@ -56,5 +56,7 @@ self.addEventListener('fetch', e => {
 `);
 // 같은 사이트의 다른 게임: love/ (내 마음, 결재 바랍니다) 를 그대로 dist/web/love 로 복사한다
 await fs.cp(path.join(root, 'love'), path.join(out, 'love'), { recursive: true });
+// 보안 인증(captcha) 미니게임의 사진·렌더: captcha/ 를 그대로 dist/web/captcha 로 복사한다
+await fs.cp(path.join(root, 'captcha'), path.join(out, 'captcha'), { recursive: true });
 const left = [...html.matchAll(/(?:src|href)="(https?:[^"]+)"|url\('(https?:[^']+)'\)/g)].map(m => m[1] || m[2]);
 console.log('dist/web 완료. 남은 외부 참조:', left.length ? left : '없음');

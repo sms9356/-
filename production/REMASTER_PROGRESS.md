@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 43 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) |
+| 완료 | 44 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) |
 | 진행 중 | 0 |
-| 미작업 | 61 |
+| 미작업 | 60 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -523,6 +523,19 @@
 - 하지 않은 것
   - 모바일 실기기 터치(CDP 합성 터치만), 사람 플레이 테스트.
   - 환경 움직임 일부(창밖 차 불빛 · 고장 난 형광등)는 맵에 따라 안 나올 수 있음(30종 모두 나오는 것은 10맵 전체 기준).
+
+## v6.6 실행(보안 인증 CAPTCHA 리마스터)에서 한 일
+- 한 판 = 인증 3단계(유형 5개 중 서로 다른 3개, 단계마다 쉬움 → 보통 → 어려움). 80초를 세 단계가 나눠 씀, 실수 2번까지(하트 2개), 힌트 1회(정답 칸 하나 표시).
+- A 사진 고르기(3×3, 19종류 · 66세트): 실사 CC0 사진. 헷갈리는 종류끼리는 함께 내지 않음(예: 트럭 ↔ 버스).
+- B 한 장 16칸 분할(35세트): Blender로 만든 거리 장면(Poly Haven HDRI · 모델, 시점 13). 목표 10종(소화전 · 가로등 · 벤치 등)이 걸친 칸을 마스크 렌더로 계산(칸 면적 6% 이상 또는 목표의 15% 이상 = 정답, 조금만 걸친 칸은 '어느 쪽이든 맞음'). 가려지거나 잘린 장면 3개는 사람이 보고 뺌.
+- C 동물 사진(10종 · 60세트), D 퍼즐 조각 맞추기(사진 51장 × 2 = 102세트, 끌어 놓기 · 누르고 놓기), E 회전 맞추기(3D 렌더 42 + 실사 29 = 71세트, 90° 단위).
+- 그림은 index에 넣지 않고 `captcha/`(WebP 약 13MB)에 둠 — `build/build.mjs`에 복사 한 줄 추가(사용자 승인). 출처 · 작가 · 라이선스는 `captcha/CREDITS.md`, 만든 도구는 `art/captcha/tools`.
+- 사진은 필요한 것만 불러오고 불러오는 동안은 시계를 멈춤. 못 불러오면 같은 유형의 다른 문제 → 그래도 안 되면 그 단계만 간이 인증(그림 아이콘 3×3).
+- 시간: `time` 22 → 80초.
+- 하지 않은 것
+  - 권장 수량(약 1,350장)보다 적음: 실사 473장 · B 35 · D 51장 · E 71세트. 버스 정류장 종류는 CC0에서 알맞은 사진이 모자라 뺌.
+  - 3D 책상 · 모니터(DESK3D)는 공통 파일이라 그대로 둠.
+  - 모바일 실기기 터치, 사람 플레이 테스트.
 
 ## 다음 작업
 1. 4차 배치 후보: P1 중 남은 업무(MINIGAME_INVENTORY 참고)
