@@ -1382,8 +1382,16 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 <!-- patch notes: the single source. build/build.mjs copies this block to dist/web/version.json, which every running copy of the game polls -->
 <script type="application/json" id="patch-data">
 {
- "ver": "6.5",
+ "ver": "6.5.1",
  "notes": [
+  {
+   "v": "6.5.1",
+   "d": "2026.12.15",
+   "t": "연습 모드 전부 열림",
+   "n": [
+    "연습 모드에서 101개 업무가 처음부터 모두 열려 있습니다."
+   ]
+  },
   {
    "v": "6.5",
    "d": "2026.12.15",
@@ -1836,7 +1844,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 6.5 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 6.5.1 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -1945,7 +1953,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
   <div id="practice" hidden>
     <div class="pr-card">
       <h2>연습 모드</h2>
-      <p>본 게임에서 한 번이라도 만난 업무를 따로 연습합니다. 기록에는 남지 않습니다.</p>
+      <p>모든 업무를 골라 따로 연습합니다. 기록에는 남지 않습니다.</p>
       <div class="pr-grid" id="pr-grid"></div>
       <button class="btn" id="b-pr-close" type="button">닫기</button>
     </div>
@@ -24102,7 +24110,7 @@ function openRecord() {
 const closeModals = () => { for (const m of document.querySelectorAll('.modal')) m.hidden = true; };
 
 function openPractice() {
-  $('#pr-grid').replaceChildren(...DESK.concat(EXIT).map(g => { const ok = rec.seen.includes(g.id);
+  $('#pr-grid').replaceChildren(...DESK.concat(EXIT).map(g => { const ok = true;
     return h('button', { class: 'btn', type: 'button', disabled: !ok, onclick: () => startPractice(g) }, h('i', null, ok ? g.icon : '🔒'), ok ? g.name : '아직 못 만난 업무'); }));
   $('#practice').hidden = false;
 }
