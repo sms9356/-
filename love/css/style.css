@@ -857,3 +857,24 @@ button { font-family: inherit; cursor: pointer; border: 0; }
 .board ul { list-style: none; margin: 0; padding: 8px 18px 14px; }
 .board li { font-size: 15px; color: #444; padding: 5px 0; }
 .board li b { color: #3f7a4a; margin-right: 8px; font-size: 13px; }
+
+/* v2.9.6 설정: 두 칸 배치 · 글자 크기 · 대사창 불투명도 */
+.set { width: 960px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 34px; }
+.set .wide { grid-column: 1 / -1; }
+.set input[type=range] { width: 200px; }
+.set .ck:not(.wide) select { width: 200px; }
+#dlg { background: linear-gradient(180deg, rgb(255 253 249 / calc(.95 * var(--dlg-a, 1))), rgb(255 245 236 / calc(.96 * var(--dlg-a, 1)))); }
+#dlg.narr { background: linear-gradient(180deg, rgb(26 39 73 / calc(.91 * var(--dlg-a, 1))), rgb(16 26 54 / calc(.93 * var(--dlg-a, 1)))); }
+#stage.fz1 #dlg-text { font-size: 28px; line-height: 1.45; }
+#stage.fz2 #dlg { height: 200px; }
+#stage.fz2 #dlg-text { font-size: 31px; line-height: 1.4; }
+#dlg-text.long { font-size: 22px; line-height: 1.45; }
+#dlg-text.long2 { font-size: 20px; line-height: 1.4; }
+#stage.fz1 #dlg-text.long { font-size: 25px; line-height: 1.4; }
+#stage.fz1 #dlg-text.long2 { font-size: 22px; line-height: 1.4; }
+#stage.fz2 #dlg-text.long { font-size: 27px; line-height: 1.38; }
+#stage.fz2 #dlg-text.long2 { font-size: 24px; line-height: 1.38; }
+/* 알림이 남아 잠들 수 없을 때 휴대폰을 깜빡여 알려 준다 */
+#hot button.nudge { animation: nudge 1s ease-in-out infinite; z-index: 3; }
+#hot button.nudge i { box-shadow: 0 0 0 6px #ff6f9188, 0 0 26px #ff6f91; }
+@keyframes nudge { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.14); } }

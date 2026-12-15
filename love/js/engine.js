@@ -79,7 +79,9 @@ const Game = (() => {
   const hasLook = (c, k) => !!k && (c.alts.includes(k) || c.outfits.includes(k));
   const MOOD_ACT = { surprise: 'jolt', flustered: 'jolt', worry: 'sink', tired: 'sink', think: 'nod', focus: 'nod' };
   const EMO = { heart: '♥', sweat: '💦', '!': '!', '?': '?', music: '♪', anger: '💢', sparkle: '✨', zzz: 'Zz', dots: '…', idea: '💡', flower: '🌸', shock: '⚡', tear: '💧', fire: '🔥' };
-  let G = null, opt = { cps: 42, on: true, bgm: .5, sfx: .7, skipAll: false };
+  let G = null, opt = { cps: 42, on: true, bgm: .5, sfx: .7, skipAll: false, fz: 0, dlgA: 100, autoS: 3 };
+  const AUTO_X = [0, 1.8, 1.35, 1, .75, .55];   // 자동 진행 속도 1~5단계 → 기다리는 시간 배수
+  function applyOpt() { const st = $('#stage'); if (!st) return; st.style.setProperty('--dlg-a', Math.max(.4, Math.min(1, opt.dlgA / 100))); st.classList.toggle('fz1', +opt.fz === 1); st.classList.toggle('fz2', +opt.fz === 2); }
   let waiter = null, typing = false, skipType = false, auto = false, skip = false, ctrl = false;
   let phoneGroup = false, sprites = {}, bgTop = 'A', ambient = null, curBg = null, logs = [], phoneOpen = false, busyModal = 0;
 
@@ -139,7 +141,7 @@ const Game = (() => {
   const fast = () => skip || ctrl;
   async function advance(len = 20) {
     if (fast()) { await sleep(40); return; }
-    if (auto) { await Promise.race([waitInput(), sleep(1100 + len * 62)]); waiter = null; return; }
+    if (auto) { await Promise.race([waitInput(), sleep((1100 + len * 62) * (AUTO_X[opt.autoS] || 1))]); waiter = null; return; }
     await waitInput();
   }
 
@@ -268,6 +270,13 @@ const Game = (() => {
   }
 
   // ───────── 대사 ─────────
+  // 대사가 대사창을 넘치면 글자를 한두 단계 줄인다(글자 크기 설정이 클 때 긴 대사 대비)
+  function fitText(d, txt, text) {
+    txt.classList.remove('long', 'long2'); txt.textContent = text;
+    const cs = getComputedStyle(d), room = d.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) + 4;
+    if (txt.scrollHeight > room) { txt.classList.add('long'); if (txt.scrollHeight > room) txt.classList.add('long2'); }
+    txt.textContent = '';
+  }
   async function say(o) {
     const d = $('#dlg'), txt = $('#dlg-text'), text = fmt(addrize(o.text, o.who)), c = CHARS[o.who];
     const rk = readKey(o), wasRead = READ.has(rk);
@@ -293,6 +302,7 @@ const Game = (() => {
     speaker(c ? o.who : (o.who === 'me' ? null : undefined));
     if (c && sprites[o.who] && sprites[o.who].expr !== o.expr) { sprites[o.who].expr = o.expr; if (!fast()) { if (MOOD_ACT[o.expr]) anim(o.who, MOOD_ACT[o.expr]); if (AURA_BY_EXPR[o.expr]) aura(o.who, AURA_BY_EXPR[o.expr]); } }
     logs.push({ n: name, t: text }); if (logs.length > 160) logs.shift();
+    fitText(d, txt, text);
     typing = true; skipType = false;
     const step = 1000 / opt.cps;
     for (let i = 1; i <= text.length; i++) {
@@ -420,10 +430,10 @@ const Game = (() => {
   const midNow = () => { const m = G.mid; if (!m) return '';
     return m.goal === 'work' ? `업무 +${G.work - m.w} / +${MID_KEEP.work}` : m.goal === 'people' ? `호감도 30 이상 ${CHAR_IDS.filter(id => G.aff[id] >= 30).length} / ${MID_KEEP.people}명` : `가장 가까운 사람 ${Math.max(...CHAR_IDS.map(id => G.aff[id]))} / ${MID_KEEP.heart}`; };
   // ── 사내 익명 게시판 「지력 대나무숲」 소문(v2.9.5): 누군가와 꽤 가까워진 어느 아침, 둘 이야기가 게시판에 올라온다(한 달에 한 번) ──
-  function rumorBoard([title, body]) {
-    const cm = RUMOR_CMT.slice().sort(() => Math.random() - .5).slice(0, 3 + Math.floor(Math.random() * 2));
-    return modal(`<div class="board"><div class="bh">🎋 지력 대나무숲 <small>사내 익명 게시판 · 오늘 07:12 · 익명</small></div><h4>${fmt(title)}</h4><p>${fmt(body)}</p>
-      <div class="bm">👁 ${312 + Math.floor(Math.random() * 200)} · ♥ ${40 + Math.floor(Math.random() * 60)} · 💬 ${cm.length}</div><ul>${cm.map((t, i) => `<li><b>익명${i * 3 + 2}</b>${t}</li>`).join('')}</ul></div>
+  function rumorBoard([title, body], cmts, when = '오늘 07:12') {
+    const cm = cmts || RUMOR_CMT.slice().sort(() => Math.random() - .5).slice(0, 3 + Math.floor(Math.random() * 2));
+    return modal(`<div class="board"><div class="bh">🎋 지력 대나무숲 <small>사내 익명 게시판 · ${when} · 익명</small></div><h4>${fmt(title)}</h4><p>${fmt(body)}</p>
+      <div class="bm">👁 ${(cmts ? 1500 : 312) + Math.floor(Math.random() * 200)} · ♥ ${40 + Math.floor(Math.random() * 60)} · 💬 ${cm.length}</div><ul>${cm.map((t, i) => `<li><b>익명${i * 3 + 2}</b>${t}</li>`).join('')}</ul></div>
       <div class="row"><button class="btn" data-close>휴대폰 내려놓기</button></div>`, null, false);
   }
   async function rumor() {
@@ -450,6 +460,15 @@ const Game = (() => {
     else { emote(id, 'dots'); addAff(id, -1); }
     G.rumorPick = c;
     await sleep(300); hide(id); await narr(RUMOR_END[c]);
+    await fadeOut(); endScene();
+  }
+  // 소문의 주인공과 엔딩을 맞으면, 그날 밤 대나무숲에 후기 글이 올라온다(v2.9.6)
+  async function rumorAfter(id) {
+    await setBg('home', 'night', 'cut'); await fadeIn();
+    await narr('(그날 밤. 집에 돌아와 휴대폰을 켜자, 사내 게시판 알림이 99개를 넘어 있었다.)');
+    $('#dlg').classList.add('hidden'); SND.sfx('notify');
+    await rumorBoard(RUMOR_AFTER.post.map(t => putWord(t, '{team}', id === 'gpt' ? '지부장실' : teamOf(CHARS[id]))), RUMOR_AFTER.cmt, '오늘 23:41');
+    await narr(RUMOR_AFTER.end[G.rumorPick === 1 ? 1 : 0]);
     await fadeOut(); endScene();
   }
   // ── 휴대폰 사진첩(v2.9.3): 이번 4월에 본 컷·히든 컷·단체 사진을 날짜별로 모아 본다 ──
@@ -713,12 +732,16 @@ const Game = (() => {
       <label>글자 속도 <input type="range" min="15" max="120" value="${opt.cps}" data-k="cps"></label>
       <label>배경음 <input type="range" min="0" max="100" value="${opt.bgm * 100}" data-k="bgm"></label>
       <label>효과음 <input type="range" min="0" max="100" value="${opt.sfx * 100}" data-k="sfx"></label>
-      <label class="ck">빨리 넘기기 <select data-k="skipAll"><option value="0"${opt.skipAll ? '' : ' selected'}>읽은 대사만 (처음 보는 대사에서 멈춤)</option><option value="1"${opt.skipAll ? ' selected' : ''}>전부</option></select></label>
+      <label class="ck">글자 크기 <select data-o="fz">${['보통', '크게', '아주 크게'].map((t, i) => `<option value="${i}"${+opt.fz === i ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label>대사창 불투명도 <input type="range" min="40" max="100" value="${opt.dlgA}" data-o="dlgA"></label>
+      <label>자동 진행 속도 <input type="range" min="1" max="5" step="1" value="${opt.autoS}" data-o="autoS"></label>
+      <label class="ck wide">빨리 넘기기 <select data-k="skipAll"><option value="0"${opt.skipAll ? '' : ' selected'}>읽은 대사만 (처음 보는 대사에서 멈춤)</option><option value="1"${opt.skipAll ? ' selected' : ''}>전부</option></select></label>
       </div><div class="row">${inGame ? '<button class="btn sub" data-go="slots">💾 저장 · 불러오기</button><button class="btn sub" data-go="title">타이틀로</button>' : '<button class="btn sub" data-go="wipe">저장 지우기</button>'}<button class="btn" data-close>닫기</button></div>
       <div class="row"><button class="btn sub" data-go="fs">⛶ 전체 화면${document.fullscreenElement ? ' 끄기' : ''}</button><button class="btn sub" data-go="bak">📦 백업 · 복원</button></div>
       <p style="font-size:14px;opacity:.7">진행은 장면이 바뀔 때마다 자동으로 저장됩니다 · Space/Enter 다음 · Ctrl 누르고 있으면 빨리 넘기기 · F 전체 화면</p>`,
       (m, done) => {
-        m.querySelectorAll('input').forEach(i => { i.oninput = () => { const k = i.dataset.k; opt[k] = k === 'cps' ? +i.value : i.value / 100; if (k !== 'cps') SND.set(k, opt[k]); store(OPT_KEY, opt); }; });
+        m.querySelectorAll('[data-o]').forEach(i => { i[i.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => { opt[i.dataset.o] = +i.value; applyOpt(); store(OPT_KEY, opt); }; });
+        m.querySelectorAll('input[data-k]').forEach(i => { i.oninput = () => { const k = i.dataset.k; opt[k] = k === 'cps' ? +i.value : i.value / 100; if (k !== 'cps') SND.set(k, opt[k]); store(OPT_KEY, opt); }; });
         m.querySelectorAll('select[data-k]').forEach(i => { i.onchange = () => { opt[i.dataset.k] = i.value === '1'; store(OPT_KEY, opt); }; });
         m.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { if (b.dataset.go === 'fs') { toggleFs(); done(); } else if (b.dataset.go === 'bak') { done(); openBackup(); } else if (b.dataset.go === 'slots') { done(); openSlots(true); } else if (b.dataset.go === 'title') { save(); location.reload(); } else if (confirm('저장된 진행과 앨범을 모두 지울까요?')) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(ALBUM_KEY); localStorage.removeItem(READ_KEY); ['eve', 1, 2, 3].forEach(n => localStorage.removeItem(SLOT_KEY(n))); location.reload(); } }; });
       });
@@ -1705,7 +1728,9 @@ const Game = (() => {
     G.ended = id || 'normal';
     if (id) await run(id + '_end'); else await run('end_normal');
     const al = album(); al.ends[G.ended] = 1; store(ALBUM_KEY, al); memSave(); achCheck();
-    await fadeOut(); endScene(); await albumReel(id); await credits(id || 'normal'); await cookie(id); await endScreen(id);
+    await fadeOut(); endScene();
+    if (id && typeof RUMOR_AFTER !== 'undefined' && G.flags.rumor === id) await rumorAfter(id);
+    await albumReel(id); await credits(id || 'normal'); await cookie(id); await endScreen(id);
   }
   // 「4월, 우리들의 앨범」(v2.9): 엔딩 장면이 끝나면 이번 회차에 본 컷이 본 순서대로 폴라로이드 사진이 되어
   // 오른쪽에서 왼쪽으로 흘러간다. 가운데에 온 사진이 떠오르고, 뒤 배경도 그 사진으로 바뀐다. 누르면 빨라진다
@@ -1878,7 +1903,7 @@ const Game = (() => {
     for (;;) {
       $('#dlg').classList.add('hidden');
       layer.innerHTML = `<div class="tip">${night ? '🌙 방 안의 물건을 눌러 보세요 · <b>침대</b>를 누르면 하루가 끝납니다' : `☀️ 방 안의 물건을 눌러 보세요 · 준비가 끝나면 <b>현관</b>으로`}</div>` +
-        Object.entries(HOME_SPOTS).filter(([k]) => k !== (night ? 'door' : 'bed')).map(([k, s]) => `<button data-k="${k}" class="${done[k] ? 'done' : ''}${k === 'bed' || k === 'door' ? ' go' : ''}" style="left:${s.x}%;top:${s.y}%"><i>${s.ic}</i><b>${k === 'bed' ? '잠자기' : k === 'door' ? (mode === 'first' ? '출근하기' : '외출하기') : s.nm}</b>${k === 'phone' && unread() ? `<em>${unread()}</em>` : ''}</button>`).join('');
+        Object.entries(HOME_SPOTS).filter(([k]) => k !== (night ? 'door' : 'bed')).map(([k, s]) => `<button data-k="${k}" class="${done[k] ? 'done' : ''}${k === 'bed' || k === 'door' ? ' go' : ''}${k === 'phone' && o.nudge && unread() ? ' nudge' : ''}" style="left:${s.x}%;top:${s.y}%"><i>${s.ic}</i><b>${k === 'bed' ? '잠자기' : k === 'door' ? (mode === 'first' ? '출근하기' : '외출하기') : s.nm}</b>${k === 'phone' && unread() ? `<em>${unread()}</em>` : ''}</button>`).join('');
       layer.classList.add('on');
       const k = await new Promise(r => { layer.onclick = e => { const b = e.target.closest('[data-k]'); if (b && !busyModal) r(b.dataset.k); }; });
       layer.classList.remove('on'); layer.onclick = null; SND.sfx('choice');
@@ -1900,7 +1925,7 @@ const Game = (() => {
     const night = mode === 'night', h = G.home, wd = WD(G.day), unread = o.sig && !done.phone ? o.sig.msgs.length : 0;
     if (k === 'door') { await narr(mode === 'first' ? '(구두를 신었다. 뒤꿈치가 조금 뻣뻣하다. 사원증은 오늘 받는다. 가자.)' : `(운동화 끈을 묶었다. ${DAY_NAMES[wd]}이다. 오늘은 어디로든 갈 수 있다.)`); return true; }
     if (k === 'bed') {
-      if (unread) { await narr('(휴대폰에 알림이 떠 있다. 확인하고 자자.)'); return false; }
+      if (unread) { o.nudge = 1; await narr('(휴대폰에 알림이 떠 있다. 확인하고 자자.)'); return false; }
       await narr(bedLine()); return true;
     }
     if (k === 'phone') {
@@ -1996,7 +2021,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v2.9.5 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v2.9.6 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -2053,7 +2078,7 @@ const Game = (() => {
     $('#fit').style.setProperty('--s', s);
   }
   function boot() {
-    Object.assign(opt, load(OPT_KEY) || {});
+    Object.assign(opt, load(OPT_KEY) || {}); applyOpt();
     SND.set('on', opt.on); SND.set('bgm', opt.bgm); SND.set('sfx', opt.sfx);
     FX.init($('#fx')); fit(); addEventListener('resize', fit);
     addEventListener('pagehide', readFlush);
@@ -2132,6 +2157,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card } };
+  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter } };
 })();
 const STORY = Game.story;
