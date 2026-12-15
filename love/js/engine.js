@@ -615,6 +615,35 @@ const Game = (() => {
   }
   const openNote = () => G && modal(noteHtml());
   const openLog = () => modal(`<h3>📜 대화 기록</h3><div class="scroll"><div class="log">${logs.map(l => `<div>${l.n ? `<b>${l.n}</b>` : ''}${l.t}</div>`).join('') || '<div>아직 기록이 없어요</div>'}</div></div>`, m => { const s = m.querySelector('.scroll'); s.scrollTop = s.scrollHeight; });
+  // 전체 화면(v2.9.4): 설정 단추 · F 키
+  function toggleFs() { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { /* 지원 안 함 */ } }
+  // 백업 · 복원(v2.9.4): 저장·슬롯·앨범·업적·읽은 대사를 글자 코드 하나로 묶어 옮긴다(브라우저 저장소가 지워져도 되살릴 수 있게)
+  const BAK_KEYS = () => [SAVE_KEY, ALBUM_KEY, READ_KEY, OPT_KEY, ...['eve', 1, 2, 3].map(SLOT_KEY)];
+  const b64e = t => { const u = new TextEncoder().encode(t); let r = ''; for (let i = 0; i < u.length; i += 8192) r += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(r); };
+  const b64d = t => new TextDecoder().decode(Uint8Array.from(atob(t), ch => ch.charCodeAt(0)));
+  function openBackup() {
+    readFlush(); if (G) save();
+    const data = {}; for (const k of BAK_KEYS()) { const v = localStorage.getItem(k); if (v) data[k] = v; }
+    let code = ''; try { code = 'JRLOVE1:' + b64e(JSON.stringify(data)); } catch (e) { code = ''; }
+    return modal(`<h3>📦 백업 · 복원<small>진행 · 저장 슬롯 · 엔딩 앨범 · 업적을 코드 하나로 옮겨요</small></h3>
+      <div class="bak"><label>내 백업 코드 <small>(${Math.round(code.length / 1024)}KB)</small></label><textarea readonly id="bk-out">${code}</textarea>
+      <div class="row"><button class="btn" data-bk="copy">📋 복사하기</button><button class="btn sub" data-bk="file">💾 파일로 받기</button></div>
+      <label>백업 코드 붙여넣기</label><textarea id="bk-in" placeholder="JRLOVE1: 로 시작하는 코드를 붙여 넣으세요"></textarea>
+      <div class="row"><button class="btn sub" data-bk="load">↩ 복원하기</button></div><p class="msg" id="bk-msg"></p></div>`, (m) => {
+      const msg = t => { m.querySelector('#bk-msg').textContent = t; };
+      m.querySelector('[data-bk=copy]').onclick = async () => { const ta = m.querySelector('#bk-out'); try { await navigator.clipboard.writeText(code); msg('복사했어요. 메모장 등에 붙여 넣어 보관하세요.'); } catch (e) { ta.select(); document.execCommand('copy'); msg('복사했어요.'); } };
+      m.querySelector('[data-bk=file]').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' })); a.download = `jiryeok-love-backup-${new Date().toISOString().slice(0, 10)}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); msg('파일로 받았어요.'); };
+      m.querySelector('[data-bk=load]').onclick = () => {
+        const t = m.querySelector('#bk-in').value.trim();
+        if (!t.startsWith('JRLOVE1:')) { msg('코드가 올바르지 않아요. JRLOVE1: 로 시작해야 해요.'); return; }
+        let d; try { d = JSON.parse(b64d(t.slice(8))); } catch (e) { msg('코드를 읽지 못했어요. 끝까지 다 붙여 넣었는지 확인해 주세요.'); return; }
+        if (!confirm('지금 기기의 진행과 앨범이 백업 내용으로 바뀝니다. 복원할까요?')) return;
+        for (const k of BAK_KEYS()) localStorage.removeItem(k);
+        for (const [k, v] of Object.entries(d)) if (BAK_KEYS().includes(k)) localStorage.setItem(k, v);
+        location.reload();
+      };
+    });
+  }
   function openSettings(inGame) {
     return modal(`<h3>⚙ 설정</h3><div class="set">
       <label>글자 속도 <input type="range" min="15" max="120" value="${opt.cps}" data-k="cps"></label>
@@ -622,11 +651,12 @@ const Game = (() => {
       <label>효과음 <input type="range" min="0" max="100" value="${opt.sfx * 100}" data-k="sfx"></label>
       <label class="ck">빨리 넘기기 <select data-k="skipAll"><option value="0"${opt.skipAll ? '' : ' selected'}>읽은 대사만 (처음 보는 대사에서 멈춤)</option><option value="1"${opt.skipAll ? ' selected' : ''}>전부</option></select></label>
       </div><div class="row">${inGame ? '<button class="btn sub" data-go="slots">💾 저장 · 불러오기</button><button class="btn sub" data-go="title">타이틀로</button>' : '<button class="btn sub" data-go="wipe">저장 지우기</button>'}<button class="btn" data-close>닫기</button></div>
-      <p style="font-size:14px;opacity:.7">진행은 장면이 바뀔 때마다 자동으로 저장됩니다 · Space/Enter 다음 · Ctrl 누르고 있으면 빨리 넘기기</p>`,
+      <div class="row"><button class="btn sub" data-go="fs">⛶ 전체 화면${document.fullscreenElement ? ' 끄기' : ''}</button><button class="btn sub" data-go="bak">📦 백업 · 복원</button></div>
+      <p style="font-size:14px;opacity:.7">진행은 장면이 바뀔 때마다 자동으로 저장됩니다 · Space/Enter 다음 · Ctrl 누르고 있으면 빨리 넘기기 · F 전체 화면</p>`,
       (m, done) => {
         m.querySelectorAll('input').forEach(i => { i.oninput = () => { const k = i.dataset.k; opt[k] = k === 'cps' ? +i.value : i.value / 100; if (k !== 'cps') SND.set(k, opt[k]); store(OPT_KEY, opt); }; });
         m.querySelectorAll('select[data-k]').forEach(i => { i.onchange = () => { opt[i.dataset.k] = i.value === '1'; store(OPT_KEY, opt); }; });
-        m.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { if (b.dataset.go === 'slots') { done(); openSlots(true); } else if (b.dataset.go === 'title') { save(); location.reload(); } else if (confirm('저장된 진행과 앨범을 모두 지울까요?')) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(ALBUM_KEY); localStorage.removeItem(READ_KEY); ['eve', 1, 2, 3].forEach(n => localStorage.removeItem(SLOT_KEY(n))); location.reload(); } }; });
+        m.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { if (b.dataset.go === 'fs') { toggleFs(); done(); } else if (b.dataset.go === 'bak') { done(); openBackup(); } else if (b.dataset.go === 'slots') { done(); openSlots(true); } else if (b.dataset.go === 'title') { save(); location.reload(); } else if (confirm('저장된 진행과 앨범을 모두 지울까요?')) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(ALBUM_KEY); localStorage.removeItem(READ_KEY); ['eve', 1, 2, 3].forEach(n => localStorage.removeItem(SLOT_KEY(n))); location.reload(); } }; });
       });
   }
   function openAlbum() {
@@ -1881,7 +1911,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v2.9.3 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v2.9.4 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -1962,6 +1992,7 @@ const Game = (() => {
     };
     addEventListener('keydown', e => {
       if (e.key === 'Control') { ctrl = true; input(); return; }
+      if ((e.key === 'f' || e.key === 'F' || e.key === 'ㄹ') && !e.ctrlKey && !busyModal && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') { toggleFs(); return; }
       if (e.key === 'Escape' && modalClose) { modalClose(); return; }
       if ((e.key === 'h' || e.key === 'H' || e.key === 'ㅗ') && G && !busyModal && !e.ctrlKey && e.target.tagName !== 'INPUT') { hideUi(!uiHidden()); return; }
       if (choiceKey && /^[1-9]$/.test(e.key)) { const b = document.querySelectorAll('#choices button')[+e.key - 1]; if (b) b.click(); return; }
@@ -2016,6 +2047,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say } };
+  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say } };
 })();
 const STORY = Game.story;
