@@ -1382,8 +1382,18 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 <!-- patch notes: the single source. build/build.mjs copies this block to dist/web/version.json, which every running copy of the game polls -->
 <script type="application/json" id="patch-data">
 {
- "ver": "6.4",
+ "ver": "6.5",
  "notes": [
+  {
+   "v": "6.5",
+   "d": "2026.12.15",
+   "t": "야간 경비 피하기 리마스터",
+   "n": [
+    "「야간 경비 피하기」 리마스터: 밤 사무실 맵 10곳 · 경비원 3명.",
+    "손전등 빛이나 경비원에 닿으면 실패 · 비상구까지 가면 성공.",
+    "제한 시간 45초 · 휴대폰 방향 버튼."
+   ]
+  },
   {
    "v": "6.4",
    "d": "2026.12.15",
@@ -1826,7 +1836,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 6.4 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 6.5 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -18634,28 +18644,1126 @@ add({ id: 'cheers', name: '건배 타이밍', cmd: '“건배!” 소리에 맞�
     });
   } });
 
-add({ id: 'stealth', name: '야간 경비 피하기', cmd: '손전등 불빛을 피해 비상구까지 가라', hint: '방향키로 이동 (가려는 곳을 누르고 있어도 됩니다) · 불빛에 닿으면 실패', boss: '(퇴근 후의 사무실. 경비 아저씨가 순찰 중이다)', time: 20, lv: 3, icon: '🔦',
-  setup(root, c) {
-    const k = KD(root, c), g = k.g, desks = [[40, 40], [96, 44], [150, 38], [60, 84], [128, 86]].map(([x, y]) => ({ x, y, w: 16, h: 9 }));
-    const bg = BG.top('#2f2a3a', '#2a2534', q => { q.fillStyle = '#2b3566'; q.fillRect(0, 0, 213, 14); desks.forEach(d => { q.globalAlpha = .7; q.drawImage(SQ.desk, d.x, d.y); q.globalAlpha = 1; }); DOT.bev(q, 190, 18, 16, 18, '#3D755D'); q.fillStyle = '#F2BB66'; q.fillRect(202, 27, 2, 2); });
-    const gs = [{ x: 30, y: 66, ax: 1, ay: 0, lo: 24, hi: 186, sp: 36 }, { x: 110, y: 30, ax: 0, ay: 1, lo: 24, hi: 124, sp: 30 }]; if (!c.relax) gs.push({ x: 176, y: 110, ax: -1, ay: 0, lo: 84, hi: 190, sp: 28 });
-    for (const q of gs) { q.d = 1; q.ang = Math.atan2(q.ay, q.ax); }
-    let x = 14, y = 122, t = 0, face = false; const L = 40, HALF = .4; k.hud('비상구는 오른쪽 위');
-    const blocked = (nx, ny) => nx < 5 || nx > 208 || ny < 26 || ny > 132 || desks.some(d => nx > d.x - 3 && nx < d.x + d.w + 3 && ny > d.y - 1 && ny < d.y + d.h + 6);
-    c.frame(dt => {
-      t += dt; let dx = k.ax(), dy = k.ay(); if (!dx && !dy && k.down) { const ex = k.mx - x, ey = k.my - (y - 6), d = Math.hypot(ex, ey); if (d > 3) { dx = ex / d; dy = ey / d; } }
-      const n = Math.hypot(dx, dy) || 1, sp = 52; if (dx) face = dx < 0; const nx = x + dx / n * sp * dt, ny = y + dy / n * sp * dt; if (!blocked(nx, y)) x = nx; if (!blocked(x, ny)) y = ny;
-      if (x > 188 && y < 40) { c.win(); return; }
-      g.drawImage(bg, 0, 0);
-      for (const q of gs) { const pos = q.ax ? 'x' : 'y'; q[pos] += q.sp * q.d * dt * Math.abs(q.ax + q.ay); if (q[pos] > q.hi) { q[pos] = q.hi; q.d = -1; } if (q[pos] < q.lo) { q[pos] = q.lo; q.d = 1; }
-        const target = Math.atan2(q.ay * q.d * Math.sign(q.ax + q.ay), q.ax * q.d * Math.sign(q.ax + q.ay)) + Math.sin(t * 1.7 + q.sp) * .45; let da = target - q.ang; while (da > Math.PI) da -= 6.283; while (da < -Math.PI) da += 6.283; q.ang += da * Math.min(1, dt * 5);
-        g.fillStyle = 'rgba(255,241,201,.3)'; g.beginPath(); g.moveTo(q.x, q.y - 6); g.lineTo(q.x + Math.cos(q.ang - HALF) * L, q.y - 6 + Math.sin(q.ang - HALF) * L); g.lineTo(q.x + Math.cos(q.ang + HALF) * L, q.y - 6 + Math.sin(q.ang + HALF) * L); g.closePath(); g.fill();
-        const ex = x - q.x, ey = (y - 6) - (q.y - 6), d = Math.hypot(ex, ey); let df = Math.atan2(ey, ex) - q.ang; while (df > Math.PI) df -= 6.283; while (df < -Math.PI) df += 6.283;
-        if ((d < L - 2 && Math.abs(df) < HALF - .04) || d < 7) { c.fail('“거기 누구요!”\n경비 아저씨의 손전등에 딱 걸렸습니다.'); return; } }
-      for (const q of gs) { k.sh(q.x - 4, q.y, 9); k.im(CREW[4][Math.floor(t * 5) % 2], q.x - 4, q.y - 12, Math.cos(q.ang) < 0); g.fillStyle = '#2B3A55'; g.fillRect(Math.round(q.x) - 4, Math.round(q.y) - 13, 8, 2); }
-      k.sh(x - 4, y, 9); k.im(dx || dy ? (Math.floor(t * 8) % 2 ? SP.meA : SP.meB) : SP.meA, x - 4, y - 12, face);
-      k.txt('비상구', 198, 46, '#5fd08a');
+/* ==== 야간 경비 피하기(stealth) v6.5 — 맵 · 순찰 · 손전등 · 경로 검증 (게임과 node 검사가 같은 코드) ==== */
+const SL_DATA = (() => {
+  const W = 34, H = 18, TS = 24, PW = W * TS, PH = H * TS;
+  /* 칸 글자: # 벽 · W 창문 벽 · e 엘리베이터(벽) · . 바닥 · 그 밖은 가구(부딪힘).
+     빛이 지나가는 가구: g 유리 파티션 · y 낮은 파티션 · G 보안 게이트 · a 카트 · p 화분 */
+  const WALLS = '#We', PASS_LIGHT = '.gyGap', WALK = '.';
+  const FURN = {
+    d: '책상', m: '탁자', s: '선반', r: '서버 랙', b: '상자', k: '캐비닛', l: '사물함', f: '소파', v: '자판기', w: '정수기', o: '복합기',
+    p: '화분', t: '안내데스크', G: '보안 게이트', h: '화이트보드', a: '카트', q: '포장대', c: '커피 카운터', x: '파티션', y: '낮은 파티션', g: '유리 파티션', n: '안내판'
+  };
+  const PATROL = ['좌우 왕복', '상하 왕복', 'ㄱ자 순찰', 'ㄴ자 순찰', 'ㄷ자 순찰', '직사각형 순환', '외곽 순찰', '책상 주변 순찰', '중앙 복도 왕복', '선반 사이 순찰',
+    '짧은 이동 후 정지', '긴 이동 후 정지', '두 지점 교대 감시', '여러 지점 순차 이동', '맵별 복합 순찰'];
+  const ROT = ['진행 방향 고정', '좌우 완만 회전', '상하 확인', '90도 반복', '180도 좌우', '정지 후 주변 확인', '이동 중 미세 회전', '특정 지점 집중', '느린 부채꼴 반복', '경로 연동 복합'];
+  /* 회전 패턴이 정지 지점에서 필요로 하는 최소 정지 시간(초) */
+  const ROT_WAIT = [0, 0, 0, 4.4, 3.2, 3.6, 0, 2.8, 0, 3.2];
+  /* 몸 · 손전등이 도는 가장 빠른 속도(rad/s) — 0.25~0.5초 방향 전환은 90°까지, 더 크게 돌 때는 이 속도에 맞춰 길게 */
+  const AVMAX = 4.6, AVTURN = 4.1;
+  const GUARDS = [
+    { id: 'basic', name: '기본 경비원' }, { id: 'glasses', name: '안경 쓴 경비원' }, { id: 'senior', name: '중년 경비원' }, { id: 'female', name: '여성 경비원' },
+    { id: 'rookie', name: '신입 경비원' }, { id: 'big', name: '큰 체격 경비원' }, { id: 'chief', name: '순찰 책임자' }, { id: 'room', name: '보안실 근무자' }];
+  const DIFF = [
+    { id: 'easy', name: '쉬움', ang: 50, ratio: .52, k: [.85, .9] },
+    { id: 'normal', name: '보통', ang: 56, ratio: .6, k: [.87, .93] },
+    { id: 'hard', name: '어려움', ang: 62, ratio: .68, k: [.9, .95] }];
+  const RANGE = 150, PR = 7, PBX = 6, PBY = 4, PSPEED = 120, GSPEED = 66.7, TOUCH = 16;
+
+  /* ---------- 맵 10종 ---------- */
+  const DEFS = [
+    { id: 'A', name: '일반 야간 사무실', star: 2, floor: 'carpet', win: [[3, 27]],
+      f: [['s', 2, 1, 3, 1], ['o', 8, 1, 2, 1], ['p', 12, 1, 1, 1], ['w', 27, 1, 1, 1], ['d', 5, 4, 6, 2], ['d', 15, 4, 6, 2], ['d', 5, 10, 6, 2], ['d', 15, 10, 6, 2], ['k', 25, 5, 2, 1], ['k', 25, 11, 2, 1], ['p', 31, 9, 1, 1], ['a', 1, 5, 1, 1]],
+      opt: [['b', 30, 5, 1, 1], ['a', 12, 13, 1, 1], ['p', 22, 16, 1, 1]],
+      exits: [[30, 0]], starts: [[2, 15], [3, 14]], focus: [[13, 8], [24, 14]],
+      routes: [{ pat: 0, pts: [[2, 8], [30, 8]] }, { pat: 1, pts: [[13, 2], [13, 15]] }, { pat: 0, pts: [[8, 14], [31, 14]] }, { pat: 1, pts: [[23, 2], [23, 15]] },
+        { pat: 7, pts: [[14, 3], [21, 3], [21, 6], [14, 6]], loop: true }, { pat: 12, pts: [[28, 3], [28, 12]] }] },
+    { id: 'B', name: '파티션 업무층', star: 3, floor: 'carpet2', win: [[2, 12], [24, 31]],
+      f: [['x', 3, 4, 10, 1], ['d', 3, 5, 10, 1], ['x', 3, 10, 10, 1], ['d', 3, 11, 10, 1], ['x', 17, 4, 9, 1], ['d', 17, 5, 9, 1], ['x', 17, 10, 9, 1], ['d', 17, 11, 9, 1],
+        ['k', 29, 5, 1, 4], ['o', 14, 1, 2, 1], ['h', 19, 1, 3, 1], ['p', 32, 1, 1, 1], ['p', 1, 8, 1, 1]],
+      opt: [['a', 31, 10, 1, 1], ['b', 30, 16, 2, 1], ['p', 8, 16, 1, 1]],
+      exits: [[30, 0], [33, 3]], starts: [[2, 15], [2, 13]], focus: [[14, 8], [27, 13]],
+      routes: [{ pat: 2, pts: [[2, 8], [14, 8], [14, 15]] }, { pat: 3, pts: [[15, 2], [15, 7], [28, 7]] }, { pat: 0, pts: [[6, 13], [31, 13]] }, { pat: 1, pts: [[27, 2], [27, 15]] },
+        { pat: 5, pts: [[16, 3], [27, 3], [27, 9], [16, 9]], loop: true }, { pat: 13, pts: [[3, 2], [13, 2], [13, 7], [8, 7]] }] },
+    { id: 'C', name: '문서 보관실', star: 4, floor: 'concrete', win: [],
+      f: [['s', 3, 3, 2, 10], ['s', 7, 3, 2, 10], ['s', 11, 3, 2, 10], ['s', 15, 3, 2, 10], ['s', 19, 3, 2, 10], ['s', 23, 3, 2, 10], ['b', 26, 4, 2, 2], ['b', 29, 9, 2, 2], ['k', 27, 1, 3, 1], ['b', 1, 1, 2, 1]],
+      opt: [['b', 1, 4, 1, 1], ['b', 32, 6, 1, 1], ['a', 27, 7, 1, 1]],
+      exits: [[31, 0], [33, 8]], starts: [[2, 15], [1, 10]], focus: [[14, 14], [22, 2]],
+      routes: [{ pat: 9, pts: [[6, 2], [6, 14]] }, { pat: 9, pts: [[14, 2], [14, 14]] }, { pat: 9, pts: [[22, 2], [22, 14]] }, { pat: 0, pts: [[8, 15], [31, 15]] },
+        { pat: 0, pts: [[3, 2], [24, 2]] }, { pat: 4, pts: [[31, 3], [25, 3], [25, 12], [31, 12]] }, { pat: 11, pts: [[10, 13], [30, 13]] }] },
+    { id: 'D', name: '임원 · 경영지원층', star: 3, floor: 'wood', win: [[3, 26]],
+      f: [['g', 10, 5, 13, 1], ['g', 10, 11, 6, 1], ['g', 17, 11, 6, 1], ['g', 10, 6, 1, 5], ['g', 22, 6, 1, 2], ['g', 22, 9, 1, 2], ['d', 13, 7, 4, 1], ['f', 18, 9, 3, 1], ['p', 11, 6, 1, 1],
+        ['f', 2, 3, 4, 1], ['m', 3, 5, 2, 1], ['k', 23, 1, 3, 1], ['d', 27, 13, 4, 1], ['p', 31, 8, 1, 1], ['s', 1, 9, 1, 4], ['p', 8, 15, 1, 1]],
+      opt: [['p', 24, 10, 1, 1], ['a', 30, 10, 1, 1], ['f', 12, 14, 2, 1]],
+      exits: [[29, 0], [33, 13]], starts: [[2, 15], [5, 15]], focus: [[16, 12], [25, 8]],
+      routes: [{ pat: 6, pts: [[7, 3], [25, 3], [25, 13], [7, 13]], loop: true }, { pat: 12, pts: [[12, 8], [21, 8]] }, { pat: 1, pts: [[28, 3], [28, 12]] }, { pat: 0, pts: [[9, 15], [31, 15]] },
+        { pat: 13, pts: [[24, 2], [31, 2], [31, 6]] }, { pat: 10, pts: [[5, 10], [8, 10], [8, 13]] }] },
+    { id: 'E', name: '전산층', star: 4, floor: 'server', win: [],
+      f: [['r', 4, 4, 9, 1], ['r', 4, 7, 9, 1], ['r', 4, 10, 9, 1], ['r', 4, 13, 9, 1], ['r', 19, 4, 9, 1], ['r', 19, 7, 9, 1], ['r', 19, 10, 9, 1], ['r', 19, 13, 9, 1],
+        ['d', 29, 9, 2, 3], ['k', 27, 1, 2, 1], ['p', 1, 1, 1, 1]],
+      opt: [['b', 16, 1, 1, 1], ['a', 31, 13, 1, 1], ['b', 1, 4, 1, 1]],
+      exits: [[31, 0], [33, 15]], starts: [[2, 15], [1, 9]], focus: [[15, 8], [28, 2]],
+      routes: [{ pat: 8, pts: [[15, 2], [15, 15]] }, { pat: 0, pts: [[2, 8], [31, 8]] }, { pat: 0, pts: [[3, 2], [31, 2]] }, { pat: 5, pts: [[18, 5], [28, 5], [28, 12], [18, 12]], loop: true },
+        { pat: 9, pts: [[3, 5], [3, 14]] }, { pat: 14, pts: [[13, 3], [13, 14], [2, 14]] }] },
+    { id: 'F', name: '대형 회의실', star: 3, floor: 'carpet3', win: [[2, 11], [21, 26]],
+      f: [['m', 10, 6, 13, 5], ['h', 13, 1, 7, 1], ['k', 1, 4, 1, 4], ['p', 1, 1, 1, 1], ['p', 32, 15, 1, 1], ['k', 23, 1, 3, 1], ['c', 29, 14, 3, 1]],
+      opt: [['p', 27, 9, 1, 1], ['a', 2, 8, 1, 1], ['b', 31, 4, 1, 1]],
+      exits: [[30, 0], [33, 8]], starts: [[2, 15], [2, 12]], focus: [[16, 12], [16, 4]],
+      routes: [{ pat: 5, pts: [[8, 4], [24, 4], [24, 12], [8, 12]], loop: true }, { pat: 5, pts: [[6, 2], [26, 2], [26, 14], [6, 14]], loop: true }, { pat: 1, pts: [[29, 3], [29, 12]] },
+        { pat: 12, pts: [[16, 12], [16, 15]] }, { pat: 10, pts: [[9, 15], [20, 15], [31, 15]] }, { pat: 4, pts: [[8, 3], [3, 3], [3, 13], [8, 13]] }] },
+    { id: 'G', name: '물류 · 비품실', star: 4, floor: 'concrete2', win: [[24, 31]],
+      f: [['s', 3, 3, 6, 1], ['s', 3, 6, 6, 1], ['s', 3, 9, 6, 1], ['b', 13, 3, 2, 2], ['b', 13, 9, 2, 3], ['b', 17, 6, 3, 2], ['q', 24, 4, 4, 2], ['a', 22, 11, 1, 1], ['a', 11, 14, 1, 1],
+        ['b', 27, 10, 3, 2], ['k', 30, 1, 2, 1]],
+      opt: [['b', 24, 13, 1, 2], ['a', 6, 15, 1, 1], ['b', 32, 11, 1, 1]],
+      exits: [[22, 0], [33, 5]], starts: [[2, 15], [1, 12]], focus: [[20, 8], [10, 12]],
+      routes: [{ pat: 14, pts: [[2, 12], [10, 12], [10, 2], [20, 2], [20, 13]] }, { pat: 0, pts: [[11, 8], [31, 8]] }, { pat: 1, pts: [[30, 3], [30, 15]] }, { pat: 11, pts: [[16, 15], [31, 15]] },
+        { pat: 13, pts: [[23, 2], [28, 2], [28, 7], [23, 7]] }, { pat: 9, pts: [[2, 4], [9, 4]] }] },
+    { id: 'H', name: '직원 휴게실', star: 2, floor: 'tile', win: [[2, 7]],
+      f: [['f', 3, 3, 4, 1], ['f', 3, 7, 4, 1], ['m', 4, 5, 2, 1], ['v', 12, 1, 2, 1], ['v', 15, 1, 1, 1], ['w', 17, 1, 1, 1], ['c', 20, 1, 5, 1], ['k', 26, 1, 2, 1],
+        ['m', 11, 7, 2, 2], ['m', 18, 7, 2, 2], ['m', 11, 12, 2, 2], ['m', 18, 12, 2, 2], ['f', 28, 6, 1, 4], ['p', 31, 1, 1, 1], ['p', 8, 1, 1, 1]],
+      opt: [['a', 2, 10, 1, 1], ['p', 32, 8, 1, 1], ['b', 7, 13, 1, 1]],
+      exits: [[30, 0]], starts: [[2, 15], [4, 15]], focus: [[14, 10], [23, 4]],
+      routes: [{ pat: 10, pts: [[9, 4], [16, 4], [24, 4]] }, { pat: 1, pts: [[14, 6], [14, 15]] }, { pat: 0, pts: [[8, 10], [26, 10]] }, { pat: 12, pts: [[23, 6], [23, 14]] },
+        { pat: 10, pts: [[26, 12], [31, 12], [31, 15]] }, { pat: 0, pts: [[9, 15], [30, 15]] }] },
+    { id: 'I', name: '로비 · 보안실', star: 3, floor: 'marble', win: [[20, 31]], elev: [[12, 13], [16, 17]],
+      f: [['#', 8, 1, 1, 2], ['#', 8, 4, 1, 2], ['#', 1, 6, 8, 1], ['d', 2, 1, 4, 1], ['k', 1, 4, 1, 1], ['t', 13, 7, 7, 2],
+        ['G', 12, 12, 1, 1], ['G', 14, 12, 1, 1], ['G', 16, 12, 1, 1], ['G', 18, 12, 1, 1], ['G', 20, 12, 1, 1],
+        ['f', 24, 14, 4, 1], ['p', 10, 3, 1, 1], ['p', 22, 3, 1, 1], ['p', 31, 15, 1, 1], ['n', 27, 7, 1, 1]],
+      opt: [['a', 6, 12, 1, 1], ['b', 31, 2, 1, 1], ['p', 2, 9, 1, 1]],
+      exits: [[30, 0], [33, 9]], starts: [[2, 15], [2, 11]], focus: [[16, 10], [8, 3]],
+      routes: [{ pat: 6, pts: [[10, 4], [23, 4], [23, 14], [10, 14]], loop: true }, { pat: 8, pts: [[11, 10], [22, 10]] }, { pat: 1, pts: [[28, 2], [28, 13]] }, { pat: 12, pts: [[3, 8], [9, 8]] },
+        { pat: 13, pts: [[16, 2], [16, 5], [31, 5]] }, { pat: 10, pts: [[12, 15], [20, 15], [30, 15]] }] },
+    { id: 'J', name: '통유리 오픈 오피스', star: 4, floor: 'carpet4', win: [[1, 32]],
+      f: [['d', 4, 4, 5, 1], ['y', 4, 5, 5, 1], ['d', 4, 6, 5, 1], ['d', 11, 4, 5, 1], ['y', 11, 5, 5, 1], ['d', 11, 6, 5, 1], ['d', 18, 4, 5, 1], ['y', 18, 5, 5, 1], ['d', 18, 6, 5, 1],
+        ['d', 4, 10, 5, 1], ['y', 4, 11, 5, 1], ['d', 4, 12, 5, 1], ['d', 11, 10, 5, 1], ['y', 11, 11, 5, 1], ['d', 11, 12, 5, 1], ['d', 18, 10, 5, 1], ['y', 18, 11, 5, 1], ['d', 18, 12, 5, 1],
+        ['l', 27, 2, 1, 5], ['l', 30, 10, 1, 4], ['p', 32, 16, 1, 1]],
+      opt: [['p', 13, 13, 1, 1], ['a', 31, 7, 1, 1], ['b', 20, 16, 1, 1]],
+      exits: [[31, 0], [33, 12]], starts: [[2, 15], [2, 9]], focus: [[24, 8], [10, 14]],
+      routes: [{ pat: 0, pts: [[2, 8], [26, 8]] }, { pat: 1, pts: [[10, 2], [10, 15]] }, { pat: 1, pts: [[24, 2], [24, 15]] }, { pat: 5, pts: [[16, 2], [25, 2], [25, 14], [16, 14]], loop: true },
+        { pat: 14, pts: [[3, 14], [17, 14], [17, 8], [29, 8]] }, { pat: 11, pts: [[29, 10], [29, 15]] }] }
+  ];
+
+  /* ---------- 맵 만들기 ---------- */
+  function grid(def, optOn, exit) {
+    const g = [];
+    for (let y = 0; y < H; y++) { const row = []; for (let x = 0; x < W; x++) row.push(x === 0 || y === 0 || x === W - 1 || y === H - 1 ? '#' : '.'); g.push(row); }
+    for (const [a, b] of def.win || []) for (let x = a; x <= b; x++) g[0][x] = 'W';
+    for (const [a, b] of def.elev || []) for (let x = a; x <= b; x++) g[0][x] = 'e';
+    const put = ([ch, x, y, w, h]) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) g[j][i] = ch; };
+    def.f.forEach(put);
+    (def.opt || []).forEach((o, i) => { if (optOn && optOn[i]) put(o); });
+    if (exit) g[exit[1]][exit[0]] = 'X';
+    return g;
+  }
+  const exitInner = e => e[1] === 0 ? [e[0], 1] : e[0] === W - 1 ? [W - 2, e[1]] : e[0] === 0 ? [1, e[1]] : [e[0], H - 2];
+  const exitWord = e => { if (e[1] === 0) return e[0] > 22 ? '오른쪽 위' : e[0] < 11 ? '왼쪽 위' : '위쪽 가운데'; if (e[0] === W - 1) return e[1] < 6 ? '오른쪽 위' : e[1] > 11 ? '오른쪽 아래' : '오른쪽 가운데'; return '왼쪽'; };
+
+  /* ---------- 난수 ---------- */
+  function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+  const rr = (r, a, b) => a + (b - a) * r();
+  function shuffle(r, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function bagNext(bag, r, last) { if (!bag.length) { let b = shuffle(r, DEFS.map((_, i) => i)); if (b[0] === last && b.length > 1) [b[0], b[1]] = [b[1], b[0]]; bag.push(...b); } return bag.shift(); }
+
+  /* ---------- 충돌 ---------- */
+  const solidAt = (G, tx, ty) => tx < 0 || ty < 0 || tx >= W || ty >= H || G[ty][tx] !== '.';
+  const lightBlock = (G, tx, ty) => tx < 0 || ty < 0 || tx >= W || ty >= H || PASS_LIGHT.indexOf(G[ty][tx]) < 0;
+  /* 발 상자(반폭 PBX · 반높이 PBY)가 막힌 칸과 겹치는지 */
+  function boxHit(G, x, y) {
+    const x0 = Math.floor((x - PBX) / TS), x1 = Math.floor((x + PBX - .001) / TS), y0 = Math.floor((y - PBY) / TS), y1 = Math.floor((y + PBY - .001) / TS);
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (solidAt(G, tx, ty)) return true;
+    return false;
+  }
+
+  /* ---------- 경비원 일정(시간 → 위치 · 방향 · 상태) ---------- */
+  const ang = (dx, dy) => Math.atan2(dy, dx);
+  const wrapA = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+  const smooth = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+  /* 순찰 종류별 정지 규칙: 'ends' 끝점 · 'all' 모든 지점 · 'corner' 한 모서리 */
+  function waitRule(pat) {
+    if (pat === 10) return ['all', 1.6, 2.4]; if (pat === 11) return ['ends', 2.0, 3.0]; if (pat === 12) return ['ends', 1.8, 2.6]; if (pat === 13) return ['all', .8, 1.3];
+    if (pat === 5 || pat === 6 || pat === 7) return ['corner', .5, 1.0]; return ['ends', .6, 1.2];
+  }
+  function schedule(route, gp, r) {
+    const pts = route.pts.map(([x, y]) => [x * TS + TS / 2, y * TS + TS / 2]);
+    const seq = route.loop ? pts.concat([pts[0]]) : pts.concat(pts.slice(0, -1).reverse());
+    const [rule, w0, w1] = waitRule(route.pat), minW = ROT_WAIT[gp.rot];
+    const isStop = i => { const n = route.pts.length; if (rule === 'all') return true; if (route.loop) return rule === 'corner' ? i % n === gp.corner % n : i % n === 0; const k = i % (2 * n - 2); return k === 0 || k === n - 1; };
+    const segs = []; let t = 0, head = ang(seq[1][0] - seq[0][0], seq[1][1] - seq[0][1]);
+    for (let i = 0; i < seq.length - 1; i++) {
+      const a = seq[i], b = seq[i + 1], h1 = ang(b[0] - a[0], b[1] - a[1]);
+      if (i > 0 && isStop(i)) { const d = Math.max(rr(r, w0, w1), minW); segs.push({ k: 'wait', t0: t, d, x: a[0], y: a[1], h: head }); t += d; }
+      const dh = wrapA(h1 - head); if (Math.abs(dh) > .01) { const d = Math.max(rr(r, .25, .5) * Math.abs(dh) / (Math.PI / 2), Math.abs(dh) * 1.5 / AVTURN); segs.push({ k: 'turn', t0: t, d, x: a[0], y: a[1], h: head, h1: head + dh }); t += d; head = head + dh; }
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]), d = L / gp.v; segs.push({ k: 'move', t0: t, d, x: a[0], y: a[1], x1: b[0], y1: b[1], h: head }); t += d;
+    }
+    /* 한 바퀴 끝: 처음 지점에서 정지(끝점 규칙) + 처음 방향으로 돌기 */
+    const a0 = seq[seq.length - 1];
+    if (isStop(0) || route.loop && rule !== 'corner') { const d = Math.max(rr(r, w0, w1), minW); segs.push({ k: 'wait', t0: t, d, x: a0[0], y: a0[1], h: head }); t += d; }
+    const h0 = ang(seq[1][0] - seq[0][0], seq[1][1] - seq[0][1]), dh = wrapA(h0 - head);
+    if (Math.abs(dh) > .01) { const d = Math.max(rr(r, .25, .5) * Math.abs(dh) / (Math.PI / 2), Math.abs(dh) * 1.5 / AVTURN); segs.push({ k: 'turn', t0: t, d, x: a0[0], y: a0[1], h: head, h1: head + dh }); t += d; }
+    /* 방향을 연속으로(2π 차이 없이) — 처음 방향 기준으로 감기 */
+    return { segs, P: t };
+  }
+  function findSeg(S, tt) { let lo = 0, hi = S.segs.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (S.segs[m].t0 <= tt) lo = m; else hi = m - 1; } return S.segs[lo]; }
+  /* 정지 구간 안에서 0 → 1 → 0으로 부드럽게 바뀌는 비율 */
+  const waitEnv = (u, d, amp) => { const e = Math.min(d / 2.5, Math.max(.45, Math.abs(amp || .6) * 1.5 / (AVMAX - .3))) / d; return smooth(u / e) * smooth((1 - u) / e); };
+  function moveOff(rot, t, ph) {
+    switch (rot) {
+      case 1: return .3 * Math.sin(1.4 * t + ph);
+      case 2: { const P = 4, k = Math.floor((t + ph) / P), u = ((t + ph) % P) / P; const s = k % 2 ? 1 : -1; return u < .45 ? s * 1.0 * Math.pow(Math.sin(Math.PI * u / .45), 2) : 0; }
+      case 6: return .12 * Math.sin(3 * t + ph);
+      case 8: return .55 * Math.sin(.8 * t + ph);
+      case 9: return .26 * Math.sin(1.2 * t + ph);
+      default: return 0;
+    }
+  }
+  function waitOff(rot, u, d, t, ph, focusA) {
+    switch (rot) {
+      case 3: { const v = u * 4 % 1, k = Math.floor(u * 4); return [1, 0, -1, 0][k] * Math.PI / 2 * Math.sin(Math.PI * v); }
+      case 4: case 9: return Math.PI / 2 * Math.sin(2 * Math.PI * u);
+      case 5: return 2 * Math.PI * smooth(u);
+      case 7: return focusA;
+      case 2: return .5 * Math.sin(1.6 * t + ph);
+      default: return moveOff(rot, t, ph);
+    }
+  }
+  /* 경비원 상태: x · y · 몸 방향 h · 손전등 방향 a · 상태 이름 */
+  function guardAt(gd, t) {
+    const S = gd.S, tt = ((t + gd.phase) % S.P + S.P) % S.P, s = findSeg(S, tt), u = (tt - s.t0) / s.d;
+    let x = s.x, y = s.y, h = s.h, st = 'PATROL_MOVE', w = 0, wo = 0;
+    let mEnv = 1;
+    if (s.k === 'move') { x = s.x + (s.x1 - s.x) * u; y = s.y + (s.y1 - s.y) * u; st = u < .12 && s.t0 > 0 ? 'PATROL_RESUME' : 'PATROL_MOVE'; const e = Math.min(.6, s.d / 2.2); mEnv = smooth(u * s.d / e) * smooth((1 - u) * s.d / e); }
+    else if (s.k === 'turn') { h = s.h + (s.h1 - s.h) * smooth(u); st = 'PATROL_TURN'; }
+    else {
+      st = gd.rot >= 3 && gd.rot !== 6 && gd.rot !== 8 ? 'PATROL_SCAN' : 'PATROL_WAIT';
+      const fa = gd.rot === 7 ? wrapA(Math.atan2(gd.fy - y, gd.fx - x) - h) : 0;
+      w = waitEnv(u, s.d, gd.rot === 7 ? fa : .6); wo = waitOff(gd.rot, u, s.d, t, gd.ph, fa);
+      /* 3 · 4 · 5 · 9는 정지 구간 처음과 끝에서 이미 0(또는 한 바퀴) — 그대로 더함 */
+      if (gd.rot === 5 || gd.rot === 3 || gd.rot === 4 || gd.rot === 9) { const mo0 = moveOff(gd.rot, t, gd.ph); void mEnv; return { x, y, h, a: h + (1 - w) * mo0 + wo, st, seg: s.k }; }
+    }
+    /* 상하 확인(2)은 이동 구간 안에서만, 처음 · 끝은 0으로 */
+    if (s.k !== 'move') mEnv = 0;
+    const mo = moveOff(gd.rot, t, gd.ph) * (gd.rot === 2 ? mEnv : 1), a = h + (1 - w) * mo + w * wo;
+    return { x, y, h, a, st, seg: s.k };
+  }
+
+  /* ---------- 손전등 빛(광선) — 그림과 판정이 같은 꼭짓점을 씀 ---------- */
+  const NRAY = 25;
+  function castRay(G, ox, oy, a, L) {
+    const dx = Math.cos(a), dy = Math.sin(a);
+    let tx = Math.floor(ox / TS), ty = Math.floor(oy / TS);
+    if (lightBlock(G, tx, ty)) return 0;
+    const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1;
+    const tdx = Math.abs(dx) < 1e-9 ? 1e9 : TS / Math.abs(dx), tdy = Math.abs(dy) < 1e-9 ? 1e9 : TS / Math.abs(dy);
+    let tmx = Math.abs(dx) < 1e-9 ? 1e9 : ((dx > 0 ? (tx + 1) * TS - ox : ox - tx * TS) / Math.abs(dx));
+    let tmy = Math.abs(dy) < 1e-9 ? 1e9 : ((dy > 0 ? (ty + 1) * TS - oy : oy - ty * TS) / Math.abs(dy));
+    for (let i = 0; i < 40; i++) {
+      let d; if (tmx < tmy) { d = tmx; tx += sx; tmx += tdx; } else { d = tmy; ty += sy; tmy += tdy; }
+      if (d >= L) return L;
+      if (lightBlock(G, tx, ty)) return d;
+    }
+    return L;
+  }
+  /* 빛의 시작점: 발에서 손전등 방향으로 8px(렌즈 바로 아래 바닥) */
+  function cone(G, gs, half, L) {
+    const ox = gs.x + Math.cos(gs.a) * 8, oy = gs.y + Math.sin(gs.a) * 8, pts = [], ds = [];
+    for (let i = 0; i < NRAY; i++) { const a = gs.a - half + 2 * half * i / (NRAY - 1), d = castRay(G, ox, oy, a, L); ds.push(d); pts.push([ox + Math.cos(a) * d, oy + Math.sin(a) * d]); }
+    return { ox, oy, a: gs.a, half, L, ds, pts };
+  }
+  function segDist(px, py, ax, ay, bx, by) { const vx = bx - ax, vy = by - ay, l = vx * vx + vy * vy; let t = l ? ((px - ax) * vx + (py - ay) * vy) / l : 0; t = t < 0 ? 0 : t > 1 ? 1 : t; return Math.hypot(px - ax - vx * t, py - ay - vy * t); }
+  function inPoly(px, py, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) c = !c; } return c; }
+  /* 감지 = 빛 다각형(그려지는 모양 그대로) ∩ 플레이어 몸 원(반지름 PR) */
+  function hit(C, px, py, r = PR) {
+    const P = [[C.ox, C.oy]].concat(C.pts);
+    if (Math.hypot(px - C.ox, py - C.oy) > C.L + r + 2) return false;
+    if (inPoly(px, py, P)) return true;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (segDist(px, py, P[j][0], P[j][1], P[i][0], P[i][1]) < r) return true;
+    return false;
+  }
+  /* 빠른 근사(검증용, 보수적으로 margin만큼 넓게) */
+  function hitFast(C, px, py, margin) {
+    const dx = px - C.ox, dy = py - C.oy, d = Math.hypot(dx, dy);
+    if (d > C.L + margin) return false; if (d < margin) return true;
+    const da = wrapA(Math.atan2(dy, dx) - C.a), extra = Math.asin(Math.min(1, margin / d));
+    if (Math.abs(da) > C.half + extra) return false;
+    /* 몸 원이 걸칠 수 있는 각도 범위 안의 광선 중 가장 긴 것 */
+    const idx = v => (Math.max(-C.half, Math.min(C.half, v)) + C.half) / (2 * C.half) * (NRAY - 1);
+    const i0 = Math.max(0, Math.floor(idx(da - extra))), i1 = Math.min(NRAY - 1, Math.ceil(idx(da + extra)));
+    let rd = 0; for (let i = i0; i <= i1; i++) rd = Math.max(rd, C.ds[i]);
+    return d - margin <= rd;
+  }
+
+  /* ---------- 한 판 만들기 ---------- */
+  function routeOk(G, rt) {
+    for (let i = 0; i < rt.pts.length - 1; i++) { const [x0, y0] = rt.pts[i], [x1, y1] = rt.pts[i + 1]; if (x0 !== x1 && y0 !== y1) return false;
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let k = 0; k <= n; k++) { const x = x0 + Math.sign(x1 - x0) * k, y = y0 + Math.sign(y1 - y0) * k; if (solidAt(G, x, y)) return false; } }
+    if (rt.loop) { const [x0, y0] = rt.pts[rt.pts.length - 1], [x1, y1] = rt.pts[0]; if (x0 !== x1 && y0 !== y1) return false; const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let k = 0; k <= n; k++) if (solidAt(G, x0 + Math.sign(x1 - x0) * k, y0 + Math.sign(y1 - y0) * k)) return false; }
+    return true;
+  }
+  const CW = 12, NX = PW / CW, NY = PH / CW, DT = .125;
+  function walkCells(G) { const m = new Uint8Array(NX * NY); for (let cy = 0; cy < NY; cy++) for (let cx = 0; cx < NX; cx++) m[cy * NX + cx] = boxHit(G, cx * CW + 6, cy * CW + 6) ? 0 : 1; return m; }
+  /* 시간까지 펼친 BFS: 0.125초마다 이웃 칸(12px)으로 한 칸 또는 제자리 — 그 칸에 들어오는 순간부터 떠나는 순간까지(앞뒤 0.125초, 0.0625초 간격)
+     빛 · 경비원 몸에 닿을 수 있는 칸은 못 감 */
+  function solve(P, maxT, opts) {
+    const G = P.G, walk = P.walk || (P.walk = walkCells(G)), half = P.half, L = P.L, margin = (opts && opts.margin != null) ? opts.margin : PR + 4;
+    const steps = Math.ceil(maxT / DT), N = NX * NY;
+    let cur = new Uint8Array(N), nxt = new Uint8Array(N); const danger = new Uint8Array(N), wantPath = opts && opts.path, par = wantPath ? [] : null;
+    const sc = Math.floor(P.start[0] / CW) + Math.floor(P.start[1] / CW) * NX; cur[sc] = 1;
+    const goal = new Uint8Array(N); { const [ix, iy] = P.inner; for (let cy = iy * 2; cy < iy * 2 + 2; cy++) for (let cx = ix * 2; cx < ix * 2 + 2; cx++) goal[cy * NX + cx] = 1; }
+    const mark = t => {
+      for (const gd of P.guards) { const gs = guardAt(gd, t), C = cone(G, gs, half, L);
+        const r = L + margin + 8, cx0 = Math.max(0, Math.floor((C.ox - r) / CW)), cx1 = Math.min(NX - 1, Math.floor((C.ox + r) / CW)), cy0 = Math.max(0, Math.floor((C.oy - r) / CW)), cy1 = Math.min(NY - 1, Math.floor((C.oy + r) / CW));
+        for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) { const i = cy * NX + cx; if (danger[i] || !walk[i]) continue; const px = cx * CW + 6, py = cy * CW + 6;
+          if (Math.hypot(px - gs.x, py - gs.y) < TOUCH + 8 || hitFast(C, px, py, margin)) danger[i] = 1; } }
+    };
+    const dangerAt = k => { danger.fill(0); const t = k * DT; for (const o of [-.125, -.0625, 0, .0625, .125]) mark(t + o); };
+    dangerAt(0); if (danger[sc]) return { ok: false, why: 'start' };
+    for (let k = 0; k < steps; k++) {
+      dangerAt(k + 1); nxt.fill(0); let any = false; const pk = wantPath ? new Int32Array(N).fill(-1) : null; if (wantPath) par.push(pk);
+      for (let i = 0; i < N; i++) { if (!cur[i]) continue; const cx = i % NX;
+        const tryC = j => { if (walk[j] && !danger[j]) { if (pk && !nxt[j]) pk[j] = i; nxt[j] = 1; any = true; } };
+        tryC(i); if (cx > 0) tryC(i - 1); if (cx < NX - 1) tryC(i + 1); if (i >= NX) tryC(i - NX); if (i < N - NX) tryC(i + NX); }
+      if (!any) return { ok: false, why: 'trapped', t: k * DT };
+      for (let i = 0; i < N; i++) if (nxt[i] && goal[i]) {
+        if (!wantPath) return { ok: true, t: (k + 1) * DT };
+        const path = []; let j = i; for (let s2 = k; s2 >= 0; s2--) { path.push([(j % NX) * CW + 6, Math.floor(j / NX) * CW + 6]); j = par[s2][j]; } path.push([(sc % NX) * CW + 6, Math.floor(sc / NX) * CW + 6]);
+        return { ok: true, t: (k + 1) * DT, path: path.reverse() }; }
+      [cur, nxt] = [nxt, cur];
+    }
+    return { ok: false, why: 'time' };
+  }
+  function diffOf(tier, relax) { return relax ? 0 : Math.max(0, Math.min(2, tier | 0)); }
+  /* 한 판 조합 — 시작 전에 전부 정함(맵 · 출구 · 시작 · 가구 · 경비원 3명의 경로 · 디자인 · 속도 · 회전 · 위상 · 정지 시간) */
+  function compose(mi, r, diff) {
+    const def = DEFS[mi], D = DIFF[diff];
+    const exit = def.exits[Math.floor(r() * def.exits.length)], start = def.starts[Math.floor(r() * def.starts.length)];
+    const optOn = (def.opt || []).map(() => r() < .5);
+    const G = grid(def, optOn, exit), inner = exitInner(exit);
+    const okR = def.routes.map((rt, i) => i).filter(i => routeOk(G, def.routes[i]));
+    const pickR = shuffle(r, okR).slice(0, 3), designs = shuffle(r, GUARDS.map((_, i) => i)).slice(0, 3), rots = shuffle(r, ROT.map((_, i) => i)).slice(0, 3);
+    const guards = pickR.map((ri, j) => {
+      const rt = def.routes[ri], v = GSPEED * rr(r, D.k[0], D.k[1]), fo = def.focus[Math.floor(r() * def.focus.length)];
+      const gp = { v, rot: rots[j], corner: Math.floor(r() * rt.pts.length) };
+      const S = schedule(rt, gp, r);
+      return { ri, route: rt, pat: rt.pat, design: designs[j], v, k: v / GSPEED, rot: rots[j], S, phase: r() * S.P, ph: r() * 6.283, fx: fo[0] * TS + 12, fy: fo[1] * TS + 12 };
     });
+    return { map: mi, def, G, exit, inner, start: [start[0] * TS + 18, start[1] * TS + 18], startT: start, optOn, guards, diff, half: D.ang / 2 * Math.PI / 180, L: RANGE };
+  }
+  /* 시작 안전: 처음 2초 동안 시작 자리에 빛이 넉넉히(여유 34px) 닿지 않고, 경비원이 5칸 안에 없음 */
+  function startSafe(P) {
+    for (let t = 0; t <= 2.0; t += .05) for (const gd of P.guards) { const gs = guardAt(gd, t); if (Math.hypot(gs.x - P.start[0], gs.y - P.start[1]) < TS * 5) return false; const C = cone(P.G, gs, P.half, P.L); if (hitFast(C, P.start[0], P.start[1], 34)) return false; }
+    return true;
+  }
+  const MAXTRY = 24;
+  /* budget: 이 판에 실제로 쓸 수 있는 게임 시간(초) — 정답 경로가 budget × ratio 안에 있어야 함 */
+  function make(o) {
+    const r = typeof o.seed === 'number' ? rng(o.seed) : (o.r || Math.random), diff = o.diff | 0, budget = o.budget || 34, maxT = budget * DIFF[diff].ratio;
+    let tries = 0, last = null;
+    for (; tries < (o.maxTry != null ? o.maxTry : MAXTRY); tries++) {
+      const mi = o.map != null ? o.map : 0, P = compose(mi, r, diff);
+      if (P.guards.length < 3) continue;
+      if (!startSafe(P)) { last = 'start'; continue; }
+      const s = solve(P, maxT); if (!s.ok) { last = s.why; continue; }
+      P.tries = tries + 1; P.bestT = s.t; P.fallback = false; P.maxT = maxT; return P;
+    }
+    /* 검증된 기본 조합(맵 · 난이도마다 미리 찾아 둔 seed) */
+    const fs = FALLBACK[o.map || 0][diff], P = compose(o.map || 0, rng(fs), diff);
+    const s = solve(P, Math.max(maxT, budget * .72)); P.tries = tries; P.bestT = s.t; P.fallback = true; P.fbOk = s.ok; P.lastWhy = last; P.maxT = maxT; return P;
+  }
+  /* 맵 · 난이도별 기본 조합 seed — t_stealth.js의 'fallback' 단계가 찾고 검사함 */
+  let FALLBACK = [[7919, 7920, 7921], [8020, 8021, 8022], [16040, 8122, 23961], [8222, 8223, 16143], [32080, 16243, 8325], [24262, 8425, 8426], [8525, 16445, 8527], [8626, 8627, 8628], [8727, 16647, 8729], [24666, 16748, 8830]];
+  const setFallback = f => { FALLBACK = f; };
+
+  const api = { AVMAX, AVTURN, W, H, TS, PW, PH, WALLS, PASS_LIGHT, FURN, PATROL, ROT, ROT_WAIT, GUARDS, DIFF, RANGE, PR, PBX, PBY, PSPEED, GSPEED, TOUCH, DEFS, NRAY, CW, DT,
+    grid, exitInner, exitWord, rng, shuffle, bagNext, solidAt, lightBlock, boxHit, schedule, guardAt, castRay, cone, hit, hitFast, inPoly, segDist, routeOk, walkCells, solve, diffOf, compose, startSafe, make, MAXTRY,
+    get FALLBACK() { return FALLBACK; }, setFallback, wrapA, smooth };
+  return api;
+})();
+
+/* 야간 경비 피하기(stealth) v6.5 — 2.5D 야간 사무실 도트(코드로 한 칸씩 그림). 칸 24×24, 그림 1px = 화면 1px(게임이 2배 해상도 캔버스에 그림).
+   바닥 한 장 + 줄(행)마다 벽 · 가구 한 장(가구는 줄 단위로 잘라 Y 정렬), 움직이는 것(화면 · LED · 문 · 창밖)은 매 프레임 그 줄 위에 덧그림.
+   작은 소품 일부는 「파티션 미로」의 소품 화가(MZ_ART.PROPS)를 읽기만 해서 빌려 쓰고(사용 기록은 원래대로 되돌림), 밤 색으로 덮음 */
+const SL_ART = (() => {
+  const D = SL_DATA, TS = 24, W = D.PW, H = D.PH, TOPPAD = 34;
+  const PAL = {
+    floor: ['#292A37', '#414351', '#646574'], wall: ['#454752', '#686875', '#92909A'], wood: ['#79543B', '#AD7950', '#D3A777'],
+    uni: ['#182C48', '#365577', '#73A9D0'], torch: ['#FFE4A0', '#FFD16E', '#F8B94A'], exit: ['#087344', '#24C66D', '#74FFAB'], danger: ['#E44843', '#FF6C59'],
+    hud: ['#18243D', '#2A4162', '#456488', '#F3F5F7'], gold: ['#C58C30', '#F6BF51', '#FFE4A1'], ink: '#14151E', night: 'rgba(16,20,46,.40)'
+  };
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); const q = c.getContext('2d'); q.imageSmoothingEnabled = false; return [c, q]; };
+  const hx = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+  const MIX = new Map();
+  const mix = (a, b, t) => { const k = a + b + t; let v = MIX.get(k); if (v) return v; const A = hx(a), B = hx(b); v = '#' + A.map((n, i) => Math.round(n + (B[i] - n) * t).toString(16).padStart(2, '0')).join(''); MIX.set(k, v); return v; };
+  const dk = (c, t) => mix(c, '#000000', t), lt = (c, t) => mix(c, '#ffffff', t);
+  const R = (q, x, y, w, h, c) => { if (w <= 0 || h <= 0) return; q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const P = (q, x, y, c) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); };
+  const box = (q, x, y, w, h, c, o) => { R(q, x, y, w, h, o || dk(c, .55)); R(q, x + 1, y + 1, w - 2, h - 2, c); R(q, x + 1, y + 1, w - 2, 1, lt(c, .28)); R(q, x + 1, y + h - 2, w - 2, 1, dk(c, .18)); };
+  const ell = (q, cx, cy, rx, ry, c) => { for (let j = -ry; j <= ry; j++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j * j) / (ry * ry + .01)))); R(q, cx - w, cy + j, w * 2 + 1, 1, c); } };
+  const hash = (x, y, k = 0) => { let h = (x * 374761393 + y * 668265263 + k * 2147483647) >>> 0; h = (h ^ (h >>> 13)) * 1274126177 >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const glow = (q, x, y, r, col, a) => { const g = q.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col.replace('A', a)); g.addColorStop(1, col.replace('A', 0)); const o = q.globalCompositeOperation; q.globalCompositeOperation = 'lighter'; q.fillStyle = g; q.fillRect(x - r, y - r, r * 2, r * 2); q.globalCompositeOperation = o; };
+
+  /* ======================= 소품 100종(5분류 × 20) ======================= */
+  const PROPS = {}, USED = new Set();
+  const CATS = { F: '업무 가구', E: '전자기기', W: '업무 소품', O: '장식', S: '시설 · 운반' };
+  const prop = (name, cat, fn) => { PROPS[name] = { cat, fn: (...a) => { USED.add(name); return fn(...a); } }; };
+  /* 「파티션 미로」 소품 화가 빌리기(있을 때만) — 미로의 사용 기록은 건드리지 않음 */
+  const mzp = name => (q, x, y, v) => { const M = typeof MZ_ART !== 'undefined' ? MZ_ART : null; if (!M || !M.PROPS[name] || !M.PROPS[name].fn) { R(q, x, y, 5, 4, '#767C8B'); return; } const had = M.USED.has(name); M.PROPS[name].fn(q, x, y, v || {}); if (!had) M.USED.delete(name); };
+  /* --- F 업무 가구 20 (큰 가구는 아래 FURN이 칸 크기에 맞춰 그림) --- */
+  const chair = (q, x, y, c, back) => { R(q, x + 1, y + 7, 8, 2, 'rgba(10,10,20,.35)'); box(q, x + 1, y + 2, 8, 5, c); if (back) box(q, x, y - 3, 10, 5, dk(c, .1)); R(q, x + 4, y + 7, 2, 2, '#2A2D3A'); };
+  prop('desk', 'F', (q, x, y, v) => { const w = v.w || 24; box(q, x, y, w, 10, PAL.wood[1]); R(q, x + 1, y + 10, w - 2, 5, PAL.wood[0]); R(q, x + 2, y + 15, 2, 2, dk(PAL.wood[0], .3)); R(q, x + w - 4, y + 15, 2, 2, dk(PAL.wood[0], .3)); });
+  prop('exec_desk', 'F', (q, x, y, v) => { const w = v.w || 40; box(q, x, y, w, 12, '#6E4630'); R(q, x + 1, y + 12, w - 2, 6, '#4E3020'); R(q, x + 3, y + 13, w - 6, 1, '#8A5A3E'); });
+  prop('office_chair', 'F', (q, x, y) => chair(q, x, y, '#3A4256', true));
+  prop('exec_chair', 'F', (q, x, y) => { chair(q, x, y, '#4A2A22', true); R(q, x + 1, y - 2, 8, 1, '#6A3A2E'); });
+  prop('meeting_table', 'F', (q, x, y, v) => { box(q, x, y, v.w || 40, v.h || 20, '#6B5544'); R(q, x + 3, y + 3, (v.w || 40) - 6, 1, '#8E7460'); });
+  prop('meeting_chair', 'F', (q, x, y) => chair(q, x, y, '#3E4A66', false));
+  prop('partition', 'F', (q, x, y, v) => { const w = v.w || 24; R(q, x, y, w, 14, '#4F5C72'); R(q, x, y, w, 2, '#9AA6BA'); for (let i = 4; i < w; i += 6) R(q, x + i, y + 3, 1, 10, '#46526A'); R(q, x, y + 14, w, 1, '#2A2F3C'); });
+  prop('low_partition', 'F', (q, x, y, v) => { const w = v.w || 24; R(q, x, y + 2, w, 7, '#5C6A80'); R(q, x, y, w, 2, 'rgba(170,210,240,.55)'); R(q, x, y + 9, w, 1, '#2A2F3C'); });
+  prop('glass_partition', 'F', (q, x, y, v) => { const w = v.w || 24, h = v.h || 18; R(q, x, y, w, h, 'rgba(120,170,210,.22)'); R(q, x, y, w, 1, '#B8D8F0'); R(q, x, y + h - 1, w, 1, '#7A8CA0'); for (let i = 3; i < w; i += 9) R(q, x + i, y + 2, 2, h - 6, 'rgba(230,245,255,.18)'); });
+  prop('cabinet', 'F', (q, x, y, v) => { const w = v.w || 22; box(q, x, y, w, 18, '#8D93A3'); for (let i = 0; i < 3; i++) { R(q, x + 2, y + 2 + i * 5, w - 4, 4, '#A6ACBA'); R(q, x + w / 2 - 2, y + 4 + i * 5, 4, 1, '#5A5F6E'); } });
+  prop('bookshelf', 'F', (q, x, y, v) => { const w = v.w || 22; box(q, x, y, w, 26, '#6A4A34'); const cs = ['#1D65B9', '#D84B4B', '#27C96F', '#E4A529', '#8A70B8', '#F3F7FF']; for (let r = 0; r < 3; r++) { R(q, x + 1, y + 8 + r * 8, w - 2, 1, '#3E2A1E'); for (let i = 2; i < w - 2; i += 2) R(q, x + i, y + 3 + r * 8, 2, 5 - (hash(x + i, r, y) * 2 | 0), cs[(hash(i, r, x) * 6) | 0]); } });
+  prop('metal_shelf', 'F', (q, x, y, v) => { const w = v.w || 22; R(q, x, y, 2, 26, '#8D93A3'); R(q, x + w - 2, y, 2, 26, '#8D93A3'); for (let r = 0; r < 4; r++) R(q, x, y + 3 + r * 7, w, 2, '#B7BCC8'); });
+  prop('locker', 'F', (q, x, y, v) => { const w = v.w || 22; box(q, x, y, w, 26, '#5C7A92'); for (let i = 0; i < w - 2; i += 7) { R(q, x + 1 + i, y + 1, 1, 24, '#3E5468'); R(q, x + 3 + i, y + 4, 3, 1, '#2E3C4C'); R(q, x + 3 + i, y + 6, 3, 1, '#2E3C4C'); P(q, x + 5 + i, y + 13, '#D7D9E2'); } });
+  prop('reception_desk', 'F', (q, x, y, v) => { const w = v.w || 60; box(q, x, y, w, 12, '#E4E6EE'); R(q, x + 1, y + 12, w - 2, 10, '#8A6A50'); R(q, x + 1, y + 12, w - 2, 1, '#C89A70'); for (let i = 6; i < w - 4; i += 10) R(q, x + i, y + 14, 1, 7, '#6E5440'); });
+  prop('sofa', 'F', (q, x, y, v) => { const w = v.w || 40, c = v.c || '#4A5E8A'; box(q, x, y, w, 6, dk(c, .15)); box(q, x, y + 5, w, 8, c); for (let i = 1; i < w / 12; i++) R(q, x + i * 12, y + 6, 1, 6, dk(c, .25)); box(q, x - 1, y + 3, 4, 10, dk(c, .1)); box(q, x + w - 3, y + 3, 4, 10, dk(c, .1)); });
+  prop('coffee_table', 'F', (q, x, y, v) => { box(q, x, y, v.w || 20, 8, '#855733'); R(q, x + 1, y + 8, (v.w || 20) - 2, 3, '#5E3A22'); });
+  prop('round_table', 'F', (q, x, y) => { ell(q, x + 11, y + 8, 10, 7, '#5E3A22'); ell(q, x + 11, y + 7, 10, 6, '#B78149'); ell(q, x + 9, y + 5, 4, 2, '#E0B878'); R(q, x + 10, y + 14, 2, 4, '#3A2A20'); });
+  prop('packing_table', 'F', (q, x, y, v) => { const w = v.w || 48; box(q, x, y, w, 12, '#B7BCC8'); R(q, x + 1, y + 12, w - 2, 6, '#767C8B'); R(q, x + 4, y + 3, 10, 6, '#C8A070'); R(q, x + 18, y + 4, 8, 1, '#D8C070'); R(q, x + w - 12, y + 2, 8, 8, '#E9EBF2'); });
+  prop('whiteboard', 'F', (q, x, y, v) => { const w = v.w || 40; box(q, x, y, w, 18, '#F3F7FF', '#8D93A3'); R(q, x + 4, y + 5, 12, 1, '#2F6FD0'); R(q, x + 4, y + 8, 18, 1, '#D84B4B'); R(q, x + 6, y + 11, 8, 1, '#2F8A4A'); R(q, x + 2, y + 18, w - 4, 2, '#B7BCC8'); });
+  prop('side_table', 'F', (q, x, y) => { box(q, x, y, 8, 8, '#855733'); R(q, x + 1, y + 8, 6, 3, '#5E3A22'); });
+  /* --- E 전자기기 20 --- */
+  ['monitor', 'monitor_dual', 'laptop', 'keyboard', 'desk_phone', 'cctv', 'projector', 'wall_tv', 'card_reader', 'ac_unit', 'coffee_machine', 'microwave'].forEach(n => prop(n, 'E', mzp(n)));
+  prop('desk_lamp', 'E', (q, x, y) => { R(q, x, y + 7, 5, 2, '#2A2D3A'); R(q, x + 2, y + 2, 1, 5, '#454857'); R(q, x + 1, y, 5, 3, '#2E3140'); R(q, x + 2, y + 2, 3, 1, '#FFE4A0'); });
+  prop('copier', 'E', (q, x, y, v) => { const w = v.w || 22; box(q, x, y + 4, w, 14, '#D7D9E2'); box(q, x + 2, y, w - 4, 6, '#B7BCC8'); R(q, x + 3, y + 7, w - 10, 3, '#2A2D3A'); R(q, x + w - 6, y + 7, 3, 2, '#3E6E9E'); R(q, x + 3, y + 12, w - 6, 2, '#F3F7FF'); });
+  prop('printer', 'E', (q, x, y) => { box(q, x, y + 2, 12, 7, '#D7D9E2'); R(q, x + 2, y, 8, 3, '#F3F7FF'); R(q, x + 2, y + 5, 8, 1, '#2A2D3A'); P(q, x + 10, y + 4, '#4ADE80'); });
+  prop('server_rack', 'E', (q, x, y, v) => { const w = v.w || 22; box(q, x, y, w, 28, '#262A36', '#101218'); for (let i = 0; i < 6; i++) { R(q, x + 2, y + 3 + i * 4, w - 4, 3, '#323848'); R(q, x + 3, y + 4 + i * 4, w - 10, 1, '#1A1D26'); } });
+  prop('vending_machine', 'E', (q, x, y, v) => { const c = v.c || '#C8343A'; box(q, x, y, 20, 30, c); R(q, x + 2, y + 3, 11, 18, '#1A2A3A'); for (let r = 0; r < 4; r++) for (let i = 0; i < 3; i++) R(q, x + 3 + i * 3, y + 4 + r * 4, 2, 3, ['#F2C230', '#4ADE80', '#7CC4F0', '#F08CB4'][(r + i) % 4]); R(q, x + 14, y + 6, 4, 6, '#D7D9E2'); R(q, x + 3, y + 24, 12, 3, '#101218'); });
+  prop('water_cooler', 'E', (q, x, y) => { ell(q, x + 6, y + 4, 5, 4, '#7CC4F0'); R(q, x + 2, y + 6, 9, 3, '#5AA0D8'); box(q, x + 1, y + 9, 11, 14, '#E9EBF2'); P(q, x + 4, y + 13, '#2F6FD0'); P(q, x + 8, y + 13, '#D84B4B'); });
+  prop('elevator_panel', 'E', (q, x, y) => { box(q, x, y, 5, 8, '#B7BCC8'); ell(q, x + 2, y + 2, 1, 1, '#2A2D3A'); ell(q, x + 2, y + 5, 1, 1, '#2A2D3A'); });
+  prop('switch_box', 'E', mzp('switch_rack'));
+  /* --- W 업무 소품 20 --- */
+  ['paper_stack', 'folder', 'binders', 'sticky', 'calculator', 'pen_cup', 'stapler', 'mug', 'nameplate', 'calendar', 'tray', 'clipboard', 'briefcase', 'book_stack', 'doc_open', 'cup_paper', 'ledger', 'swatches', 'tablet', 'headset'].forEach(n => prop(n, 'W', mzp(n)));
+  /* --- O 장식 20 --- */
+  ['plant_small', 'cactus', 'flower_vase', 'frame_art', 'wall_clock', 'rug', 'logo_mat', 'logo_sign', 'poster', 'certificate', 'trophy', 'notice_board', 'cushion', 'menu_board', 'fruit_bowl', 'snack_basket', 'magazine_rack', 'umbrella_stand', 'coat_rack'].forEach(n => prop(n, 'O', mzp(n)));
+  prop('plant_big', 'O', (q, x, y) => { box(q, x + 5, y + 14, 12, 8, '#8A5A3E'); R(q, x + 6, y + 15, 10, 1, '#B07A52'); const lv = ['#1F4A30', '#2F6A3E', '#4A8A4A', '#6AAA5A']; for (let i = 0; i < 26; i++) { const a = hash(i, 3) * 6.28, r = hash(i, 7) * 9; R(q, x + 11 + Math.cos(a) * r - 2, y + 7 + Math.sin(a) * r * .8 - 1, 4, 3, lv[i % 4]); } });
+  /* --- S 시설 · 운반 20 --- */
+  ['extinguisher', 'exit_sign', 'emergency_light', 'smoke_detector', 'trash_bin', 'recycle_bin', 'vent', 'sprinkler', 'hydrant_box', 'first_aid', 'caution_tape', 'wall_lamp', 'cart', 'pallet', 'floor_sign', 'cable_cover'].forEach(n => prop(n, 'S', mzp(n)));
+  prop('box_stack', 'S', (q, x, y, v) => { const n = v.n || 2; for (let i = 0; i < n; i++) { const yy = y + 10 - i * 8, xx = x + (i % 2) * 2; box(q, xx, yy, 18, 10, i % 2 ? '#B88A5A' : '#C89A68'); R(q, xx + 8, yy + 1, 2, 8, '#E8D8A8'); } });
+  prop('hand_truck', 'S', (q, x, y) => { R(q, x + 2, y, 1, 14, '#454857'); R(q, x + 7, y, 1, 14, '#454857'); R(q, x + 2, y + 13, 8, 2, '#767C8B'); ell(q, x + 3, y + 16, 2, 2, '#15161F'); ell(q, x + 8, y + 16, 2, 2, '#15161F'); box(q, x + 3, y + 5, 7, 7, '#C89A68'); });
+  prop('security_gate', 'S', (q, x, y) => { box(q, x + 2, y, 6, 14, '#B7BCC8'); R(q, x + 3, y + 1, 4, 2, '#2A2D3A'); box(q, x + 14, y, 6, 14, '#B7BCC8'); R(q, x + 8, y + 6, 6, 2, 'rgba(180,220,255,.6)'); });
+  prop('info_sign', 'S', (q, x, y) => { R(q, x + 5, y + 10, 2, 12, '#454857'); box(q, x, y, 12, 11, '#26365E'); R(q, x + 2, y + 2, 8, 1, '#F3F7FF'); R(q, x + 2, y + 5, 6, 1, '#7CC4F0'); R(q, x + 2, y + 8, 7, 1, '#F3F7FF'); R(q, x + 3, y + 21, 6, 2, '#2A2D3A'); });
+  const LIST = Object.keys(PROPS);
+
+  /* ======================= 바닥 ======================= */
+  const FLOORS = {
+    carpet: ['#2C2F40', '#323548', '#3A3E52'], carpet2: ['#302C3E', '#373246', '#403A50'], carpet3: ['#263238', '#2C3A40', '#34444A'], carpet4: ['#33303A', '#3A3742', '#44404C'],
+    concrete: ['#34353F', '#3C3D48', '#474855'], concrete2: ['#333640', '#3B3E49', '#4A4D58'], wood: ['#3E3028', '#4A392E', '#574435'], server: ['#353A48', '#3E4454', '#4C5366'],
+    tile: ['#41444F', '#4A4D58', '#565A66'], marble: ['#3F404C', '#4A4B58', '#5A5B6A']
+  };
+  function paintFloor(q, G, def, seed) {
+    const F = FLOORS[def.floor] || FLOORS.carpet;
+    for (let ty = 0; ty < D.H; ty++) for (let tx = 0; tx < D.W; tx++) {
+      const X = tx * TS, Y = ty * TS, hv = hash(tx, ty, seed);
+      switch (def.floor) {
+        case 'wood': R(q, X, Y, TS, TS, F[1]); for (let i = 0; i < 4; i++) { const off = ((tx * 3 + i * 7) % 4) * 6; R(q, X, Y + i * 6, TS, 1, F[0]); R(q, X + off, Y + i * 6, 1, 6, F[0]); if (hash(tx, ty * 4 + i, 3) < .3) R(q, X + 3, Y + i * 6 + 2, 10, 1, F[2]); } break;
+        case 'server': R(q, X, Y, TS, TS, F[1]); R(q, X, Y, TS, 1, F[2]); R(q, X, Y, 1, TS, F[2]); R(q, X, Y + TS - 1, TS, 1, F[0]); R(q, X + TS - 1, Y, 1, TS, F[0]); for (let j = 4; j < 22; j += 4) for (let i = 4; i < 22; i += 4) P(q, X + i, Y + j, F[0]); break;
+        case 'tile': R(q, X, Y, TS, TS, F[1]); R(q, X, Y, TS, 1, F[0]); R(q, X, Y, 1, TS, F[0]); R(q, X, Y + 12, TS, 1, F[0]); R(q, X + 12, Y, 1, TS, F[0]); if (hv < .2) R(q, X + 3, Y + 3, 4, 1, F[2]); break;
+        case 'marble': { const c = (tx + ty) % 2 ? F[1] : F[0]; R(q, X, Y, TS, TS, c); R(q, X, Y, TS, 1, F[2]); for (let i = 0; i < 3; i++) { const sx = X + hash(tx, ty, i + 9) * 20, sy = Y + hash(ty, tx, i + 5) * 20; R(q, sx, sy, 5, 1, lt(c, .08)); P(q, sx + 5, sy + 1, lt(c, .08)); } break; }
+        case 'concrete': case 'concrete2': R(q, X, Y, TS, TS, F[1]); for (let i = 0; i < 6; i++) P(q, X + hash(tx, ty, i) * 24, Y + hash(ty, tx, i + 2) * 24, i % 2 ? F[0] : F[2]); if (tx % 4 === 0) R(q, X, Y, 1, TS, F[0]); if (ty % 4 === 0) R(q, X, Y, TS, 1, F[0]); if (hv < .06) { R(q, X + 4, Y + 9, 6, 1, F[0]); R(q, X + 10, Y + 10, 4, 1, F[0]); } break;
+        default: { const odd = (tx + ty) % 2; R(q, X, Y, TS, TS, odd ? F[0] : F[1]); q.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < TS; i += 2) { if (odd) q.fillRect(X + i, Y, 1, TS); else q.fillRect(X, Y + i, TS, 1); } R(q, X, Y + TS - 1, TS, 1, 'rgba(0,0,0,.18)'); if (hv < .1) P(q, X + 7, Y + 9, F[2]); }
+      }
+    }
+  }
+
+  /* ======================= 가구(칸 크기) — 그림 한 장(물체 좌표) + 솟는 높이 rise ======================= */
+  const RISE = { d: 10, m: 6, s: 22, r: 24, b: 12, k: 18, l: 22, f: 8, v: 26, w: 16, o: 12, p: 16, t: 12, G: 10, h: 20, a: 8, q: 8, c: 12, x: 14, y: 6, g: 20, n: 22, '#': 0 };
+  const LIGHTS = [];   /* 굽기 단계에서 모은 빛(벽등 · 스탠드 · 화면) */
+  function drawFurn(q, ch, w, h, ctx) {
+    const r = ctx.r, rise = RISE[ch] || 0, top = 0, bottom = rise + h, Wd = w;   // q 원점 = 물체 (x, y - rise)
+    const front = (c, fh) => { R(q, 0, bottom - fh, Wd, fh, c); R(q, 0, bottom - fh, Wd, 1, lt(c, .2)); R(q, 0, bottom - 1, Wd, 1, dk(c, .35)); };
+    switch (ch) {
+      case 'd': { /* 원목 책상: 위판 + 앞판, 칸마다 모니터 · 키보드 · 소품, 의자는 아래쪽 칸 앞(물체 안) */
+        if (ctx.kind === 'D') { PROPS.exec_desk.fn(q, 0, rise + h - 22, { w: Wd }); PROPS.laptop.fn(q, 6, rise + h - 24, { scr: '#3E6E9E' }); PROPS.nameplate.fn(q, Wd - 18, rise + h - 14, {}); PROPS.briefcase.fn(q, Wd - 30, rise + h - 22, {}); PROPS.trophy.fn(q, Wd - 8, rise + h - 26, {}); PROPS.exec_chair.fn(q, Wd / 2 - 5, rise + h - 34, {}); ctx.lights.push([ctx.ox + 10, ctx.oy + h - rise - 18, 16, 'rgba(110,170,255,A)', .14]); ctx.anims.push({ k: 'screen', x: ctx.ox + 7, y: ctx.oy - rise + rise + h - 23 }); break; }
+        if (ctx.kind === 'I') { for (let i = 0; i < Wd; i += 24) { PROPS.desk.fn(q, i, rise + h - 18, { w: 24 }); PROPS.monitor.fn(q, i + 7, rise + h - 26, { scr: '#2E5A48' }); ctx.anims.push({ k: 'screen', x: ctx.ox + i + 8, y: ctx.oy - rise + rise + h - 25 }); } PROPS.headset.fn(q, 4, rise + h - 14, {}); PROPS.mug.fn(q, Wd - 8, rise + h - 14, {}); ctx.lights.push([ctx.ox + Wd / 2, ctx.oy + h - rise, 30, 'rgba(90,220,150,A)', .14]); break; }
+        R(q, 0, top + rise, Wd, h - 8, PAL.wood[1]); R(q, 0, top + rise, Wd, 1, PAL.wood[2]); R(q, 0, top + rise, 1, h - 8, PAL.wood[2]); R(q, Wd - 1, top + rise, 1, h - 8, PAL.wood[0]);
+        for (let i = 1; i < Wd / 24; i++) R(q, i * 24, top + rise + 1, 1, h - 10, dk(PAL.wood[1], .2));
+        front(PAL.wood[0], 8);
+        for (let row = 0; row < h / 24; row++) for (let i = 0; i < Wd / 24; i++) {
+          const X = i * 24, Y = rise + row * 24, v = hash(i, row, ctx.seed), scr = ['#3E6E9E', '#2E5A48', '#3A4A7E', '#5A3E7E'][(v * 4) | 0];
+          if (ctx.kind === 'J' && row === 0) { PROPS.laptop.fn(q, X + 7, Y - 2, { scr }); ctx.anims.push({ k: 'standby', x: ctx.ox + X + 11, y: ctx.oy - rise + Y + 1 }); continue; }
+          if (v < .72) { const dual = v < .2 && ctx.kind === 'E'; PROPS[dual ? 'monitor_dual' : 'monitor'].fn(q, X + (dual ? 2 : 7), Y - 8, { scr }); PROPS.keyboard.fn(q, X + 8, Y + 2, {}); ctx.anims.push({ k: v < .4 ? 'screen' : 'saver', x: ctx.ox + X + (dual ? 3 : 8), y: ctx.oy - rise + Y - 7, scr }); ctx.lights.push([ctx.ox + X + 12, ctx.oy + Y - rise - 2, 16, 'rgba(110,170,255,A)', .16]); }
+          else PROPS[['laptop', 'doc_open', 'book_stack'][(v * 30 | 0) % 3]].fn(q, X + 7, Y, { scr });
+          const s = hash(i, row, ctx.seed + 3);
+          if (s < .25) { PROPS.desk_lamp.fn(q, X + 1, Y - 4, {}); ctx.lights.push([ctx.ox + X + 4, ctx.oy + Y - rise, 18, 'rgba(255,214,140,A)', .24]); ctx.anims.push({ k: 'lamp', x: ctx.ox + X + 4, y: ctx.oy + Y - rise - 1 }); }
+          else PROPS[['pen_cup', 'mug', 'sticky', 'paper_stack', 'binders', 'calendar', 'stapler', 'calculator', 'nameplate', 'folder', 'tray', 'ledger', 'clipboard', 'swatches', 'cup_paper', 'tablet', 'headset', 'desk_phone', 'cactus', 'flower_vase'][(s * 80 | 0) % 20]].fn(q, X + 18, Y - 1, {});
+          if (row === h / 24 - 1 && hash(i, row, 9) < .55) PROPS.office_chair.fn(q, X + 7, bottom - 9, {});
+        }
+        break; }
+      case 'm': {
+        if (ctx.kind === 'H') { for (let j = 0; j < h / 24; j++) for (let i = 0; i < Wd / 24; i++) {} PROPS.round_table.fn(q, Wd / 2 - 11, rise + h / 2 - 10, {}); PROPS[['fruit_bowl', 'snack_basket', 'cup_paper', 'mug'][(hash(Wd, h, ctx.seed) * 4) | 0]].fn(q, Wd / 2 - 3, rise + h / 2 - 8, {}); for (const [a, b] of [[-2, 2], [Wd - 10, 2], [-2, h - 12], [Wd - 10, h - 12]]) PROPS.meeting_chair.fn(q, a, rise + b, {}); break; }
+        if (ctx.kind === 'F') { /* 대형 회의 탁자 + 둘레 의자 + 노트북 · 서류 */
+          R(q, 0, rise, Wd, h - 6, '#5E4A3C'); PROPS.meeting_table.fn(q, 2, rise + 2, { w: Wd - 4, h: h - 10 }); front('#463628', 6);
+          for (let i = 12; i < Wd - 12; i += 26) { PROPS.meeting_chair.fn(q, i, rise - 6, {}); PROPS.meeting_chair.fn(q, i, bottom - 10, {}); PROPS[i % 52 < 26 ? 'laptop' : 'doc_open'].fn(q, i + 1, rise + 6, { scr: '#3E6E9E' }); PROPS[i % 78 < 26 ? 'mug' : 'paper_stack'].fn(q, i + 4, rise + h - 22, {}); }
+          PROPS.projector.fn(q, Wd / 2 - 4, rise + h / 2 - 4, {}); ctx.anims.push({ k: 'projector', x: ctx.ox + Wd / 2, y: ctx.oy - rise + rise + h / 2 - 6 }); PROPS.desk_phone.fn(q, Wd / 2 + 20, rise + h / 2, {});
+          break; }
+        PROPS.coffee_table.fn(q, 2, rise + h - 14, { w: Wd - 4 }); PROPS[ctx.kind === 'D' ? 'flower_vase' : 'magazine_rack'].fn(q, Wd / 2 - 3, rise + h - 18, {}); PROPS.side_table.fn(q, Wd - 6, rise + h - 22, {}); break; }
+      case 's': { /* 선반(높음): 위 판 + 앞면 칸칸이 서류 상자 · 바인더 */
+        const metal = ctx.kind === 'G';
+        if (ctx.kind === 'D') { for (let j = 0; j < h; j += 24) PROPS.bookshelf.fn(q, 1, j + (j + 24 >= h ? rise - 4 : 0), { w: Wd - 2 }); break; }
+        if (metal) { R(q, 0, 0, Wd, h, '#4A505C'); for (let i = 0; i < Wd; i += 24) { PROPS.box_stack.fn(q, i + 3, 2, { n: 1 }); PROPS.metal_shelf.fn(q, i + 1, bottom - 27, { w: 22 }); PROPS[['box_stack', 'paper_stack', 'binders', 'pallet'][(hash(i, h, ctx.seed) * 4) | 0]].fn(q, i + 4, bottom - 20, { n: 1 }); } break; }
+        R(q, 0, 0, Wd, h, metal ? '#5A606E' : '#5A4232'); R(q, 0, 0, Wd, 1, metal ? '#9AA0AE' : '#8A6A50'); R(q, 0, 0, 1, h, metal ? '#7A808E' : '#7A5A42');
+        if (h > 24) for (let j = 0; j < h; j += 12) { const v = hash(j, Wd, ctx.seed); R(q, 3, j + 3, Wd - 6, 6, v < .5 ? '#C8A070' : '#D7D9E2'); R(q, 3, j + 3, Wd - 6, 1, '#E8D8B0'); }
+        else for (let i = 2; i < Wd - 4; i += 7) PROPS[hash(i, 1, ctx.seed) < .5 ? 'binders' : 'box_stack'].fn(q, i, 2, { n: 1 });
+        const fh = 22; R(q, 0, bottom - fh, Wd, fh, metal ? '#4A505C' : '#4A3426'); for (let r2 = 0; r2 < 3; r2++) { R(q, 1, bottom - fh + 1 + r2 * 7, Wd - 2, 1, metal ? '#9AA0AE' : '#6A4A34');
+          for (let i = 2; i < Wd - 2; i += 3) { const v = hash(i, r2, ctx.seed + Wd); if (v < .82) R(q, i, bottom - fh + 2 + r2 * 7, 2, 5 - (v * 3 | 0), metal ? ['#C89A68', '#B88A5A', '#D7D9E2'][(v * 9 | 0) % 3] : ['#1D65B9', '#D84B4B', '#27C96F', '#E4A529', '#8A70B8', '#E9EBF2', '#34477A'][(v * 21 | 0) % 7]); } }
+        R(q, 0, bottom - 1, Wd, 1, '#15161F'); break; }
+      case 'r': { /* 서버 랙: 검은 몸체 + 앞면 장비 칸 + LED(움직임) */
+        R(q, 0, 0, Wd, h, '#1E222C'); R(q, 0, 0, Wd, 1, '#4A5060'); for (let i = 0; i < Wd; i += 24) { R(q, i, 0, 1, h, '#2E3440'); PROPS.server_rack.fn(q, i + 1, 0, { w: 22 }); } PROPS.switch_box.fn(q, 6, 4, {});
+        const fh = 24; R(q, 0, bottom - fh, Wd, fh, '#171A22'); for (let i = 0; i < Wd; i += 24) { R(q, i, bottom - fh, 1, fh, '#2E3440'); for (let k2 = 0; k2 < 5; k2++) { R(q, i + 2, bottom - fh + 2 + k2 * 4, 20, 3, '#262B38'); R(q, i + 3, bottom - fh + 3 + k2 * 4, 9, 1, '#10131A'); ctx.anims.push({ k: 'server', x: ctx.ox + i + 15, y: ctx.oy - rise + bottom - fh + 3 + k2 * 4, ph: hash(i, k2, ctx.seed) * 10 }); } }
+        ctx.lights.push([ctx.ox + Wd / 2, ctx.oy + h + 2, Wd * .6, 'rgba(60,230,210,A)', .1]); break; }
+      case 'b': { for (let j = 0; j < h; j += 24) for (let i = 0; i < Wd; i += 24) { const n = 1 + ((hash(i, j, ctx.seed) * 3) | 0); PROPS.box_stack.fn(q, i + 3, rise + j + 2, { n: Math.min(2, n) }); if (n > 2) PROPS.caution_tape.fn(q, i + 2, rise + j + 20, { w: 14 }); } break; }
+      case 'k': { /* 캐비닛 */ R(q, 0, 0, Wd, h, '#6A707E'); R(q, 0, 0, Wd, 1, '#A6ACBA'); for (let i = 0; i < Wd; i += 24) { PROPS[['binders', 'plant_small', 'box_stack', 'paper_stack', 'trophy', 'printer'][(hash(i, h, ctx.seed) * 6) | 0]].fn(q, i + 6, 1, { n: 1 }); }
+        for (let i = 0; i < Wd; i += 24) PROPS.cabinet.fn(q, i + 1, bottom - 18, { w: 22 }); break; }
+      case 'l': { R(q, 0, 0, Wd, h, '#3E5468'); R(q, 0, 0, Wd, 1, '#7A94AA'); for (let j = 0; j < h; j += 8) R(q, 2, j + 3, Wd - 4, 1, '#34485A');
+        PROPS.locker.fn(q, 1, bottom - 26, { w: Wd - 2 }); break; }
+      case 'f': { const c = ctx.kind === 'D' ? '#6A3A30' : ctx.kind === 'H' ? '#3E7A6A' : '#4A5E8A'; if (h > Wd) { box(q, 0, rise, Wd, h, dk(c, .1)); box(q, 6, rise + 2, Wd - 8, h - 4, c); for (let j = 24; j < h; j += 24) R(q, 7, rise + j, Wd - 10, 1, dk(c, .25)); } else PROPS.sofa.fn(q, 1, rise + h - 14, { w: Wd - 2, c }); if (hash(Wd, h, ctx.seed) < .6) PROPS.cushion.fn(q, 4, rise + h - 12, { c: '#FFCA45' }); break; }
+      case 'v': { for (let i = 0; i < Wd; i += 24) { PROPS.vending_machine.fn(q, i + 2, bottom - 30, { c: i ? '#2F6FD0' : '#C8343A' }); ctx.anims.push({ k: 'vending', x: ctx.ox + i + 4, y: ctx.oy - rise + bottom - 27 }); ctx.lights.push([ctx.ox + i + 12, ctx.oy + h + 4, 20, 'rgba(160,210,255,A)', .2]); } break; }
+      case 'w': { PROPS.water_cooler.fn(q, 5, bottom - 23, {}); ctx.anims.push({ k: 'water', x: ctx.ox + 11, y: ctx.oy - rise + bottom - 23 }); break; }
+      case 'o': { PROPS.copier.fn(q, 1, bottom - 20, { w: Wd - 2 }); PROPS.paper_stack.fn(q, Wd - 10, bottom - 24, {}); ctx.anims.push({ k: 'copier', x: ctx.ox + Wd - 6, y: ctx.oy - rise + bottom - 13 }, { k: 'paper', x: ctx.ox + 4, y: ctx.oy - rise + bottom - 8 }); break; }
+      case 'p': { PROPS.plant_big.fn(q, 1, bottom - 24, {}); ctx.anims.push({ k: 'plant', x: ctx.ox + 12, y: ctx.oy - rise + bottom - 18, ph: hash(Wd, ctx.ox, 1) * 6 }); break; }
+      case 't': { PROPS.reception_desk.fn(q, 0, bottom - 22 - 24, { w: Wd }); R(q, 0, rise, Wd, 6, '#2A2D3A'); PROPS.monitor.fn(q, 10, rise + 4, { scr: '#3E6E9E' }); PROPS.monitor.fn(q, Wd - 22, rise + 4, { scr: '#3E6E9E' }); ctx.anims.push({ k: 'reception', x: ctx.ox + 11, y: ctx.oy - rise + rise + 5 });
+        PROPS.logo_sign.fn(q, Wd / 2 - 8, bottom - 18, { w: 16 }); PROPS.flower_vase.fn(q, Wd / 2 + 14, rise + 6, {}); PROPS.desk_phone.fn(q, Wd / 2 - 3, rise + 8, {}); PROPS.paper_stack.fn(q, Wd - 40, rise + 12, {}); break; }
+      case 'G': { PROPS.security_gate.fn(q, 1, bottom - 16, {}); ctx.anims.push({ k: 'gate', x: ctx.ox + 4, y: ctx.oy - rise + bottom - 15 }); break; }
+      case 'h': { PROPS.whiteboard.fn(q, 1, bottom - 22, { w: Wd - 2 }); if (ctx.kind === 'F') ctx.anims.push({ k: 'slides', x: ctx.ox + Wd - 28, y: ctx.oy - rise + bottom - 19 }); break; }
+      case 'a': { PROPS[hash(ctx.ox, ctx.oy, 4) < .5 ? 'cart' : 'hand_truck'].fn(q, 5, bottom - 18, {}); break; }
+      case 'q': { PROPS.packing_table.fn(q, 0, bottom - 18 - (h - 24), { w: Wd }); PROPS.box_stack.fn(q, 4, rise, { n: 1 }); PROPS.clipboard.fn(q, Wd - 14, rise + 4, {}); break; }
+      case 'c': { R(q, 0, rise, Wd, h - 8, '#C8CCD6'); R(q, 0, rise, Wd, 1, '#E9EBF2'); front('#6A707E', 8);
+        PROPS.coffee_machine.fn(q, 4, rise - 6, {}); ctx.anims.push({ k: 'steam', x: ctx.ox + 7, y: ctx.oy - rise + rise - 8 }); PROPS.microwave.fn(q, 16, rise - 2, {}); PROPS.cup_paper.fn(q, 30, rise + 2, {}); PROPS.mug.fn(q, 40, rise + 3, {}); if (Wd > 60) { PROPS.fruit_bowl.fn(q, 52, rise + 2, {}); PROPS.snack_basket.fn(q, 66, rise + 2, {}); PROPS.menu_board.fn(q, 84, rise - 8, {}); }
+        ctx.anims.push({ k: 'standby', x: ctx.ox + 9, y: ctx.oy - rise + rise - 4 }); break; }
+      case 'x': for (let i = 0; i < Wd; i += 24) PROPS.partition.fn(q, i, bottom - 15, { w: 24 }); for (let i = 0; i < Wd; i += 48) PROPS.sticky.fn(q, i + 9, bottom - 11, {}); break;
+      case 'y': for (let i = 0; i < Wd; i += 24) PROPS.low_partition.fn(q, i, bottom - 10, { w: 24 }); break;
+      case 'g': { if (Wd >= h) { PROPS.glass_partition.fn(q, 0, bottom - 20, { w: Wd, h: 20 }); } else { R(q, 9, 0, 6, h + rise, 'rgba(120,170,210,.22)'); R(q, 9, 0, 1, h + rise, '#B8D8F0'); R(q, 14, 0, 1, h + rise, '#7A8CA0'); } break; }
+      case 'n': { PROPS.info_sign.fn(q, 6, bottom - 23, {}); break; }
+      case '#': break;
+    }
+  }
+
+  /* ======================= 벽 ======================= */
+  const isWall = (G, x, y) => x < 0 || y < 0 || x >= D.W || y >= D.H || D.WALLS.indexOf(G[y][x]) >= 0 || G[y][x] === 'X';
+  const isIntWall = (G, x, y) => G[y] && G[y][x] === '#' && !(x === 0 || y === 0 || x === D.W - 1 || y === D.H - 1);
+  function paintWall(q, G, tx, ty, ctx) {
+    const X = tx * TS, Y = ty * TS + TOPPAD, ch = G[ty][tx], openBelow = ty < D.H - 1 && !isWall(G, tx, ty + 1);
+    const TOP = '#1E2030', TOPL = '#2C2F44';
+    if (!openBelow) { R(q, X, Y, TS, TS, TOP); if (ty < D.H - 1 && !isWall(G, tx, ty + 1)) R(q, X, Y + TS - 1, TS, 1, TOPL);
+      if (tx > 0 && !isWall(G, tx - 1, ty)) R(q, X, Y, 2, TS, TOPL); if (tx < D.W - 1 && !isWall(G, tx + 1, ty)) R(q, X + TS - 2, Y, 2, TS, '#14151E'); if (ty > 0 && !isWall(G, tx, ty - 1)) R(q, X, Y, TS, 2, TOPL); return; }
+    const th = ch === 'W' ? 4 : 8, fy = Y + th, fh = TS - th;
+    R(q, X, Y, TS, th, TOP); R(q, X, Y + th - 1, TS, 1, TOPL);
+    if (ch === 'W') { /* 창: 창틀 + 밤 도시(움직임은 게임이) + 블라인드 */
+      R(q, X, fy, TS, fh, '#3A3C4A'); R(q, X + 1, fy + 1, TS - 2, fh - 4, '#0E1630'); R(q, X + 1, fy + 1, TS - 2, 4, '#141E40');
+      const bh = 3 + ((hash(tx, 0, ctx.seed) * 6) | 0); for (let j = 0; j < bh; j += 2) R(q, X + 1, fy + 1 + j, TS - 2, 1, '#8A8E9E');
+      ctx.anims.push({ k: 'window', x: X + 1, y: fy + 1 + bh, w: TS - 2, h: fh - 5 - bh, tx, seed: ctx.seed });
+      if (hash(tx, 9, ctx.seed + tx * 17) < .4) ctx.anims.push({ k: 'car', x: X + 1, y: fy + fh - 5, w: TS - 2, ph: hash(tx, 4, ctx.seed + tx * 17) }); if (hash(tx, 2, ctx.seed) < .35) ctx.anims.push({ k: 'blinds', x: X + 1, y: fy + bh, w: TS - 2 });
+      R(q, X + TS / 2, fy + 1, 1, fh - 4, '#3A3C4A'); R(q, X, fy + fh - 3, TS, 3, '#5A5D6C'); R(q, X, fy + fh - 3, TS, 1, '#7A7E8E');
+      ctx.lights.push([X + 12, fy + fh + 14, 20, 'rgba(120,150,230,A)', .09]); return; }
+    if (ch === 'e') { R(q, X, fy, TS, fh, '#5A5D6C'); box(q, X + 2, fy + 3, 20, fh - 3, '#8D93A3'); R(q, X + 11, fy + 4, 1, fh - 5, '#5A5F6E'); R(q, X + 5, fy, 14, 3, '#15161F'); ctx.anims.push({ k: 'elev', x: X + 8, y: fy, tx }); if (G[ty][tx + 1] !== 'e') { PROPS.elevator_panel.fn(q, X + TS + 2, fy + 5, {}); ctx.anims.push({ k: 'elev_btn', x: X + TS + 4, y: fy + 7 }); } return; }
+    /* 일반 벽 앞면: 위 몰딩 · 벽지 결 · 걸레받이 */
+    R(q, X, fy, TS, fh, PAL.wall[0]); R(q, X, fy, TS, 1, PAL.wall[1]); for (let i = 3; i < TS; i += 6) R(q, X + i, fy + 2, 1, fh - 5, dk(PAL.wall[0], .08)); R(q, X, fy + fh - 3, TS, 3, '#2E2A2A'); R(q, X, fy + fh - 3, TS, 1, '#4A3A34');
+    if (tx > 0 && !isWall(G, tx - 1, ty)) R(q, X, fy, 1, fh, PAL.wall[1]);
+  }
+  /* 벽 장식(벽 앞면에 걸림) */
+  function wallDecor(q, G, def, ctx) {
+    const cand = []; for (let tx = 1; tx < D.W - 1; tx++) if ((G[0][tx] === '#') && !isWall(G, tx, 1) && G[1][tx] === '.') cand.push(tx);
+    const kinds = ['frame_art', 'wall_clock', 'poster', 'certificate', 'notice_board', 'ac_unit', 'cctv', 'wall_lamp', 'smoke_detector', 'hydrant_box', 'first_aid', 'emergency_light', 'vent', 'sprinkler', 'wall_tv', 'card_reader'];
+    let n = 0;
+    for (const tx of cand) {
+      if (hash(tx, 7, ctx.seed) < .38) continue; const k = kinds[(n * 5 + (ctx.seed % 7) + def.id.charCodeAt(0)) % kinds.length]; n++;
+      const X = tx * TS, fy = TOPPAD + 8;
+      if (Math.abs(tx - ctx.exitX) <= 1 && ctx.exitTop) continue;
+      PROPS[k].fn(q, X + 4, fy + 1, { scr: '#3E6E9E' });
+      if (k === 'wall_clock') ctx.anims.push({ k: 'clock', x: X + 8, y: fy + 4 });
+      if (k === 'wall_lamp') { ctx.anims.push({ k: 'sconce', x: X + 7, y: fy + 3 }); ctx.lights.push([X + 7, fy + 10, 26, 'rgba(255,200,130,A)', .3]); }
+      if (k === 'cctv') ctx.anims.push({ k: 'cctv', x: X + 10, y: fy + 4 });
+      if (k === 'ac_unit') ctx.anims.push({ k: 'ac', x: X + 17, y: fy + 4 });
+      if (k === 'card_reader') ctx.anims.push({ k: 'reader', x: X + 5, y: fy + 2 });
+      if (k === 'wall_tv') ctx.anims.push({ k: 'tvsaver', x: X + 5, y: fy + 2 });
+      if (k === 'emergency_light') ctx.anims.push({ k: 'emlight', x: X + 6, y: fy + 2 });
+    }
+  }
+  /* 바닥 소품(벽 옆 · 빈 구석) — 부딪힘 없는 납작한 것만 */
+  function floorDecor(q, G, def, ctx) {
+    const flat = ['rug', 'logo_mat', 'cable_cover', 'floor_sign', 'pallet'];
+    const smallWall = ['trash_bin', 'recycle_bin', 'extinguisher', 'umbrella_stand', 'coat_rack'];
+    let n = 0;
+    for (let ty = 1; ty < D.H - 1; ty++) for (let tx = 1; tx < D.W - 1; tx++) {
+      if (G[ty][tx] !== '.') continue;
+      const v = hash(tx, ty, ctx.seed + 11);
+      if (ty === 1 && isWall(G, tx, 0) && v < .07 && Math.abs(tx - ctx.exitX) > 2) { PROPS[smallWall[n++ % smallWall.length]].fn(q, tx * TS + 8, ty * TS + TOPPAD + 1, {}); continue; }
+      if ((tx === 1 || tx === D.W - 2) && v < .05) { PROPS[smallWall[n++ % smallWall.length]].fn(q, tx * TS + (tx === 1 ? 2 : 14), ty * TS + TOPPAD + 6, {}); continue; }
+    }
+    if (def.id === 'I') { PROPS.logo_mat.fn(q, 15 * TS, 15 * TS + TOPPAD + 4, { w: 30 }); PROPS.rug.fn(q, 3 * TS, 9 * TS + TOPPAD + 4, { w: 30 }); }
+    if (def.id === 'D') PROPS.rug.fn(q, 2 * TS + 6, 4 * TS + TOPPAD + 2, { w: 36 });
+    if (def.id === 'E') for (let y = 2; y < 16; y += 3) PROPS.cable_cover.fn(q, 15 * TS + 4, y * TS + TOPPAD + 10, { w: 16 });
+    if (def.id === 'G') { PROPS.pallet.fn(q, 21 * TS + 2, 14 * TS + TOPPAD + 6, {}); PROPS.floor_sign.fn(q, 16 * TS + 6, 12 * TS + TOPPAD + 4, {}); }
+    if (def.id === 'H') PROPS.rug.fn(q, 9 * TS, 9 * TS + TOPPAD + 4, { w: 40 });
+  }
+
+  /* ======================= 판 그림 굽기 ======================= */
+  /* 결과: floor(바닥+그림자+굽힌 빛) · rows[줄] (y는 그 줄 칸 위 TOPPAD부터) · anims · lights */
+  function build(Pz, seed) {
+    const G = Pz.G, def = Pz.def, ctx = { seed, anims: [], lights: [], r: Math.random, kind: def.id, exitX: Pz.exit[0], exitTop: Pz.exit[1] === 0 };
+    const [fc, fq] = mk(W, H + TOPPAD);
+    fq.save(); fq.translate(0, TOPPAD); paintFloor(fq, G, def, seed); fq.restore();
+    /* 위 벽 아래 그림자 · 가구 그림자 */
+    for (let tx = 0; tx < D.W; tx++) for (let ty = 1; ty < D.H; ty++) if (G[ty][tx] === '.' && isWall(G, tx, ty - 1)) { R(fq, tx * TS, ty * TS + TOPPAD, TS, 5, 'rgba(8,8,16,.32)'); R(fq, tx * TS, ty * TS + TOPPAD + 5, TS, 3, 'rgba(8,8,16,.16)'); }
+    const objs = def.f.concat((def.opt || []).filter((o, i) => Pz.optOn[i]));
+    for (const [ch, x, y, w, h] of objs) if (ch !== '#' && ch !== 'g') { R(fq, x * TS + 3, (y + h) * TS + TOPPAD - 2, w * TS, 4, 'rgba(6,6,14,.34)'); R(fq, x * TS + w * TS, y * TS + TOPPAD + 4, 3, h * TS - 4, 'rgba(6,6,14,.22)'); }
+    floorDecor(fq, G, def, ctx);
+    /* 비상구 바닥 안전 표시(노랑 · 검정 줄) */
+    { const [ix, iy] = Pz.inner, X = ix * TS, Y = iy * TS + TOPPAD; for (let i = 0; i < TS; i += 4) { R(fq, X + i, Y + (ctx.exitTop ? 0 : 0), 2, 3, '#E8C040'); } if (ctx.exitTop) { for (let i = 0; i < 26; i += 6) { R(fq, X - 1 + i, Y + 2, 3, 2, '#E8C040'); R(fq, X + 2 + i, Y + 2, 3, 2, '#1A1A1A'); } R(fq, X + 2, Y + 6, 20, 14, 'rgba(36,198,109,.10)'); }
+      else { for (let j = 0; j < 26; j += 6) { R(fq, X + TS - 4, Y - 1 + j, 2, 3, '#E8C040'); R(fq, X + TS - 4, Y + 2 + j, 2, 3, '#1A1A1A'); } R(fq, X + 4, Y + 2, 14, 20, 'rgba(36,198,109,.10)'); } }
+
+    /* 줄마다: 벽 + 가구(줄 단위로 자름) */
+    const rows = []; for (let ty = 0; ty < D.H; ty++) { const [c, q] = mk(W, TS + TOPPAD); rows.push({ c, q }); }
+    const [wc, wq] = mk(W, H + TOPPAD);
+    for (let ty = 0; ty < D.H; ty++) for (let tx = 0; tx < D.W; tx++) if (isWall(G, tx, ty)) paintWall(wq, G, tx, ty, ctx);
+    wallDecor(wq, G, def, ctx);
+    for (let ty = 0; ty < D.H; ty++) rows[ty].q.drawImage(wc, 0, ty * TS, W, TS + TOPPAD, 0, 0, W, TS + TOPPAD);
+    objs.sort((a, b) => (a[2] + a[4]) - (b[2] + b[4]));
+    for (const o of objs) {
+      const [ch, x, y, w, h] = o; if (ch === '#') continue;
+      const rise = RISE[ch] || 0, Wd = w * TS, Hd = h * TS, [oc, oq] = mk(Wd, Hd + rise);
+      ctx.ox = x * TS; ctx.oy = y * TS + TOPPAD; const before = ctx.anims.length, lb = ctx.lights.length;
+      drawFurn(oq, ch, Wd, Hd, ctx);
+      /* 밤 색으로 덮기(빛나는 것은 나중에 게임이 덧그림) */
+      if (ch !== 'g') { oq.globalCompositeOperation = 'source-atop'; oq.fillStyle = PAL.night; oq.fillRect(0, 0, Wd, Hd + rise); oq.globalCompositeOperation = 'source-over'; }
+      for (let j = 0; j < h; j++) {
+        const ty = y + j, sy0 = j * TS, sh = j === h - 1 ? TS + rise : TS;   // 물체 그림의 j번째 칸(rise만큼 위로 솟음)
+        rows[ty].q.drawImage(oc, 0, sy0, Wd, sh, x * TS, TOPPAD - rise + (j === h - 1 ? 0 : 0), Wd, sh);
+      }
+      for (let i = before; i < ctx.anims.length; i++) if (ctx.anims[i].row == null) ctx.anims[i].row = Math.min(D.H - 1, Math.max(y, Math.floor((ctx.anims[i].y - TOPPAD + rise) / TS)));
+      void lb;
+    }
+    /* 벽 장식 · 창 움직임의 줄 = 0 */
+    for (const a of ctx.anims) if (a.row == null) a.row = 0;
+    /* 굽힌 빛(벽등 · 스탠드 · 화면 · 자판기)을 바닥에 */
+    for (const [x, y, r, col, a] of ctx.lights) glow(fq, x, y, r, col, a);
+    /* 창 아래 달빛 */
+    for (let tx = 0; tx < D.W; tx++) if (G[0][tx] === 'W') { fq.fillStyle = 'rgba(120,150,230,.07)'; fq.beginPath(); fq.moveTo(tx * TS + 2, TS + TOPPAD); fq.lineTo(tx * TS + 22, TS + TOPPAD); fq.lineTo(tx * TS + 30, TS * 3 + TOPPAD); fq.lineTo(tx * TS + 10, TS * 3 + TOPPAD); fq.fill(); }
+    /* 가장자리 어둡게(비네트) */
+    const [vc, vq] = mk(W, H + TOPPAD); { const g = vq.createRadialGradient(W / 2, H / 2 + TOPPAD, H * .35, W / 2, H / 2 + TOPPAD, W * .62); g.addColorStop(0, 'rgba(6,8,20,0)'); g.addColorStop(1, 'rgba(6,8,20,.42)'); vq.fillStyle = g; vq.fillRect(0, 0, W, H + TOPPAD); }
+    /* 고장 난 천장 형광등 1~2곳(가끔 깜박임) */
+    { const cand = []; for (let ty = 2; ty < D.H - 2; ty++) for (let tx = 2; tx < D.W - 2; tx++) if (G[ty][tx] === '.') cand.push([tx, ty]);
+      const n = 1 + (hash(3, 5, seed) < .5 ? 1 : 0); for (let i = 0; i < n && cand.length; i++) { const [tx, ty] = cand[(hash(i, 11, seed) * cand.length) | 0]; ctx.anims.push({ k: 'flicker', x: tx * TS + 12, y: ty * TS + TOPPAD + 12, ph: i, row: ty }); } }
+    return { floor: fc, rows, anims: ctx.anims, lights: ctx.lights, vignette: vc, TOPPAD };
+  }
+
+  /* ======================= 움직이는 것 30종 ======================= */
+  const ANIM_KINDS = ['screen', 'saver', 'server', 'copier', 'paper', 'steam', 'water', 'vending', 'flicker', 'sconce', 'elev', 'elev_btn', 'exit_sign', 'exit_glow', 'clock', 'lamp',
+    'blinds', 'window', 'car', 'plant', 'standby', 'reader', 'slides', 'reception', 'cctv', 'ac', 'projector', 'gate', 'tvsaver', 'emlight'];
+  function anim(q, a, t) {
+    const x = a.x, y = a.y;
+    switch (a.k) {
+      case 'screen': { const k = Math.floor(t * 3 + x) % 5; for (let i = 0; i < 4; i++) R(q, x + 1, y + 1 + i, ((i * 3 + k) % 5) + 2, 1, i === (k % 4) ? '#A7E9FF' : 'rgba(167,233,255,.45)'); glow(q, x + 4, y + 3, 9, 'rgba(90,150,255,A)', .12); break; }
+      case 'saver': { const u = (t * .7 + x * .01) % 2, px = x + Math.round(Math.abs(u - 1) * 5), py = y + Math.round(Math.abs(((t * .9) % 2) - 1) * 3); R(q, x, y, 8, 5, '#101A30'); R(q, px, py, 3, 2, '#F6BF51'); glow(q, x + 4, y + 3, 8, 'rgba(90,150,255,A)', .08); break; }
+      case 'server': { const on = Math.sin(t * (3 + (a.ph % 3)) + a.ph * 7) > -.2; P(q, x, y, on ? '#3CF0D0' : '#0E4A40'); P(q, x + 3, y, Math.floor(t * 6 + a.ph) % 3 ? '#4ADE80' : '#0E3A20'); P(q, x + 5, y, Math.floor(t * 2.3 + a.ph) % 4 ? '#1A3A60' : '#7CC4F0'); break; }
+      case 'copier': P(q, x, y, Math.floor(t * 1.3) % 2 ? '#4ADE80' : '#1A4A2A'); P(q, x + 2, y, '#F6BF51'); break;
+      case 'paper': { const u = (t * .35) % 1; if (u < .3) R(q, x, y - Math.round(u * 10), 8, 1, '#F3F7FF'); break; }
+      case 'steam': for (let i = 0; i < 3; i++) { const u = (t * .6 + i / 3) % 1; q.fillStyle = `rgba(230,235,255,${.35 * (1 - u)})`; q.fillRect(Math.round(x + Math.sin(t * 2 + i) * 1.5), Math.round(y - u * 10), 1, 2); } break;
+      case 'water': { const u = (t * .5) % 1; if (u < .5) { q.fillStyle = 'rgba(200,235,255,.8)'; q.fillRect(x + (u * 10 | 0) % 3 - 1, y + 2 - Math.round(u * 5), 1, 1); } break; }
+      case 'vending': { const f = .5 + .5 * Math.sin(t * 2.2 + x); q.fillStyle = `rgba(190,225,255,${.12 + .1 * f})`; q.fillRect(x, y, 11, 18); break; }
+      case 'flicker': { const f = Math.sin(t * 13) * Math.sin(t * 3.7 + x) > .85 ? .04 : .12; glow(q, x, y, 30, 'rgba(210,225,255,A)', f); break; }
+      case 'sconce': glow(q, x, y + 2, 14 + Math.sin(t * 2 + x) * 1.5, 'rgba(255,205,140,A)', .32); break;
+      case 'lamp': glow(q, x, y + 3, 10, 'rgba(255,220,150,A)', .3 + .03 * Math.sin(t * 5 + x)); break;
+      case 'elev': { const n = 1 + (Math.floor(t / 2.2 + a.tx) % 15); R(q, x, y, 8, 3, '#15161F'); q.fillStyle = '#FF7A3A'; q.font = 'bold 4px monospace'; q.textBaseline = 'top'; q.fillText(String(n), x + 1, y - 1); break; }
+      case 'elev_btn': P(q, x, y, Math.floor(t * 1.5) % 3 ? '#FFD16E' : '#6A5020'); break;
+      case 'clock': { const m = t * .5, hh = t * .04; q.strokeStyle = '#15161F'; q.lineWidth = 1; q.beginPath(); q.moveTo(x + .5, y + .5); q.lineTo(x + .5 + Math.cos(m - 1.57) * 3, y + .5 + Math.sin(m - 1.57) * 3); q.moveTo(x + .5, y + .5); q.lineTo(x + .5 + Math.cos(hh - 1.57) * 2, y + .5 + Math.sin(hh - 1.57) * 2); q.stroke(); break; }
+      case 'blinds': { const s = Math.round(Math.sin(t * .9 + x) * 1); R(q, x, y + s, a.w, 1, '#9A9EAE'); break; }
+      case 'window': { /* 창밖 야경: 건물 실루엣 · 켜졌다 꺼지는 창 · 지나가는 차 불빛 */
+        const s = a.seed + a.tx * 17;
+        for (let i = 0; i < 3; i++) { const bx = x + ((hash(i, a.tx, s) * a.w) | 0) - 2, bh = 4 + ((hash(a.tx, i, s) * Math.max(2, a.h - 2)) | 0); R(q, bx, y + a.h - bh, 7, bh, '#0A1020'); for (let k = 0; k < bh - 2; k += 2) if (Math.sin(t * .3 + i * 3 + k + a.tx) > -.2) P(q, bx + 2 + (k % 3), y + a.h - bh + 1 + k, (k + i) % 3 ? '#FFD88A' : '#9AC8FF'); }
+        break; }
+      case 'car': { /* 창밖 도로를 지나가는 차 불빛(빨간 미등 · 흰 전조등) */ const u = (t * .25 + a.ph) % 1, cx = x + Math.round(u * (a.w - 3)); R(q, cx, y, 2, 1, '#FF5050'); if (a.ph > .5) P(q, cx + 2, y, '#FFF4C8'); break; }
+      case 'plant': { const s = Math.round(Math.sin(t * 1.3 + (a.ph || 0)) * .8); R(q, x - 3 + s, y - 6, 2, 2, '#4A8A4A'); R(q, x + 3 + s, y - 4, 2, 2, '#2F6A3E'); break; }
+      case 'standby': P(q, x, y, Math.floor(t * 1.2 + x) % 3 ? '#4ADE80' : '#1A4A2A'); break;
+      case 'reader': P(q, x, y, Math.floor(t * 2 + x) % 2 ? '#D84B4B' : '#5A1A1E'); break;
+      case 'slides': { const k = Math.floor(t / 2.4) % 3; R(q, x, y, 22, 12, ['#2A4A78', '#2E5A48', '#5A3E7E'][k]); R(q, x + 2, y + 2, 12, 1, '#F3F7FF'); for (let i = 0; i < 4; i++) R(q, x + 3 + i * 4, y + 10 - (i + k) % 4 * 2 - 2, 3, (i + k) % 4 * 2 + 2, '#FFCA45'); glow(q, x + 11, y + 6, 18, 'rgba(120,160,255,A)', .14); break; }
+      case 'reception': { const k = Math.floor(t * 1.5) % 4; R(q, x, y, 8, 5, '#2A4A78'); R(q, x + 1, y + 1 + (k % 3), 6, 1, '#A7E9FF'); glow(q, x + 4, y + 3, 10, 'rgba(90,150,255,A)', .14); break; }
+      case 'cctv': P(q, x, y, Math.floor(t * 1.6) % 2 ? '#FF3B3B' : '#5A1A1E'); break;
+      case 'ac': P(q, x, y, Math.floor(t * .7 + x) % 4 ? '#4ADE80' : '#39BAFF'); if (Math.floor(t * 3) % 2) R(q, x - 12, y + 4, 8, 1, 'rgba(167,233,255,.3)'); break;
+      case 'projector': { q.fillStyle = 'rgba(200,220,255,.07)'; q.beginPath(); q.moveTo(x, y); q.lineTo(x - 8, y - 70); q.lineTo(x + 8, y - 70); q.fill(); for (let i = 0; i < 4; i++) { const u = (t * .2 + i / 4) % 1; P(q, x + Math.sin(i * 7 + t) * 3, y - u * 60, 'rgba(220,230,255,.5)'); } break; }
+      case 'gate': { const on = Math.floor(t * 1.1 + x) % 4; P(q, x, y, on ? '#4ADE80' : '#D84B4B'); P(q, x + 13, y, on ? '#4ADE80' : '#D84B4B'); break; }
+      case 'tvsaver': { const k = Math.floor(t / 1.8) % 3; R(q, x, y, 12, 6, ['#1A2A50', '#2A1A40', '#14303A'][k]); R(q, x + 2 + k * 2, y + 2, 4, 2, '#F6BF51'); break; }
+      case 'emlight': P(q, x, y, Math.floor(t * .8) % 5 ? '#4ADE80' : '#A7FFC8'); break;
+    }
+  }
+
+  /* ======================= 비상구 문(상태 7) ======================= */
+  const DOOR_STATES = ['IDLE', 'APPROACH', 'OPENING', 'OPEN', 'ENTER', 'SUCCESS', 'CLOSING'];
+  /* 위 벽 문: 문틀 · 녹색 금속문 · 손잡이 · 위 표지판(사람 그림) · 유도등 발광. open 0~1 */
+  function drawDoor(q, ex, ey, top, st, open, t) {
+    const X = ex * TS, Y = ey * TS + TOPPAD, near = st !== 'IDLE', pulse = .5 + .5 * Math.sin(t * (near ? 6 : 2.4));
+    if (top) {
+      const fy = Y + 4, fh = TS - 4;
+      R(q, X - 2, Y, TS + 4, TS, '#1E2030'); R(q, X - 1, fy, TS + 2, fh, '#2A2D3A'); R(q, X + 1, fy + 2, TS - 2, fh - 2, '#05120C');
+      const lw = Math.round((TS - 4) * (1 - open));
+      if (lw > 0) { R(q, X + 2, fy + 2, lw, fh - 2, PAL.exit[0]); R(q, X + 2, fy + 2, lw, 1, PAL.exit[1]); R(q, X + 3, fy + 5, Math.max(1, lw - 2), 5, dk(PAL.exit[0], .15)); R(q, X + 3, fy + 12, Math.max(1, lw - 2), 5, dk(PAL.exit[0], .15)); if (lw > 6) { R(q, X + lw - 2, fy + 10, 2, 2, '#D7D9E2'); P(q, X + lw - 2, fy + 10, '#FFFFFF'); } }
+      if (open > 0) { q.fillStyle = `rgba(116,255,171,${.25 * open})`; q.fillRect(X + 2 + lw, fy + 2, TS - 4 - lw, fh - 2); }
+      R(q, X - 1, fy, 1, fh, '#7A7E8E'); R(q, X + TS, fy, 1, fh, '#4A4E5C');
+      /* 표지판(문 위 벽 윗면) */
+      box(q, X + 3, Y - 7, 18, 8, near ? PAL.exit[1] : PAL.exit[0], '#0A3A20'); R(q, X + 5, Y - 5, 2, 2, '#F3F7FF'); R(q, X + 7, Y - 4, 3, 1, '#F3F7FF'); R(q, X + 6, Y - 3, 2, 2, '#F3F7FF'); R(q, X + 13, Y - 5, 6, 4, '#F3F7FF'); R(q, X + 14, Y - 4, 4, 2, PAL.exit[0]);
+      glow(q, X + 12, Y - 3, 16 + pulse * 4, 'rgba(36,198,109,A)', .25 + pulse * .15);
+      glow(q, X + 12, Y + TS + 8, 26 + (near ? 8 : 0), 'rgba(80,255,160,A)', (near ? .2 : .12) + pulse * .06 + open * .2);
+    } else {
+      const fx = X, fy = Y;
+      R(q, fx, fy - 4, TS, TS + 4, '#1E2030'); R(q, fx + 2, fy + 1, 8, TS - 2, '#05120C'); R(q, fx + 1, fy, 1, TS, '#7A7E8E');
+      const lh = Math.round((TS - 2) * (1 - open)); if (lh > 0) { R(q, fx + 2, fy + 1, 6, lh, PAL.exit[0]); R(q, fx + 2, fy + 1, 1, lh, PAL.exit[1]); if (lh > 8) R(q, fx + 3, fy + lh - 6, 2, 2, '#D7D9E2'); }
+      if (open > 0) { q.fillStyle = `rgba(116,255,171,${.25 * open})`; q.fillRect(fx + 2, fy + 1 + lh, 6, TS - 2 - lh); }
+      box(q, fx + 3, fy - TS + 6, 18, 8, near ? PAL.exit[1] : PAL.exit[0], '#0A3A20'); R(q, fx + 13, fy - TS + 8, 2, 2, '#F3F7FF'); R(q, fx + 6, fy - TS + 8, 6, 4, '#F3F7FF'); R(q, fx + 7, fy - TS + 9, 4, 2, PAL.exit[0]);
+      glow(q, fx + 12, fy - TS + 10, 16 + pulse * 4, 'rgba(36,198,109,A)', .25 + pulse * .15);
+      glow(q, fx - 6, fy + 12, 26 + (near ? 8 : 0), 'rgba(80,255,160,A)', (near ? .2 : .12) + pulse * .06 + open * .2);
+    }
+  }
+
+  /* ======================= 손전등(금속 원통 · 손잡이 · 렌즈 · LED) ======================= */
+  function drawTorch(q, hx2, hy, a, on, t) {
+    q.save(); q.translate(hx2, hy); q.rotate(a);
+    R(q, -4, -1.5, 4, 3, '#2A2D3A'); R(q, -4, -1.5, 4, 1, '#5A5F6E');            // 손잡이(고무)
+    R(q, 0, -1.5, 5, 3, '#9AA0AE'); R(q, 0, -1.5, 5, 1, '#D7D9E2');               // 금속 몸통
+    R(q, 5, -2.5, 2, 5, '#B7BCC8'); R(q, 6, -2, 1, 4, on ? PAL.torch[0] : '#6A6E7E'); // 머리 · 렌즈
+    P(q, 1, -1, Math.floor(t * 2) % 2 ? '#4ADE80' : '#1A4A2A');                   // LED
+    q.restore();
+  }
+  /* 손전등 빛 그리기: 다각형(판정과 같은 꼭짓점) · 가운데 밝고 가장자리 감쇠 · 약한 외곽선. 렌즈 → 바닥 빛 이음 */
+  function drawCone(q, C, lens, k, alarm) {
+    if (!C.pts.length) return;
+    const g = q.createRadialGradient(C.ox, C.oy, 4, C.ox, C.oy, C.L);
+    const c0 = alarm ? '255,120,100' : '255,228,160';
+    g.addColorStop(0, `rgba(${c0},${.42 * k})`); g.addColorStop(.55, `rgba(${c0},${.24 * k})`); g.addColorStop(1, `rgba(${c0},${.06 * k})`);
+    const o = q.globalCompositeOperation; q.globalCompositeOperation = 'lighter';
+    q.fillStyle = g; q.beginPath(); q.moveTo(C.ox, C.oy); for (const [x, y] of C.pts) q.lineTo(x, y); q.closePath(); q.fill();
+    /* 가운데 더 밝은 띠 */
+    const mid = Math.floor(C.pts.length / 2), m0 = C.pts[Math.max(0, mid - 4)], m1 = C.pts[Math.min(C.pts.length - 1, mid + 4)];
+    const g2 = q.createRadialGradient(C.ox, C.oy, 2, C.ox, C.oy, C.L * .8); g2.addColorStop(0, `rgba(255,240,200,${.22 * k})`); g2.addColorStop(1, 'rgba(255,240,200,0)');
+    q.fillStyle = g2; q.beginPath(); q.moveTo(C.ox, C.oy); for (let i = Math.max(0, mid - 4); i <= Math.min(C.pts.length - 1, mid + 4); i++) q.lineTo(C.pts[i][0], C.pts[i][1]); q.closePath(); q.fill(); void m0; void m1;
+    if (lens) { q.fillStyle = `rgba(${c0},${.3 * k})`; q.beginPath(); q.moveTo(lens[0], lens[1] - 1); q.lineTo(C.pts[2][0] * .15 + C.ox * .85, C.pts[2][1] * .15 + C.oy * .85); q.lineTo(C.pts[C.pts.length - 3][0] * .15 + C.ox * .85, C.pts[C.pts.length - 3][1] * .15 + C.oy * .85); q.lineTo(lens[0], lens[1] + 1); q.closePath(); q.fill(); }
+    q.globalCompositeOperation = o;
+    q.strokeStyle = alarm ? `rgba(255,108,89,${.55 * k})` : `rgba(255,209,110,${.32 * k})`; q.lineWidth = 1; q.beginPath(); q.moveTo(C.ox, C.oy); for (const [x, y] of C.pts) q.lineTo(x, y); q.closePath(); q.stroke();
+  }
+
+  /* 소품 시트(검수용): 100종 전부 */
+  function sheetProps() {
+    const cols = 10, cw = 56, chh = 52, [c, q] = mk(cols * cw, Math.ceil(LIST.length / cols) * chh + 20);
+    R(q, 0, 0, c.width, c.height, '#2A2D3A');
+    LIST.forEach((n, i) => { const x = (i % cols) * cw, y = Math.floor(i / cols) * chh + 20; R(q, x + 1, y + 1, cw - 2, chh - 2, '#3A3E4E'); PROPS[n].fn(q, x + 14, y + 10, { w: 28, h: 16, n: 2 }); q.fillStyle = '#E4E8F4'; q.font = '7px sans-serif'; q.fillText(n, x + 3, y + chh - 4); q.fillStyle = '#F6BF51'; q.fillText(PROPS[n].cat, x + cw - 9, y + 8); });
+    q.fillStyle = '#F6BF51'; q.font = 'bold 10px sans-serif'; q.fillText('야간 경비 피하기 — 소품 ' + LIST.length + '종', 6, 13);
+    return c;
+  }
+  return { PAL, TS, TOPPAD, RISE, PROPS, USED, LIST, CATS, build, anim, ANIM_KINDS, drawDoor, DOOR_STATES, drawTorch, drawCone, glow, R, P, box, ell, mk, mix, dk, lt, hash, sheetProps };
+})();
+
+/* 야간 경비 피하기(stealth) 전용 스타일 — 모두 .sl- 접두사, 이 게임 화면 안에서만 */
+const STEALTH_CSS = `
+.sl-root{position:absolute;inset:0;overflow:hidden;background:#0D1020;user-select:none;-webkit-user-select:none;touch-action:none}
+.sl-cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.sl-pad{position:absolute;left:14px;bottom:14px;width:132px;height:132px;z-index:6;display:none}
+.sl-pad.sl-on{display:block}
+.sl-pb{position:absolute;width:44px;height:44px;border-radius:12px;border:2px solid rgba(243,245,247,.55);background:rgba(24,36,61,.62);color:#F3F5F7;font:900 18px/40px "Malgun Gothic",sans-serif;text-align:center;padding:0;touch-action:none;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.sl-pb.sl-hold{background:rgba(246,191,81,.8);color:#18243D;border-color:#FFE4A1}
+.sl-pb.sl-u{left:44px;top:0}.sl-pb.sl-d{left:44px;top:88px}.sl-pb.sl-l{left:0;top:44px}.sl-pb.sl-r{left:88px;top:44px}
+`;
+
+/* ==== 야간 경비 피하기(stealth) v6.5 리마스터 ==== */
+let SL_BAG = [], SL_LAST = -1;
+add({ id: 'stealth', name: '야간 경비 피하기', cmd: '손전등 불빛을 피해 비상구까지 가라', hint: '방향키로 이동 (가려는 곳을 누르고 있어도 됩니다) · 불빛에 닿으면 실패', boss: '(퇴근 후의 사무실. 경비 아저씨가 순찰 중이다)', time: 45, lv: 3, icon: '🔦',
+  setup(root, c) {
+    /* v6.5: 213×137 도트 한 칸 방 → 2.5D 야간 사무실 맵 10종(셔플 백) · 경비원 3명(디자인 8 · 순찰 15 · 손전등 회전 10) · 직원 9명 중 주인공 무작위.
+       규칙은 그대로: 방향키/WASD 또는 가려는 곳 누르기로 이동, 손전등 빛이나 경비원 몸에 닿으면 즉시 실패, 비상구에 닿으면 성공. 웅크리기 · 생명 · 추격 · 아이템 없음.
+       한 판은 시작 전에 전부 정하고(SL_DATA.make), 0.125초 × 12px 시간-칸 BFS로 '제한 시간 안에 빛을 피해 나갈 수 있는지'를 검사한 조합만 씀.
+       빛은 광선 25개로 만든 다각형 하나 — 같은 꼭짓점으로 그리고 같은 꼭짓점으로 판정. 프레임이 길면 1/60초 단위로 잘라 판정(30FPS여도 같음). */
+    if (!document.getElementById('sl-css')) document.head.append(h('style', { id: 'sl-css' }, STEALTH_CSS));
+    const D = SL_DATA, A = SL_ART, T = window.__stealthTest || null, TS = D.TS;
+    const W = 852, H = 548, MX = 18, MY = 106, TOP = A.TOPPAD, FNT = "'Galmuri Display','Galmuri11','Malgun Gothic',sans-serif";
+    root.classList.add('sl-root');
+    const cv = h('canvas', { class: 'sl-cv', width: W * 2, height: H * 2 }); root.append(cv);
+    const g = cv.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false;
+    const txt = (s, x, y, sz, col, al = 'left', stroke, maxW) => { g.font = `bold ${sz}px ${FNT}`; if (maxW) { let k = sz; while (k > 7 && g.measureText(s).width > maxW) { k -= .5; g.font = `bold ${k}px ${FNT}`; } } g.textAlign = al; g.textBaseline = 'middle'; if (stroke) { g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = stroke; g.strokeText(s, x, y); } g.fillStyle = col; g.fillText(s, x, y); };
+    const rr = (x, y, w, hh, r, fill, line) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + hh, r); g.arcTo(x + w, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = 1.5; g.stroke(); } };
+
+    /* ---------- 판 정하기(시작 전에 전부) ---------- */
+    const states = new Set(['INIT']); let state = 'INIT';
+    const setState = s => { state = s; states.add(s); };
+    const rnd = Math.random;
+    const mi = T && T.map != null ? T.map : D.bagNext(SL_BAG, rnd, SL_LAST); SL_LAST = mi;
+    const diff = T && T.diff != null ? T.diff : D.diffOf(c.tier, c.relax);
+    const budget = T && T.budget ? T.budget : c.limit / 1000 * (c.speed || 1);
+    const t0 = performance.now();
+    const PZ = D.make({ seed: T && T.seed != null ? T.seed : Math.floor(rnd() * 1e9) + 1, map: mi, diff, budget });
+    const genMs = performance.now() - t0;
+    if (T && T.noGuards) PZ.guards.length = 0;
+    const G = PZ.G, DEF = PZ.def, EX = PZ.exit, IN = PZ.inner, exitTop = EX[1] === 0;
+    const ART = A.build(PZ, (T && T.seed) || Math.floor(rnd() * 1e9) + 1);
+    const exitWord = D.exitWord(EX);
+
+    /* ---------- 주인공: 직원 9명(지피티 = 지부장이라 제외) 중 한 명 — 인물 찾기 그림을 빌려 씀(원본은 그대로) ---------- */
+    const hasSpot = typeof SPOT !== 'undefined' && typeof SPOT_PAINT !== 'undefined';
+    const CI = T && T.char != null ? T.char : 1 + Math.floor(rnd() * 9);
+    const LOOK = hasSpot ? (() => { const L = SPOT.spotLook(SPOT.spotStaff(CI, 0)); delete L.held; return L; })() : null;
+    const CHAR_NAME = hasSpot ? SPOT.SPOT_CHARACTERS[CI].name : '김사원';
+    /* 경비원 8종 — 경비 직원 그림(S02)을 바탕으로 셔츠 · 모자 · 머리 · 안경만 바꿈(크기는 '큰 체격'만 그림을 키움, 판정과 무관) */
+    const guardLook = di => {
+      if (!hasSpot) return null;
+      const ni = SPOT.SPOT_NPCS.findIndex(n => n[0] === 'S02'), base = SPOT.spotLook(SPOT.spotNpc(() => .5, ni, false));
+      const L = JSON.parse(JSON.stringify(base)); L.skin = ['#f2d2b6', '#e8c4a4', '#d8b090', '#f6d8bc', '#efcaa8', '#e0b894', '#f0ccaa', '#e6bea0'][di];
+      const top = c2 => Object.assign({}, SPOT.SPOT_TOP.guard(c2).paint), hat = (k, c2) => Object.assign({}, SPOT.SPOT_HAT[k](c2).paint);
+      const glasses = (() => { try { return Object.assign({}, SPOT.SPOT_CHARACTERS[0].ident()[0].paint); } catch (e) { return {}; } })();
+      L.top = top('sky'); L.bottom = { k: 'pants', c: '#26365e' }; L.hat = hat('police', 'navy');
+      switch (D.GUARDS[di].id) {
+        case 'glasses': L.face = Object.assign({}, L.face, glasses); break;
+        case 'senior': L.hair = { style: 'side_m', c: '#8a8a90' }; L.top = top('navy'); break;
+        case 'female': L.sex = 'f'; L.hair = { style: 'ponytail', c: '#2a2628' }; break;
+        case 'rookie': L.hair = { style: 'short_m', c: '#6a4630' }; L.hat = hat('cap', 'navy'); break;
+        case 'big': L.hair = { style: 'buzz', c: '#2a2628' }; break;
+        case 'chief': L.top = top('navy'); L.top.tie = '#d8a830'; L.hat = hat('police', 'black'); break;
+        case 'room': L.top = top('gray'); delete L.hat; L.hair = { style: 'side_m', c: '#4a3424' }; L.face = Object.assign({}, L.face, glasses); break;
+      }
+      return L;
+    };
+    const mkFrames = L => { const FR = new Map(); return (dir, walkF, pose, t, expr) => { const key = dir + walkF + pose + t + expr; let f = FR.get(key); if (f) return f;
+      const d = SPOT_PAINT.paint(L, { dir, walk: walkF, pose, t, expr }); f = document.createElement('canvas'); f.width = SPOT_PAINT.W; f.height = SPOT_PAINT.H; f.getContext('2d').putImageData(new ImageData(d, SPOT_PAINT.W, SPOT_PAINT.H), 0, 0); FR.set(key, f); return f; }; };
+    const pFrame = hasSpot ? mkFrames(LOOK) : null;
+    const GD = PZ.guards.map((gd, i) => ({ gd, look: guardLook(gd.design), i, frame: null, st: '', sub: 'idle', lastSeg: null, bub: 0, notice: 0, radioAt: 0, pose: 'idle', dir: 'F', walkT: 0, alarm: 0 }));
+    for (const q of GD) q.frame = hasSpot ? mkFrames(q.look) : null;
+    /* 처음 쓰일 그림은 미리, 나머지는 프레임마다 2장씩(처음 쓸 때 한꺼번에 그리느라 멈칫하지 않게) */
+    const PRE = [];
+    if (hasSpot) {
+      for (const dr of ['F', 'B', 'L', 'R']) pFrame(dr, -1, 'idle', 0, 'normal');
+      for (const dr of ['F', 'B', 'L', 'R']) for (let w = 0; w < 8; w++) PRE.push(['p', dr, w, 'walk', 0, 'normal']);
+      for (const q of GD) for (const dr of ['F', 'B', 'L', 'R']) { PRE.push([q.i, dr, -1, 'idle', 0, 'normal']); for (let w = 0; w < 8; w += 2) PRE.push([q.i, dr, w, 'walk', 0, 'normal']); }
+      for (const dr of ['F', 'B', 'L', 'R']) PRE.push(['p', dr, -1, 'surprised', 0, 'surprised']);
+      for (let k = 0; k < 4; k++) PRE.push(['p', ['L', 'F', 'R', 'F'][k], -1, 'look', k, 'normal']);
+      for (const q of GD) { PRE.push([q.i, 'F', -1, 'look', 0, 'normal'], [q.i, 'F', -1, 'phone', 0, 'normal'], [q.i, 'F', -1, 'doc', 0, 'normal'], [q.i, 'F', -1, 'wait', 0, 'normal']); }
+    }
+
+    /* ---------- 소리(전용 합성 20종 + 환경음 6 · 공통 음량 · 끝나면 정지) ---------- */
+    const nbuf = (() => { let b = null; return () => { if (!actx) return null; if (b) return b; const n = actx.sampleRate * 2; b = actx.createBuffer(1, n, actx.sampleRate); const dd = b.getChannelData(0); for (let i = 0; i < n; i++) dd[i] = Math.random() * 2 - 1; return b; }; })();
+    const noise = (sec, type, f, vol, q, when, f2) => { if (opt.muted || !actx) return; try { const s = actx.createBufferSource(), fl = actx.createBiquadFilter(), gn = actx.createGain(), t1 = actx.currentTime + (when || 0); s.buffer = nbuf(); fl.type = type; fl.frequency.setValueAtTime(f, t1); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t1 + sec); fl.Q.value = q || 1; gn.gain.setValueAtTime(vol, t1); gn.gain.exponentialRampToValueAtTime(.0001, t1 + sec); s.connect(fl); fl.connect(gn); gn.connect(out()); s.start(t1); s.stop(t1 + sec + .05); } catch (e) {} };
+    const loops = [];
+    const loop = (type, f, q, vol) => { if (opt.muted || !actx) return null; try { const s = actx.createBufferSource(), fl = actx.createBiquadFilter(), gn = actx.createGain(); s.buffer = nbuf(); s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q; gn.gain.value = vol; s.connect(fl); fl.connect(gn); gn.connect(out()); s.start(); const L = { s, g: gn }; loops.push(L); return L; } catch (e) { return null; } };
+    const drone = (f, vol) => { if (opt.muted || !actx) return null; try { const o = actx.createOscillator(), lfo = actx.createOscillator(), lg = actx.createGain(), gn = actx.createGain(); o.type = 'sine'; o.frequency.value = f; lfo.frequency.value = .13; lg.gain.value = vol * .6; gn.gain.value = vol; lfo.connect(lg); lg.connect(gn.gain); o.connect(gn); gn.connect(out()); o.start(); lfo.start(); const L = { s: o, s2: lfo, g: gn }; loops.push(L); return L; } catch (e) { return null; } };
+    const snd = {};
+    const SFX = {
+      start: () => { tone(330, .09, 'triangle', .03); tone(392, .09, 'triangle', .03, .1); tone(523, .14, 'triangle', .03, .2); },                    // 1 시작
+      step: () => noise(.035, 'bandpass', 900 + Math.random() * 200, .022, 2.5),                                                                   // 2 조용한 발걸음
+      stepFast: () => noise(.03, 'bandpass', 1300 + Math.random() * 200, .028, 2.5),                                                              // 3 빠른 발걸음
+      gstep: v => noise(.05, 'lowpass', 420, .03 * v, 1.2),                                                                                       // 4 경비원 발걸음
+      gstop: () => noise(.07, 'lowpass', 300, .025, 1.5),                                                                                          // 5 경비원 정지
+      torch: () => { tone(2200, .02, 'square', .012); tone(1800, .02, 'square', .012, .05); },                                                    // 6 손전등 켜짐
+      turn: () => noise(.12, 'bandpass', 1800, .012, .8, 0, 900),                                                                                  // 7 방향 바꿈
+      radio: () => { noise(.18, 'bandpass', 1900, .03, 6); tone(1020, .05, 'square', .01, .2); noise(.1, 'bandpass', 2200, .025, 8, .26); },       // 8 무전기
+      scan: () => tone(260, .3, 'sine', .012),                                                                                                     // 9 주변 확인
+      tense: () => { tone(98, .4, 'sine', .035); tone(104, .4, 'sine', .02, .05); },                                                              // 10 긴장
+      danger: () => { tone(880, .05, 'square', .012); tone(988, .05, 'square', .012, .08); },                                                     // 11 위험 접근
+      found: () => { tone(1568, .08, 'square', .045); tone(1175, .12, 'square', .045, .08); noise(.25, 'highpass', 2000, .05, 1, .05); },          // 12 발견
+      warn: () => tone(1400, .04, 'square', .016),                                                                                                 // 13 시간 경고
+      near: () => { tone(784, .08, 'triangle', .025); tone(1046, .1, 'triangle', .025, .08); },                                                   // 14 비상구 접근
+      door: () => { noise(.1, 'bandpass', 700, .04, 3); tone(147, .12, 'triangle', .03, .05); },                                                  // 15 문 열림
+      pass: () => noise(.25, 'lowpass', 600, .03, 1, 0, 200),                                                                                      // 16 문 통과
+      relief: () => noise(.5, 'bandpass', 500, .02, .7, 0, 250),                                                                                   // 17 안도
+      success: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .16, 'triangle', .045, i * .08)); },                                // 18 성공
+      fail: () => { tone(392, .2, 'sawtooth', .035); tone(330, .22, 'sawtooth', .035, .18); tone(262, .35, 'sawtooth', .035, .38); },             // 19 실패
+      done: () => { noise(.06, 'bandpass', 600, .06, 2); tone(1318, .12, 'sine', .03, .05); }                                                    // 20 완료
+    };
+    const play = (n, a) => { snd[n] = (snd[n] || 0) + 1; SFX[n](a); };
+    const amb = { hvac: loop('lowpass', 160, .7, .008), mood: drone(55, .012) };
+    if (DEF.win && DEF.win.length) amb.city = loop('bandpass', 520, .4, .004);
+    if (/[AEJB]/.test(DEF.id)) amb.pc = drone(120, .0035);
+    c.cleanup(() => { loops.forEach(L => { try { L.g.gain.setTargetAtTime(0, actx.currentTime, .04); L.s.stop(actx.currentTime + .2); if (L.s2) L.s2.stop(actx.currentTime + .2); } catch (e) {} }); loops.length = 0; });
+    const ambSeen = new Set(Object.keys(amb).filter(n => amb[n]));
+    let clockAt = 1, chatterAt = 6 + rnd() * 5;
+    const hasClock = ART.anims.some(a => a.k === 'clock');
+
+    /* ---------- 입력: 방향키/WASD · 가려는 곳 누르기 · 휴대폰 방향 버튼 ---------- */
+    const key = {}; let down = false, mx = 0, my = 0, padX = 0, padY = 0, autoOn = false;
+    const KEYS = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, KeyA: 1, KeyD: 1, KeyW: 1, KeyS: 1 };
+    c.on(window, 'keydown', e => { if (KEYS[e.code]) { e.preventDefault(); key[e.code] = true; } });
+    c.on(window, 'keyup', e => { key[e.code] = false; });
+    const clearInput = () => { for (const k in key) key[k] = false; down = false; padX = padY = 0; pad.querySelectorAll('.sl-hold').forEach(b => b.classList.remove('sl-hold')); };
+    c.on(window, 'blur', clearInput); c.on(document, 'visibilitychange', () => { if (document.hidden) clearInput(); });
+    const toWorld = e => { const r = root.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width - MX, (e.clientY - r.top) * H / r.height - MY]; };
+    c.on(cv, 'pointerdown', e => { down = true; [mx, my] = toWorld(e); if (e.pointerType === 'touch') pad.classList.add('sl-on'); try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+    c.on(cv, 'pointermove', e => { [mx, my] = toWorld(e); });
+    c.on(cv, 'pointerup', () => { down = false; }); c.on(cv, 'pointercancel', () => { down = false; }); c.on(cv, 'lostpointercapture', () => { down = false; });
+    const pad = h('div', { class: 'sl-pad' }); root.append(pad);
+    for (const [cls, dx, dy, lab] of [['sl-u', 0, -1, '▲'], ['sl-d', 0, 1, '▼'], ['sl-l', -1, 0, '◀'], ['sl-r', 1, 0, '▶']]) {
+      const b = h('button', { class: 'sl-pb ' + cls, type: 'button', 'aria-label': { 'sl-u': '위', 'sl-d': '아래', 'sl-l': '왼쪽', 'sl-r': '오른쪽' }[cls] }, lab); pad.append(b);
+      const on = e => { e.preventDefault(); padX = dx; padY = dy; b.classList.add('sl-hold'); try { b.setPointerCapture(e.pointerId); } catch (er) {} };
+      const off = () => { if (padX === dx && padY === dy) { padX = padY = 0; } b.classList.remove('sl-hold'); };
+      c.on(b, 'pointerdown', on); c.on(b, 'pointerup', off); c.on(b, 'pointercancel', off); c.on(b, 'lostpointercapture', off);
+    }
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) pad.classList.add('sl-on');
+
+    /* ---------- 상태 ---------- */
+    let px = PZ.start[0], py = PZ.start[1], pdir = 'B', walkT = 0, idleT = 0, moving = false, diag = '', tG = 0, ended = false, endT = 0, result = '', caughtBy = -1;
+    let door = 'IDLE', doorT = 0, doorOpen = 0, nearSaid = false, dangerK = 0, dangerAt = 0, tenseAt = 0, warnSec = 99, enterK = 0, stepAcc = 0;
+    const doorSeen = new Set(['IDLE']), pAnim = new Set(), gAnim = new Set(), gStates = new Set(), envSeen = new Set(), layers = new Set();
+    const parts = []; let msg = null, shake = 0, flashR = 0, flashG = 0;
+    const exitBox = (() => { const X = IN[0] * TS, Y = IN[1] * TS; return exitTop ? [X + 2, Y - 2, X + TS - 2, Y + 12] : [X + 10, Y + 2, X + TS + 2, Y + TS - 2]; })();
+    const auto = T && T.auto ? D.solve(PZ, Math.max(PZ.maxT, budget * .9), { path: true }) : null;
+
+    /* ---------- 판정 ---------- */
+    const guardNow = t => GD.map(q => D.guardAt(q.gd, t));
+    let GS = guardNow(0), CONES = GS.map(s => D.cone(G, s, PZ.half, PZ.L));
+    const check = () => {
+      if (T && T.god) return -1;
+      for (let i = 0; i < GS.length; i++) { if (Math.hypot(px - GS[i].x, py - GS[i].y) < D.TOUCH) return 100 + i; if (D.hit(CONES[i], px, py)) return i; }
+      return -1;
+    };
+    const lightDist = () => { let m = 999; for (const C of CONES) { const d = Math.hypot(px - C.ox, py - C.oy); if (d > C.L + 60) continue; for (const p of C.pts) m = Math.min(m, Math.hypot(px - p[0], py - p[1])); for (let k = 0; k < 6; k++) { const u = k / 6; m = Math.min(m, Math.hypot(px - (C.ox + (C.pts[0][0] - C.ox) * u), py - (C.oy + (C.pts[0][1] - C.oy) * u)), Math.hypot(px - (C.ox + (C.pts[C.pts.length - 1][0] - C.ox) * u), py - (C.oy + (C.pts[C.pts.length - 1][1] - C.oy) * u))); } } return m; };
+
+    const caught = (who) => {
+      if (ended) return; ended = true; result = 'fail'; endT = 0; caughtBy = who; setState('DETECTED'); c.pause(true);
+      const gi = who >= 100 ? who - 100 : who, q = GD[gi]; if (q) { q.alarm = 1; gStates.add('DETECTED'); }
+      flashR = 1; shake = .35; play('found');
+      msg = { t: '앗! 경비원에게 들켰어요!', s: who >= 100 ? '경비원과 부딪혔습니다' : '손전등 불빛에 닿았습니다', col: A.PAL.danger[1], k: 0 };
+      c.after(420, () => play('fail'));
+      c.after(1250, () => { if (!c.over) c.fail(who >= 100 ? '“어이쿠, 거기 누구요!”\n경비원과 정면으로 부딪혔습니다.' : '“거기 누구요!”\n경비원의 손전등에 딱 걸렸습니다.'); });
+    };
+    const escape = () => {
+      if (ended) return; ended = true; result = 'win'; endT = 0; setState('ESCAPING'); c.pause(true); play('door'); door = 'OPENING'; doorT = 0; doorSeen.add('OPENING');
+      c.after(420, () => { door = 'OPEN'; doorSeen.add('OPEN'); play('relief'); });
+      c.after(760, () => { door = 'ENTER'; doorSeen.add('ENTER'); play('pass'); });
+      c.after(1260, () => { door = 'SUCCESS'; doorSeen.add('SUCCESS'); setState('SUCCESS'); flashG = 1; play('success'); msg = { t: '몰래 퇴근 성공!', s: `${CHAR_NAME} 님, 오늘도 무사히 퇴근!`, col: A.PAL.exit[2], k: 0 };
+        for (let i = 0; i < 46; i++) parts.push({ x: exitBox[0] + 10, y: exitBox[1] + 4, vx: (Math.random() - .5) * 220, vy: -Math.random() * 200 - 40, l: 1 + Math.random() * .6, c: ['#74FFAB', '#24C66D', '#FFE4A1', '#F6BF51', '#F3F5F7'][i % 5] }); });
+      c.after(1700, () => { door = 'CLOSING'; doorSeen.add('CLOSING'); play('done'); });
+      c.after(2050, () => { if (!c.over) c.win(); });
+    };
+
+    /* ---------- 한 걸음(1/60초 이하) ---------- */
+    const SPD = D.PSPEED;
+    const stepSim = dt => {
+      tG += dt;
+      /* 이동 방향 */
+      let dx = 0, dy = 0;
+      if (key.ArrowRight || key.KeyD) dx += 1; if (key.ArrowLeft || key.KeyA) dx -= 1; if (key.ArrowDown || key.KeyS) dy += 1; if (key.ArrowUp || key.KeyW) dy -= 1;
+      if (!dx && !dy && (padX || padY)) { dx = padX; dy = padY; }
+      if (!dx && !dy && down) { const ex = mx - px, ey = my - (py - 10), d = Math.hypot(ex, ey); if (d > 5) { dx = ex / d; dy = ey / d; } }
+      if (auto && auto.ok && !dx && !dy) { autoOn = true; const k = Math.min(auto.path.length - 1, Math.floor(tG / D.DT) + 1), tx = auto.path[k][0], ty = auto.path[k][1], ex = tx - px, ey = ty - py, d = Math.hypot(ex, ey); if (k === auto.path.length - 1) { const bx = (exitBox[0] + exitBox[2]) / 2, by = (exitBox[1] + exitBox[3]) / 2; const fx = bx - px, fy = by - py, fd = Math.hypot(fx, fy); if (fd > 1) { dx = fx / fd; dy = fy / fd; } } else if (d > .01) { const sp = Math.min(1, d / (SPD * dt)); dx = ex / d * sp; dy = ey / d * sp; } }
+      const n = Math.hypot(dx, dy); moving = n > .01;
+      if (moving) {
+        const k = Math.min(1, n), ux = dx / n * k, uy = dy / n * k;
+        const nx = px + ux * SPD * dt, ny = py + uy * SPD * dt;
+        if (!D.boxHit(G, nx, py)) px = nx; if (!D.boxHit(G, px, ny)) py = ny;
+        pdir = Math.abs(ux) > Math.abs(uy) * 1.05 ? (ux > 0 ? 'R' : 'L') : (uy > 0 ? 'F' : 'B');
+        diag = Math.abs(ux) > .3 && Math.abs(uy) > .3 ? (uy > 0 ? 'F' : 'B') + (ux > 0 ? 'R' : 'L') : '';
+        walkT += dt; idleT = 0; stepAcc += dt;
+      } else { idleT += dt; diag = ''; }
+      /* 경비원 · 빛 */
+      GS = guardNow(tG); CONES = GS.map(s => D.cone(G, s, PZ.half, PZ.L));
+      const who = check(); if (who >= 0) { caught(who); return; }
+      if (px >= exitBox[0] && px <= exitBox[2] && py >= exitBox[1] && py <= exitBox[3]) escape();
+    };
+
+    /* ---------- 그리기 도우미 ---------- */
+    const sprite = (f, x, y, sc = 1, alpha = 1) => { if (!f) return; const w = 24 * sc, hh = 36 * sc; g.globalAlpha = alpha; g.drawImage(f, Math.round(x - w / 2), Math.round(y - hh + 2), w, hh); g.globalAlpha = 1; };
+    const fallbackBody = (x, y, col) => { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y, 8, 3, 0, 0, 7); g.fill(); g.fillStyle = col; g.fillRect(x - 6, y - 24, 12, 22); g.fillStyle = '#f2d2b6'; g.fillRect(x - 5, y - 32, 10, 9); };
+    const shadow = (x, y, w = 9) => { g.fillStyle = 'rgba(4,5,12,.42)'; g.beginPath(); g.ellipse(x, y, w, 3.2, 0, 0, 7); g.fill(); };
+    const dirOf = a => { const c2 = Math.cos(a), s = Math.sin(a); return Math.abs(c2) >= Math.abs(s) * .9 ? (c2 > 0 ? 'R' : 'L') : (s > 0 ? 'F' : 'B'); };
+    const SUBS = ['idle', 'wait', 'radio', 'check', 'scratch', 'yawn', 'talk'];
+
+    const drawGuard = (q, s, sx, sy, alpha) => {
+      const gd = q.gd, big = D.GUARDS[gd.design].id === 'big', sc = big ? 1.14 : 1, t = tG;
+      let dir = dirOf(s.a), pose = 'idle', walkF = -1, tt = 0, expr = 'normal', name;
+      if (q.alarm) { dir = dirOf(Math.atan2(py - s.y, px - s.x)); if (endT > .55) { pose = 'found'; tt = Math.min(11, 3 + Math.floor((endT - .55) * 10)); name = 'point'; } else { pose = 'surprised'; expr = 'surprised'; name = 'detect_' + dir; } }
+      else if (s.seg === 'move') { dir = dirOf(s.h); walkF = Math.floor(q.walkT * 9) % 8 & ~1; pose = 'walk'; name = s.st === 'PATROL_RESUME' ? 'resume' : 'walk_' + dir; }
+      else if (s.seg === 'turn') { dir = dirOf(s.h); name = 'turn'; }
+      else {
+        if (s.st === 'PATROL_SCAN') { pose = 'look'; tt = Math.floor(t * 2.2) % 4; name = gd.rot === 4 || gd.rot === 9 ? 'sweep' : 'scan'; }
+        else { const sub = q.sub; name = sub === 'idle' ? 'idle_' + dir : sub; pose = { idle: 'idle', wait: 'wait', radio: 'phone', check: 'doc', scratch: 'wrong', yawn: 'happy', talk: 'talk' }[sub]; tt = Math.floor(t * (pose === 'wrong' ? 10 : 2.2)) % (pose === 'wrong' ? 8 : 4); if (pose === 'talk') tt = Math.floor(t * 5) % 2; if (pose === 'happy') { tt = Math.floor(t * 2) % 4; expr = 'smile'; } }
+      }
+      if (q.notice > 0 && !q.alarm) name = 'notice';
+      gAnim.add(name); if (!q.alarm) gStates.add(s.st);
+      const f = q.frame ? q.frame(dir, walkF, pose, tt, expr) : null;
+      /* 손전등: 손 → 렌즈 */
+      const a = s.a, hx2 = sx + Math.cos(a) * 7, hy = sy - 13 * sc + Math.sin(a) * 3.5, behind = dir === 'B';
+      shadow(sx, sy, big ? 11 : 9);
+      if (behind) A.drawTorch(g, hx2, hy, a, true, t);
+      g.globalAlpha = alpha; if (f) sprite(f, sx, sy, sc); else fallbackBody(sx, sy, '#365577'); g.globalAlpha = 1;
+      if (!behind) A.drawTorch(g, hx2, hy, a, true, t);
+      g.fillStyle = '#F2D2B6'; g.fillRect(Math.round(hx2 - 1), Math.round(hy - 1), 2, 2);   // 손
+      q.lens = [hx2 + Math.cos(a) * 7, hy + Math.sin(a) * 7];
+      if (q.alarm) { const k = Math.min(1, endT * 6); txt('!', sx, sy - 44 * sc - k * 4, 22, A.PAL.danger[1], 'center', '#14151E'); }
+      else if (q.notice > 0) txt('?', sx, sy - 42 * sc, 14, '#FFE4A1', 'center', '#14151E');
+      else if (pose === 'phone' && Math.floor(t * 2) % 2) txt('…', sx + 10, sy - 40, 11, '#73A9D0', 'center', '#14151E');
+    };
+    const drawPlayer = (sx, sy, alpha) => {
+      let pose = 'idle', walkF = -1, tt = 0, expr = 'normal', dir = pdir, name;
+      const ld = lightDist(), rem = (c.limit - c.elapsed()) / 1000;
+      if (result === 'fail') { const gs = GS[caughtBy >= 100 ? caughtBy - 100 : caughtBy]; if (gs) dir = dirOf(Math.atan2(gs.y - py, gs.x - px)); pose = 'surprised'; expr = 'surprised'; tt = Math.floor(endT * 6) % 2; name = 'caught_' + dir; }
+      else if (result === 'win') { if (door === 'ENTER') { dir = exitTop ? 'B' : 'R'; pose = 'walk'; walkF = Math.floor(endT * 10) % 8; expr = 'smile'; name = 'enter_door'; } else if (door === 'OPENING') { pose = 'found'; dir = 'F'; tt = Math.min(11, Math.floor(endT * 26)); name = 'success_jump'; } else { pose = 'happy'; expr = 'smile'; tt = Math.floor(endT * 6) % 4; dir = 'F'; name = 'relief'; } }
+      else if (moving) { pose = 'walk'; walkF = Math.floor(walkT * 10) % 8; if (door === 'APPROACH') { expr = 'smile'; name = 'exit_smile_walk'; } else if (rem <= 5) { expr = 'surprised'; name = 'time_panic'; } else if (diag) name = 'diag_' + diag; else name = 'walk_' + dir; if (diag) dir = diag[1]; }
+      else if (ld < 30) { name = 'hold_breath'; }
+      else if (idleT > 2.5) { pose = 'look'; tt = Math.floor(idleT * 1.6) % 4; dir = ['L', 'F', 'R', 'F'][tt]; name = 'look_around'; }
+      else name = 'idle_' + dir;
+      if (!ended && moving && ld < 30) pAnim.add('nervous');
+      pAnim.add(name);
+      shadow(sx, sy);
+      if (alpha >= 1 && result !== 'win') { g.strokeStyle = `rgba(140,225,255,${.32 + .12 * Math.sin(tG * 4)})`; g.lineWidth = 1.2; g.beginPath(); g.ellipse(sx, sy, 11, 4.2, 0, 0, 7); g.stroke(); }
+      const f = pFrame ? pFrame(dir, walkF, pose, tt, expr) : null;
+      if (f) sprite(f, sx, sy, 1, alpha); else fallbackBody(sx, sy, '#2A2D3A');
+      if (alpha < 1) return;
+      if (tG < 3 && !ended) { const k = Math.min(1, (3 - tG) * 2); g.globalAlpha = k; rr(sx - 11, sy - 58, 22, 15, 5, '#F6BF51', '#8A5A18'); g.fillStyle = '#F6BF51'; g.beginPath(); g.moveTo(sx - 4, sy - 43.5); g.lineTo(sx + 4, sy - 43.5); g.lineTo(sx, sy - 39); g.fill(); txt('나', sx, sy - 50.5, 10, '#18243D', 'center'); g.globalAlpha = 1; }
+      if (!ended && ld < 30) { g.fillStyle = '#9AD8FF'; g.fillRect(Math.round(sx + 7), Math.round(sy - 33 + Math.sin(tG * 6) * 1.5), 2, 3); if (!moving) txt('…', sx, sy - 42, 11, '#F3F5F7', 'center', '#14151E'); }
+    };
+
+    /* ---------- 한 프레임 ---------- */
+    let fc = 0, lastFr = 0; const frT = [];
+    const render = dt => {
+      fc++;
+      const sx0 = MX + (shake > 0 ? (Math.random() - .5) * 6 * shake : 0), sy0 = MY + (shake > 0 ? (Math.random() - .5) * 4 * shake : 0);
+      g.fillStyle = '#0D1020'; g.fillRect(0, 0, W, H);
+      g.drawImage(ART.floor, sx0, sy0 - TOP); layers.add('ambient');
+      /* 손전등 빛(바닥) */
+      g.save(); g.translate(sx0, sy0);
+      CONES.forEach((C, i) => { const q = GD[i]; A.drawCone(g, C, q.lens ? [q.lens[0] - sx0, q.lens[1] - sy0] : null, 1, !!q.alarm); });
+      g.restore(); layers.add('torch');
+      /* 줄마다: 벽 · 가구 → 움직이는 것 → 문 → 사람 */
+      const ents = GD.map((q, i) => ({ y: GS[i].y, q, s: GS[i] }));
+      const pEnt = { y: py, me: true }; if (!(result === 'win' && door === 'CLOSING')) ents.push(pEnt);
+      ents.sort((a, b) => a.y - b.y);
+      let ei = 0;
+      for (let row = 0; row < D.H; row++) {
+        g.drawImage(ART.rows[row].c, sx0, sy0 + row * TS - TOP);
+        g.save(); g.translate(sx0, sy0 - TOP);
+        for (const a of ART.anims) if (a.row === row) { A.anim(g, a, tG + fc * 0); envSeen.add(a.k); }
+        if (row === EX[1]) { A.drawDoor(g, EX[0], EX[1], exitTop, door, doorOpen, tG + endT); envSeen.add('exit_sign'); envSeen.add('exit_glow'); }
+        g.restore();
+        if (row === 0 && hasClock && !ended) { clockAt -= dt; if (clockAt <= 0) { clockAt = 1; tone(2400, .01, 'square', .004); ambSeen.add('clock'); } }
+        while (ei < ents.length && Math.floor(ents[ei].y / TS) <= row) { const e = ents[ei++]; if (e.me) { if (!(result === 'win' && (door === 'SUCCESS'))) drawPlayer(sx0 + px, sy0 + py, result === 'win' ? Math.max(0, 1 - enterK) : 1); } else drawGuard(e.q, e.s, sx0 + e.s.x, sy0 + e.s.y, 1); }
+      }
+      while (ei < ents.length) { const e = ents[ei++]; if (e.me) drawPlayer(sx0 + px, sy0 + py, 1); else drawGuard(e.q, e.s, sx0 + e.s.x, sy0 + e.s.y, 1); }
+      layers.add('lamp').add('desk_lamp').add('screen').add('window').add('shadow');
+      /* 가구 위로 넘어가는 빛(약하게) — 판정 모양 그대로 */
+      g.save(); g.translate(sx0, sy0); CONES.forEach((C, i) => A.drawCone(g, C, null, .28, !!GD[i].alarm)); g.restore();
+      /* 가려진 주인공 윤곽(반투명) */
+      if (!ended || result === 'fail') drawPlayer(sx0 + px, sy0 + py, .28);
+      /* 비상구 이름표(실제 위치) */
+      { const pul = .5 + .5 * Math.sin(tG * (door === 'APPROACH' ? 7 : 2.6)), lx = exitTop ? sx0 + EX[0] * TS + 12 : sx0 + EX[0] * TS - 26, ly = exitTop ? sy0 - 13 : sy0 + EX[1] * TS - 34;
+        g.save(); g.shadowColor = 'rgba(60,255,150,.9)'; g.shadowBlur = 8 + pul * 8; rr(lx - 25, ly - 8, 50, 16, 5, door === 'IDLE' ? A.PAL.exit[0] : A.PAL.exit[1], A.PAL.exit[2]); g.restore();
+        txt('비상구', lx, ly + .5, 11, '#F3F5F7', 'center'); }
+      layers.add('exit');
+      g.drawImage(ART.vignette, sx0, sy0 - TOP);
+      /* 입자 */
+      for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.l -= dt; if (p.l <= 0) { parts.splice(i, 1); continue; } p.vy += 320 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.fillStyle = p.c; g.fillRect(Math.round(sx0 + p.x), Math.round(sy0 + p.y), 3, 3); }
+      /* 위험: 빛이 가까우면 붉은 테두리 */
+      const dk2 = Math.max(dangerK, flashR); if (dk2 > .01) { const gr = g.createRadialGradient(W / 2, H / 2 + 30, H * .3, W / 2, H / 2 + 30, W * .6); gr.addColorStop(0, 'rgba(228,72,67,0)'); gr.addColorStop(1, `rgba(228,72,67,${.5 * dk2})`); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+      if (flashG > .01) { const gr = g.createRadialGradient(W / 2, H / 2 + 30, H * .3, W / 2, H / 2 + 30, W * .6); gr.addColorStop(0, 'rgba(36,198,109,0)'); gr.addColorStop(1, `rgba(36,198,109,${.45 * flashG})`); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+      hud();
+      if (msg) { msg.k = Math.min(1, msg.k + dt * 5); const s = .7 + .3 * msg.k, y = 300; g.save(); g.translate(W / 2, y); g.scale(s, s); rr(-200, -40, 400, 80, 18, 'rgba(14,18,34,.88)', msg.col); txt(msg.t, 0, -10, 28, msg.col, 'center', '#0A0C16'); txt(msg.s, 0, 20, 13, '#F3F5F7', 'center'); g.restore(); }
+    };
+    /* 위 배너 + HUD(비상구 위치 · 맵 · 남은 시간) */
+    const banner = (() => { const [bc, bq] = A.mk(W * 2, 112); bq.scale(2, 2); const gr = bq.createLinearGradient(0, 4, 0, 50); gr.addColorStop(0, A.PAL.gold[2]); gr.addColorStop(.5, A.PAL.gold[1]); gr.addColorStop(1, A.PAL.gold[0]);
+      bq.fillStyle = 'rgba(0,0,0,.35)'; bq.beginPath(); bq.roundRect ? bq.roundRect(112, 7, 628, 44, 12) : bq.rect(112, 7, 628, 44); bq.fill(); bq.fillStyle = gr; bq.beginPath(); bq.roundRect ? bq.roundRect(110, 4, 632, 44, 12) : bq.rect(110, 4, 632, 44); bq.fill();
+      bq.strokeStyle = '#8A5A18'; bq.lineWidth = 2; bq.stroke(); bq.fillStyle = '#18243D'; bq.textAlign = 'center'; bq.textBaseline = 'middle'; bq.font = `bold 19px ${FNT}`; bq.fillText('손전등 불빛을 피해 비상구까지 가라', W / 2, 19);
+      bq.font = `bold 10.5px ${FNT}`; bq.fillStyle = '#3A2A10'; bq.fillText('방향키로 이동(가려는 곳을 누르고 있어도 됩니다) · 불빛에 닿으면 실패', W / 2, 38); return bc; })();
+    const hud = () => {
+      g.fillStyle = 'rgba(13,16,32,.92)'; g.fillRect(0, 0, W, 92);
+      g.drawImage(banner, 0, 0, W, 56);
+      /* 왼쪽: 비상구 칩(실제 위치) */
+      rr(18, 60, 184, 26, 9, A.PAL.hud[0], A.PAL.hud[2]); rr(24, 64, 18, 18, 4, A.PAL.exit[0]); g.fillStyle = '#F3F5F7'; g.fillRect(29, 67, 3, 3); g.fillRect(31, 70, 4, 1); g.fillRect(30, 72, 3, 3); g.fillRect(36, 67, 3, 12);
+      txt(`비상구는 ${exitWord}`, 48, 73.5, 13, '#F3F5F7', 'left', null, 148);
+      /* 가운데: 맵 · 난이도 · 주인공 */
+      txt(`${DEF.name} · ${'★'.repeat(DEF.star)} · ${D.DIFF[diff].name}`, W / 2, 66, 11, '#FFE4A1', 'center', null, 360);
+      txt(`${CHAR_NAME} 퇴근 작전 · 경비원 ${GD.length}명 순찰 중`, W / 2, 81, 10, '#9AB0D0', 'center', null, 360);
+      /* 오른쪽: 남은 시간(10초 이하 주황, 5초 이하 빨강) */
+      const rem = Math.max(0, (c.limit - c.elapsed()) / 1000), col = rem <= 5 ? A.PAL.danger[1] : rem <= 10 ? '#FF9A3C' : '#F3F5F7';
+      rr(650, 60, 184, 26, 9, A.PAL.hud[0], rem <= 10 ? col : A.PAL.hud[2]);
+      g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(668, 73, 7, 0, 7); g.stroke(); g.beginPath(); g.moveTo(668, 73); g.lineTo(668, 68); g.moveTo(668, 73); g.lineTo(672, 75); g.stroke();
+      const mm = Math.floor(Math.ceil(rem) / 60), ss = Math.ceil(rem) % 60; txt(`제한 시간 ${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`, 682, 73.5, 13, col, 'left');
+      layers.add('hud');
+    };
+
+    /* ---------- 주 루프 ---------- */
+    setState('PLAYING'); play('start'); c.after(150, () => play('torch'));
+    let wasNear = false;
+    c.frame(dt => {
+      const now = performance.now(); if (lastFr) frT.push(now - lastFr); lastFr = now; if (frT.length > 600) frT.shift();
+      /* 미리 그리기(프레임당 2장) */
+      for (let k = 0; k < 2 && PRE.length; k++) { const [who, dr, w, pose, tt, ex] = PRE.shift(); (who === 'p' ? pFrame : GD[who].frame)(dr, w, pose, tt, ex); }
+      if (!ended) {
+        const n = Math.max(1, Math.ceil(dt * 60 - 1e-6)), sub = dt / n;
+        for (let i = 0; i < n && !ended; i++) stepSim(sub);
+      }
+      if (!ended) {
+        /* 경비원 동작 · 소리 */
+        GD.forEach((q, i) => { const s = GS[i]; if (s.seg === 'move') q.walkT += dt * (q.gd.k || 1); const segKey = s.seg + Math.round(s.x) + ',' + Math.round(s.y);
+          if (segKey !== q.lastSeg) { const prev = q.lastSeg; q.lastSeg = segKey; if (s.seg === 'wait') { q.sub = SUBS[Math.floor(Math.abs(Math.sin(s.x * 12.9 + s.y * 78.2 + q.i * 3.1 + Math.floor(tG / 7))) * 7) % 7]; if (prev) play('gstop'); if (s.st === 'PATROL_SCAN') play('scan'); if (q.sub === 'radio') play('radio'); }
+            else if (s.seg === 'turn' && Math.hypot(s.x - px, s.y - py) < 260) play('turn'); }
+          const d = Math.hypot(s.x - px, s.y - py), front = Math.abs(D.wrapA(Math.atan2(py - s.y, px - s.x) - s.a)) < 1.2;
+          /* '?' 표시만(행동은 그대로 — 추격 · 가속 없음) */
+          if (q.notice > 0) q.notice = Math.max(0, q.notice - dt); else if (!ended && d < 70 && front) q.notice = .6;
+          if (s.seg === 'move' && Math.floor(q.walkT * 4.5) !== Math.floor((q.walkT - dt * (q.gd.k || 1)) * 4.5)) { const v = Math.max(0, 1 - d / 420); if (v > .05) play('gstep', v); } });
+        /* 내 발소리 */
+        const rem = (c.limit - c.elapsed()) / 1000;
+        if (moving && stepAcc >= (rem <= 10 ? .24 : .32)) { stepAcc = 0; play(rem <= 10 ? 'stepFast' : 'step'); }
+        /* 위험 · 긴장 */
+        const ld = lightDist(); dangerK += ((ld < 40 ? 1 - ld / 40 : 0) - dangerK) * Math.min(1, dt * 8);
+        if (ld < 40) { dangerAt -= dt; if (dangerAt <= 0) { dangerAt = .5; play('danger'); } } else dangerAt = 0;
+        if (ld < 90) { tenseAt -= dt; if (tenseAt <= 0) { tenseAt = 1.6; play('tense'); } }
+        if (rem <= 10 && Math.ceil(rem) < warnSec) { warnSec = Math.ceil(rem); if (warnSec > 3) play('warn'); }
+        /* 무전 잡음(환경음) */
+        chatterAt -= dt; if (chatterAt <= 0) { chatterAt = 7 + Math.random() * 6; noise(.12, 'bandpass', 2400, .006, 6); ambSeen.add('radio'); }
+        /* 비상구 접근 */
+        const near = Math.hypot(px - (exitBox[0] + exitBox[2]) / 2, py - (exitBox[1] + exitBox[3]) / 2) < TS * 3.2;
+        if (near && !wasNear) { door = 'APPROACH'; doorSeen.add('APPROACH'); if (!nearSaid) { nearSaid = true; play('near'); } } else if (!near && wasNear && door === 'APPROACH') door = 'IDLE';
+        wasNear = near;
+      } else {
+        endT += dt; flashR = Math.max(0, flashR - dt * 1.2); flashG = Math.max(0, flashG - dt * .9); shake = Math.max(0, shake - dt); dangerK = Math.max(0, dangerK - dt * 2);
+        if (result === 'win') { if (door === 'OPENING' || door === 'OPEN') doorOpen = Math.min(1, doorOpen + dt / .4); if (door === 'ENTER') { enterK = Math.min(1, enterK + dt / .5); const tx = exitTop ? (exitBox[0] + exitBox[2]) / 2 : exitBox[2] + 6, ty = exitTop ? exitBox[1] - 8 : (exitBox[1] + exitBox[3]) / 2; px += (tx - px) * Math.min(1, dt * 6); py += (ty - py) * Math.min(1, dt * 6); } if (door === 'CLOSING') doorOpen = Math.max(0, doorOpen - dt / .3); }
+        if (result === 'fail') { const q = GD[caughtBy >= 100 ? caughtBy - 100 : caughtBy]; if (q) { /* 들킨 경비원은 손전등을 주인공 쪽으로 천천히(0.25초) */ const s = GS[q.i], want = Math.atan2(py - s.y, px - s.x), da = D.wrapA(want - s.a); s.a += da * Math.min(1, dt / .25); CONES[q.i] = D.cone(G, s, PZ.half, PZ.L); } }
+      }
+      render(dt);
+    });
+
+    /* ---------- 테스트 연결 · 사용 기록 ---------- */
+    window.__toegun = window.__toegun || {};
+    window.__toegun.stealth = {
+      info: () => ({ caughtBy, remain: (c.limit - c.elapsed()) / 1000, map: DEF.id, mi, diff, budget, maxT: PZ.maxT, bestT: PZ.bestT, tries: PZ.tries, fallback: PZ.fallback, genMs, char: CI, charName: CHAR_NAME, exit: EX, exitWord, start: PZ.start, inner: IN, px, py, tG, state, result, door, ended,
+        guards: PZ.guards.map((gd, i) => ({ route: gd.ri, pat: gd.pat, patName: D.PATROL[gd.pat], design: D.GUARDS[gd.design].id, rot: gd.rot, rotName: D.ROT[gd.rot], k: +gd.k.toFixed(3), P: +gd.S.P.toFixed(2), st: GS[i] && GS[i].st, x: GS[i] && GS[i].x, y: GS[i] && GS[i].y, a: GS[i] && GS[i].a })),
+        cones: CONES.map(C => ({ ox: C.ox, oy: C.oy, a: C.a, half: C.half, pts: C.pts.map(p => [+p[0].toFixed(1), +p[1].toFixed(1)]) })), auto: auto ? { ok: auto.ok, t: auto.t, n: auto.path && auto.path.length, p: auto.path && auto.path.slice(0, 30) } : null, autoOn,
+        frames: frT.slice(), mz: { W, H, MX, MY } }),
+      hitAt: (x, y) => CONES.some(C => D.hit(C, x, y)),
+      teleport: (x, y) => { px = x; py = y; },
+      states: () => [...states]
+    };
+    c.cleanup(() => { setState('DISPOSED'); });
+    c.cleanup(() => {
+      const cv2 = window.__stealthCov = window.__stealthCov || { maps: [], patrols: [], rots: [], designs: [], gStates: [], gAnims: [], pAnims: [], env: [], props: [], snd: {}, amb: [], doors: [], layers: [], states: [], chars: [], results: [] };
+      const add2 = (arr, it) => { for (const v of it) if (!arr.includes(v)) arr.push(v); };
+      add2(cv2.maps, [DEF.id]); add2(cv2.patrols, PZ.guards.map(gd => gd.pat)); add2(cv2.rots, PZ.guards.map(gd => gd.rot)); add2(cv2.designs, PZ.guards.map(gd => D.GUARDS[gd.design].id));
+      add2(cv2.gStates, gStates); add2(cv2.gAnims, gAnim); add2(cv2.pAnims, pAnim); add2(cv2.env, envSeen); add2(cv2.props, A.USED); add2(cv2.amb, ambSeen); add2(cv2.doors, doorSeen); add2(cv2.layers, layers); add2(cv2.states, states); add2(cv2.chars, [CI]); cv2.results.push(result || 'timeout');
+      for (const k in snd) cv2.snd[k] = (cv2.snd[k] || 0) + snd[k];
+      if (window.__toegun && window.__toegun.stealth) delete window.__toegun.stealth;
+    });
+    const P_ANIMS = [['idle_F', 'F', -1, 'idle', 0, 'normal'], ['idle_B', 'B', -1, 'idle', 0, 'normal'], ['idle_L', 'L', -1, 'idle', 0, 'normal'], ['idle_R', 'R', -1, 'idle', 0, 'normal'],
+      ['walk_F', 'F', 2, 'walk', 0, 'normal'], ['walk_B', 'B', 2, 'walk', 0, 'normal'], ['walk_L', 'L', 2, 'walk', 0, 'normal'], ['walk_R', 'R', 2, 'walk', 0, 'normal'],
+      ['diag_FL', 'L', 5, 'walk', 0, 'normal'], ['diag_FR', 'R', 5, 'walk', 0, 'normal'], ['diag_BL', 'L', 6, 'walk', 0, 'normal'], ['diag_BR', 'R', 6, 'walk', 0, 'normal'],
+      ['look_around', 'L', -1, 'look', 1, 'normal'], ['nervous', 'F', 3, 'walk', 0, 'normal'], ['hold_breath', 'F', -1, 'idle', 2, 'normal'],
+      ['caught_F', 'F', -1, 'surprised', 0, 'surprised'], ['caught_B', 'B', -1, 'surprised', 0, 'surprised'], ['caught_L', 'L', -1, 'surprised', 0, 'surprised'], ['caught_R', 'R', -1, 'surprised', 0, 'surprised'],
+      ['exit_smile_walk', 'B', 4, 'walk', 0, 'smile'], ['enter_door', 'B', 1, 'walk', 0, 'smile'], ['relief', 'F', -1, 'happy', 1, 'smile'], ['success_jump', 'F', -1, 'found', 5, 'normal'], ['time_panic', 'R', 3, 'walk', 0, 'surprised']];
+    const G_ANIMS = [['idle_F', 'F', -1, 'idle', 0, 'normal'], ['idle_B', 'B', -1, 'idle', 0, 'normal'], ['idle_L', 'L', -1, 'idle', 0, 'normal'], ['idle_R', 'R', -1, 'idle', 0, 'normal'],
+      ['walk_F', 'F', 2, 'walk', 0, 'normal'], ['walk_B', 'B', 2, 'walk', 0, 'normal'], ['walk_L', 'L', 2, 'walk', 0, 'normal'], ['walk_R', 'R', 2, 'walk', 0, 'normal'],
+      ['turn', 'L', -1, 'idle', 0, 'normal'], ['scan', 'F', -1, 'look', 2, 'normal'], ['sweep', 'R', -1, 'look', 3, 'normal'], ['wait', 'F', -1, 'wait', 0, 'normal'], ['radio', 'F', -1, 'phone', 0, 'normal'],
+      ['check', 'F', -1, 'doc', 0, 'normal'], ['scratch', 'F', -1, 'wrong', 2, 'normal'], ['yawn', 'F', -1, 'happy', 2, 'smile'], ['talk', 'F', -1, 'talk', 1, 'normal'], ['notice', 'F', -1, 'look', 0, 'normal'], ['resume', 'R', 0, 'walk', 0, 'normal'],
+      ['detect_F', 'F', -1, 'surprised', 0, 'surprised'], ['detect_B', 'B', -1, 'surprised', 0, 'surprised'], ['detect_L', 'L', -1, 'surprised', 0, 'surprised'], ['detect_R', 'R', -1, 'surprised', 0, 'surprised'], ['point', 'F', -1, 'found', 6, 'normal']];
+    if (T && T.sheet === 'anims' && hasSpot) {
+      const sh = document.createElement('canvas'), cols = 12, cw = 56, chh = 66; sh.width = cols * cw; sh.height = 8 * chh + 30 + 9 * 50; const q = sh.getContext('2d'); q.fillStyle = '#1A1D2A'; q.fillRect(0, 0, sh.width, sh.height); q.imageSmoothingEnabled = false;
+      q.fillStyle = '#F6BF51'; q.font = 'bold 12px sans-serif'; q.fillText(`주인공(${CHAR_NAME}) 동작 24 · 경비원 동작 24 · 경비원 디자인 8 · 직원 9`, 6, 16);
+      const cell = (f, i, row, name, sc = 1) => { const x = (i % cols) * cw, y = 26 + row * chh; q.fillStyle = '#2A2E40'; q.fillRect(x + 1, y + 1, cw - 2, chh - 2); q.drawImage(f, x + cw / 2 - 18 * sc, y + 2, 36 * sc, 54 * sc); q.fillStyle = '#E4E8F4'; q.font = '8px sans-serif'; q.fillText(name, x + 3, y + chh - 4); };
+      P_ANIMS.forEach((a, i) => cell(pFrame(a[1], a[2], a[3], a[4], a[5]), i, Math.floor(i / cols), a[0]));
+      const gl0 = mkFrames(guardLook(0)); G_ANIMS.forEach((a, i) => cell(gl0(a[1], a[2], a[3], a[4], a[5]), i, 2 + Math.floor(i / cols), a[0]));
+      D.GUARDS.forEach((gd, i) => cell(mkFrames(guardLook(i))('F', -1, 'idle', 0, 'normal'), i, 4, gd.name.replace(' 경비원', '')));
+      for (let k = 1; k <= 9; k++) { const L = SPOT.spotLook(SPOT.spotStaff(k, 0)); delete L.held; cell(mkFrames(L)('F', -1, 'idle', 0, 'normal'), k - 1, 5, SPOT.SPOT_CHARACTERS[k].name); }
+      sh.className = 'sl-sheet'; sh.style.cssText = 'position:absolute;left:0;top:0;z-index:20;width:' + sh.width + 'px'; root.append(sh);
+    }
+    if (T && T.sheet === 'props') { const sc = A.sheetProps(); sc.className = 'sl-sheet'; sc.style.cssText = 'position:absolute;left:0;top:0;z-index:20;width:' + sc.width + 'px;background:#222'; root.append(sc); }
   } });
 
 add({ id: 'chase', name: '지부장 술래잡기', cmd: '6시 정각까지 지부장에게 잡히지 마라', hint: '방향키로 도망 (가려는 곳을 누르고 있어도 됩니다) · 책상을 사이에 두면 유리', boss: '김사원! 잠깐 얘기 좀 하지! 거기 서!', time: 14, need: 10, lv: 2, icon: '🏃',
