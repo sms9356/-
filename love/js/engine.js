@@ -645,7 +645,7 @@ const Game = (() => {
     if (r.act === 'home') await homeRest();
     else {
       const loc = r.loc, time = tOf(loc), here = data[loc].filter(w => w.kind || Math.random() * 100 < w.p);
-      if (wk) dress = 'casual';
+      dress = wk ? 'casual' : 'coat';   // 평일 퇴근 후는 봄 외투, 주말은 사복
       if (!here.length) await solo(loc, time, true);
       else {
         let id = here[0].id;
@@ -672,7 +672,7 @@ const Game = (() => {
     if (o.kind === 'ev') {
       const n = ++G.ev[id]; await fadeIn();
       await card(`${c.name} · ${['첫 번째', '두 번째', '세 번째'][n - 1]} 이야기`, SCENES[`${id}${n}`] && SCENES[`${id}${n}`].title || c.tag, '', 1500);
-      await run(`${id}${n}`); addAff(id, 4);
+      dress = null; await run(`${id}${n}`); addAff(id, 4);   // 이야기 장면은 대본이 정한 옷차림으로
     } else if (o.kind === 'wk') {
       G.flags['w_' + id + o.n] = 1; await fadeIn();
       await card(`${DAY_NAMES[WD(G.day)]} · ${placeName(loc)}`, SCENES[`${id}_w${o.n}`] && SCENES[`${id}_w${o.n}`].title || c.name, '', 1400);
@@ -697,8 +697,16 @@ const Game = (() => {
     await giftPrompt(id);
   }
   // 포즈 그림이 있는 사람은 장소에 맞는 자세로 선다
-  const POSE_AT = { singyu: { cafe: ['cafe'], office: ['open', 'cross'], meeting: ['cross'] }, byeong: { office: ['laptop', 'phone'], cafe: ['coffee'], rooftop: ['phone', 'cross'], store: ['hold'], pocha: ['sit'], copy: ['hold'], lobby: ['phone'] } };
-  const poseFor = (id, loc) => { if (isWk()) return undefined; const l = POSE_AT[id] && POSE_AT[id][loc]; return l && Math.random() < .75 ? any(l) : undefined; };
+  const POSE_AT = { singyu: { cafe: ['cafe'], office: ['open', 'cross'], meeting: ['cross'] }, byeong: { office: ['laptop', 'phone'], cafe: ['coffee'], rooftop: ['phone', 'cross'], store: ['hold'], pocha: ['sit'], copy: ['hold'], lobby: ['phone'] },
+    gpt: { chief: ['doc', 'watch'], office: ['doc'], meeting: ['doc'], lobby: ['watch'], cafeteria: ['watch'] },
+    meru: { office: ['idea'], meeting: ['idea'], cafe: ['coffee'], pantry: ['coffee'], rooftop: ['coffee', 'idea'] },
+    itwo: { pantry: ['tea'], cafe: ['tea'], office: ['wave'], lobby: ['wave'], rooftop: ['tea'] },
+    quokka: { server: ['laptop', 'phone'], office: ['laptop'], meeting: ['laptop'], stairs: ['phone'], rooftop: ['phone'] },
+    ramu: { lobby: ['phone', 'wave'], office: ['phone'], cafe: ['wave'], cafeteria: ['wave'] },
+    mok: { office: ['clip'], meeting: ['clip', 'cheer'], cafeteria: ['cheer'], lobby: ['cheer', 'clip'], rooftop: ['cheer'] },
+    aryeon: { studio: ['tablet', 'cross'], office: ['tablet'], meeting: ['cross'], rooftop: ['cross'] },
+    mona: { pantry: ['tray', 'postit'], office: ['postit'], copy: ['postit'], cafe: ['tray'] } };
+  const poseFor = (id, loc) => { if (isWk() || dress) return undefined; const l = POSE_AT[id] && POSE_AT[id][loc]; return l && Math.random() < .75 ? any(l) : undefined; };
   async function interact(id) {
     const keys = Object.keys(ACTS), G0 = G.know = G.know || {};
     const i = await ask(`${CHARS[id].name}에게 무엇을 해 볼까?`, [...keys.map(k => ACTS[k] + (k + '.' + id in G0 ? (G0[k + '.' + id] === 2 ? ' 💗' : G0[k + '.' + id] < 0 ? ' 💧' : '') : '')), '👋 가볍게 인사만 하고 간다']);
@@ -1203,7 +1211,7 @@ const Game = (() => {
         <label>시간<select data-k="time">${opt([['day', '낮'], ['eve', '저녁'], ['night', '밤']], st.time)}</select></label>
         <label>인물<select data-k="a">${opt(chars, st.a)}</select></label>
         <label>옆 사람<select data-k="b">${opt([['', '없음'], ...chars.filter(c => c[0] !== st.a)], st.b)}</select></label>
-        <label>옷차림<select data-k="dress">${opt([['', '근무복'], ['sport', '야유회 운동복'], ['party', '파티 옷'], ['casual', '사복']], st.dress)}</select></label>
+        <label>옷차림<select data-k="dress">${opt([['', '근무복'], ['sport', '야유회 운동복'], ['party', '파티 옷'], ['casual', '사복'], ['coat', '퇴근 외투']], st.dress)}</select></label>
         <label>표정<select data-k="expr">${opt(faces.map(f => [f, f]), st.expr)}</select></label>
         <div class="row"><span>감정</span>${[...Object.keys(AURA), 'heart', 'sweat', '!', '?', 'music', 'anger', 'idea', 'zzz'].map(k => `<button data-emo="${k}">${EMO[k] || k}</button>`).join('')}</div>
         <div class="row"><span>소품</span>${Object.keys(WEAR).map(k => `<button data-wear="${k}"${WEAR_AT[k].includes(st.bg) ? '' : ' disabled title="이 장소에는 어울리지 않아요"'}>${k}</button>`).join('')}<button data-wear="off">벗기</button></div>

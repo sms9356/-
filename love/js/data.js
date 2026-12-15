@@ -24,7 +24,7 @@ const CHARS = {
   gpt: {
     name: '지피티', role: '지부장', age: 33, h: 185, color: '#2f4f8f',
     faces: ['smile', 'happy', 'focus', 'think', 'surprise', 'wink', 'flustered', 'worry', 'proud', 'tired'],
-    cuts: ['doc', 'meeting', 'think', 'laptop', 'phone'], alts: [],
+    cuts: ['doc', 'meeting', 'think', 'laptop', 'phone'], alts: ['doc', 'watch'],
     tag: '퇴근을 모르는 완벽주의 지부장', love: 'americano', like: ['darkchoco'],
     profile: '분석적이고 책임감 강한 지력상사 지부장. 공석인 기획전략팀장직까지 겸하고 있다. 직원은 칼퇴시키고 본인은 남는다. 칭찬이 서툴러서 결재 도장으로 대신한다.',
     gift: { love: '아메리카노… 샷 추가까지. 제 취향을 정확히 분석했군요. 합격입니다.', like: '고맙습니다. 야근할 때 딱 좋겠네요.', ok: '마음은 잘 받겠습니다. 다음엔 제가 사죠.' },
@@ -32,7 +32,7 @@ const CHARS = {
   meru: {
     name: '메루', role: '기획전략팀 사원 · 나의 사수', age: 26, h: 167, color: '#b0303f',
     faces: ['smile', 'happy', 'wink', 'surprise', 'think', 'focus', 'flustered', 'joy', 'work'],
-    cuts: ['cg', 'tablet', 'hug', 'phone', 'coffee'], alts: [],
+    cuts: ['cg', 'tablet', 'hug', 'phone', 'coffee'], alts: ['idea', 'coffee'],
     tag: '아이디어가 넘치는 햇살 사수', love: 'strawlatte', like: ['honeybread', 'macaron'],
     profile: '밝고 적극적인 기획전략팀 2년 차. 신입의 사수를 자청했다. 아이디어 노트를 늘 들고 다니고, 빨간 리본은 행운의 부적이라고.',
     gift: { love: '딸기라떼?! 꺄, 어떻게 알았어요? 오늘 기획안 세 개는 더 쓰겠다!', like: '와, 달달한 거! 당 떨어질 때 최고죠. 고마워요!', ok: '챙겨 주는 거예요? 후배가 사수를 챙기네, 기특해라.' },
@@ -56,7 +56,7 @@ const CHARS = {
   itwo: {
     name: '이투', role: '인사팀 사원', age: 26, h: 165, color: '#a33a3a',
     faces: ['smile', 'happy', 'surprise', 'think', 'flustered', 'worry', 'tired', 'proud', 'wink'],
-    cuts: [], alts: [],
+    cuts: [], alts: ['tea', 'wave'],
     tag: '마음을 읽는 인사팀의 상담사', love: 'herbtea', like: ['yujatea', 'macaron'],
     profile: '공감력과 세심함의 인사팀 사원. 누구의 고민이든 들어 주지만, 자기 이야기는 좀처럼 하지 않는다. 수습사원 면담 담당.',
     gift: { love: '캐모마일이네요. 제 책상 서랍에 있는 거랑 같은 거… 관찰력이 좋으시네요, 후훗.', like: '따뜻한 거 좋아해요. 고마워요.', ok: '어머, 저 챙겨 주시는 거예요? 면담 점수에 반영할게요. 농담이에요.' },
@@ -64,7 +64,7 @@ const CHARS = {
   quokka: {
     name: '김쿼카', role: 'IT팀 사원', age: 24, h: 164, color: '#4a6fd8',
     faces: ['smile', 'happy', 'wink', 'think', 'surprise', 'flustered', 'focus', 'joy', 'tired'],
-    cuts: ['cg', 'laptop', 'tablet', 'cheer', 'back'], alts: [],
+    cuts: ['cg', 'laptop', 'tablet', 'cheer', 'back'], alts: ['laptop', 'phone'],
     bust: { casual: 'nh', party: 'nh' },   // 사복·파티 옷에서는 헤드셋을 벗은 초상화(e_nh_*)를 쓴다
     tag: '전산실에 사는 고양이 귀 해결사', love: 'jelly', like: ['energy'],
     profile: '고양이 귀 헤드셋이 트레이드마크인 IT팀 막내. "껐다 켜 보셨어요?"가 입버릇. 밤에는 길드 마스터로 변신한다.',
@@ -73,7 +73,7 @@ const CHARS = {
   ramu: {
     name: '라무', role: '영업팀 사원', age: 24, h: 167, color: '#c78a2a',
     faces: ['smile', 'happy', 'wink', 'focus', 'surprise', 'think'],
-    cuts: ['eye'], alts: [],
+    cuts: ['eye'], alts: ['phone', 'wave'],
     tag: '거래처를 녹이는 곰돌이 영업왕', love: 'honeybread', like: ['strawlatte', 'jelly'],
     profile: '밝은 에너지로 팀 분위기를 이끄는 영업팀 사원. 곰돌이 텀블러에는 꿀차가 들어 있다. 웃는 얼굴 뒤에 책임감이 단단하다.',
     gift: { love: '허니브레드다아! 저 꿀 들어간 건 다 좋아하거든요. 반 나눠 먹어요, 우리!', like: '우와, 달콤한 거! 외근 가방에 넣어 둘게요.', ok: '헤헤, 고마워요. 저도 다음에 꼭 사 올게요!' },
@@ -81,7 +81,7 @@ const CHARS = {
   mok: {
     name: '목추리', role: '운영팀 사원', age: 24, h: 160, color: '#e0862a',
     faces: ['smile', 'happy', 'wink', 'surprise', 'focus', 'joy'],
-    cuts: ['cg', 'face'], alts: [],
+    cuts: ['cg', 'face'], alts: ['cheer', 'clip'],
     tag: '회사 행사의 살아 있는 폭죽', love: 'macaron', like: ['strawlatte', 'jelly'],
     profile: '운영팀의 분위기 메이커. 일정·행사·현장 대응 담당. 카페와 디저트, 팀 회식을 사랑한다. "작은 일도 즐겁게, 함께!"',
     gift: { love: '마카롱!! 그것도 피스타치오!! 오늘부터 우리 베프예요, 아니 그 이상이에요!', like: '꺄, 디저트다! 사진 먼저 찍어도 돼요?', ok: '오오, 선물? 신난다! 잘 먹을게요!' },
@@ -89,7 +89,7 @@ const CHARS = {
   aryeon: {
     name: '한아련', role: '디자인팀 사원', age: 25, h: 165, color: '#3c3c46',
     faces: ['smile', 'happy', 'surprise', 'think', 'flustered', 'worry', 'tired', 'proud', 'wink'],
-    cuts: [], alts: [],
+    cuts: [], alts: ['tablet', 'cross'],
     tag: '1픽셀도 양보 없는 시크한 디자이너', love: 'milktea', like: ['darkchoco', 'americano'],
     profile: '디테일과 감각의 디자인팀 사원. 자간 1포인트에 목숨을 건다. 차가워 보이지만 스케치북에는 회사 사람들이 따뜻하게 그려져 있다.',
     gift: { love: '…밀크티. 당도 30퍼센트. 어떻게 안 거야. …고마워. 진짜로.', like: '흥, 센스는 나쁘지 않네. 받을게.', ok: '갑자기 뭐야. …둘 데 없으면 내가 받아 주지 뭐.' },
@@ -97,7 +97,7 @@ const CHARS = {
   mona: {
     name: '모나양', role: '총무팀 사원', age: 24, h: 163, color: '#d8788a',
     faces: ['smile', 'happy', 'surprise', 'think', 'flustered', 'worry', 'tired', 'proud', 'wink'],
-    cuts: [], alts: [],
+    cuts: [], alts: ['postit', 'tray'],
     tag: '포스트잇으로 말하는 탕비실 요정', love: 'yujatea', like: ['herbtea', 'macaron'],
     profile: '꼼꼼하고 배려 깊은 총무팀 사원. 비품과 화분과 사람을 조용히 챙긴다. 말보다 포스트잇 메모가 먼저 나가는 수줍은 성격.',
     gift: { love: '유, 유자차… 제가 좋아하는 거예요. 누가 저를 챙겨 준 건 처음이라… 감사합니다.', like: '따뜻한 거네요. 아껴 마실게요.', ok: '저, 저한테요? 감사합니다… 메모지에 적어 둘게요.' },
@@ -179,41 +179,67 @@ const CAL = {
   22: { eve: 'fri2', cal: '한강 야유회' }, 25: { am: 'main4', cal: '소식지 발행' }, 28: { am: 'rnd7', cal: '리허설' }, 29: { eve: 'fin', cal: '창립기념일' },
 };
 
-// 옷차림(전신 그림 a_<이름>.webp): sport = 야유회 운동복, party = 창립기념일 파티 옷, casual = 퇴근 후 사복
+// 옷차림(전신 그림 a_<이름>.webp): sport = 야유회 운동복, party = 창립기념일 파티 옷, casual = 주말 사복, coat = 평일 퇴근 후 봄 외투
 // 아래 두 표는 tools/outfit_anchors.py 가 그림 파일을 보고 다시 써넣는다 (직접 고치지 말 것)
 // OUTFIT_ANCH: 옷차림별 머리 위치 [얼굴 중심 x, 머리 꼭대기, 눈높이, 턱, 머리 너비] (그림 높이의 %). 소품·감정 연출이 여기에 붙는다
 // <outfits>
-const OUTFITS = { gpt: ['casual', 'party'], meru: ['casual', 'party', 'sport'], singyu: ['casual', 'party', 'sport'], byeong: ['casual', 'party', 'sport'], itwo: ['casual', 'party', 'sport'], quokka: ['casual', 'party', 'sport'], ramu: ['casual', 'party', 'sport'], mok: ['casual', 'party', 'sport'], aryeon: ['casual', 'party', 'sport'], mona: ['casual', 'party', 'sport'] };
+const OUTFITS = { gpt: ['casual', 'coat', 'party'], meru: ['casual', 'coat', 'party', 'sport'], singyu: ['casual', 'coat', 'party', 'sport'], byeong: ['casual', 'coat', 'party', 'sport'], itwo: ['casual', 'coat', 'party', 'sport'], quokka: ['casual', 'coat', 'party', 'sport'], ramu: ['casual', 'coat', 'party', 'sport'], mok: ['casual', 'coat', 'party', 'sport'], aryeon: ['casual', 'coat', 'party', 'sport'], mona: ['casual', 'coat', 'party', 'sport'] };
 const OUTFIT_ANCH = {
   'gpt/casual': [-0.3, 0.4, 8.5, 13.3, 13.0],
+  'gpt/coat': [-2.9, 0.4, 7.8, 11.6, 11.0],
+  'gpt/doc': [-1.1, 3.2, 10.2, 14.0, 10.6],
   'gpt/party': [-0.1, 0.3, 8.3, 13.0, 13.0],
+  'gpt/watch': [-3.5, 1.3, 9.0, 13.0, 11.4],
   'meru/casual': [0.2, 0.8, 9.4, 13.0, 12.7],
+  'meru/coat': [-0.1, 0.5, 9.9, 13.7, 13.8],
+  'meru/coffee': [-0.3, 0.4, 9.9, 13.8, 14.0],
+  'meru/idea': [1.3, 0.4, 9.9, 13.8, 14.0],
   'meru/party': [0.0, 0.7, 9.5, 13.1, 13.0],
   'meru/sport': [0.0, 0.8, 9.8, 13.4, 13.3],
   'singyu/casual': [-0.5, 0.9, 10.3, 13.9, 13.3],
+  'singyu/coat': [-0.8, 0.6, 10.2, 14.0, 13.5],
   'singyu/party': [-1.6, 0.7, 9.9, 13.5, 13.0],
   'singyu/sport': [-0.8, 0.6, 10.4, 14.2, 13.8],
   'byeong/casual': [1.0, 0.6, 9.0, 13.2, 14.5],
+  'byeong/coat': [0.5, 0.7, 9.3, 13.5, 14.8],
   'byeong/party': [0.6, 0.7, 9.1, 13.3, 14.5],
   'byeong/sport': [0.4, 0.8, 9.5, 13.9, 15.1],
   'itwo/casual': [-0.4, 0.7, 10.0, 14.2, 13.0],
+  'itwo/coat': [-1.6, 0.3, 9.7, 13.9, 13.3],
   'itwo/party': [-0.4, 0.6, 9.6, 13.6, 12.5],
   'itwo/sport': [-0.2, 0.5, 9.8, 14.0, 13.0],
+  'itwo/tea': [0.1, 0.3, 9.7, 13.9, 13.3],
+  'itwo/wave': [1.8, 0.3, 9.6, 13.8, 13.0],
   'quokka/casual': [-0.6, 3.6, 12.4, 17.1, 16.8],
+  'quokka/coat': [-1.1, 3.4, 11.4, 15.6, 15.3],
+  'quokka/laptop': [-3.0, 4.3, 11.4, 15.3, 13.8],
   'quokka/party': [-0.6, 3.7, 12.5, 17.3, 17.1],
+  'quokka/phone': [-0.7, 4.2, 12.2, 16.4, 15.3],
   'quokka/sport': [-0.4, 3.4, 11.5, 15.9, 15.6],
   'ramu/casual': [-0.0, 2.7, 11.7, 15.7, 14.7],
+  'ramu/coat': [1.8, 2.5, 12.0, 16.2, 15.6],
   'ramu/party': [0.4, 2.5, 11.5, 15.5, 14.7],
+  'ramu/phone': [-0.6, 2.5, 11.9, 15.9, 15.3],
   'ramu/sport': [-0.3, 2.6, 11.8, 15.8, 15.0],
+  'ramu/wave': [-4.4, 7.3, 16.2, 20.0, 14.4],
   'mok/casual': [-0.2, 2.0, 10.3, 15.6, 17.3],
+  'mok/cheer': [0.1, 2.2, 9.9, 14.9, 16.1],
+  'mok/clip': [6.1, 1.4, 9.0, 13.9, 15.8],
+  'mok/coat': [2.0, 1.3, 9.0, 14.0, 16.1],
   'mok/party': [-0.2, 1.6, 9.8, 15.1, 17.0],
   'mok/sport': [-0.1, 2.1, 9.8, 14.8, 16.1],
   'aryeon/casual': [0.2, 2.1, 11.1, 16.1, 13.0],
+  'aryeon/coat': [-1.0, 2.0, 11.4, 16.6, 13.5],
+  'aryeon/cross': [-0.2, 2.3, 11.5, 16.6, 13.3],
   'aryeon/party': [0.0, 2.1, 11.1, 16.1, 13.0],
   'aryeon/sport': [0.0, 2.1, 11.1, 16.1, 13.0],
+  'aryeon/tablet': [-2.7, 2.3, 11.5, 16.6, 13.3],
   'mona/casual': [-0.4, 1.6, 11.2, 16.4, 18.3],
+  'mona/coat': [-1.0, 1.5, 11.3, 16.6, 18.7],
   'mona/party': [-1.1, 1.6, 11.2, 16.4, 18.3],
+  'mona/postit': [-0.1, 3.1, 12.5, 17.6, 17.9],
   'mona/sport': [-1.2, 1.5, 11.1, 16.3, 18.3],
+  'mona/tray': [-0.7, 1.6, 11.4, 16.7, 18.7],
 };
 // </outfits>
 for (const id in CHARS) CHARS[id].outfits = OUTFITS[id] || [];

@@ -7,7 +7,7 @@ STORY(`
 @bgm fun
 @bg server day
 점심시간. 파란 화면만 띄우는 노트북을 안고 7층 전산실 문을 두드렸다.
-@show quokka center
+@show quokka center laptop
 @cut quokka laptop 출동 대기 중
 quokka.focus: 블루스크린이군요. 진단 들어갑니다. 첫 번째 질문. 껐다 켜 보셨어요?
 me: 다섯 번이요.
@@ -162,7 +162,7 @@ quokka.wink: 승인! 길드 이름은 제가 정할게요. '퇴근 후 2인 파�
 @bg cafeteria day
 @fx steam
 구내식당. 제육볶음을 산처럼 쌓은 식판이 내 앞에 놓였다. 식판 주인의 곰 귀가 쫑긋거린다.
-@show ramu center
+@show ramu center wave
 ramu.happy: 같이 먹어요! 영업은 체력이에요. 오후에 거래처 세 군데 돌아야 하거든요!
 me: 그 수첩은 뭐예요? 밥 먹으면서도 보네요.
 @cut ramu eye 반짝이는 눈
@@ -319,7 +319,7 @@ ramu.wink: 계약 성사! 제 영업 인생 최고의 계약이에요. 가격도
 @bgm fun
 @bg lobby day
 점심시간의 로비. 풍선 더미 속에서 주황색 머리가 불쑥 솟아오른다.
-@show mok center
+@show mok center cheer
 @emo mok !
 mok.joy: 구세주다! {name} 씨, 손 두 개 있죠? 빌려줘요! 3시에 거래처 환영 행사인데 아치가 자꾸 쓰러져요!
 me: 이걸 혼자 다 하고 있었어요?
@@ -477,7 +477,7 @@ mok.wink: 승인! 손가락 걸고, 도장 찍고, 복사까지! 이건 취소 �
 @bgm calm
 @bg studio day
 점심시간의 디자인실. 내 발표 자료를 넘겨 보던 아련 씨의 눈썹이 천천히 올라간다.
-@show aryeon center
+@show aryeon center tablet
 aryeon.think: …이거 네가 만들었어?
 me: 네! 밤새 만들었는데요.
 @fx focus
@@ -642,7 +642,7 @@ aryeon.smile: 나도 좋아해. 이건 1픽셀도 안 고칠 거야.
 @fx steam
 점심시간의 탕비실. 커피 캡슐 통이 어느새 가득 차 있고, 선반마다 작은 포스트잇이 붙어 있다.
 (「컵은 물기를 털어서 엎어 주세요 :)」 「설탕은 두 번째 서랍」 「오늘도 수고 많으세요」)
-@show mona center
+@show mona center tray
 @emo mona sweat
 mona.surprise: 아…! 저, 저는 그냥 캡슐을 채우려고… 금방 나갈게요…!
 me: 이 메모들, 전부 모나양 씨가 쓴 거예요?
@@ -698,6 +698,7 @@ mona.smile: 그런데 {name} 님이랑 있으면… 가끔 고치기 전에 말�
 # mona3 | 포스트잇 없는 퇴근길
 @bgm love
 @bg street eve
+@dress coat
 @fx sakura
 퇴근길. 모나양이 내 걸음에 맞춰 조금 빠르게 걷고 있다. 손에는 늘 들고 다니던 포스트잇 묶음이 없다.
 @show mona center

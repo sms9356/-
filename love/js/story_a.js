@@ -8,7 +8,7 @@ STORY(`
 @bgm calm
 @bg meeting day
 점심시간의 회의실. 불이 켜져 있어 들여다보니, 지부장님이 혼자 김밥을 먹으며 서류를 넘기고 있다.
-@show gpt center
+@show gpt center doc
 gpt.surprise: {name} 사원. 점심 안 먹습니까.
 me: 지부장님이야말로요. 구내식당 제육볶음 날인데.
 gpt.think: …제가 가면 직원들이 밥을 빨리 먹습니다. 지부장 앞이라고요. 체할까 봐 여기서 먹는 겁니다.
@@ -73,6 +73,7 @@ gpt.smile: {name} 사원. 고맙습니다. 누가 남아 준 건… 지부장 �
 # gpt3 | 처음 해 보는 정시 퇴근
 @bgm love
 @bg rooftop eve
+@dress coat
 @ill gpt3
 저녁 6시 5분. 옥상 문을 열자, 난간에 기대선 뒷모습이 보였다. 넥타이가 반쯤 풀려 있다.
 @ill off
@@ -175,7 +176,7 @@ gpt.proud: 그럼 첫 번째 동행 일정을 보고하겠습니다. 지금 이 
 @bgm calm
 @bg cafe day
 로비 카페. 창가 자리에서 메루 선배가 손을 크게 흔든다. 테이블에는 딸기라떼와 두꺼운 노트.
-@show meru center
+@show meru center coffee
 @cut meru tablet 아이디어 노트
 meru.happy: 왔다! 앉아요, 앉아. 점심은 샌드위치 시켜 놨어. 오늘은 작전 회의니까!
 me: 작전이요?
@@ -244,6 +245,7 @@ meru.wink: 흐흥, 그 말 녹음해 둘걸.
 # meru3 | 벚꽃 퇴근길
 @bgm love
 @bg street eve
+@dress coat
 @fx sakura
 퇴근길. 가로수 벚꽃이 한꺼번에 터진 날이다. 선배가 앞에서 뒤로 걸으며 서류를 흔든다.
 @show meru center
@@ -643,7 +645,7 @@ byeong.proud: 콜. 대신 계약 조건 하나. 내 이름으로 웃으면 삼�
 @bgm calm
 @bg meeting day
 점심시간, 작은 회의실. 테이블 위에 캐모마일 두 잔. 이투 씨가 질문지를 뒤집어 놓는다.
-@show itwo center
+@show itwo center tea
 itwo.smile: 수습 면담이에요. 질문지는 있는데, 안 볼게요. 종이를 보면 사람이 안 보이거든요.
 itwo.smile: 일주일 다녀 보니 어때요? 모범 답안 말고요.
 ? 솔직하게?
