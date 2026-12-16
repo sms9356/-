@@ -984,3 +984,10 @@ ul.clue li { margin: 4px 0; }
 .songs button { border: 0; border-radius: 12px; padding: 9px 16px; background: #fff; color: var(--navy); font-size: 15px; box-shadow: 0 3px 8px #0002; cursor: pointer; }
 .songs button.on { background: linear-gradient(135deg, #ff8fa8, #c77dff); color: #fff; }
 .songs button:disabled { opacity: .5; cursor: default; }
+
+/* ══════════ v3.2 두근두근(@fx blush): 화면 가장자리에 분홍빛이 심장처럼 뛴다 ══════════ */
+#world::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s; z-index: 6;
+  background: radial-gradient(ellipse at center, rgba(255,120,160,0) 55%, rgba(255,120,160,.28) 82%, rgba(255,90,140,.45) 100%); }
+#world.blush::after { opacity: 1; animation: blushbeat 1.1s ease-in-out infinite; }
+@keyframes blushbeat { 0%, 100% { opacity: .75; } 18% { opacity: 1; } 32% { opacity: .82; } 46% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #world.blush::after { animation: none; } }

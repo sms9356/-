@@ -171,24 +171,38 @@ const Game = (() => {
     const wxa = G && OUTDOOR.includes(key) ? { r: 'rain', p: 'sakura' }[wxOf()] || null : null;
     if (wxAmb !== wxa) { if (wxAmb) FX.off(wxAmb); wxAmb = wxa; if (wxa) FX.on(wxa); }
     $('#world').dataset.wx = G && OUTDOOR.includes(key) ? wxOf() : '';
+    // v3.2 장소 소리·장소 입자: 비 오는 날 바깥(집 창가·정류장 포함)은 빗소리가 우선
+    const rainy = G && wxOf() === 'r' && (OUTDOOR.includes(key) || key === 'home' || key === 'busstop');
+    SND.amb(rainy ? 'rain' : (PLACE_AMB[key] && (PLACE_AMB[key][time] || PLACE_AMB[key].all)) || null);
+    const pa = PLACE_FX[key] ? (PLACE_FX[key][time] || PLACE_FX[key].all || null) : null;
+    if (plAmb !== pa) { if (plAmb) FX.off(plAmb); plAmb = pa; if (pa) FX.on(pa); }
   }
-  let wxAmb = null;
+  let wxAmb = null, plAmb = null;
+  const OFFICE_AMB = { day: 'office', eve: 'office' };
+  const PLACE_AMB = { office: OFFICE_AMB, meeting: OFFICE_AMB, copy: OFFICE_AMB, pantry: OFFICE_AMB, chief: OFFICE_AMB, lobby: OFFICE_AMB, server: { all: 'office' }, studio: OFFICE_AMB,
+    cafe: { all: 'cafe' }, bakery: { all: 'cafe' }, bookstore: { day: 'cafe' }, boardcafe: { all: 'cafe' }, cafeteria: { all: 'cafe' }, bar: { all: 'cafe' }, pub: { all: 'cafe' }, pocha: { all: 'cafe' }, market: { all: 'cafe' },
+    park: { night: 'night', eve: 'night' }, rooftop: { night: 'night' }, river: { all: 'water' }, coast: { all: 'water' }, aquarium: { all: 'water' },
+    street: { all: 'street' }, downtown: { all: 'street' }, busstop: { all: 'street' } };
+  const PLACE_FX = { aquarium: { all: 'bubbles' }, karaoke: { all: 'notes' }, rooftop: { night: 'stars' }, river: { night: 'stars' }, park: { night: 'stars' }, coast: { night: 'stars' } };
   const wxOf = (d = G ? G.day : 0) => (d < 0 ? 's' : WEATHER_DAYS[d] || 's');
   function fx(a) {
     const [name, arg] = a, st = $('#stage');
     const toggle = m => (arg === 'off' ? FX.off(m) : FX.on(m));
     switch (name) {
       case 'shake': $('#world').classList.remove('shake'); void $('#world').offsetWidth; $('#world').classList.add('shake'); SND.sfx('shock'); break;
-      case 'flash': { const f = $('#flash'); f.className = arg === 'pink' ? 'pink' : ''; void f.offsetWidth; f.classList.add('go'); break; }
+      case 'flash': { const f = $('#flash'); f.className = arg === 'pink' ? 'pink' : ''; void f.offsetWidth; f.classList.add('go'); if (arg !== 'pink') SND.sfx('shutter'); break; }
       case 'hearts': FX.burst(640, 300, 'heart', 26); SND.sfx('heart'); break;
-      case 'sparkle': FX.burst(640, 280, 'star', 22); SND.sfx('pop'); break;
+      case 'sparkle': FX.burst(640, 280, 'star', 22); SND.sfx('sparkle'); break;
+      case 'blush': $('#world').classList.toggle('blush', arg !== 'off'); if (arg !== 'off') SND.sfx('heartbeat'); break;   // v3.2 두근두근 분홍 테두리
+      case 'shutter': { const f = $('#flash'); f.className = ''; void f.offsetWidth; f.classList.add('go'); SND.sfx('shutter'); break; }
+      case 'bubbles': case 'notes': case 'stars': toggle(name); break;
       case 'sakura': case 'rain': case 'bokeh': case 'dust': case 'firefly': case 'fireworks': case 'confetti': case 'leaves': case 'snow': case 'steam': toggle(name); break;
       case 'spot': $('#dim').className = arg === 'off' ? '' : 'on spot'; break;
       case 'focus': { const f = document.createElement('div'); f.className = 'focuslines'; st.appendChild(f); setTimeout(() => f.remove(), 760); SND.sfx('whoosh'); break; }
       case 'boom': FX.firework(300 + Math.random() * 680, 120 + Math.random() * 160); SND.sfx('boom'); break;
       case 'zoom': $('#world').classList.toggle('zoom', arg !== 'off'); break;
       case 'dark': $('#dim').className = arg === 'off' ? '' : (arg === 'red' ? 'on red' : 'on'); break;
-      case 'clear': FX.clear(); ambient = null; wxAmb = null; $('#world').classList.remove('zoom'); $('#dim').className = ''; break;
+      case 'clear': FX.clear(); ambient = null; wxAmb = null; plAmb = null; $('#world').classList.remove('zoom', 'blush'); $('#dim').className = ''; break;
     }
     return st;
   }
@@ -277,6 +291,7 @@ const Game = (() => {
     if (txt.scrollHeight > room) { txt.classList.add('long'); if (txt.scrollHeight > room) txt.classList.add('long2'); }
     txt.textContent = '';
   }
+  const KEY_SFX = [[/찰칵/, 'shutter'], [/똑똑/, 'knock'], [/딩동|띵동/, 'ding'], [/짝짝/, 'applause'], [/건배|짠!/, 'clink'], [/두근/, 'heartbeat'], [/딸랑/, 'chime'], [/한숨/, 'sigh'], [/지이잉|위이잉|진동이 울/, 'vibrate']];
   async function say(o) {
     const d = $('#dlg'), txt = $('#dlg-text'), text = fmt(addrize(o.text, o.who)), c = CHARS[o.who];
     if (c && G && G.met && !G.met[o.who]) { G.met[o.who] = 1; if (G.phase !== 'interview') toast(`<img src="${facePath(o.who)}"><span>📒 수첩에 <b>${c.name}</b> 추가</span>`); }
@@ -284,6 +299,7 @@ const Game = (() => {
     if (!wasRead) { READ.add(rk); if (++readDirty > 30) readFlush(); }
     if (skip && !wasRead && !opt.skipAll) { skip = false; refreshHud(); toast('<span class="ico">⏸</span><span>처음 보는 대사라 <b>빨리 넘기기</b>를 멈췄어요</span>'); }
     d.classList.toggle('seen', wasRead);
+    if (!fast()) { const ks = KEY_SFX.find(([re]) => re.test(text)); if (ks) SND.sfx(ks[1]); }   // v3.2 대사 속 소리 표현에 맞는 효과음
     d.classList.remove('hidden', 'done');
     d.classList.toggle('narr', !o.who && !o.name);
     d.classList.toggle('face', !!c);
@@ -768,7 +784,7 @@ const Game = (() => {
     phoneOpen = true; phoneGroup = grp; $('#dlg').classList.add('hidden');
     const head = grp ? `<div class="gf">${a.slice(1).map(x => `<img src="${facePath(x)}" alt="">`).join('')}</div><div>단체 대화방<small>${a.slice(1).map(x => CHARS[x].name).join(' · ')} · 나</small></div>` : `<img src="${facePath(id)}" alt=""><div>${c.name}<small>지력상사 메신저 · ${c.role}</small></div>`;
     p.innerHTML = `<div class="body"><div class="top">${head}</div><div class="msgs"></div><div class="hint">화면을 누르면 다음 메시지</div></div>`;
-    p.classList.remove('hidden'); SND.sfx('notify');
+    p.classList.remove('hidden'); SND.sfx('vibrate');
     await sleep(fast() ? 50 : 500);
   }
   async function msg(o) {
@@ -777,7 +793,7 @@ const Game = (() => {
     if (!me && !fast()) { const t = document.createElement('div'); t.className = 'm typing'; t.textContent = '•••'; box.appendChild(t); box.scrollTop = box.scrollHeight; await sleep(520 + Math.min(700, text.length * 18)); t.remove(); }
     const m = document.createElement('div'); m.className = 'm' + (me ? ' me' : ''); m.textContent = text;
     if (phoneGroup && !me) { const n = document.createElement('small'); n.textContent = CHARS[who].name; m.prepend(n); } box.appendChild(m); box.scrollTop = box.scrollHeight;
-    SND.sfx(me ? 'pop' : 'notify'); logs.push({ n: (me ? G.name : CHARS[who].name) + ' (메신저)', t: text });
+    SND.sfx(me ? 'pop' : 'msg'); logs.push({ n: (me ? G.name : CHARS[who].name) + ' (메신저)', t: text });
     await advance(text.length);
   }
 
@@ -949,7 +965,7 @@ const Game = (() => {
       ${sec('💗', '호감도와 엔딩', [`하트 1개 = 호감도 ${NEED.end / 5}`, `인물마다 이야기 3편: 호감도 ${NEED.ev2} 이상(4월 ${EV_DAY[1] + 1}일부터), ${NEED.ev3} 이상(4월 ${EV_DAY[2] + 1}일부터)에 다음 편이 열려요. 지도에 <b>!</b> 표시`, `이야기 3편을 다 보고 호감도 ${NEED.end}(하트 5개)가 되면 창립기념일 밤에 마음을 전할 수 있어요`, `호감도 ${DATE_NEED} 이상이면 주말에 데이트 신청이 와요`, '📒 수첩에는 만난 동료만 적혀요. 가까워질수록 소개 · 좋아하는 것 · 생일 · 최애 · 취미가 하나씩 열리고, 호감도 MAX면 📷 시크릿 사진이 열려요', '💬 수다 떨기는 호감도에 따라 대화 내용과 말투가 달라져요'])}
       ${sec('🤝', '약속 · 메시지 · 선물', [`휴대폰 메시지로 점심·퇴근 후·주말 약속을 잡아요 (하루 최대 ${APPT_MAX}개). 어기면 호감도가 내려가요`, '수첩에 적힌 좋아하는 것을 선물하면 크게 올라요. 생일엔 두 배', '퇴근 후 동료의 취미 장소에서 마주치면 취미를 알게 돼요'])}
       ${sec('📈', '수습 평가', [`평가 점수 = 업무 점수 + 알게 된 취미 × 2 (S ${GRADE.S} · A ${GRADE.A} 이상)`, '아침 일찍 출근 · 내 자리 업무 · 야근으로 업무 점수가 올라요', '4월 15일 중간 면담에서 정한 목표는 평가 날 지부장님이 확인해요'])}
-      ${sec('🎋', '사내 생활', ['누군가와 이야기할 때, 나를 좋아하는 다른 동료가 질투할 때가 있어요', '꽤 가까워지면 사내 익명 게시판에 소문이 날 수도…', '가까운 동료가 몸살로 쉬는 날엔, 퇴근길에 챙겨 줄 수 있어요', '아침 책상에 이름 없는 포스트잇이 붙어 있으면, 단서를 보고 주인을 맞혀 보세요', '4월 23일은 첫 월급날 · 4월 26일엔 내가 만든 「지력 위클리」 창간호', '창립기념일 전날 밤, 마음 결재 서류를 써 둘 수 있어요'])}
+      ${sec('🎋', '사내 생활', ['🎵 장소와 시간마다 배경음과 주변 소리(사무실 · 카페 · 빗소리 · 밤 풀벌레 · 물결 · 거리)가 달라요. ⚙ 설정에서 배경음과 효과음 크기를 따로 맞출 수 있어요', '⚡ 평일 점심·퇴근 전에는 돌발 상황(24가지)이 가끔 끼어들어요', '누군가와 이야기할 때, 나를 좋아하는 다른 동료가 질투할 때가 있어요', '꽤 가까워지면 사내 익명 게시판에 소문이 날 수도…', '가까운 동료가 몸살로 쉬는 날엔, 퇴근길에 챙겨 줄 수 있어요', '아침 책상에 이름 없는 포스트잇이 붙어 있으면, 단서를 보고 주인을 맞혀 보세요', '4월 23일은 첫 월급날 · 4월 26일엔 내가 만든 「지력 위클리」 창간호', '창립기념일 전날 밤, 마음 결재 서류를 써 둘 수 있어요'])}
       ${sec('⌨️', '조작', ['Space · Enter · 클릭: 다음 대사 / 숫자 1~9: 선택지', 'Ctrl 누르고 있기: 빨리 넘기기 / H 또는 우클릭: 대화창 숨기기 / F: 전체 화면', '진행은 장면마다 자동 저장 · 설정에서 저장 슬롯과 백업 코드를 쓸 수 있어요'])}
       </div></div><div class="row"><button class="btn" data-close>닫기</button></div>`);
   }
@@ -1080,7 +1096,7 @@ const Game = (() => {
     const r = h % 100; return r < 50 ? alt[0] : alt[1 + (r % (alt.length - 1))];
   }
   async function slotPhase() {
-    refreshHud(); SND.bgm(G.slot ? 'night' : 'calm');
+    refreshHud(); SND.bgm(G.slot ? 'night' : 'office');
     const lev = G.slot === 0 && CAL[G.day] && CAL[G.day].lunch;   // 점심 행사(v2.8): 지도 대신 행사 장면
     if (lev && SCENES[lev] && !G.flags['lev' + G.day]) { G.flags['lev' + G.day] = 1; await fadeIn(); await run(lev); await fadeOut(); endScene(); save(); return; }
     await sudden();
@@ -1161,7 +1177,7 @@ const Game = (() => {
   // ── 야근(v2.7): 퇴근 후 6시에 고른다. 남아 있는 동료가 있다 ──
   async function overtime() {
     G.ot = (G.ot || 0) + 1;
-    await setBg('office', 'night', 'cut'); SND.bgm('night'); await fadeIn();
+    await setBg('office', 'night', 'cut'); SND.bgm('overtime'); await fadeIn();
     const crew = G.ot === 1 ? ['singyu', 'gpt', 'quokka'] : [...OT_CREW].sort(() => Math.random() - .5).slice(0, Math.random() < .5 ? 1 : 2);
     if (G.ot === 1 && illOn('ot')) { await ill(['ot']); await narr('(오후 6시 반. 불이 반쯤 꺼진 사무실에 아직 몇 사람이 남아 있다. 키보드 소리, 계산기 소리, 컵라면 뚜껑 덮는 소리.)'); await ill(['off']); }
     else await narr(any(['(퇴근 시간이 지난 사무실. 모니터 불빛 몇 개가 아직 켜져 있다.)', '(창밖이 어두워졌다. 사무실에 남은 건 나와 키보드 소리, 그리고 몇 사람.)']));
@@ -1209,7 +1225,7 @@ const Game = (() => {
     const data = outside(slot);
     if (second) for (const k of Object.keys(data)) { data[k] = data[k].filter(w => !w.appt && !w.kind && !G.today['_seen' + w.id]).map(w => ({ ...w, p: Math.round(w.p * .7) })); }
     const tOf = k => (second ? 'night' : wk ? ['day', 'day', 'eve'][slot] : ELOCS[k].time);
-    refreshHud(); SND.bgm(wxOf() === 'r' ? 'rain' : wk ? (slot === 2 ? 'night' : 'fun') : 'night');
+    refreshHud(); SND.bgm(wxOf() === 'r' ? 'rain' : wk ? (slot === 2 ? 'night' : 'weekend') : 'night');
     const areas = [...new Set(Object.values(ELOCS).map(l => l.area))];
     const groups = areas.map(ar => [ar, Object.keys(data).filter(k => ELOCS[k].area === ar).map(k => {
       const who = data[k].sort((a, b) => b.p - a.p);
@@ -1338,13 +1354,16 @@ const Game = (() => {
       await run(id + '_h'); addAff(id, 5);
       toast(`<span class="ico">📒</span><span>${c.name}의 취미 <b>수첩에 기록</b></span>`);
     } else {
-      await setBg(loc, time, 'cut'); show(id, 'center', poseFor(id, loc)); await fadeIn();
+      await setBg(loc, time, 'cut'); show(id, 'center', poseFor(id, loc));
+      if (o.out && !(wxOf() === 'r' && OUTDOOR.includes(loc)) && PLACE_BGM[loc]) SND.bgm(PLACE_BGM[loc]);   // v3.2 그 장소에 어울리는 곡
+      await fadeIn();
       const pk = o.out && PLACE_ILL[id + '.' + loc], seen = G.ills = G.ills || {}; let greeted = false;
       if (pk && illOn(pk[0]) && (!seen[pk[0]] || Math.random() < .35)) {   // 그 장소다운 모습: 처음엔 꼭, 그다음엔 가끔
         seen[pk[0]] = 1; await ill([pk[0]]); await sayLine(id, pk[1]); await ill(['off']); addAff(id, 1); greeted = true;
       }
       if (o.promise) { o.promise.kept = 1; cntUp('kept'); await narr(`(약속대로 ${c.name}${id === 'gpt' ? ' 지부장님' : ' 씨'}이(가) 먼저 와 있었다.)`); addAff(id, 2); }
       const h = HOBBY[id];
+      if (o.out && !greeted && await placeTalk(id, loc)) greeted = true;
       if (o.out && !greeted) await sayLine(id, loc === h.main && G.hob[id] ? pickVar('again.' + id, h.again) : h.say[loc] && Math.random() < .6 ? h.say[loc] : pickVar('outhi.' + id, isWk() ? [WK_HI[id], ...OUT_HI[id]] : OUT_HI[id]));
       else if (!o.out && G.talk[id] < 3) await run(`${id}_t${(G.talk[id]++ % 3) + 1}`);
       else { G.talk[id]++; const lv = chatLv(id); await sayLine(id, pickVar('greet.' + id + lv, typeof GREET_T === 'undefined' || lv === 1 ? GREET[id] : lv ? [...GREET_T[id][1], ...GREET[id].slice(0, 2)] : GREET_T[id][0])); }
@@ -1429,6 +1448,23 @@ const Game = (() => {
       if (tier < 0 && turn < TALK_TURNS - 1) { await narr('(분위기가 살짝 어색해졌다. 오늘은 여기까지 하는 게 좋겠다.)'); return; }
       if (!turn && DEEP[id]) await deepTalk(id, k);
     }
+  }
+  // ── 장소 대화(v3.2): 밖에서 마주치면 그 장소다운 짧은 대화 + 내 대답. 그룹마다 한 번씩 ──
+  async function placeTalk(id, loc) {
+    if (typeof PLACE_TALK === 'undefined') return false;
+    const g = PLACE_GROUP[loc], T = g && PLACE_TALK[id] && PLACE_TALK[id][g]; if (!T) return false;
+    const seen = G.ptalk = G.ptalk || {}, k = id + '.' + g;
+    if (seen[k] || Math.random() > PLACE_TALK_P) return false;
+    seen[k] = 1; cntUp('ptalk');
+    for (const ln of T.l) { const [w, ...r] = ln.split('|'); if (w === 'me') await say({ who: 'me', text: r.join('|') }); else await sayLine(id, ln); }
+    const opts = T.q.map((q, i) => [q, i]).sort(() => Math.random() - .5);
+    const i = await ask('뭐라고 대답할까?', opts.map(([q]) => q[0]));
+    const [q] = opts[i];
+    await say({ who: 'me', text: q[0].replace(/^「|」$/g, '') });
+    await sayLine(id, q[1]);
+    if (q[2] >= 3) { emote(id, 'heart'); SND.sfx('heart'); }
+    addAff(id, q[2]);
+    return true;
   }
   // 이어지는 대화: 상대(INTER) → 나 → 상대 → 나 → 상대 → 나
   async function deepTalk(id, act) {
@@ -1569,7 +1605,7 @@ const Game = (() => {
   function freshBonus(id) { if (!G.fresh || G.fresh !== G.day) return; G.fresh = 0; addAff(id, 1); toast('<span class="ico">🌿</span><span>기분 전환 효과 <b>+1</b></span>'); }
   // 혼자 보내는 시간
   // 혼자 보내는 시간. 회사 밖에서는 그곳 사람(가게 주인·알바생…)과 이야기하거나 뭔가를 사고, 가끔 작은 일이 생긴다
-  const PLACE_BGM = { bar: 'jazz', karaoke: 'party', amuse: 'fun', pcbang: 'fun', batting: 'fun', downtown: 'fun', pocha: 'night', river: 'night', cinema: 'night', aquarium: 'love', park: 'calm', bookstore: 'calm', bakery: 'calm', store: 'calm', street: 'night' };
+  const PLACE_BGM = { bar: 'jazz', pub: 'jazz', karaoke: 'party', amuse: 'fun', pcbang: 'fun', batting: 'fun', bowling: 'fun', downtown: 'weekend', pocha: 'night', river: 'walk', coast: 'walk', cinema: 'cinema', aquarium: 'love', park: 'walk', bookstore: 'cafe', bakery: 'cafe', cafe: 'cafe', boardcafe: 'cafe', market: 'weekend', store: 'calm', street: 'night', home: 'home' };
   function effOf(eff) {
     if (eff === 'fresh') { G.fresh = G.day + 1; toast('<span class="ico">🌿</span><span>기분 전환 · 다음 만남 <b>♥+1</b></span>'); }
     else if (eff === 'work') addWork(1);
@@ -1618,7 +1654,7 @@ const Game = (() => {
   // 집으로 곧장 가거나 주말에 집에서 보낼 때
   async function homeRest() {
     const wk = isWk(), t = wk ? ['day', 'day', 'night'][G.slot] : 'night';
-    await setBg('home', t, 'cut'); SND.bgm('calm'); await fadeIn();
+    await setBg('home', t, 'cut'); SND.bgm(wxOf() === 'r' ? 'rain' : 'home'); await fadeIn();
     const hm = G.home;
     const i = await ask(wk ? '집에서 무엇을 할까?' : '일찍 들어왔다. 저녁에 무엇을 할까?', ['📚 자격증 공부 (업무 +2)', '🍳 냉장고 털어 간식 만들기', '🛌 푹 쉬기 (내일 첫 만남 ♥+1)', '🎮 게임 한 판']);
     if (i === 0) { await narr('(책상에 앉아 무역 실무 문제집을 풀었다. 「신용장」이라는 단어가 이제 덜 무섭다.)'); addWork(2); }
@@ -1679,9 +1715,9 @@ const Game = (() => {
   }
 
   // ── 돌발 상황: 평일 점심·퇴근 전에 가끔 끼어든다(하루 한 번, 같은 일은 한 번만) ──
-  const SUDDEN = ['sud1', 'sud2', 'sud3', 'sud4', 'sud5', 'sud6', 'sud7', 'sud8', 'sud9', 'sud10', 'sud11', 'sud12'];
+  const SUDDEN = ['sud1', 'sud2', 'sud3', 'sud4', 'sud5', 'sud6', 'sud7', 'sud8', 'sud9', 'sud10', 'sud11', 'sud12', 'sud13', 'sud14', 'sud15', 'sud16', 'sud17', 'sud18', 'sud19', 'sud20', 'sud21', 'sud22', 'sud23', 'sud24'];
   async function sudden() {
-    if (G.today._sud || G.day < 2 || (CAL[G.day] && CAL[G.day].am) || Math.random() > .3) return;
+    if (G.today._sud || G.day < 2 || (CAL[G.day] && CAL[G.day].am) || Math.random() > .4) return;
     const left = SUDDEN.filter(k => !G.flags[k] && SCENES[k] && (k !== 'sud9' || wxOf() === 'r')); if (!left.length) return;
     const k = any(left); G.flags[k] = 1; G.today._sud = 1;
     await fadeIn(); await run(k); await fadeOut(); endScene();
@@ -2277,7 +2313,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v3.1 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v3.2 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -2302,14 +2338,14 @@ const Game = (() => {
     $('#stage').classList.add('on-title');
     let ac = null; try { ac = sessionStorage.getItem('jr-autocont'); sessionStorage.removeItem('jr-autocont'); } catch (e) { /* */ }
     if (ac && sv) setTimeout(() => { const b = el.querySelector('[data-go=cont]'); if (b) b.click(); }, 300);
-    el.classList.remove('hidden'); FX.on('sakura'); SND.bgm('op'); refreshHud();
+    el.classList.remove('hidden'); FX.on('sakura'); SND.bgm('title'); SND.amb(null); refreshHud();
     el.onclick = async e => {
       SND.init();
       const w = e.target.closest('[data-who]'); if (w && !busyModal) { SND.sfx('choice'); feature(CHAR_IDS.indexOf(w.dataset.who)); spin(); return; }
       const b = e.target.closest('[data-go]'); if (!b || b.disabled || busyModal) return;
       SND.sfx('choice');
       const go = b.dataset.go;
-      if (go === 'album') return openAlbum().then(() => { if (!G) SND.bgm('op'); });
+      if (go === 'album') return openAlbum().then(() => { if (!G) SND.bgm('title'); });
       if (go === 'set') return openSettings(false);
       if (go === 'slots') return openSlots(false);
       if (go === 'new') {
