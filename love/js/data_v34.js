@@ -156,3 +156,12 @@ ACH.push(
   { k: 'mail', ic: '📧', t: '답장 잘하는 신입', d: '이메일 답장 8통 보내기', ok: g => !!g && !!g.mail && Object.keys(g.mail.rep || {}).length >= 8 },
 );
 
+
+// ── 새 장소 컷신: 그 장소에서 처음 만나면 꼭, 그다음엔 가끔 ──
+Object.assign(STILLS, { gallery_aryeon: { t: '미술관, 돌아본 얼굴', who: 'aryeon' }, gym_byeong: { t: '헬스장의 정자세 코치', who: 'byeong' }, flower_mona: { t: '프리지아 한 다발', who: 'mona' } });
+Object.assign(PLACE_ILL, {
+  'aryeon.gallery': ['gallery_aryeon', 'smile|…이 그림, 너한테 보여 주고 싶었어. 우연히 만난 거야. …우연이라고 해 둬.'],
+  'byeong.gym': ['gym_byeong', 'proud|봐. 이게 정자세야. 신입, 따라 해. 하나, 둘.'],
+  'mona.flower': ['flower_mona', 'flustered|프리지아요… 꽃말이 「새 출발」이래요. …{name} 씨 생각이 나서요.'],
+});
+CG_IMG.push(...['ill_gallery_aryeon', 'ill_gym_byeong', 'ill_flower_mona'].filter(n => !CG_IMG.includes(n)));
