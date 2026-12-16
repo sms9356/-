@@ -1453,3 +1453,48 @@ ul.clue li { margin: 4px 0; }
 @keyframes pushin { from { opacity: 0; transform: translate(-50%, -40px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (max-height: 500px) { .push { top: 62px; min-width: 300px; } .tkstk button { font-size: 22px; } .tkin input, .tkin [data-send], .tkin [data-emo] { height: 34px; } .tkin [data-emo] { width: 34px; } }
 .gcw.talk .gct { flex: none; background: #f6dde6; } .gcw.talk .gct.on { height: 30px; }
+
+/* ── v3.9 달력: 날짜 상세 패널 · 내 일정 · 메모 · 약속 신청 ── */
+.cal2 .grid .c[data-d] { cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.cal2 .grid .c[data-d]:hover { transform: translateY(-2px); box-shadow: 0 4px 10px #0002; }
+.cal2 .grid .c.sel { outline: 3px solid var(--navy); outline-offset: -1px; background: #eef3ff; }
+.cal2 .grid .c.today.sel { outline-color: var(--coral); }
+.cal .c .ics { position: absolute; top: 3px; right: 4px; display: flex; gap: 1px; font-size: 11px; }
+.cal .c .ics i { font-style: normal; }
+.cal2 .dpanel { width: 290px; flex: none; display: flex; flex-direction: column; background: #fffdf8; border-radius: 18px; box-shadow: inset 0 0 0 2px #f0e6dc; overflow: hidden; }
+.dph { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: linear-gradient(120deg, #ffd6e2, #ffeef3 55%, #dff0ff); }
+.dph.we { background: linear-gradient(120deg, #d6e6ff, #eef5ff 55%, #ffeef3); }
+.dph b { font-family: var(--title); font-weight: 400; font-size: 52px; line-height: 1; color: var(--navy); }
+.dph span { display: flex; flex-direction: column; gap: 2px; }
+.dph em { font-style: normal; font: 700 16px var(--ui); color: #2a3666; } .dph small { font-size: 12.5px; color: #6a7599; }
+.dpl { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.dpl p { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; color: #34406a; background: #fff; border-radius: 10px; padding: 7px 9px; box-shadow: 0 1px 3px #0001; text-align: left; }
+.dpl p em { font-style: normal; flex: none; }
+.dpl p span { flex: 1; min-width: 0; word-break: keep-all; }
+.dpl p small { color: #8a93ab; }
+.dpl p button { float: right; font-size: 12px; color: #b2325a; background: #ffeef3; border-radius: 8px; padding: 0 6px; margin-left: 4px; }
+.dpl p.ev { border-left: 3px solid var(--coral); } .dpl p.pr { border-left: 3px solid #3fae7a; } .dpl p.mine { border-left: 3px solid #f0b400; background: #fffbea; }
+.dpl p.memo { border-left: 3px solid #8a7cf0; background: #f5f3ff; } .dpl p.club { border-left: 3px solid #4a90e2; } .dpl p.pay { border-left: 3px solid #f0b400; }
+.dpl p.nt { font-size: 12.5px; color: #5a6588; } .dpl p.unk { color: #8a93ab; } .dpl p.none { color: #9aa3b8; justify-content: center; background: transparent; box-shadow: none; }
+.dpics { display: flex; gap: 6px; margin-top: 2px; } .dpics img { width: 80px; height: 45px; object-fit: cover; border-radius: 8px; box-shadow: 0 1px 4px #0002; }
+.dpb { display: flex; gap: 6px; padding: 8px 12px 6px; flex-wrap: wrap; }
+.dpb button { flex: 1 1 auto; padding: 8px 6px; border-radius: 12px; background: var(--navy); color: #fff; font: 700 13px var(--ui); }
+.dpb button[data-a=appt] { background: #3fae7a; } .dpb button[data-a=memo] { background: #8a7cf0; }
+.dpb button:disabled { opacity: .4; cursor: default; }
+.dpw { display: block; padding: 0 12px 10px; font-size: 11.5px; color: #9aa3b8; }
+.plpick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 520px; }
+.plpick button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 10px; border-radius: 16px; background: #fff; border: 2px solid #e6e9f2; transition: transform .12s, border-color .12s; }
+.plpick button:hover { transform: translateY(-3px); border-color: #f0b400; }
+.plpick i { font-style: normal; font-size: 34px; } .plpick b { font: 700 16px var(--ui); color: #2a3666; } .plpick small { font-size: 12.5px; color: #3fae7a; font-weight: 700; }
+.memof { display: flex; gap: 8px; width: 460px; }
+.memof input { flex: 1; height: 44px; border-radius: 14px; border: 2px solid #d4def2; padding: 0 14px; font: 16px var(--ui); outline: none; }
+.memof input:focus { border-color: #8a7cf0; }
+.memof button { padding: 0 20px; border-radius: 14px; background: #8a7cf0; color: #fff; font: 700 15px var(--ui); }
+.apform { display: flex; flex-direction: column; gap: 12px; width: 560px; }
+.aps, .apl { display: flex; flex-wrap: wrap; gap: 8px; }
+.aps button, .apl button { padding: 8px 14px; border-radius: 14px; background: #f1f5fd; border: 2px solid #d4def2; font: 600 14px var(--ui); color: #2c3a66; }
+.aps button.on, .apl button.on { background: #ffe36e; border-color: #f0c93a; }
+.apform [data-go] { align-self: center; }
+.apres { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 30px; width: 420px; }
+.apres img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; box-shadow: 0 4px 14px #0003; }
+.apres b { font: 700 20px var(--ui); color: var(--navy); } .apres p { margin: 0; font-size: 16px; color: #34406a; text-align: center; } .apres small { color: #3fae7a; font-weight: 700; }
