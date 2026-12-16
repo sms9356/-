@@ -1382,8 +1382,18 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 <!-- patch notes: the single source. build/build.mjs copies this block to dist/web/version.json, which every running copy of the game polls -->
 <script type="application/json" id="patch-data">
 {
- "ver": "6.8",
+ "ver": "6.9",
  "notes": [
+  {
+   "v": "6.9",
+   "d": "2026.12.15",
+   "t": "워크숍 단체사진 리마스터",
+   "n": [
+    "「워크숍 단체사진」 리마스터: 카메라 뷰파인더 · 10명 두 줄.",
+    "깜빡임 · 윙크 · 눈웃음 · 반쯤 감은 눈 모두 실패!",
+    "실패하면 눈 감은 사람 표시 · 2장 · 16초 그대로."
+   ]
+  },
   {
    "v": "6.8",
    "d": "2026.12.15",
@@ -1874,7 +1884,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 6.8 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 6.9 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -16553,22 +16563,402 @@ add({ id: 'aircon', name: '에어컨 온도 전쟁', cmd: '온도를 초록 구�
     });
   } });
 
-add({ id: 'photo', name: '워크숍 단체사진', cmd: '아무도 눈을 감지 않은 순간에 찍어라', hint: '클릭 또는 스페이스로 촬영 · 2장 · 눈 감은 사람이 있으면 실패', boss: '단체사진 찍고 가야지. 눈 감으면 다시야.', time: 16, lv: 2, icon: '📸',
-  setup(root, c) {
-    const k = KD(root, c), g = k.g, need = c.relax ? 1 : 2, bg = BG.grass(), mk = (rows, er, a, b) => [rows, rows.map((r, i) => i === er ? a : r), rows.map((r, i) => i === er ? b : r)];
-    const ppl = [CREW_ROWS(0), CREW_ROWS(1), null, CREW_ROWS(2), CREW_ROWS(3)].map((rows, i) => { const v = rows ? mk(rows, 3, 'KSBSSBSK', 'KSsSSsSK') : mk(['.KKKKKK.', 'KSSSSSSK', 'KSSSSSSK', 'KKWKKWKK', 'KSSSSSSK', '.KsKKsK.', 'KNNWRNNK', 'KSNNRNSK', '.KNNNNK.', '.KggggK.', '.KgKKgK.', '.KK..KK.'], 3, 'KKBKKBKK', 'KKKKKKKK'); return { s: v.map(spr), st: 0, tm: rand(.8, 2.4) + i * .2 }; });
-    let n = 0, flash = 0, t = 0, lock = 0; const show = () => k.hud(`촬영 ${n} / ${need}`); show();
-    const shoot = () => { if (lock > 0) return; lock = .7; flash = .25; tone(1200, .03, 'square', .05); const bad = ppl.findIndex(p => p.st === 2); if (bad >= 0) { c.after(260, () => c.fail('눈 감은 사람이 찍혔습니다.\n모두가 눈을 뜬 순간에 눌러야 합니다.')); return; } n++; sfx.ok(); show(); if (n >= need) c.after(450, () => c.win()); };
-    k.onTap = shoot; k.onKey = code => { if (code === 'Space' || code === 'Enter') shoot(); };
-    c.frame(dt => {
-      t += dt; lock = Math.max(0, lock - dt); flash = Math.max(0, flash - dt);
-      for (const p of ppl) { p.tm -= dt; if (p.tm <= 0) { if (p.st === 0) { p.st = 1; p.tm = .32; } else if (p.st === 1) { p.st = 2; p.tm = rand(.45, .85); } else { p.st = 0; p.tm = rand(1.1, 2.6) * (c.relax ? 1.3 : 1); } } }
-      g.drawImage(bg, 0, 0);
-      ppl.forEach((p, i) => { const X = 16 + i * 37, Y = 62 + (i % 2) * 4; g.fillStyle = 'rgba(36,28,26,.22)'; g.fillRect(X + 2, Y + 48, 28, 2); g.drawImage(p.s[p.st], X, Y, 32, 48); });
-      g.fillStyle = '#241C1A'; g.fillRect(4, 18, 205, 1); g.fillRect(4, 128, 205, 1); g.fillRect(4, 18, 1, 111); g.fillRect(208, 18, 1, 111); g.fillStyle = '#FFFDF8'; [[6, 20], [200, 20], [6, 121], [200, 121]].forEach(([x, y]) => { g.fillRect(x, y, 7, 1); g.fillRect(x + (x > 100 ? 6 : 0), y, 1, 6); });
-      if (Math.floor(t * 2) % 2) { g.fillStyle = '#B8402F'; g.fillRect(196, 24, 4, 4); }
-      if (flash > 0) { g.fillStyle = `rgba(255,255,255,${flash * 3.6})`; g.fillRect(0, 0, 213, 137); }
+/* 워크숍 단체사진(photo) v6.9 — 깜빡임 일정 · 눈 상태 · 촬영 판정(브라우저와 node 검사가 같은 코드)
+   눈 하나의 상태: OPEN · CLOSING · CLOSED · OPENING (화면의 '반쯤 감음' = CLOSING/OPENING). 사진 성공 = 모든 사람의 두 눈이 OPEN.
+   공정성: 먼저 '아무도 깜빡이지 않는 구간'(조용한 창)을 정하고, 각자의 깜빡임은 그 창을 피해서 놓음 → 창은 늘 보장되고 그 밖에서도 우연한 빈틈이 생김. */
+const PH_DATA = (() => {
+  const DIFF = {
+    easy:   { name: '쉬움', minWin: 1.2, extra: [.35, .8], busy: [1.6, 2.6], first: [1.6, 2.3], iv: [1.4, 3.6], c: [.06, .08], h: [.10, .17], o: [.06, .10], dbl: .04, wink: 0,   sleepy: 0,   smile: .05 },
+    normal: { name: '보통', minWin: .8,  extra: [.2, .6],  busy: [2.0, 3.2], first: [1.6, 2.4], iv: [.9, 2.6], c: [.06, .09], h: [.12, .22], o: [.07, .11], dbl: .07, wink: .06, sleepy: .03, smile: .06 },
+    hard:   { name: '어려움', minWin: .6, extra: [.1, .45], busy: [2.2, 3.4], first: [1.7, 2.5], iv: [.8, 2.2], c: [.06, .10], h: [.12, .25], o: [.07, .12], dbl: .10, wink: .10, sleepy: .05, smile: .08 } };
+  const diffOf = (tier, relax) => relax ? 'easy' : !tier ? 'normal' : 'hard';
+  const rng = seed => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const rr = (r, a, b) => a + r() * (b - a);
+  const shuffle = (r, arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const IDS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'];   // 01 = 지피티(지부장, 지부장 도트) · 02~10 직원
+  const NAMES = { '01': '지피티 지부장', '02': '김병살', '03': '싱유', '04': '목츄리', '05': '라무', '06': '메루', '07': '김쿼카', '08': '한아련', '09': '이투', '10': '모나양' };
+  const SPAN = 40;                                                         // 일정을 만드는 길이(게임 초)
+  /* 깜빡임 하나: t 시작 · c 감는 시간 · h 감긴 채 · o 뜨는 시간 · eyes 'B'(두 눈) | 'L' | 'R'(윙크) · style 'blink' | 'smile'(감고 웃음) | 'sleepy'(졸림) */
+  function makeBlink(r, D, t, kind) {
+    const b = { t, c: rr(r, D.c[0], D.c[1]), h: rr(r, D.h[0], D.h[1]), o: rr(r, D.o[0], D.o[1]), eyes: 'B', style: 'blink' };
+    if (kind === 'winkL' || kind === 'winkR') { b.eyes = kind === 'winkL' ? 'L' : 'R'; b.h = rr(r, .22, .36); }
+    if (kind === 'smile') { b.style = 'smile'; b.h = rr(r, .25, .4); }
+    if (kind === 'sleepy') { b.style = 'sleepy'; b.c = rr(r, .18, .26); b.h = rr(r, .25, .4); b.o = rr(r, .2, .3); }
+    return b;
+  }
+  const dur = b => b.c + b.h + b.o;
+  function generate(seed, dk, n) {
+    const D = DIFF[dk], r = rng(seed); n = n || 10;
+    /* 1) 조용한 창 */
+    const wins = []; let s = rr(r, D.first[0], D.first[1]);
+    while (s < SPAN) { const len = D.minWin + rr(r, D.extra[0], D.extra[1]); wins.push([s, s + len]); s = s + len + rr(r, D.busy[0], D.busy[1]); }
+    const inWin = (a, b) => wins.find(w => a < w[1] + .04 && b > w[0] - .04);
+    /* 2) 사람마다 깜빡임(창을 피해서) */
+    const order = shuffle(r, IDS.slice(0, n));
+    const people = order.map((id, slot) => {
+      const ev = []; let t = rr(r, .2, 1.4);
+      const speed = rr(r, .9, 1.1);                                       // 사람마다 조금씩 다른 깜빡임 속도
+      while (t < SPAN) {
+        const x = r(), kind = x < D.wink / 2 ? 'winkL' : x < D.wink ? 'winkR' : x < D.wink + D.sleepy ? 'sleepy' : x < D.wink + D.sleepy + D.smile ? 'smile' : 'blink';
+        const b = makeBlink(r, D, t, kind); b.c *= speed; b.o *= speed;
+        let w = inWin(b.t, b.t + dur(b)); let guard = 0;
+        while (w && guard++ < 6) { b.t = w[1] + .05 + rr(r, 0, .35); w = inWin(b.t, b.t + dur(b)); }
+        if (w) break;
+        ev.push(b); t = b.t + dur(b);
+        if (r() < D.dbl) { const b2 = makeBlink(r, D, t + rr(r, .1, .16), 'blink'); if (!inWin(b2.t, b2.t + dur(b2))) { ev.push(b2); t = b2.t + dur(b2); } }   // 연속 깜빡임
+        t += rr(r, D.iv[0], D.iv[1]);
+      }
+      /* 입 모양(눈과 무관한 기본 표정): 미소 ↔ 기본, 몇 초마다 */
+      const mood = []; let u = rr(r, 0, 3); let sm = r() < .5;
+      while (u < SPAN) { mood.push([u, sm]); sm = !sm; u += rr(r, 2.5, 6); }
+      return { id, slot, ev, mood, phase: r() * 6.28, breath: rr(r, 2.6, 3.6) };
     });
+    return { seed, dk, n, wins, people };
+  }
+  /* 시각 t의 한쪽 눈 상태(그 순간 데이터 그대로 화면에 그림) */
+  function eyeOf(b, t) { const a = t - b.t; if (a < 0 || a >= dur(b)) return null; return a < b.c ? 'CLOSING' : a < b.c + b.h ? 'CLOSED' : 'OPENING'; }
+  function stateAt(p, t) {
+    let L = 'OPEN', R = 'OPEN', style = 'blink';
+    for (const b of p.ev) { if (b.t > t) break; const e = eyeOf(b, t); if (!e) continue; style = b.style; if (b.eyes !== 'R') L = e; if (b.eyes !== 'L') R = e; }
+    let smile = false; for (const m of p.mood) { if (m[0] > t) break; smile = m[1]; }
+    return { L, R, style, smile, open: L === 'OPEN' && R === 'OPEN' };
+  }
+  /* 판정: 촬영 순간 스냅샷만 */
+  function judge(g, t) {
+    const snaps = g.people.map(p => Object.assign({ id: p.id, slot: p.slot }, stateAt(p, t)));
+    const bad = snaps.filter(s => !s.open);
+    return { t, snaps, bad: bad.map(s => s.id), ok: bad.length === 0 };
+  }
+  /* 실제로 모두 눈 뜬 구간(창 + 우연한 빈틈) — 검사 · 봇용 */
+  function openSpans(g, t0, t1, step) {
+    step = step || .01; const out = []; let st = null;
+    for (let t = t0; t <= t1; t += step) { const ok = g.people.every(p => stateAt(p, t).open); if (ok && st === null) st = t; if (!ok && st !== null) { out.push([st, t]); st = null; } }
+    if (st !== null) out.push([st, t1]); return out;
+  }
+  /* 무엇이 문제였는지 한국어로(실패 문구) */
+  function verb(s) {
+    if (s.L === 'OPEN' || s.R === 'OPEN') return '윙크했습니다';
+    if (s.L === 'CLOSED' && s.R === 'CLOSED') return s.style === 'smile' ? '눈웃음을 짓느라 눈을 감았습니다' : s.style === 'sleepy' ? '졸다가 눈을 감았습니다' : '눈을 감았습니다';
+    return '눈을 반쯤 감았습니다';
+  }
+  const api = { DIFF, diffOf, IDS, NAMES, SPAN, generate, stateAt, judge, openSpans, verb, rng, shuffle, dur };
+  if (typeof module !== 'undefined') module.exports = api;
+  return api;
+})();
+
+/* 워크숍 단체사진 v6.9 — 카메라 뷰파인더 화면(클래스는 모두 gp- 접두사) */
+const PHOTO_CSS = `
+.gp{position:absolute;inset:0;overflow:hidden;font-family:'Galmuri Display','Malgun Gothic',sans-serif;color:#1d2233;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.gp *{box-sizing:border-box}
+.gp canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+.gp-bg{position:absolute;left:0;top:0;width:852px;height:548px}
+.gp-ch{position:absolute;left:0;top:0;width:852px;height:549px}
+.gp-px{box-shadow:0 0 0 2px #141826,inset 2px 2px 0 rgba(255,255,255,.5),inset -2px -2px 0 rgba(0,0,0,.25)}
+.gp-hole{position:absolute;left:96px;top:54px;width:660px;height:390px;box-shadow:0 0 0 900px rgba(14,16,26,.6);pointer-events:none;z-index:1}
+.gp-top{position:absolute;left:0;top:0;width:852px;height:48px;background:#1b2440;border-bottom:2px solid #0d1222;display:flex;align-items:center;gap:10px;padding:0 12px;color:#fff;z-index:3}
+.gp-logo{font-size:12px;line-height:1.15;color:#cfe0ff;white-space:nowrap}
+.gp-logo b{display:block;color:#fff;font-size:13px}
+.gp-logo span{display:block;color:#ffd54a}
+.gp-mis{flex:1;text-align:center;min-width:0}
+.gp-mis b{display:block;font-size:18px;color:#ffe27a;text-shadow:2px 2px 0 #000;white-space:nowrap}
+.gp-mis span{display:block;font-size:12px;color:#c9d6f2;margin-top:3px;white-space:nowrap}
+.gp-logo2{width:70px}
+.gp-vf{position:absolute;left:96px;top:54px;width:660px;height:390px;cursor:crosshair;z-index:2}
+.gp-vf::before{content:"";position:absolute;inset:-4px;box-shadow:0 0 0 4px #141826;pointer-events:none}
+.gp-cor{position:absolute;width:30px;height:30px;border:0 solid #fffdf8;pointer-events:none;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.5))}
+.gp-cor.a{left:12px;top:12px;border-left-width:4px;border-top-width:4px}.gp-cor.b{right:12px;top:12px;border-right-width:4px;border-top-width:4px}
+.gp-cor.c{left:12px;bottom:12px;border-left-width:4px;border-bottom-width:4px}.gp-cor.d{right:12px;bottom:12px;border-right-width:4px;border-bottom-width:4px}
+.gp-hud{position:absolute;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;align-items:flex-start;font-size:13px;color:#fffdf8;text-shadow:2px 2px 0 #000;pointer-events:none}
+.gp-hud i{font-style:normal;display:inline-flex;align-items:center;gap:6px;padding-left:24px}
+.gp-rec{width:10px;height:10px;background:#e53935;display:inline-block}
+.gp-bat{display:inline-block;width:26px;height:12px;border:2px solid #fffdf8;position:relative;vertical-align:-1px}
+.gp-bat::before{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:16px;background:#7dff8a}
+.gp-bat::after{content:"";position:absolute;right:-5px;top:2px;width:3px;height:4px;background:#fffdf8}
+.gp-state{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:15px;color:#fffdf8;text-shadow:2px 2px 0 #000;pointer-events:none;letter-spacing:1px}
+.gp-state.wait{color:#ffd54a}
+.gp-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.gp-flash.on{animation:gpFl .32s steps(4) forwards}
+@keyframes gpFl{0%{opacity:1}100%{opacity:0}}
+.gp-side{position:absolute;top:54px;width:84px;height:390px;background:#f3ecdc;padding:8px 7px;font-size:12px;line-height:1.35;z-index:3}
+.gp-side.l{left:6px}.gp-side.r{left:762px}
+.gp-side h5{margin:0 0 4px;font-size:12px;color:#b23a3a;border-bottom:2px solid #1d2233;padding-bottom:2px}
+.gp-side p{margin:0 0 8px}
+.gp-side dl{margin:0 0 8px}.gp-side dt{color:#5a6075;font-size:11px}.gp-side dd{margin:0 0 5px;font-weight:700}
+.gp-time{font-size:24px;font-weight:700;text-align:center;color:#1d2233;margin:2px 0 4px}
+.gp-time.warn{color:#c62828}
+.gp-tbar{height:8px;background:#d9d1bf;box-shadow:0 0 0 2px #1d2233;margin-bottom:10px}
+.gp-tbar i{display:block;height:100%;background:#4caf62;transform-origin:left}
+.gp-time.warn+.gp-tbar i{background:#e53935}
+.gp-st{font-size:13px;font-weight:700;text-align:center;padding:6px 2px;background:#1d2233;color:#7dff8a;margin-top:6px}
+.gp-st.wait{color:#ffd54a}.gp-st.bad{color:#ff6b6b}
+.gp-bot{position:absolute;left:96px;top:458px;width:660px;height:82px;display:flex;align-items:center;gap:14px;z-index:3}
+.gp-shut{width:150px;height:70px;border:0;background:#e53935;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer;text-shadow:2px 2px 0 #7a1010}
+.gp-shut:hover{background:#ff5248}.gp-shut:active{transform:translateY(2px)}
+.gp-shut:disabled{background:#8a8f99;cursor:default;text-shadow:none}
+.gp-shut small{display:block;font-size:11px;font-weight:400;margin-top:2px}
+.gp-key{font-size:12px;color:#fffdf8;text-shadow:1px 1px 0 #000;line-height:1.4;width:120px}
+.gp-key kbd{display:inline-block;font:inherit;background:#f3ecdc;color:#1d2233;padding:1px 8px;box-shadow:0 0 0 2px #1d2233,inset 0 -2px 0 #b9ae98}
+.gp-slots{flex:1;display:flex;gap:12px;justify-content:flex-end}
+.gp-slot{width:116px;height:80px;background:#f3ecdc;padding:4px 4px 12px;position:relative}
+.gp-slot canvas{width:108px;height:64px;display:block;background:#3a3f4d}
+.gp-slot span{position:absolute;left:0;right:0;bottom:0;font-size:10px;text-align:center;color:#5a6075}
+.gp-slot.on{animation:gpIn .35s steps(5)}
+.gp-slot.off{opacity:.35}
+@keyframes gpIn{0%{transform:translateY(-40px) scale(1.3)}100%{transform:none}}
+.gp-res{position:absolute;inset:0;z-index:8;background:rgba(10,12,20,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.gp-res .ph{display:flex;gap:16px}
+.gp-print{background:#fffdf8;padding:8px 8px 22px;box-shadow:0 0 0 2px #141826,6px 6px 0 rgba(0,0,0,.4);position:relative}
+.gp-print canvas{display:block}
+.gp-print span{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:11px;color:#5a6075}
+.gp-print.bad{transform:rotate(-1.5deg)}
+.gp-msg{background:#fffdf8;padding:10px 16px;max-width:680px;text-align:center;font-size:14px;line-height:1.5;box-shadow:0 0 0 2px #141826}
+.gp-msg b{display:block;font-size:20px;margin-bottom:2px}
+.gp-msg.ok b{color:#2e7d32}.gp-msg.ng b{color:#c62828}
+`;
+
+/* 워크숍 단체사진 그림: 배경 5종(426×274 도트, 코드로 그림) · 인물 그리기(ODD_IMG 직원 도트 9명 + 지부장 도트) · 눈은 데이터대로 한쪽씩 */
+const PH_ART = (() => {
+  const W = 426, H = 274;
+  const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const rng = seed => { let s = seed; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+  const BGS = [
+    { id: 'hq', name: '지력상사 사옥 앞' }, { id: 'sakura', name: '벚꽃 공원' }, { id: 'camp', name: '워크숍 산장' }, { id: 'roof', name: '옥상 정원 노을' }, { id: 'winter', name: '겨울 사옥' }];
+  function paint(id) {
+    const c = cv(W, H), g = c.getContext('2d'), r = rng({ hq: 11, sakura: 23, camp: 37, roof: 41, winter: 53 }[id]);
+    const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+    const bands = (cols, y0, y1) => { const n = cols.length, hh = (y1 - y0) / n; cols.forEach((col, i) => { R(0, y0 + i * hh, W, hh + 1, col); if (i) for (let x = (i % 2) * 2; x < W; x += 4) R(x, y0 + i * hh - 1, 2, 1, col); }); };
+    const cloud = (x, y, s, col, sh) => { [[0, 2, 10, 4], [3, 0, 8, 6], [8, 1, 9, 5], [13, 3, 7, 3]].forEach(([a, b, w, h]) => R(x + a * s, y + b * s, w * s, h * s, col)); R(x + 1 * s, y + 5 * s, 18 * s, 1 * s, sh); };
+    const blob = (x, y, rad, cols) => { for (let yy = -rad; yy <= rad; yy++) for (let xx = -rad; xx <= rad; xx++) { const d = Math.hypot(xx, yy * 1.15) + r() * 1.6; if (d < rad) R(x + xx, y + yy, 1, 1, cols[d < rad * .45 ? 0 : d < rad * .8 ? 1 : 2]); } };
+    const building = (x, y, w, h, wall, win, lit, line) => {
+      R(x, y, w, h, wall); R(x, y, w, 3, line); R(x + w - 3, y, 3, h, 'rgba(0,0,0,.12)');
+      for (let yy = y + 8; yy < y + h - 10; yy += 11) for (let xx = x + 5; xx < x + w - 9; xx += 10) { R(xx, yy, 6, 7, win); if (lit && r() < lit) R(xx, yy, 6, 7, '#ffd98a'); R(xx, yy, 6, 1, 'rgba(255,255,255,.35)'); }
+    };
+    const sign = (x, y, w, col, txt, fg) => { R(x - 1, y - 1, w + 2, 12, '#241C1A'); R(x, y, w, 10, col); g.fillStyle = fg || '#fff'; g.font = 'bold 8px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, x + w / 2, y + 5.5); };
+    const grass = (y0, cols) => { R(0, y0, W, H - y0, cols[0]); for (let i = 0; i < 900; i++) { const x = r() * W, y = y0 + r() * (H - y0); R(x, y, 1, 2, cols[1 + (i % 2)]); } };
+    if (id === 'hq') {
+      bands(['#5fa8e8', '#6db3ec', '#7cbdf0', '#8cc7f2', '#9fd2f4', '#b4ddf6'], 0, 120);
+      cloud(40, 20, 2, '#ffffff', '#dbeaf6'); cloud(250, 34, 2, '#ffffff', '#dbeaf6'); cloud(340, 12, 1, '#ffffff', '#dbeaf6');
+      R(360, 14, 14, 14, '#fff4c2'); R(362, 12, 10, 18, '#fff4c2'); R(358, 16, 18, 10, '#fff4c2');
+      building(110, 30, 206, 110, '#d9dde6', '#7fa4c9', 0, '#b9c0cc'); building(60, 62, 52, 78, '#c7ccd6', '#7398bd', 0, '#a8b0bd'); building(314, 56, 60, 84, '#c7ccd6', '#7398bd', 0, '#a8b0bd');
+      R(186, 96, 54, 44, '#4d5d75'); R(190, 100, 22, 40, '#9fc4e6'); R(214, 100, 22, 40, '#9fc4e6'); R(212, 100, 2, 40, '#4d5d75');
+      sign(168, 82, 90, '#2B3A55', '지력상사 JIRYEOK', '#F2BB66');
+      grass(140, ['#6fb553', '#5ea445', '#82c463']); R(0, 140, W, 4, '#4f8f3c');
+      for (let x = 0; x < W; x += 22) blob(x + 8, 143, 9, ['#4f9a40', '#3f8634', '#2f6e28']);
+      for (let i = 0; i < 40; i++) R(r() * W, 152 + r() * 20, 2, 2, ['#f2c84b', '#e86a7a', '#ffffff'][i % 3]);
+    } else if (id === 'sakura') {
+      bands(['#9ccbe8', '#a9d3ec', '#b7dbef', '#c6e2f1', '#d6eaf3', '#e6f1f4'], 0, 130);
+      cloud(70, 26, 2, '#ffffff', '#e2eef6'); cloud(300, 18, 1, '#ffffff', '#e2eef6');
+      for (const [x, y, s] of [[40, 70, 34], [140, 56, 40], [260, 60, 38], [370, 70, 34], [205, 78, 26]]) { R(x - 3, y, 6, 80, '#6b4a3a'); R(x - 6, y + 20, 3, 20, '#6b4a3a'); blob(x, y, s, ['#ffe1ea', '#f7bfd0', '#e595b0']); }
+      grass(140, ['#93c46c', '#82b45c', '#a3d07c']); R(150, 140, 126, H - 140, '#e8d7b5'); for (let y = 140; y < H; y += 6) R(150 + (y % 12 ? 0 : 3), y, 120, 1, '#d8c39c');
+      for (let i = 0; i < 90; i++) R(r() * W, 140 + r() * 130, 2, 1, '#f7bfd0');
+    } else if (id === 'camp') {
+      bands(['#7fb3d9', '#8ebedf', '#a0c9e4', '#b4d4e8', '#c8deeb'], 0, 110);
+      g.fillStyle = '#8aa0b8'; g.beginPath(); g.moveTo(0, 100); [[60, 40], [120, 80], [190, 30], [260, 76], [330, 36], [426, 90], [426, 120], [0, 120]].forEach(p => g.lineTo(p[0], p[1])); g.fill();
+      R(185, 30, 10, 6, '#eef3f7'); R(325, 36, 10, 6, '#eef3f7');
+      g.fillStyle = '#5f7d64'; g.beginPath(); g.moveTo(0, 112); [[80, 70], [160, 104], [240, 66], [330, 100], [426, 76], [426, 130], [0, 130]].forEach(p => g.lineTo(p[0], p[1])); g.fill();
+      for (let x = -6; x < W; x += 13) { const h = 26 + (x * 7) % 14; for (let k = 0; k < h; k += 2) R(x + 6 - k / 3, 128 - h + k, 2 * k / 3 + 1, 2, k % 4 ? '#2f5a3a' : '#3c6c46'); R(x + 5, 128, 2, 4, '#4a3428'); }
+      R(110, 52, 206, 22, '#241C1A'); R(112, 54, 202, 18, '#fffdf8'); g.fillStyle = '#B8402F'; g.font = 'bold 10px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('2026 지력상사 하반기 워크숍', 213, 63.5);
+      R(116, 74, 2, 60, '#6b4a3a'); R(308, 74, 2, 60, '#6b4a3a');
+      grass(132, ['#7aa957', '#6a9848', '#8bb866']);
+    } else if (id === 'roof') {
+      bands(['#3b2f5c', '#5a3a6e', '#7d4670', '#a8566c', '#d16f62', '#ea935c', '#f4b56a'], 0, 120);
+      R(300, 92, 30, 30, '#ffd28a'); R(296, 98, 38, 18, '#ffd28a');
+      for (let x = 0; x < W; x += 30 + (x % 3) * 8) { const h = 30 + (x * 13) % 50; building(x, 120 - h, 26 + (x % 2) * 8, h, '#3a2f4a', '#2a2238', .35, '#4a3d5c'); }
+      R(0, 118, W, 4, '#2a2238');
+      R(0, 122, W, H - 122, '#8a7c74'); for (let x = 0; x < W; x += 16) R(x, 122, 1, H, '#7a6c64'); for (let y = 122; y < H; y += 12) R(0, y, W, 1, '#7a6c64');
+      R(0, 108, W, 3, '#c9ced6'); for (let x = 4; x < W; x += 18) R(x, 108, 2, 16, '#c9ced6'); R(0, 116, W, 2, '#aab0ba');
+      for (const x of [20, 70, 350, 400]) { R(x - 8, 120, 16, 12, '#b86a4a'); blob(x, 112, 10, ['#6fb553', '#4f9a40', '#2f6e28']); }
+      for (let i = 0; i < 6; i++) { const x = 30 + i * 72; R(x, 104, 1, 1, '#ffe9a8'); }
+    } else {
+      bands(['#a9b8cc', '#b4c2d4', '#c0ccdb', '#cdd6e2', '#dbe2ea'], 0, 130);
+      building(110, 40, 206, 96, '#d4d8e0', '#8aa4c2', .25, '#ffffff'); R(108, 36, 210, 6, '#ffffff'); building(56, 70, 54, 66, '#c8ccd6', '#7f98b6', .2, '#ffffff'); R(54, 66, 58, 5, '#ffffff'); building(316, 64, 58, 72, '#c8ccd6', '#7f98b6', .2, '#ffffff'); R(314, 60, 62, 5, '#ffffff');
+      sign(168, 88, 90, '#2B3A55', '지력상사 JIRYEOK', '#ffffff');
+      for (const x of [26, 400]) { R(x - 2, 70, 4, 66, '#5a4438'); for (let k = 0; k < 6; k++) { R(x - 2 - k * 3, 78 + k * 8, k * 3, 1, '#5a4438'); R(x + 2, 74 + k * 8, k * 3, 1, '#5a4438'); } }
+      grass(136, ['#f4f7fb', '#e3e9f1', '#ffffff']); R(0, 136, W, 3, '#d5dde8');
+    }
+    return c;
+  }
+  const cache = {};
+  const bg = id => cache[id] || (cache[id] = paint(id));
+  /* 날리는 것(꽃잎 · 눈 · 구름) — 판정과 무관, 인물 뒤에만 */
+  function weather(g, id, t) {
+    if (id === 'sakura') { g.fillStyle = '#f7bfd0'; for (let i = 0; i < 26; i++) { const x = (i * 53 + t * 18 + Math.sin(t + i) * 10) % W, y = (i * 37 + t * 22) % 150; g.fillRect(Math.round(x), Math.round(y), 2, 1); } }
+    else if (id === 'winter') { g.fillStyle = '#ffffff'; for (let i = 0; i < 40; i++) { const x = (i * 41 + Math.sin(t * .8 + i) * 8 + 426) % W, y = (i * 29 + t * 16) % 160; g.fillRect(Math.round(x), Math.round(y), 1 + (i % 3 === 0), 1 + (i % 3 === 0)); } }
+    else if (id === 'hq' || id === 'camp') { g.fillStyle = 'rgba(255,255,255,.85)'; const x = (t * 6) % (W + 60) - 40; g.fillRect(Math.round(x), 44, 22, 4); g.fillRect(Math.round(x) + 4, 41, 12, 3); }
+  }
+
+  /* ---------- 인물 ---------- */
+  const SM = () => ODD_META.staff, CW = 46, CH = 36;
+  const FACE = { neutral: 0, smile: 2, blink: 3, drowsy: 6, startled: 9, fluster: 10, puzzled: 12, relief: 13, talk: 15 };
+  const BOSSF = { neutral: 0, smile: 1, startled: 2, fluster: 3, puzzled: 5, talk: 1 };
+  /* 지부장 눈(지부장 도트 칸 좌표): 안경 안쪽 눈 자리 */
+  const BEYE = [[13, 21, 5], [20, 20, 5]];
+  const eyeSrc = st => st === 'CLOSED' ? 'blink' : st === 'CLOSING' || st === 'OPENING' ? 'drowsy' : null;
+  /* x = 인물 가운데, top = 머리 칸 위(저해상도 좌표), s = 눈 상태(데이터), face = 끝 연출 표정(있으면 눈 덮어쓰기 안 함), bob = 숨쉬기 1px */
+  function person(g, im, bim, id, x, top, s, face, bob, bottom) {
+    if (id === '01') {
+      const f = face ? (BOSSF[face] != null ? BOSSF[face] : 0) : 0, y = top - 2 + bob, bt = y + 33;
+      g.drawImage(bim, 0, 36, 36, 9, x - 18, bt, 36, 9);                                   // 재킷 윗부분(다리 · 손은 빼고)
+      g.drawImage(bim, 0, 41, 36, 1, x - 18, bt + 9, 36, Math.max(0, bottom - bt - 9));    // 재킷을 아래로 이어 그림(직원과 같은 상반신 구도)
+      g.drawImage(bim, f * 36, 0, 36, 36, x - 18, y, 36, 36);
+      if (!face) BEYE.forEach(([ex, ey, w], i) => { const st = i ? s.R : s.L; if (st === 'OPEN') return;
+        const X = x - 18 + ex, Y = y + ey; g.fillStyle = '#eeb58f'; g.fillRect(X, Y - 1, w, 3);
+        g.fillStyle = '#4a2a20'; if (st === 'CLOSED') { g.fillRect(X, Y, w, 1); g.fillRect(X, Y - 1, 1, 1); g.fillRect(X + w - 1, Y - 1, 1, 1); }
+        else { g.fillRect(X, Y - 1, w, 1); g.fillStyle = '#1e120e'; g.fillRect(X + 1, Y, w - 2, 1); } });
+      return { eyeY: y + 21, x };
+    }
+    const m = SM().staff[id], row = m.row, by = top + (m.yc - 2) + bob, hy = top + bob;
+    g.drawImage(im, SM().body * CW, row * CH, CW, m.bh, x - 17, by, CW, m.bh);
+    g.drawImage(im, SM().body * CW, row * CH + m.bh - 2, CW, 1, x - 17, by + m.bh, CW, Math.max(0, bottom - by - m.bh));
+    const base = face ? FACE[face] : s.smile ? FACE.smile : FACE.neutral;
+    g.drawImage(im, base * CW, row * CH, CW, CH, x - 16, hy, CW, CH);
+    if (!face) m.ex.forEach((ex, i) => { const st = i ? s.R : s.L; let src = eyeSrc(st); if (!src) return; if (st === 'CLOSED' && s.style === 'smile') src = 'relief'; if (st === 'CLOSED' && s.style === 'sleepy') src = 'blink';
+      const sx = FACE[src] * CW + ex - 2, sy = row * CH + m.ey - 2; g.drawImage(im, sx, sy, 9, 8, x - 16 + ex - 2, hy + m.ey - 2, 9, 8); });
+    return { eyeY: hy + m.ey + 2, x: x - 16 + m.cx };
+  }
+  return { W, H, BGS, bg, weather, person, FACE };
+})();
+
+/* ==== 워크숍 단체사진(photo) v6.9 리마스터 — 카메라 뷰파인더 · 10명 두 줄 · 눈 상태는 PH_DATA 데이터 그대로 ==== */
+const PH_BAG = { bg: [], last: -1 };
+add({ id: 'photo', name: '워크숍 단체사진', cmd: '아무도 눈을 감지 않은 순간에 찍어라', hint: '클릭 또는 스페이스로 촬영 · 2장 · 반쯤 감은 눈 · 윙크도 실패', boss: '단체사진 찍고 가야지. 눈 감으면 다시야.', time: 16, need: 8, lv: 2, icon: '📸',
+  setup(root, c) {
+    /* v6.9: 5명 → 10명(지부장 + 직원 9명, 두 줄). 깜빡임은 PH_DATA가 미리 정한 일정(조용한 창이 늘 있음), 판정은 셔터를 누른 순간의 데이터 스냅샷.
+       반쯤 감은 눈 · 윙크 · 눈웃음도 실패. 규칙(2장 · 완화 1장 · 16초)은 그대로. */
+    if (!document.getElementById('gp-css')) document.head.append(h('style', { id: 'gp-css' }, PHOTO_CSS));
+    const D = PH_DATA, A = PH_ART, TST = window.__photoTest || null;
+    const dk = TST && TST.diff || D.diffOf(c.tier, c.relax);
+    const seed = TST && TST.seed != null ? TST.seed : (Math.random() * 4294967296) >>> 0;
+    const G = D.generate(seed, dk), need = c.relax ? 1 : 2;
+    if (!PH_BAG.bg.length) { PH_BAG.bg = shuffle([0, 1, 2, 3, 4]); if (PH_BAG.bg[0] === PH_BAG.last) PH_BAG.bg.push(PH_BAG.bg.shift()); }
+    const bgI = TST && TST.bg != null ? TST.bg : PH_BAG.bg.shift(); PH_BAG.last = bgI;
+    const BGD = A.BGS[bgI];
+    const NM = id => id === '01' ? '지부장' : D.NAMES[id];
+    const ig = s => { const k = s.charCodeAt(s.length - 1) - 0xAC00; return s + (k >= 0 && k < 11172 && k % 28 ? '이' : '가'); };
+    const el = (tag, cls, kids) => h(tag, { class: cls }, kids);
+    const cov = { shots: 0, mouse: 0, key: 0, touch: 0, repeatIgnored: 0, lockIgnored: 0, snd: {} };
+
+    /* ---------- 소리(음소거 연동) ---------- */
+    let nb = null;
+    const nbuf = () => { if (!actx) return null; if (nb) return nb; const n = actx.sampleRate; nb = actx.createBuffer(1, n, actx.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return nb; };
+    const noise = (sec, type, f, vol, when) => { if (opt.muted || !actx) return; try { const s = actx.createBufferSource(), fl = actx.createBiquadFilter(), g = actx.createGain(), t0 = actx.currentTime + (when || 0); s.buffer = nbuf(); fl.type = type; fl.frequency.value = f; g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + sec); s.connect(fl); fl.connect(g); g.connect(out()); s.start(t0); s.stop(t0 + sec + .05); } catch (e) {} };
+    const SND = {
+      ready: () => { tone(1800, .05, 'square', .025); tone(2400, .06, 'square', .025, .08); },
+      shutter: () => { noise(.04, 'highpass', 2500, .14); noise(.06, 'bandpass', 1200, .1, .07); tone(900, .02, 'square', .03, .06); },
+      wind: () => { tone(420, .12, 'triangle', .02); tone(380, .12, 'triangle', .018, .12); },
+      ok: () => { tone(880, .08, 'triangle', .05); tone(1320, .12, 'triangle', .05, .09); },
+      ng: () => { tone(220, .18, 'square', .045); tone(165, .26, 'square', .045, .16); },
+      win: () => { [660, 880, 1100, 1320].forEach((f, i) => tone(f, .12, 'triangle', .05, i * .09)); },
+      hurry: () => tone(1500, .04, 'square', .025) };
+    const snd = k => { cov.snd[k] = (cov.snd[k] || 0) + 1; SND[k](); };
+
+    /* ---------- 화면 ---------- */
+    const bgCv = h('canvas', { class: 'gp-bg', width: 426, height: 274 }), chCv = h('canvas', { class: 'gp-ch', width: 284, height: 183 });
+    const bg = bgCv.getContext('2d'), cg = chCv.getContext('2d'); bg.imageSmoothingEnabled = false; cg.imageSmoothingEnabled = false;
+    const sIm = new Image(), bIm = new Image(); sIm.src = ODD_IMG.staff; bIm.src = ODD_IMG.boss;
+    const ready = () => sIm.complete && sIm.naturalWidth && bIm.complete && bIm.naturalWidth;
+    const flashEl = el('div', 'gp-flash'), stateEl = el('div', 'gp-state'), shotN = h('span', null, `0/${need}`);
+    const vf = el('div', 'gp-vf', [el('div', 'gp-cor a'), el('div', 'gp-cor b'), el('div', 'gp-cor c'), el('div', 'gp-cor d'),
+      el('div', 'gp-hud', [h('span', null, [h('i', null, [el('b', 'gp-rec'), 'REC']), ' ', shotN]), h('span', null, ['ISO 200 · 1/250 ', el('b', 'gp-bat')])]), stateEl, flashEl]);
+    const tmB = el('div', 'gp-time'), tmBar = el('div', 'gp-tbar', h('i')), stBox = el('div', 'gp-st');
+    const shotDd = h('dd', null, `0 / ${need}장`);
+    const shut = h('button', { class: 'gp-shut gp-px', type: 'button', tabindex: '-1' }, ['📸 촬영', h('small', null, '클릭 · 터치 · Space')]);
+    const slots = Array.from({ length: need }, (_, i) => { const cv = h('canvas', { width: 108, height: 64 }); return { box: el('div', 'gp-slot gp-px off', [cv, h('span', null, `사진 ${i + 1}`)]), cv }; });
+    const wrap = el('div', 'gp', [bgCv, chCv, el('div', 'gp-hole'),
+      el('div', 'gp-top', [el('div', 'gp-logo', [h('b', null, '지력상사'), h('span', null, '미니게임' + (S.practice ? ' · 연습' : ''))]),
+        el('div', 'gp-mis', [h('b', null, '아무도 눈을 감지 않은 순간에 찍어라!'), h('span', null, `클릭 또는 스페이스로 촬영 · 성공 사진 ${need}장 · 눈 감은 사람이 있으면 실패!`)]), el('div', 'gp-logo2')]),
+      el('div', 'gp-side l gp-px', [h('h5', null, '📋 미션'), h('dl', null, [h('dt', null, '찍을 사진'), shotDd, h('dt', null, '인원'), h('dd', null, '10명'), h('dt', null, '장소'), h('dd', null, BGD.name), h('dt', null, '난이도'), h('dd', null, D.DIFF[dk].name)])]),
+      vf,
+      el('div', 'gp-side r gp-px', [h('h5', null, '⏱ 남은 시간'), tmB, tmBar, h('h5', null, '💡 가이드'), h('p', null, '반쯤 감은 눈도 실패!'), h('p', null, '윙크 · 눈웃음도 감은 눈!'), stBox]),
+      el('div', 'gp-bot', [shut, el('div', 'gp-key', [h('kbd', null, 'Space'), h('br'), '찰칵! 한 장 찍은 뒤 잠깐 필름을 감아요']), el('div', 'gp-slots', slots.map(s => s.box))])]);
+    root.append(wrap);
+
+    /* ---------- 인물 배치: 뒷줄 5(slot 0~4) · 앞줄 5(slot 5~9) ---------- */
+    const POS = G.people.map(p => { const back = p.slot < 5, i = p.slot % 5; return { p, back, x: back ? 76 + i * 38 : 57 + i * 38, top: back ? 40 : 70 }; });
+    const ORDER = POS.slice().sort((a, b) => (b.back - a.back) || a.x - b.x);
+    let t = 0, at = 0, lock = .8, state = 'PLAYING', shots = 0, endFace = null, armed = null, lastDraw = [], badSet = new Set(), lastWhole = 99;
+    const drawBg = () => { bg.drawImage(A.bg(BGD.id), 0, 0); A.weather(bg, BGD.id, at); };
+    const drawChars = () => {
+      cg.clearRect(0, 0, 284, 183); if (!ready()) return;
+      lastDraw = [];
+      for (const q of ORDER) {
+        const s = D.stateAt(q.p, t), bob = state === 'PLAYING' && Math.sin(at * 6.283 / q.p.breath + q.p.phase) > .75 ? 1 : 0;
+        const face = endFace ? endFace(q.p.id) : null;
+        cg.fillStyle = 'rgba(20,14,12,.22)'; if (!q.back) cg.fillRect(q.x - 15, 181, 30, 2);
+        const r = A.person(cg, sIm, bIm, q.p.id, q.x, q.top + (endFace === WIN_FACE ? -Math.round(Math.abs(Math.sin(at * 8 + q.x)) * 2) : 0), s, face, bob, 183);
+        q.fx = r.x; q.fy = r.eyeY; lastDraw.push({ id: q.p.id, L: s.L, R: s.R, face });
+      }
+    };
+    const WIN_FACE = id => id === '01' ? 'smile' : (+id % 2 ? 'smile' : 'talk');
+    const capture = () => { const cv = h('canvas', { width: 660, height: 390 }), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(bgCv, 48, 27, 330, 195, 0, 0, 660, 390); g.drawImage(chCv, 32, 18, 220, 130, 0, 0, 660, 390); return cv; };
+    const thumb = (src, w, ht) => { const cv = h('canvas', { width: w, height: ht }), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0, 660, 390, 0, 0, w, ht); return cv; };
+    const photos = [];
+    const flash = () => { flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on'); };
+    const setState = () => {
+      const k = state !== 'PLAYING' ? (state === 'WIN' ? 'done' : 'bad') : lock > 0 ? 'wait' : 'ready';
+      const txt = { ready: '● READY — 지금이다 싶을 때 찰칵!', wait: t < 1 ? '초점 맞추는 중…' : '필름 감는 중…', done: '촬영 완료!', bad: '촬영 실패!' }[k];
+      if (stateEl.textContent !== txt) { stateEl.textContent = txt; stateEl.className = 'gp-state' + (k === 'wait' ? ' wait' : ''); stBox.textContent = { ready: 'READY', wait: 'WAIT', done: 'OK!', bad: 'NG' }[k]; stBox.className = 'gp-st' + (k === 'wait' ? ' wait' : k === 'bad' ? ' bad' : ''); shut.disabled = k !== 'ready'; }
+    };
+
+    /* ---------- 촬영 ---------- */
+    function shoot(src) {
+      if (state !== 'PLAYING') return;
+      if (lock > 0) { cov.lockIgnored++; return; }
+      cov.shots++; if (cov[src] != null) cov[src]++;
+      const J = D.judge(G, t);                     // 셔터를 누른 순간의 데이터 스냅샷 = 판정
+      drawBg(); drawChars();                         // 그 순간 그대로 화면을 그린 뒤 찍음
+      const ph = capture(); flash(); snd('shutter');
+      if (!J.ok) {
+        state = 'FAIL'; c.pause(true); badSet = new Set(J.bad);
+        endFace = id => badSet.has(id) ? 'fluster' : 'puzzled';
+        const bad = J.snaps.filter(s => !s.open);
+        const g = ph.getContext('2d'); g.setLineDash([10, 6]); g.lineWidth = 5; g.strokeStyle = '#e53935'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center';
+        for (const s of bad) { const q = POS.find(o => o.p.id === s.id), X = (q.fx - 32) * 3, Y = (q.fy - 18) * 3 - 6;
+          g.beginPath(); g.arc(X, Y, 44, 0, 6.283); g.stroke(); g.lineWidth = 4; g.strokeStyle = '#000'; g.fillStyle = '#fff'; g.strokeText(NM(s.id), X, Y - 52); g.fillText(NM(s.id), X, Y - 52); g.lineWidth = 5; g.strokeStyle = '#e53935'; }
+        const said = bad.slice(0, 3).map(s => `${ig(NM(s.id))} ${D.verb(s)}.`).join(' ') + (bad.length > 3 ? ` 외 ${bad.length - 3}명도 눈을 감았습니다.` : '');
+        c.after(320, () => { snd('ng'); const pv = thumb(ph, 528, 312);
+          wrap.append(el('div', 'gp-res', [el('div', 'ph', el('div', 'gp-print bad', [pv, h('span', null, `${BGD.name} · 촬영 실패`)])),
+            el('div', 'gp-msg ng', [h('b', null, '촬영 실패!'), h('div', null, said), h('div', null, `눈을 감은 직원: ${bad.length}명`)])])); });
+        c.after(2500, () => c.fail(`단체사진에 눈 감은 사람이 찍혔습니다.\n${bad.slice(0, 2).map(s => `${ig(NM(s.id))} ${D.verb(s)}.`).join(' ')}${bad.length > 2 ? ` 외 ${bad.length - 2}명` : ''}`));
+        return;
+      }
+      photos.push(ph); const sl = slots[shots]; sl.cv.getContext('2d').drawImage(thumb(ph, 108, 64), 0, 0); sl.box.classList.remove('off'); sl.box.classList.add('on');
+      shots++; shotN.textContent = `${shots}/${need}`; shotDd.textContent = `${shots} / ${need}장`;
+      if (shots >= need) {
+        state = 'WIN'; c.pause(true); endFace = WIN_FACE;
+        c.after(260, () => { snd('win'); const w = need > 1 ? 330 : 480;
+          wrap.append(el('div', 'gp-res', [el('div', 'ph', photos.map((p, i) => el('div', 'gp-print', [thumb(p, w, Math.round(w * 390 / 660)), h('span', null, `${BGD.name} · 사진 ${i + 1}`)]))),
+            el('div', 'gp-msg ok', [h('b', null, '단체사진 촬영 완료!'), h('div', null, `모두 눈을 뜬 사진 ${need}장을 남겼습니다. 이제 퇴근!`)])])); });
+        c.after(1700, () => c.win());
+      } else { snd('ok'); lock = .9; c.after(350, () => { if (state === 'PLAYING') snd('wind'); }); }
+    }
+    c.on(vf, 'pointerdown', e => { e.preventDefault(); shoot(e.pointerType === 'touch' ? 'touch' : 'mouse'); });
+    c.on(shut, 'pointerdown', e => { e.preventDefault(); shoot(e.pointerType === 'touch' ? 'touch' : 'mouse'); });
+    c.on(document, 'keydown', e => {
+      if (e.code !== 'Space' && e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault(); if (e.repeat) { cov.repeatIgnored++; return; } shoot('key');
+    });
+
+    /* ---------- 시계 · 그림 ---------- */
+    c.frame(dt => {
+      at += dt;
+      if (state === 'PLAYING') {
+        t += dt; const was = lock; lock = Math.max(0, lock - dt); if (was > 0 && !lock && t < 1.5) snd('ready');
+        if (armed && !lock && D.judge(G, t).ok === (armed === 'open')) { armed = null; shoot('test'); }
+        const rem = Math.max(0, (c.limit - c.elapsed()) / 1000), whole = Math.ceil(rem);
+        tmB.textContent = whole + '초'; tmBar.firstChild.style.transform = `scaleX(${(rem / (c.limit / 1000)).toFixed(4)})`;
+        tmB.classList.toggle('warn', rem <= 5); if (rem <= 5 && whole < lastWhole && whole > 0) snd('hurry'); lastWhole = whole;
+      }
+      setState(); drawBg(); drawChars();
+    });
+
+    window.__toegun = window.__toegun || {};
+    window.__toegun.photo = {
+      st: () => ({ state, t, dk, seed, bg: BGD.id, shots, need, lock, cov, ready: !!ready(), limit: c.limit }),
+      judge: () => D.judge(G, t), drawn: () => ({ t, list: lastDraw, want: G.people.map(p => { const s = D.stateAt(p, t); return { id: p.id, L: s.L, R: s.R }; }) }),
+      arm: k => { armed = k; }, shoot: () => shoot('test'), spans: (a, b) => D.openSpans(G, a, b),
+      face: id => { const q = POS.find(o => o.p.id === id); return q && { x: 96 + (q.fx - 32) * 3, y: 54 + (q.fy - 18) * 3 }; } };
+    c.cleanup(() => { if (window.__toegun && window.__toegun.photo) delete window.__toegun.photo; });
   } });
 
 /* 야근 모기(mosq) v4.5 그래픽: Blender 사전 렌더 → 도트 후처리(배경 5종 · 소품) + 손으로 찍은 도트(모기 10종 · 방해 곤충 5종 · 파리채 5종) */

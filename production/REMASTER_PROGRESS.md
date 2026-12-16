@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 46 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) |
+| 완료 | 47 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) · v6.9 `photo`(도트 + DOM 카메라) |
 | 진행 중 | 0 |
-| 미작업 | 58 |
+| 미작업 | 57 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -559,6 +559,20 @@
 - 하지 않은 것
   - 고기 12종 중 돼지고기 6종은 데이터만 있고 기본 모드에서 나오지 않음.
   - 저사양 모드는 따로 켜는 장치 없음(그림자 지도 2048 그대로). WebGL이 없을 때만 기존 2D 판.
+  - 모바일 실기기 터치, 사람 플레이 테스트.
+
+## v6.9 실행(워크숍 단체사진 리마스터)에서 한 일
+- 화면: 852×548 무대 전체에 배경(426×274, 2배) · 인물(284×183, 3배) 캔버스, 가운데 뷰파인더(660×390) 밖은 어둡게. 위 미션 띠, 왼쪽 미션 판(찍을 사진 · 인원 · 장소 · 난이도), 오른쪽 남은 시간 · 가이드 · READY/WAIT, 아래 셔터 버튼 · Space 안내 · 사진 칸 2개(완화 1). 뷰파인더 안 카메라 UI(모서리 · REC · 촬영 수 · ISO · 배터리 · 상태 문구).
+- 인물 10명: 지부장(기존 지부장 도트, 재킷을 아래로 이어 상반신 구도) + 직원 9명(조는 동료 깨우기의 공식 직원 도트 머리 · 몸, 새로 그리지 않음). 뒷줄 5 · 앞줄 5, 자리는 매 판 섞음.
+- 눈: 한쪽 눈씩 상태(뜸 · 감는 중 · 감음 · 뜨는 중). 직원은 같은 그림의 졸린 눈(반쯤) · 깜빡 눈(감음) · 안도 표정(눈웃음) 칸에서 눈 부분만 잘라 붙임, 지부장은 코드로 눈꺼풀을 그림. 화면 눈 = 데이터(검사로 확인).
+- 판정 데이터 `PH_DATA`(node 검사와 같은 코드): 아무도 깜빡이지 않는 창(쉬움 1.2초+ · 보통 0.8초+ · 어려움 0.6초+)을 먼저 정하고 각자의 깜빡임(연속 깜빡임 · 윙크 · 눈웃음 · 졸린 눈 섞임)을 그 밖에 배치. 첫 창은 1.6~2.5초에 옴.
+- 촬영: 셔터 순간 데이터로 판정하고 같은 순간을 그려 사진으로 남김. 한 장 찍으면 0.9초 필름 감기(누르기 무시), 시작 0.8초는 초점 맞추기. Space 꾹 누르기(반복)는 무시.
+- 끝: 실패 = 찍힌 사진을 크게 보여 주고 눈 감은 사람에 빨간 점선 원 + 이름, "○○이 윙크했습니다 / 눈을 반쯤 감았습니다 …" 문구. 성공 = 사진 2장을 나란히, 모두 웃는 표정.
+- 소리 7종(준비 · 셔터 · 필름 감기 · 성공 · 실패 · 완료 · 남은 시간 경고), 음소거 연동.
+- 시간: `time` 16초 그대로, `need` 8 추가(두 번째 창이 늦어도 게임 시간 약 6.6초 + 잠금).
+- 하지 않은 것
+  - 직원 새 표정 · 새 그림은 그리지 않음(기존 도트 재사용). 지부장의 감은 눈은 코드로 칠한 것이라 직원보다 단순함.
+  - 배경은 코드로 그린 도트(사진 · 3D 렌더 아님).
   - 모바일 실기기 터치, 사람 플레이 테스트.
 
 ## 다음 작업
