@@ -157,3 +157,6 @@ ACH.push(
   { k: 'plan', ic: '🗓️', t: '계획형 인간', d: '내 일정 3번 지키기', ok: g => !!g && !!g.cnt && (g.cnt.plan || 0) >= 3 },
   { k: 'memo', ic: '📝', t: '달력 메모장', d: '달력에 메모 3개 남기기', ok: g => !!g && !!g.memo && Object.keys(g.memo).length >= 3 },
 );
+
+// v3.9.1: 빠져 있던 시간대 배경 4장 (밤 공원 · 저녁 아쿠아리움 · 저녁 서점 · 저녁 버스 정류장)
+for (const [k, t] of [['park', 'night'], ['aquarium', 'eve'], ['bookstore', 'eve'], ['busstop', 'eve']]) BG_IMG[k] = [...new Set([...(BG_IMG[k] || []), t])];

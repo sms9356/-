@@ -1498,3 +1498,13 @@ ul.clue li { margin: 4px 0; }
 .apres { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 30px; width: 420px; }
 .apres img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; box-shadow: 0 4px 14px #0003; }
 .apres b { font: 700 20px var(--ui); color: var(--navy); } .apres p { margin: 0; font-size: 16px; color: #34406a; text-align: center; } .apres small { color: #3fae7a; font-weight: 700; }
+
+/* v3.9.1 UI 다듬기 */
+/* 스토리 링: hue-rotate가 얼굴 사진까지 물들이던 문제 → 링만 회전 */
+.gst i { position: relative; background: none; animation: none; }
+.gst i::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#ffb347, #ff5e8a, #c86bff, #ffb347); animation: strg2 3s linear infinite; }
+.gst button.seen i::before { background: #cfd5e4; animation: none; }
+.gst img { position: relative; }
+@keyframes strg2 { to { transform: rotate(360deg); } }
+/* 사진첩 제목 줄이 닫기 단추에 가리지 않게 */
+.gal .gtop { padding-right: 58px; }

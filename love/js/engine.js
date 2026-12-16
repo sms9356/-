@@ -1011,7 +1011,7 @@ const Game = (() => {
     hb.querySelector('[data-act=auto]').classList.toggle('on', auto);
     hb.querySelector('[data-act=skip]').classList.toggle('on', skip);
     hb.querySelector('[data-act=sound]').classList.toggle('mute', !opt.on);
-    { const tb = hb.querySelector('[data-act=talk]'); if (tb) { let k = 0; try { k = G ? msgrNew() : 0; } catch (e) { k = 0; } tb.querySelector('.bd').textContent = k ? (k > 9 ? '9+' : k) : ''; tb.classList.toggle('has', !!k); tb.classList.toggle('gone', !G || G.phase === 'interview'); } }
+    { const tb = hb.querySelector('[data-act=talk]'); if (tb) { let k = 0; try { k = G ? gcUnread() + dmUnread() + tkUnread() : 0; } catch (e) { k = 0; } tb.querySelector('.bd').textContent = k ? (k > 9 ? '9+' : k) : ''; tb.classList.toggle('has', !!k); tb.classList.toggle('gone', !G || G.phase === 'interview'); } }
     if (G) {
       const cur = phaseIdx();
       const SL_IC = { 아침: '☀', 오전: '☀', 점심: '🍱', 오후: '🌤', '퇴근 전': '💼', '퇴근 후': '🌆', 저녁: '🌆', 밤: '🌙' };
@@ -1020,7 +1020,7 @@ const Game = (() => {
       const bump = (k, v) => { const ch = hudPrev[k] !== undefined && hudPrev[k] !== v; hudPrev[k] = v; return ch ? ' bump' : ''; };
       $('#hud-stat').innerHTML = `<span class="mn${bump('m', G.money)}"><em>₩</em>${G.money.toLocaleString('ko-KR')}</span><span class="wk${bump('w', G.work)}"><em>▲</em>업무 ${G.work}</span>`;
       const top = CHAR_IDS.filter(id => G.met && G.met[id]).sort((a, b) => G.aff[b] - G.aff[a]).slice(0, 3), nt = lapNew();
-      $('#hud-bond').innerHTML = top.length ? `${top.map(id => { const p = Math.max(0, Math.min(100, G.aff[id] / NEED.end * 100)); return `<span class="bf${bump('a' + id, G.aff[id])}" title="${CHARS[id].name} · 호감도 ${G.aff[id]}" style="--p:${p}%"><img src="${facePath(id)}" alt=""><i>${hearts(G.aff[id]) || ''}</i></span>`; }).join('')}${nt ? `<span class="nt" title="읽지 않은 알림 (지력그램 · 단톡방 · 메일)">🔔<b>${nt}</b></span>` : ''}<em class="pg" style="--g:${Math.round(G.day / (TOTAL_DAYS - 1) * 100)}%"><small>수습 ${G.day + 1}/${TOTAL_DAYS}일</small></em>` : '';
+      $('#hud-bond').innerHTML = top.length ? `${top.map(id => { const p = Math.max(0, Math.min(100, G.aff[id] / NEED.end * 100)); return `<span class="bf${bump('a' + id, G.aff[id])}" title="${CHARS[id].name} · 호감도 ${G.aff[id]}" style="--p:${p}%"><img src="${facePath(id)}" alt=""><i>${hearts(G.aff[id]) || ''}</i></span>`; }).join('')}${nt ? `<span class="nt" title="읽지 않은 알림 (지력그램 · 단톡방 · 메일)">🔔<b>${cap99(nt)}</b></span>` : ''}<em class="pg" style="--g:${Math.round(G.day / (TOTAL_DAYS - 1) * 100)}%"><small>수습 ${G.day + 1}/${TOTAL_DAYS}일</small></em>` : '';
     }
     $('#hud').classList.toggle('off', !G || G.phase === 'interview');
   }
@@ -2278,6 +2278,7 @@ const Game = (() => {
     });
   }
   // 메신저: 💬 채팅(공지방 · 수다방 · 개인톡) / 👥 연락처(상태 메시지 · 프로필). 휴대폰과 노트북이 같은 기록을 본다
+  const cap99 = n => (n > 99 ? '99+' : n);
   const msgrNew = () => (G ? gcUnread() + dmUnread() + ntNew() + tkUnread() : 0);
   let msgrTab = 'chat';
   async function contactCard(id) {
@@ -2483,7 +2484,7 @@ const Game = (() => {
       ['gal', '🖼️', '사진첩', 0], ...(G.weekly ? [['weekly', '📰', '위클리', 0]] : []), ...(sat ? [['status', '👀', '상태 메시지', 0]] : [])];
     const dock = [['call', '📞', done.call ? '통화 끝' : '전화'], ['msg', '✉️', '문자'], ['x', '⏏️', '내려놓기']];
     return modal('<div class="phn' + (night ? ' night' : '') + '"><div class="pst"><b>' + clock + '</b><span>📶 🔋 87%</span></div><div class="pwid"><b>4월 ' + (G.day + 1) + '일 ' + DAY_NAMES[WD(G.day)] + '</b><span>' + WEATHER[wxOf()].ic + ' ' + WEATHER[wxOf()].name + ' · 💰 ' + won(G.money) + '</span><small>💻 노트북과 연동됨</small></div>' + notiHtml(2) + '<div class="papps">' +
-      apps.map(([k, ic, nm, n]) => '<button data-app="' + k + '"><i>' + ic + (n ? '<em>' + n + '</em>' : '') + '</i><b>' + nm + '</b></button>').join('') + '</div><div class="pdock">' + dock.map(([k, ic, nm]) => '<button data-app="' + k + '"><i>' + ic + '</i><b>' + nm + '</b></button>').join('') + '</div></div>', (m, d) => {
+      apps.map(([k, ic, nm, n]) => '<button data-app="' + k + '"><i>' + ic + (n ? '<em>' + cap99(n) + '</em>' : '') + '</i><b>' + nm + '</b></button>').join('') + '</div><div class="pdock">' + dock.map(([k, ic, nm]) => '<button data-app="' + k + '"><i>' + ic + '</i><b>' + nm + '</b></button>').join('') + '</div></div>', (m, d) => {
       m.querySelector('.sheet').classList.add('phsheet');
       m.querySelectorAll('[data-app]').forEach(b => { b.onclick = () => d(b.dataset.app); });
     });
@@ -2492,7 +2493,7 @@ const Game = (() => {
     for (;;) {
       const night = mode === 'night', clock = night ? '밤 9:30' : '오전 8:10', dl = TOTAL_DAYS - 1 - G.day;
       const apps = [['gram', '📸', '지력그램', gramNew() + storyNew()], ['sched', '🗓️', '오늘 일정', (G.appts || []).filter(a => a.day === G.day + 1 && !a.off).length], ['mail', '📧', '이메일', mailNew()], ['chat', '💬', '메신저', msgrNew()], ['mall', '🛍️', '지력몰', 0], ['side', '💼', '부업', G.sideDay !== G.day ? '!' : 0], ['sell', '🏷️', '중고 장터', 0], ['game', '🃏', '짝 맞추기', G.memDay !== G.day ? '!' : 0]];
-      const k = await modal('<div class="lap' + (night ? ' night' : '') + '"><div class="scr"><div class="icons">' + apps.map(([k, ic, nm, n]) => '<button data-app="' + k + '"><i>' + ic + (n ? '<em>' + n + '</em>' : '') + '</i><b>' + nm + '</b></button>').join('') +
+      const k = await modal('<div class="lap' + (night ? ' night' : '') + '"><div class="scr"><div class="icons">' + apps.map(([k, ic, nm, n]) => '<button data-app="' + k + '"><i>' + ic + (n ? '<em>' + cap99(n) + '</em>' : '') + '</i><b>' + nm + '</b></button>').join('') +
         '</div><div class="wid"><b>' + clock + '</b><small>4월 ' + (G.day + 1) + '일 ' + DAY_NAMES[WD(G.day)] + '</small><span>' + WEATHER[wxOf()].ic + ' ' + WEATHER[wxOf()].name + '</span><span class="dd">창립기념일 D-' + dl + '</span>' + notiHtml(4) + '</div>' +
         '<div class="bar"><span class="st">◆</span><span class="tk">' + apps.map(a => a[1]).join(' ') + '</span><span class="ck">' + clock + '</span></div></div><div class="base"></div></div>', (m, done) => {
         m.querySelector('.sheet').classList.add('lapsheet');
@@ -3218,7 +3219,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v3.9 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v3.9.1 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
