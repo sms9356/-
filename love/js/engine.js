@@ -1801,11 +1801,58 @@ const Game = (() => {
     callUi(id, 'on'); await run(s.scene); callUi(id, null); await narr('(통화가 끝났다. 귀가 조금 뜨겁다.)');
   }
   const contacts = () => CHAR_IDS.filter(id => G.met[id] || G.talk[id] || G.ev[id]);
+  // ── 지력그램(v3.3): 사내 SNS. 만난 동료의 글만, 올린 날짜가 지나야 보인다. ♡ 좋아요(+1) · 💬 댓글(글마다 한 번) ──
+  function gramPosts() { return CHAR_IDS.filter(id => GRAM[id] && G.met && G.met[id]).flatMap(id => GRAM[id].map((p, i) => ({ ...p, id, k: id + i }))).filter(p => p.d <= G.day).sort((a, b) => b.d - a.d); }
+  const gramNew = () => (typeof GRAM === 'undefined' || !G ? 0 : gramPosts().filter(p => !(G.gram && G.gram.seen[p.k])).length);
+  async function gram() {
+    const S = G.gram = G.gram || { seen: {}, like: {}, cm: {} };
+    for (;;) {
+      const ps = gramPosts();
+      const html = ps.length ? ps.map(p => {
+        const c = CHARS[p.id], ci = S.cm[p.k], [bk, bt] = p.bg.split('/');
+        return `<div class="gp${S.seen[p.k] ? '' : ' new'}"><div class="gh"><img src="${facePath(p.id)}" alt=""><b>${c.name}</b><small>4월 ${p.d + 1}일</small></div>` +
+          `<div class="gi" style="background-image:url(${BG.img(bk, bt, true)})"><span>${p.st}</span></div>` +
+          `<div class="ga"><button data-like="${p.k}" class="${S.like[p.k] ? 'on' : ''}">${S.like[p.k] ? '♥' : '♡'}</button><button data-cm="${p.k}"${ci != null ? ' disabled' : ''}>💬</button></div>` +
+          `<p><b>${c.name}</b> ${fmt(p.t)} <i>${p.tag}</i></p>` +
+          (ci != null ? `<div class="gc"><p><b>${G.name}</b> ${fmt(p.cm[ci][0].replace(/^「|」$/g, ''))}</p><p class="re"><b>${c.name}</b> ${fmt(p.cm[ci][1].split('|').slice(1).join('|'))}</p></div>` : '') + '</div>';
+      }).join('') : '<p class="empty">아직 올라온 글이 없어요. 동료들을 만나면 피드가 채워져요.</p>';
+      ps.forEach(p => { S.seen[p.k] = 1; });
+      const r = await modal(`<h3>📸 지력그램<small>사내 SNS · 만난 동료의 글만 보여요 · ♡ 좋아요 · 💬 댓글은 글마다 한 번</small></h3><div class="scroll gram">${html}</div>`, (m, done) => {
+        m.querySelectorAll('[data-like]').forEach(b => { b.onclick = () => { const k = b.dataset.like; if (S.like[k]) return; S.like[k] = 1; b.classList.add('on'); b.textContent = '♥'; SND.sfx('heart'); const p = ps.find(x => x.k === k); if (p) addAff(p.id, 1); }; });
+        m.querySelectorAll('[data-cm]').forEach(b => { b.onclick = () => done(b.dataset.cm); });
+      });
+      if (!r) return;
+      const p = ps.find(x => x.k === r); if (!p || S.cm[p.k] != null) return;
+      const opts = p.cm.map((c, i) => [c, i]).sort(() => Math.random() - .5);
+      const i = await ask(`${CHARS[p.id].name}의 글에 댓글 달기`, opts.map(([c]) => c[0]));
+      const [c, ci] = opts[i]; S.cm[p.k] = ci; cntUp('gram'); SND.sfx('msg');
+      addAff(p.id, c[2]); $('#dlg').classList.add('hidden');
+    }
+  }
+  // ── 꿈(v3.3): 잠들 때 가끔, 가장 가까운 동료가 꿈에 나온다(사람마다 한 번 · 한 회차 최대 DREAM_MAX번) ──
+  async function dream() {
+    if (typeof DREAM === 'undefined') return;
+    const D = G.dream = G.dream || {};
+    if (Object.keys(D).length >= DREAM_MAX || Math.random() > DREAM_P) return;
+    const id = CHAR_IDS.filter(i => DREAM[i] && !D[i] && G.met && G.met[i] && G.aff[i] >= DREAM_NEED).sort((a, b) => G.aff[b] - G.aff[a])[0]; if (!id) return;
+    D[id] = G.day + 1; cntUp('dream');
+    const [bk, bt] = DREAM[id].bg.split('/'), prev = SND.mood();
+    $('#dlg').classList.add('hidden'); await fadeOut();
+    $('#world').classList.add('dream'); await setBg(bk, bt, 'cut'); SND.amb(null); FX.on('stars'); SND.bgm('cinema');
+    show(id, 'center'); await fadeIn(); SND.sfx('sparkle');
+    for (const ln of DREAM[id].l) { if (ln.startsWith('(')) await narr(ln); else if (ln.startsWith('me|')) await say({ who: 'me', text: ln.slice(3) }); else await sayLine(id, ln); }
+    emote(id, 'heart'); await sleep(600);
+    await fadeOut(); hide('all'); $('#world').classList.remove('dream'); FX.off('stars');
+    await setBg('home', 'night', 'cut'); SND.bgm(prev || 'night'); await fadeIn();
+    await narr(`(…눈을 떴다. 새벽 3시. 꿈이었다. ${CHARS[id].name}${id === 'gpt' ? ' 지부장님' : ' 씨'}의 마지막 말이 아직 귀에 남아 있다.)`);
+    addAff(id, 2);
+  }
   async function phoneMenu(mode, done) {
-    const opts = [['gal', '📷 사진첩 보기'], ...(G.weekly ? [['weekly', '📰 지력 위클리 창간호 보기']] : []), ['msg', '💬 메시지 보내기'], ['call', done.call ? '📞 전화 걸기 (오늘은 이미 통화했다)' : '📞 전화 걸기'], ...(mode === 'sat' ? [['status', '👀 동료들 상태 메시지 보기']] : []), ['x', '휴대폰 내려놓기']];
+    const gn = gramNew(), opts = [['gal', '📷 사진첩 보기'], ...(typeof GRAM !== 'undefined' ? [['gram', `📸 지력그램${gn ? ` (새 글 ${gn})` : ''}`]] : []), ...(G.weekly ? [['weekly', '📰 지력 위클리 창간호 보기']] : []), ['msg', '💬 메시지 보내기'], ['call', done.call ? '📞 전화 걸기 (오늘은 이미 통화했다)' : '📞 전화 걸기'], ...(mode === 'sat' ? [['status', '👀 동료들 상태 메시지 보기']] : []), ['x', '휴대폰 내려놓기']];
     const i = await ask('휴대폰으로 무엇을 할까?', opts.map(o => o[1])), k = opts[i][0];
     if (k === 'x') return;
     if (k === 'gal') { $('#dlg').classList.add('hidden'); await openGallery(); return; }
+    if (k === 'gram') { $('#dlg').classList.add('hidden'); await gram(); return; }
     if (k === 'weekly') { await weekly(); return; }
     if (k === 'status') {
       await narr('(사내 메신저의 상태 메시지를 훑어봤다.)');
@@ -2218,7 +2265,7 @@ const Game = (() => {
     if (k === 'door') { await narr(mode === 'first' ? '(구두를 신었다. 뒤꿈치가 조금 뻣뻣하다. 사원증은 오늘 받는다. 가자.)' : `(운동화 끈을 묶었다. ${DAY_NAMES[wd]}이다. 오늘은 어디로든 갈 수 있다.)`); return true; }
     if (k === 'bed') {
       if (unread) { o.nudge = 1; await narr('(휴대폰에 알림이 떠 있다. 확인하고 자자.)'); return false; }
-      await narr(bedLine()); return true;
+      await narr(bedLine()); await dream(); return true;
     }
     if (k === 'phone') {
       if (unread) {
@@ -2313,7 +2360,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v3.2 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v3.3 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -2449,6 +2496,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote } };
+  return { boot, story, _dbg: { gram, dream, gramPosts, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote } };
 })();
 const STORY = Game.story;
