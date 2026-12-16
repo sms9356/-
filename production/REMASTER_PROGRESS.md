@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 53 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) · v6.9 `photo`(도트 + DOM 카메라) · v7.0 `stairs`(도트 + DOM) · v7.1 `cubes`(픽셀 배경 + 3D) · v7.2 `chat`(도트 + DOM 메신저) · v7.3 `para`(도트 캔버스) · v7.4 `pour`(배경 캔버스 + 3D) · v7.5 `final`(DOM + 도트 캔버스) · v7.6 `bossfight` 2차(v3.5에서 이미 셈) |
+| 완료 | 54 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) · v6.9 `photo`(도트 + DOM 카메라) · v7.0 `stairs`(도트 + DOM) · v7.1 `cubes`(픽셀 배경 + 3D) · v7.2 `chat`(도트 + DOM 메신저) · v7.3 `para`(도트 캔버스) · v7.4 `pour`(배경 캔버스 + 3D) · v7.5 `final`(DOM + 도트 캔버스) · v7.6 `bossfight` 2차(v3.5에서 이미 셈) · v7.7 `sprint`(횡스크롤 캔버스 + 직원 전신) |
 | 진행 중 | 0 |
-| 미작업 | 51 |
+| 미작업 | 50 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -692,8 +692,17 @@
   - 주인공 표정 변화(전신 그림 한 장이라 표정은 그대로, 땀 · 동작으로만 표현).
   - 모바일 실기기 터치, 사람 플레이 테스트(클리어율은 봇 값만).
 
+## v7.7 실행(막차 잡기 리마스터)에서 한 일
+- 4차 배치(P1) 첫 업무. 지시서 없이 기획 · 그림 · 코드 직접. 규칙 · 시간(11초) · 판정은 그대로: ← → (또는 화면 왼쪽 · 오른쪽) 번갈아 누르기, 한 번에 2.7m(완화 3.4m), 같은 쪽 두 번은 0.4초 휘청, 100m에서 버스 탑승.
+- 장면: 852×548 무대를 실제 화면 픽셀(2배) 캔버스로. 하늘 · 먼 빌딩 · 가게 거리 · 앞 보도를 1200폭 타일로 미리 그려 0.12 / 0.45 / 1 시차 스크롤.
+- 밤거리 5곳(셔플, 같은 곳 연속 없음): 비 오는 밤(지력로 정류장) · 눈 오는 밤 · 네온 번화가 · 강변 다리(강물 반사 · 난간 · 가로등) · 금요일 번화가(전구 줄). 가게는 차양 · 네온 간판 · 유리창 안 진열대 · 식탁과 손님 실루엣 · 계산대.
+- 주인공: 지피티를 뺀 직원 9명 중 한 명(연속 없음). 사용자 제공 전신 그림을 공통 도구 `staffParts`(윗몸 · 왼다리 · 오른다리, `art/staff-v761/staff_full.py`)로 키 104 크기로 잘라 다리를 번갈아 들어 달림(늘이기 · 뒤집기 · 회전 없음). 휘청하면 좌우 흔들림 · 땀, 빨리 달리면 속도선 · 먼지.
+- 버스: N37 심야(우리집 방면) · 지력운수. 남은 3초부터 비상등 깜빡임 · '곧 출발합니다~', 1.2초부터 문이 닫히며 '문 닫습니다!'. 탑승하면 문 닫고 왼쪽으로 출발 후 성공.
+- HUD: 장소 이름표, 진행 막대(직원 얼굴 → 🚌), 남은 거리, 다음에 누를 키 표시, 휘청 안내.
+- 하지 않은 것: 전용 배경음(기존 효과음 합성만), 모바일 실기기 터치, 사람 플레이 테스트.
+
 ## 다음 작업
-1. 4차 배치 후보: P1 중 남은 업무(MINIGAME_INVENTORY 참고)
+1. 4차 배치 계속: `lights` `count` `tamb` `fish` `trace` `slice` `key` `stroke` `chase`(직원은 사용자 전신 그림 `STAFF_FULL` / `staffParts`만 사용)
 2. 지부장 변형(야근 모드·변장 등)을 실제 게임 연출에 쓸지 결정 — 지금은 시트·개별 PNG만 있고 게임에는 넣지 않음
 3. 세로 휴대폰(390×844)에서 화면 전체가 작게 줄어드는 것은 공통 레이아웃 문제 — 공통 코드라 손대지 않고 보고만 함
 
