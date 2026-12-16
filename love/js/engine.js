@@ -503,7 +503,7 @@ const Game = (() => {
   }
   async function sickEve() {
     const id = G.sick.id, nm = CHARS[id].name, cost = 8000;
-    SND.bgm('calm'); await setBg('street', 'eve', 'cut'); await fadeIn();
+    SND.bgm('sad'); await setBg('street', 'eve', 'cut'); await fadeIn();
     await narr(`(퇴근길. 오늘 하루, ${nm} 자리는 끝내 비어 있었다.)`);
     const opts = [...(G.money >= cost ? [['p', `🍲 죽이랑 감기약을 문 앞으로 배달시킨다 (${won(cost)})`]] : []), ['t', '💬 「푹 쉬세요. 내일 봐요」 메시지만 보낸다'], ['n', '괜히 부담 줄까 봐 그냥 둔다']];
     const k = opts[await ask(`${nm}에게 뭔가 해 줄까?`, opts.map(o => o[1]))][0];
