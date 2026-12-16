@@ -965,7 +965,7 @@ const Game = (() => {
       ${sec('💗', '호감도와 엔딩', [`하트 1개 = 호감도 ${NEED.end / 5}`, `인물마다 이야기 3편: 호감도 ${NEED.ev2} 이상(4월 ${EV_DAY[1] + 1}일부터), ${NEED.ev3} 이상(4월 ${EV_DAY[2] + 1}일부터)에 다음 편이 열려요. 지도에 <b>!</b> 표시`, `이야기 3편을 다 보고 호감도 ${NEED.end}(하트 5개)가 되면 창립기념일 밤에 마음을 전할 수 있어요`, `호감도 ${DATE_NEED} 이상이면 주말에 데이트 신청이 와요`, '📒 수첩에는 만난 동료만 적혀요. 가까워질수록 소개 · 좋아하는 것 · 생일 · 최애 · 취미가 하나씩 열리고, 호감도 MAX면 📷 시크릿 사진이 열려요', '💬 수다 떨기는 호감도에 따라 대화 내용과 말투가 달라져요'])}
       ${sec('🤝', '약속 · 메시지 · 선물', [`휴대폰 메시지로 점심·퇴근 후·주말 약속을 잡아요 (하루 최대 ${APPT_MAX}개). 어기면 호감도가 내려가요`, '수첩에 적힌 좋아하는 것을 선물하면 크게 올라요. 생일엔 두 배', '퇴근 후 동료의 취미 장소에서 마주치면 취미를 알게 돼요'])}
       ${sec('📈', '수습 평가', [`평가 점수 = 업무 점수 + 알게 된 취미 × 2 (S ${GRADE.S} · A ${GRADE.A} 이상)`, '아침 일찍 출근 · 내 자리 업무 · 야근으로 업무 점수가 올라요', '4월 15일 중간 면담에서 정한 목표는 평가 날 지부장님이 확인해요'])}
-      ${sec('🎋', '사내 생활', ['🎵 장소와 시간마다 배경음과 주변 소리(사무실 · 카페 · 빗소리 · 밤 풀벌레 · 물결 · 거리)가 달라요. ⚙ 설정에서 배경음과 효과음 크기를 따로 맞출 수 있어요', '⚡ 평일 점심·퇴근 전에는 돌발 상황(24가지)이 가끔 끼어들어요', '누군가와 이야기할 때, 나를 좋아하는 다른 동료가 질투할 때가 있어요', '꽤 가까워지면 사내 익명 게시판에 소문이 날 수도…', '가까운 동료가 몸살로 쉬는 날엔, 퇴근길에 챙겨 줄 수 있어요', '아침 책상에 이름 없는 포스트잇이 붙어 있으면, 단서를 보고 주인을 맞혀 보세요', '💬 밤마다 「지력상사 수다방」 단톡방에 새 대화가 올라와요. 대화가 실시간으로 이어지고, 가끔 약속 제안도 와요', '💻 집 책상 위 노트북으로 지력그램(스토리) · 오늘 일정 · 이메일 · 단톡방을 볼 수 있어요', '🏋️ 새 장소: 헬스장 · 미술관 · 꽃집', '💌 가까워지면 동료가 밤에 먼저 개인톡을 보내요. 사진이 올 때도, 약속을 잡자고 할 때도 있어요', '🛍️ 노트북 「지력몰」에서 선물을 주문하면 다음 날 아침 도착 · 🃏 「짝 맞추기」는 하루 한 번 기분 전환', '📢 메신저 맨 위 「사내 공지」방: 공지 확인 · 가끔 퀴즈 이벤트(상품권)', '📱 휴대폰 홈 화면과 💻 노트북은 같은 앱 · 같은 기록이에요. 메신저 「연락처」 탭에서 상태 메시지와 프로필을 볼 수 있어요', '📸 지력그램 「👤 내 계정」에서 사진첩 사진으로 하루 한 번 글을 올려요. 다음 날 아침 동료 댓글 · ♥ 답글로 호감 +1', '📅 달력에서 날짜를 누르면 그날의 일정이 모두 보여요. 평일 퇴근 후 「내 일정」(공부 · 헬스 · 부업 · 안부 전화)을 등록하고, 메모를 남기고, 약속도 바로 신청할 수 있어요', '💬 화면 위 톡 버튼으로 언제든 메신저를 열고, 동료에게 먼저 톡을 보낼 수 있어요(직접 입력 · 빠른 답장 · 이모티콘). 낮에 먼저 온 톡에 바로 답하면 더 좋아해요', '🎽 4월 15일 사내 공지에서 동호회(러닝 · 보드게임 · 사진 · 그림)에 가입할 수 있어요. 매주 정해진 요일, 퇴근 지도에서 「동호회 모임」', '🔔 휴대폰 홈과 노트북에 같은 알림이 모여요 · 아주 가까워지면 세 번째 개인톡이 와요', '💰 돈 버는 법: 💼 부업(하루 한 번 오탈자 찾기) · 🏷️ 중고 장터(물건 팔기) · 🏅 업무 ' + BONUS_STEP + '점마다 성과급 · 🃏 짝 맞추기 상금 · 📢 퀴즈 상품권', '4월 23일은 첫 월급날 · 4월 26일엔 내가 만든 「지력 위클리」 창간호', '창립기념일 전날 밤, 마음 결재 서류를 써 둘 수 있어요'])}
+      ${sec('🎋', '사내 생활', ['🎵 장소와 시간마다 배경음과 주변 소리(사무실 · 카페 · 빗소리 · 밤 풀벌레 · 물결 · 거리)가 달라요. ⚙ 설정에서 배경음과 효과음 크기를 따로 맞출 수 있어요', '⚡ 평일 점심·퇴근 전에는 돌발 상황(24가지)이 가끔 끼어들어요', '누군가와 이야기할 때, 나를 좋아하는 다른 동료가 질투할 때가 있어요', '꽤 가까워지면 사내 익명 게시판에 소문이 날 수도…', '가까운 동료가 몸살로 쉬는 날엔, 퇴근길에 챙겨 줄 수 있어요', '아침 책상에 이름 없는 포스트잇이 붙어 있으면, 단서를 보고 주인을 맞혀 보세요', '💬 밤마다 「지력상사 수다방」 단톡방에 새 대화가 올라와요. 대화가 실시간으로 이어지고, 가끔 약속 제안도 와요', '💻 집 책상 위 노트북으로 지력그램(스토리) · 오늘 일정 · 이메일 · 단톡방을 볼 수 있어요', '🏋️ 새 장소: 헬스장 · 미술관 · 꽃집', '💌 가까워지면 동료가 밤에 먼저 개인톡을 보내요. 사진이 올 때도, 약속을 잡자고 할 때도 있어요', '🛍️ 노트북 「지력몰」에서 선물을 주문하면 다음 날 아침 도착 · 🃏 「짝 맞추기」는 하루 한 번 기분 전환', '📢 메신저 맨 위 「사내 공지」방: 공지 확인 · 가끔 퀴즈 이벤트(상품권)', '📱 휴대폰 홈 화면과 💻 노트북은 같은 앱 · 같은 기록이에요. 메신저 「연락처」 탭에서 상태 메시지와 프로필을 볼 수 있어요', '📸 지력그램 「👤 내 계정」에서 사진첩 사진으로 하루 한 번 글을 올려요. 다음 날 아침 동료 댓글 · ♥ 답글로 호감 +1', '🎉 동네 축제 기간엔 그 장소에 동료가 자주 나와요. 만나면 「함께 즐기기」로 호감이 더 올라요 (달력 · 지도에 표시)', '⛰️ 새 야외 장소: 뒷산 둘레길 · 도심 캠핑장(주말) · 강변 자전거길 · 야시장', '📅 달력에서 날짜를 누르면 그날의 일정이 모두 보여요. 평일 퇴근 후 「내 일정」(공부 · 헬스 · 부업 · 안부 전화)을 등록하고, 메모를 남기고, 약속도 바로 신청할 수 있어요', '💬 화면 위 톡 버튼으로 언제든 메신저를 열고, 동료에게 먼저 톡을 보낼 수 있어요(직접 입력 · 빠른 답장 · 이모티콘). 낮에 먼저 온 톡에 바로 답하면 더 좋아해요', '🎽 4월 15일 사내 공지에서 동호회(러닝 · 보드게임 · 사진 · 그림)에 가입할 수 있어요. 매주 정해진 요일, 퇴근 지도에서 「동호회 모임」', '🔔 휴대폰 홈과 노트북에 같은 알림이 모여요 · 아주 가까워지면 세 번째 개인톡이 와요', '💰 돈 버는 법: 💼 부업(하루 한 번 오탈자 찾기) · 🏷️ 중고 장터(물건 팔기) · 🏅 업무 ' + BONUS_STEP + '점마다 성과급 · 🃏 짝 맞추기 상금 · 📢 퀴즈 상품권', '4월 23일은 첫 월급날 · 4월 26일엔 내가 만든 「지력 위클리」 창간호', '창립기념일 전날 밤, 마음 결재 서류를 써 둘 수 있어요'])}
       ${sec('⌨️', '조작', ['Space · Enter · 클릭: 다음 대사 / 숫자 1~9: 선택지', 'Ctrl 누르고 있기: 빨리 넘기기 / H 또는 우클릭: 대화창 숨기기 / F: 전체 화면', '진행은 장면마다 자동 저장 · 설정에서 저장 슬롯과 백업 코드를 쓸 수 있어요'])}
       </div></div><div class="row"><button class="btn" data-close>닫기</button></div>`);
   }
@@ -1199,10 +1199,26 @@ const Game = (() => {
 
   // ── 회사 밖 (퇴근 후 · 주말) ──
   // 그 사람이 그곳에 나타날 확률(%). 하트가 많을수록 조금 더 자주 마주친다
+  // ═════════ v4.0: 동네 축제 ═════════
+  const festOn = (loc, d = G.day) => (typeof FEST !== 'undefined' && FEST.find(f => f.loc === loc && d >= f.d[0] && d <= f.d[1])) || null;
+  const festsOf = d => (typeof FEST !== 'undefined' ? FEST.filter(f => d >= f.d[0] && d <= f.d[1]) : []);
+  async function festMeet(id, loc) {
+    const f = festOn(loc); if (!f || !f.say[id]) return;
+    await sayLine(id, f.say[id]);
+    const k = await ask(f.ic + ' ' + f.name + ' · 어떻게 할까?', [f.act + ' (♥ +' + FEST_AFF + ')', '💬 구경은 나중에, 이야기부터']);
+    if (k === 0) { SND.sfx('heart'); await narr(f.actN); emote(id, 'heart'); addAff(id, FEST_AFF); (G.fest = G.fest || {})[f.k] = 1; cntUp('fest'); achCheck(); }
+  }
+  async function festSolo(loc) {
+    const f = festOn(loc); if (!f) return;
+    SND.sfx('fanfare'); toast('<span class="ico">' + f.ic + '</span><span>동네 축제 <b>' + f.name + '</b></span>');
+    await narr(f.solo); (G.fest = G.fest || {})[f.k] = 1; effOf('fresh'); achCheck();
+  }
   function chance(id, loc) {
     const h = HOBBY[id]; let p = h.at[loc] || 0;
+    if (festOn(loc) && G.met && G.met[id]) p = Math.max(p, FEST_P) + FEST_ADD;   // 축제 날엔 그곳에 사람이 몰린다
     if (isWk()) { const wk = HOBBY_WK[id] || {}; p = loc in wk ? wk[loc] : Math.round(p * .5); if ((WEEKEND[id] || []).some(w => w[0] === loc)) p += 22; }
-    else if (isFri() && p && BUL_LOCS.includes(loc)) p += 15;   // 불금: 한잔하는 곳·노래방에 사람이 몰린다
+    else if (isFri() && p && BUL_LOCS.includes(loc)) p += 15;
+    if (isWk() && festOn(loc) && G.met && G.met[id]) p = Math.max(p, FEST_P) + FEST_ADD;   // 불금: 한잔하는 곳·노래방에 사람이 몰린다
     if (p) { const wx = wxOf(); if (wx === 'r') p = OUTDOOR.includes(loc) ? p * .45 : p * 1.25; else if (wx === 'p' && ['park', 'river', 'street'].includes(loc)) p *= 1.25; }   // 날씨
     return p ? Math.min(90, Math.round(p + hearts(G.aff[id]) * 3)) : 0;
   }
@@ -1249,7 +1265,7 @@ const Game = (() => {
     const areas = [...new Set(Object.values(ELOCS).map(l => l.area))];
     const groups = areas.map(ar => [ar, Object.keys(data).filter(k => ELOCS[k].area === ar).map(k => {
       const who = data[k].sort((a, b) => b.p - a.p);
-      return { k, name: ELOCS[k].name, time: tOf(k), desc: who.length ? ELOCS[k].desc : '아는 얼굴은 없을 것 같다 · ' + ELOCS[k].desc, empty: !who.length,
+      return { k, name: ELOCS[k].name, time: tOf(k), desc: (festOn(k) ? '🎉 ' + festOn(k).name + ' · ' : '') + (who.length ? ELOCS[k].desc : '아는 얼굴은 없을 것 같다 · ' + ELOCS[k].desc), empty: !who.length,
         chips: who.slice(0, 4).map(w => chip(w.id, w.kind ? '!' : w.appt ? '약속' : w.p + '%', w.kind ? 'ev' : w.appt ? 'pr' : 'pc')) };
     })]).filter(g => g[1].length);
     const nm = ['오전 10시', '오후 2시', '저녁 6시'][slot];
@@ -1288,6 +1304,7 @@ const Game = (() => {
     river: [63, 75, '🌉'], aquarium: [71, 62, '🐠'], street: [36, 44, '🚶'],
     bowling: [84, 43, '🎳'], boardcafe: [24, 25, '🎲'], market: [11, 30, '🧺'],
     gym: [90, 60, '🏋️'], gallery: [17, 77, '🖼️'], flower: [14, 61, '💐'],
+    hike: [5, 42, '⛰️'], bike: [83, 77, '🚲'], camp: [72, 89, '🏕️'], nightmkt: [56, 86, '🍢'],
   };
   function townSvg() {
     const tree = (x, y, r, c) => `<circle cx="${x}" cy="${y + r * .5}" r="${r}" fill="#000" opacity=".08"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .45}" fill="#fff" opacity=".18"/>`;
@@ -1326,7 +1343,7 @@ const Game = (() => {
       el.className = 'screen town ' + tcls; el.classList.remove('hidden');
       const locs = Object.keys(data).filter(k => TOWN[k]);
       const lucky = k => data[k].some(w => w.kind);   // 토요일 나들이 장면이 있는 곳: 누구인지는 숨기고 반짝임만
-      el.innerHTML = `<div class="map">${townSvg()}<div class="tint"></div>${locs.map((k, i) => `<button class="pin${lucky(k) ? ' lucky' : ''}" data-loc="${k}" style="left:${TOWN[k][0]}%;top:${TOWN[k][1]}%;animation-delay:${.15 + i * .04}s"><i><span>${TOWN[k][2]}</span></i><b>${ELOCS[k].name}</b></button>`).join('')}</div>
+      el.innerHTML = `<div class="map">${townSvg()}<div class="tint"></div>${locs.map((k, i) => `<button class="pin${lucky(k) ? ' lucky' : ''}${festOn(k) ? ' fest' : ''}" data-loc="${k}" style="left:${TOWN[k][0]}%;top:${TOWN[k][1]}%;animation-delay:${.15 + i * .04}s"><i><span>${TOWN[k][2]}</span></i><b>${ELOCS[k].name}</b>${festOn(k) ? `<em class="fst">${festOn(k).ic} 축제</em>` : ''}</button>`).join('')}</div>
         <div class="head"><h2>${['☀️', '🌤', '🌆'][slot]} ${DAY_NAMES[WD(G.day)]} ${nm}, 어디로 나가 볼까?</h2><p>누가 어디 있는지는 가 봐야 알아요 · 좋아하는 곳에서 자주 마주칩니다</p></div>
         <div class="card hidden"><div class="th"></div><div class="tx"><b></b><small></small><p></p></div><button class="btn go">🚶 여기로 간다</button></div>
         <button class="btn sub home">🏠 집에서 보낸다</button>`;
@@ -1337,7 +1354,7 @@ const Game = (() => {
         card.classList.remove('hidden'); card.querySelector('.th').innerHTML = BG.render(k, tOf(k), true);
         card.querySelector('b').textContent = ELOCS[k].name; card.querySelector('small').textContent = `${ELOCS[k].area} · ${nm}`;
         const fans = CHAR_IDS.filter(id => G.hob[id] && (HOBBY_WK[id] || {})[k] >= 20).map(id => CHARS[id].name);   // 수첩에 취미를 적은 사람만 힌트로
-        card.querySelector('p').textContent = (lucky(k) ? '✨ 왠지 좋은 일이 생길 것 같은 곳 · ' : '') + ELOCS[k].desc + (fans.length ? ` · 📒 이곳을 좋아하는 사람: ${fans.join(', ')}` : '');
+        card.querySelector('p').textContent = (festOn(k) ? '🎉 ' + festOn(k).name + ' — ' + festOn(k).desc + ' · ' : '') + (lucky(k) ? '✨ 왠지 좋은 일이 생길 것 같은 곳 · ' : '') + ELOCS[k].desc + (fans.length ? ` · 📒 이곳을 좋아하는 사람: ${fans.join(', ')}` : '');
         card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
       };
       el.onclick = e => {
@@ -1390,6 +1407,7 @@ const Game = (() => {
       if (o.out && !greeted) await sayLine(id, loc === h.main && G.hob[id] ? pickVar('again.' + id, h.again) : h.say[loc] && Math.random() < .6 ? h.say[loc] : pickVar('outhi.' + id, isWk() ? [WK_HI[id], ...OUT_HI[id]] : OUT_HI[id]));
       else if (!o.out && G.talk[id] < 3) await run(`${id}_t${(G.talk[id]++ % 3) + 1}`);
       else { G.talk[id]++; const lv = chatLv(id); await sayLine(id, pickVar('greet.' + id + lv, typeof GREET_T === 'undefined' || lv === 1 ? GREET[id] : lv ? [...GREET_T[id][1], ...GREET[id].slice(0, 2)] : GREET_T[id][0])); }
+      if (o.out) { (G.visit = G.visit || {})[loc] = 1; await festMeet(id, loc); }
       if (BIRTHDAY[G.day] === id) await birthdayTalk(id);
       await jealousyAfter(id);
       await sickAfter(id);
@@ -1628,7 +1646,7 @@ const Game = (() => {
   function freshBonus(id) { if (!G.fresh || G.fresh !== G.day) return; G.fresh = 0; addAff(id, 1); toast('<span class="ico">🌿</span><span>기분 전환 효과 <b>+1</b></span>'); }
   // 혼자 보내는 시간
   // 혼자 보내는 시간. 회사 밖에서는 그곳 사람(가게 주인·알바생…)과 이야기하거나 뭔가를 사고, 가끔 작은 일이 생긴다
-  const PLACE_BGM = { bar: 'jazz', pub: 'jazz', karaoke: 'party', amuse: 'fun', pcbang: 'fun', batting: 'fun', bowling: 'fun', downtown: 'weekend', pocha: 'night', river: 'walk', coast: 'walk', cinema: 'cinema', aquarium: 'love', park: 'walk', bookstore: 'cafe', bakery: 'cafe', cafe: 'cafe', boardcafe: 'cafe', market: 'weekend', store: 'calm', street: 'night', home: 'home', gym: 'fun', gallery: 'cafe', flower: 'walk' };
+  const PLACE_BGM = { bar: 'jazz', pub: 'jazz', karaoke: 'party', amuse: 'fun', pcbang: 'fun', batting: 'fun', bowling: 'fun', downtown: 'weekend', pocha: 'night', river: 'walk', coast: 'walk', cinema: 'cinema', aquarium: 'love', park: 'walk', bookstore: 'cafe', bakery: 'cafe', cafe: 'cafe', boardcafe: 'cafe', market: 'weekend', store: 'calm', street: 'night', home: 'home', gym: 'fun', gallery: 'cafe', flower: 'walk', hike: 'walk', bike: 'walk', camp: 'night', nightmkt: 'weekend' };
   function effOf(eff) {
     if (eff === 'fresh') { G.fresh = G.day + 1; toast('<span class="ico">🌿</span><span>기분 전환 · 다음 만남 <b>♥+1</b></span>'); }
     else if (eff === 'work') addWork(1);
@@ -1646,6 +1664,7 @@ const Game = (() => {
     const L = LOCALS[loc];
     SND.bgm(PLACE_BGM[loc] || 'night');
     await narr(wxOf() === 'r' && OUTDOOR.includes(loc) ? `(빗소리 속의 ${placeName(loc)}. 아는 얼굴은 없다. 우산 끝에서 빗방울이 떨어진다.)` : pickVar('solo.' + loc, [SOLO[loc], ...(SOLO2[loc] || [])]) || '(혼자만의 시간을 보냈다.)');
+    (G.visit = G.visit || {})[loc] = 1; await festSolo(loc); achCheck();
     if (!L) return;
     // 가끔 생기는 작은 일
     if (L.ev.length && Math.random() < .3) {
@@ -2483,6 +2502,7 @@ const Game = (() => {
     }
     { const p = (G.plan || {})[G.day + 1]; if (p && typeof PLAN !== 'undefined' && PLAN[p.k] && !p.done) out.push([PLAN[p.k].ic, '내일 퇴근 후 <b>' + PLAN[p.k].name + '</b>', 'sched']); }
     if ((G.memo || {})[G.day + 1]) out.push(['📝', '내일 메모: <b>' + G.memo[G.day + 1].replace(/</g, '&lt;') + '</b>', 'sched']);
+    if (typeof FEST !== 'undefined') FEST.filter(f => f.d[0] === G.day + 1).forEach(f => out.push([f.ic, '내일부터 동네 축제 <b>' + f.name + '</b> · ' + ELOCS[f.loc].name, 'sched']));
     if ((G.ship || []).length) out.push(['📦', '지력몰 배송 중 <b>' + G.ship.length + '개</b> · 내일 아침 도착', 'mall']);
     return out;
   }
@@ -2679,6 +2699,7 @@ const Game = (() => {
     if ((G.memo || {})[d]) ic.push('<i title="메모">📝</i>');
     if (clubDayOf(d)) ic.push('<i title="동호회">' + CLUB[G.club].ic + '</i>');
     if (typeof PAYDAY !== 'undefined' && d === PAYDAY) ic.push('<i title="월급날">💰</i>');
+    festsOf(d).forEach(f => ic.push('<i title="' + f.name + '">' + f.ic + '</i>'));
     if ((G.reel || []).some(r => r[1] === d)) ic.push('<i title="사진">📷</i>');
     return ic.length ? '<span class="ics">' + ic.join('') + '</span>' : '';
   }
@@ -2699,6 +2720,7 @@ const Game = (() => {
     const bd = typeof BIRTHDAY !== 'undefined' && BIRTHDAY[d];
     if (bd && (((G.facts || {})[bd] || []).includes(0) || (G.calKnown || {})[d] || memFact(bd, 0))) it.push(['🎂', CHARS[bd].name + ' 생일', 'bd']);
     if (typeof PAYDAY !== 'undefined' && d === PAYDAY) it.push(['💰', '첫 월급날', 'pay']);
+    festsOf(d).forEach(f => it.push([f.ic, '동네 축제 · ' + f.name + ' <small>' + ELOCS[f.loc].name + ' · ' + f.desc + ((G.fest || {})[f.k] ? ' · 즐겼음 ✓' : '') + '</small>', 'fest']));
     if (clubDayOf(d)) it.push([CLUB[G.club].ic, '퇴근 후 ' + CLUB[G.club].name + ' 모임', 'club']);
     (G.appts || []).filter(a => a.day === d && !a.off && CHARS[a.id]).forEach(a => it.push([a.kind === 'lunch' ? '🍱' : '🤝', apptLabel(a) + ' · ' + CHARS[a.id].name + ' · ' + (a.kind === 'lunch' ? '로비 카페' : (ELOCS[a.loc] || { name: '' }).name), 'pr']));
     if (p && PLAN[p.k]) it.push([p.done ? '✅' : PLAN[p.k].ic, '퇴근 후 ' + PLAN[p.k].name + ' <small>' + (p.done ? '완료' : PLAN[p.k].d) + '</small>' + (fut ? ' <button data-x="plan" title="취소">✕</button>' : ''), 'mine']);
@@ -2809,6 +2831,7 @@ const Game = (() => {
     refreshHud(); await fadeIn();
     const d = G.day, c = CAL[d], wk = isWk();
     (G.calKnown = G.calKnown || {})[d] = 1;
+    { const fs = festsOf(d); if (fs.length) setTimeout(() => toast('<span class="ico">🎉</span><span>오늘 동네 축제: ' + fs.map(f => f.ic + ' <b>' + f.name + '</b> (' + ELOCS[f.loc].name + ')').join(' · ') + '</span>'), 2600); }
     { const p = (G.plan || {})[d], mm = (G.memo || {})[d]; if ((p && typeof PLAN !== 'undefined' && PLAN[p.k]) || mm) setTimeout(() => toast('<span class="ico">🗓️</span><span>오늘: ' + (p && PLAN[p.k] ? '퇴근 후 <b>' + PLAN[p.k].name + '</b>' : '') + (p && mm ? ' · ' : '') + (mm ? '📝 ' + mm.replace(/</g, '&lt;') : '') + '</span>'), 1500); }
     await card(`4월 ${d + 1}일 ${DAY_NAMES[WD(d)]}`, d === TOTAL_DAYS - 1 ? '오늘은 창립기념일' : `창립기념일까지 D-${TOTAL_DAYS - 1 - d} · ${WEATHER[wxOf(d)].ic} ${WEATHER[wxOf(d)].name}`, weekStrip(d) + `<div>${c && c.cal ? '📌 오늘: ' + c.cal : wk ? '주말 — 오전 · 오후 · 저녁, 세 번 나들이를 고를 수 있어요' : '아침 · 점심 · 퇴근 전 · 퇴근 후, 하루 네 번 고를 수 있어요'}</div>`, 2100);
     await fadeOut();
@@ -3230,7 +3253,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v3.9.2 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v4.0 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -3366,6 +3389,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { dayPanel, planPick, memoEdit, apptAsk, planRun, planOk, calIcons, talkRoom, tkLive, tkTopic, hudTalk, messenger, contactCard, clubMeet, clubOk, outsideSlot, promiseGifts, finale, gramMe, newPost, notifs, myNew, noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote } };
+  return { boot, story, _dbg: { festOn, festsOf, festMeet, festSolo, chance, outside, dayPanel, planPick, memoEdit, apptAsk, planRun, planOk, calIcons, talkRoom, tkLive, tkTopic, hudTalk, messenger, contactCard, clubMeet, clubOk, outsideSlot, promiseGifts, finale, gramMe, newPost, notifs, myNew, noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote } };
 })();
 const STORY = Game.story;
