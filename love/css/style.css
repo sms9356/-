@@ -948,3 +948,35 @@ button { font-family: inherit; cursor: pointer; border: 0; }
 .help h4 { margin: 0 0 6px; font-size: 18px; color: var(--navy); }
 .help ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.6; color: #3a4260; }
 .help b { color: var(--coral); }
+/* v3.1 이름 없는 포스트잇 */
+.pnote { width: min(420px, 80%); margin: 6px auto 14px; padding: 22px 24px 20px; background: #fff27a; color: #3a3320; transform: rotate(-2deg); box-shadow: 0 10px 18px rgba(0,0,0,.28), inset 0 -18px 24px rgba(0,0,0,.04); font-size: 21px; line-height: 1.6; text-align: left; position: relative; }
+.pnote.green { background: #c9f08a; }
+.pnote::before { content: ''; position: absolute; top: -10px; left: 50%; width: 90px; height: 22px; margin-left: -45px; background: rgba(255,255,255,.55); transform: rotate(3deg); }
+.pnote p { margin: 0; }
+ul.clue { list-style: none; margin: 0 auto 6px; padding: 0; max-width: 560px; text-align: left; font-size: 16px; opacity: .9; }
+ul.clue li { margin: 4px 0; }
+.pboard { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; padding: 6px 4px 10px; }
+.pnote.mini { width: auto; margin: 0; padding: 12px 12px 10px; font-size: 13px; line-height: 1.45; min-height: 112px; }
+.pnote.mini:nth-child(even) { transform: rotate(1.5deg); }
+.pnote.mini::before { width: 44px; height: 12px; margin-left: -22px; top: -6px; }
+.pnote.mini b { display: block; margin-top: 6px; text-align: right; font-size: 12px; opacity: .75; }
+.pnote.mini.lock { background: rgba(255,255,255,.12); color: rgba(255,255,255,.5); display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: none; }
+.pick.few { display: flex; justify-content: center; flex-wrap: wrap; }
+.pnote-re { max-width: 760px; margin: 14px auto 0; padding: 10px 16px; background: #fff7b8; border-radius: 10px; color: #4a4330; font-size: 15px; text-align: left; }
+.pnote-re span { display: block; margin-bottom: 4px; font-weight: 600; }
+.pnote-re em { display: block; font-style: normal; opacity: .85; }
+/* v3.1 수첩 단계 공개 · 시크릿 사진 */
+.nc { align-items: flex-start; }
+.nc.lockc { background: rgba(255,255,255,.55); border-left-color: #c9d0e2; align-items: center; opacity: .8; }
+.nc .sil { width: 84px; height: 84px; border-radius: 50%; flex: none; background: radial-gradient(circle at 50% 38%, #b8c0d6 0 22%, transparent 23%), radial-gradient(ellipse at 50% 100%, #b8c0d6 0 46%, transparent 47%), #e4e8f2; color: transparent; border: 3px dashed #c9d0e2; }
+.nc .pf { display: grid; gap: 2px; font-size: 13px; color: #4a5680; margin: 2px 0 6px; }
+.nc .pf span { display: flex; gap: 6px; align-items: baseline; }
+.nc .pf em { font-style: normal; flex: none; width: 112px; color: #8a96b8; }
+.nc .pf i.lk, .nc .seclk { font-style: normal; color: #a8b0c8; font-size: 12px; }
+.nc .tg small { color: #8a96b8; }
+.nc .memo { margin-top: 6px; font-size: 13px; color: #6b5a2a; background: #fff8d6; border-radius: 8px; padding: 4px 9px; }
+.nc .seclk { margin-top: 6px; }
+.nc button.sec { margin-top: 7px; border: 0; border-radius: 10px; padding: 6px 12px; background: linear-gradient(135deg, #ff8fa8, #c77dff); color: #fff; font-size: 13px; cursor: pointer; box-shadow: 0 3px 8px #c77dff55; }
+.secph { width: min(960px, 86vw); margin: 4px auto 10px; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px #0004; }
+.secph img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #222; }
+.seccap { max-width: 860px; margin: 0 auto 6px; font-size: 16px; color: #5a678f; }
