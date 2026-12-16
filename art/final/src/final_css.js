@@ -62,7 +62,7 @@ const FINAL_CSS = `
 /* 아래 영역 */
 .fn-bot{position:absolute;left:10px;top:440px;width:832px;height:100px;z-index:4;pointer-events:none}
 .fn-staff{position:absolute;right:0;top:0;width:150px;height:100px;border-radius:12px;background:rgba(20,16,44,.82);border:2px solid #8c7ad0;overflow:hidden}
-.fn-staff canvas{position:absolute;left:4px;top:2px;width:96px;height:96px;image-rendering:pixelated}
+.fn-staff canvas{position:absolute;left:4px;top:2px;width:96px;height:96px}
 .fn-staff b{position:absolute;left:98px;top:16px;width:48px;font-weight:400;font-size:12px;color:#ffd36a;text-align:center;line-height:1.3}
 .fn-staff small{position:absolute;left:98px;top:52px;width:48px;font-size:10px;color:#cfc6f5;text-align:center;line-height:1.3}
 .fn-prog{position:absolute;left:150px;top:10px;width:520px}
@@ -106,7 +106,7 @@ const FINAL_CSS = `
 .fn-door b:after{content:'';position:absolute;right:8px;top:90px;width:8px;height:8px;border-radius:50%;background:#ffd36a}
 .fn-door.open b{transform:rotateY(-78deg)}
 .fn-door span{position:absolute;left:0;top:-20px;width:84px;text-align:center;font-size:11px;color:#a6f0b8}
-.fn-walk{position:absolute;left:0;top:0;width:92px;height:96px;z-index:9;pointer-events:none;image-rendering:pixelated}
+.fn-walk{position:absolute;left:0;top:0;width:92px;height:96px;z-index:9;pointer-events:none}
 .fn-res{position:absolute;left:0;top:250px;width:852px;text-align:center;z-index:34;font-size:44px;color:#fff;text-shadow:0 4px 0 #1a5a2c,0 0 18px #7fd08f;pointer-events:none;opacity:0}
 .fn-res.on{animation:fn-msgin .3s ease-out forwards}
 .fn-res small{display:block;font-size:18px;color:#ffd36a;margin-top:6px;text-shadow:0 2px 0 #120f28}

@@ -107,7 +107,8 @@ G.files = { id: 'files', name: '파일이 사라졌다', cmd: '가장 최근에 
     /* ---------- 화면 뼈대 ---------- */
     const el = (t, cls, kids, at) => h(t, Object.assign({ class: cls }, at || {}), kids);
     const bgCv = h('canvas', { class: 'fe-bg', width: 426, height: 274 }), bg = bgCv.getContext('2d');
-    const chCv = h('canvas', { width: 80, height: 89 }), cg = chCv.getContext('2d');
+    /* 직원 캔버스: 실제 화면 픽셀 크기로 맞춰 그림(사용자 제공 전신 그림을 고품질로 줄임 · 늘이기 없음) */
+    const chView = h('canvas', { width: 160, height: 178 });
     const bub = el('div', 'fe-bub');
     const progI = [0, 1, 2].map(() => h('i')), progN = h('b', null, '0 / 3'), nowEl = el('div', 'fe-now');
     const tmB = h('b', null, '0:40'), tmBar = el('div', 'fe-tbar', h('i')), tmBox = el('div', 'fe-time', [h('h5', null, '남은 시간'), tmB, tmBar]);
@@ -130,7 +131,7 @@ G.files = { id: 'files', name: '파일이 사라졌다', cmd: '가장 최근에 
       el('div', 'fe-clip fe-px', el('div', 'fe-paper', [h('h4', null, '📋 미션 정보'),
         h('dl', null, [h('dt', null, '찾을 파일'), h('dd', null, '1개'), h('dt', null, '확인할 폴더'), h('dd', null, '3개'), h('dt', null, '제한 시간'), h('dd', null, Math.round(c.limit / 1000) + '초'), h('dt', null, '난이도'), h('dd', null, D.DIFF[dk].name)]),
         el('div', 'fe-cond', '성공 조건: ' + fill(M.cond)), el('div', 'fe-prog', [...progI, progN]), nowEl])),
-      el('div', 'fe-char', [chCv, bub]), win,
+      el('div', 'fe-char', [chView, bub]), win,
       el('div', 'fe-side fe-px', [tmBox, hintBtn, h('div', null, [h('h5', null, '폴더 확인'), chk]), h('h5', { style: 'margin:0' }, '선택한 파일'), prev]),
       el('div', 'fe-bot fe-px', [selBox, bClr, bGo]), toastEl, el('div', 'fe-scan')]);
     root.append(wrap);
@@ -146,45 +147,34 @@ G.files = { id: 'files', name: '파일이 사라졌다', cmd: '가장 최근에 
     let bubT = 0;
     const say = (k, ms) => { const a = FE_LINES[k]; bub.textContent = a[Math.floor(Math.random() * a.length)]; bub.classList.add('on'); clearTimeout(bubT); bubT = setTimeout(() => bub.classList.remove('on'), ms || 2200); };
 
-    /* ---------- 캐릭터(도트 머리 + 몸 + 팔, 2배) ---------- */
-    const SM = ODD_META.staff, SE = SM.staff[sid];
-    const sIm = new Image(); sIm.src = ODD_IMG.staff;
-    let act = 'idle', actUntil = 0, actNext = 'idle', blinkAt = 2, t = 0;
+    /* ---------- 캐릭터: 사용자 제공 직원 전신 그림(STAFF_FULL) 그대로, 책상 뒤에 섬. 표정 대신 움직임 + 작은 표시 ---------- */
+    const SM = ODD_META.staff, SE = SM.staff[sid], SF = STAFF_FULL[sid], sImg = staffImg(sid);
+    let act = 'idle', actUntil = 0, actNext = 'idle', t = 0;
     const setAct = (a, sec, then) => { act = a; cov.faces[a] = 1; actUntil = sec ? t + sec : 0; actNext = then || 'idle'; };
+    const EMO = { think: '?', panic: '!', hurry: 'sweat', despair: '…', cheer: '♪' };
     const drawChar = () => {
-      const g = cg; g.clearRect(0, 0, 80, 89);
       if (act !== 'idle' && actUntil && t > actUntil) setAct(actNext);
-      const J = SE.jacket, SK = '#fde6d6', K = '#3b2226';
+      const r = chView.getBoundingClientRect(); if (!r.width) return; const dpr = window.devicePixelRatio || 1, W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+      if (chView.width !== W || chView.height !== H) { chView.width = W; chView.height = H; }
+      const g = chView.getContext('2d'), u = W / 80, R = v => Math.round(v * u), box = (x, y, w, hh, c) => { g.fillStyle = c; g.fillRect(R(x), R(y), Math.max(1, R(x + w) - R(x)), Math.max(1, R(y + hh) - R(y))); };
+      g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
       const shake = act === 'hurry' || act === 'panic' ? (Math.floor(t * 20) % 2 ? 1 : -1) : 0;
-      const slump = act === 'despair' ? 4 : 0, lean = act === 'monitor' || act === 'search' ? 2 : 0;
-      const hop = act === 'cheer' ? Math.round(Math.abs(Math.sin(t * 9)) * 3) : 0;
-      const br = Math.sin(t * 2.2) > .6 ? 1 : 0;
-      const bx = 40 + shake, bodyTop = 89 - 22 - SE.bh + slump - hop + 4;
-      if (sIm.complete && sIm.naturalWidth) {
-        g.imageSmoothingEnabled = false;
-        g.drawImage(sIm, SM.body * SM.cw, SE.row * SM.ch, 46, SE.bh, bx - 17, bodyTop + br, 46, SE.bh);
-        let f = FE_FACE[act] || 'neutral';
-        if (f === 'neutral' && t > blinkAt) { f = 'blink'; if (t > blinkAt + .14) blinkAt = t + 2 + Math.random() * 3; }
-        const fi = Math.max(0, SM.order.indexOf(f));
-        g.drawImage(sIm, fi * SM.cw, SE.row * SM.ch, 46, 36, bx - 16, bodyTop - (SE.yc - 2) + br + lean + slump, 46, 36);
-      }
-      /* 팔(소매 + 손) */
-      const arm = (x0, y0, x1, y1) => { const d = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let k = 0; k <= d; k++) { const x = Math.round(x0 + (x1 - x0) * k / d), y = Math.round(y0 + (y1 - y0) * k / d); g.fillStyle = K; g.fillRect(x - 2, y - 2, 4, 4); } for (let k = 0; k <= d; k++) { const x = Math.round(x0 + (x1 - x0) * k / d), y = Math.round(y0 + (y1 - y0) * k / d); g.fillStyle = J[0]; g.fillRect(x - 1, y - 1, 2, 2); } g.fillStyle = K; g.fillRect(x1 - 2, y1 - 2, 4, 4); g.fillStyle = SK; g.fillRect(x1 - 1, y1 - 1, 2, 2); };
-      const sy = bodyTop + 6 + br, deskY = 73;
-      const tap = Math.floor(t * 12) % 2;
-      if (act === 'cheer') { arm(bx - 14, sy, bx - 20, sy - 14 - hop); arm(bx + 14, sy, bx + 20, sy - 14 - hop); }
-      else if (act === 'think') { arm(bx - 14, sy, bx - 14, deskY - 2); arm(bx + 14, sy, bx + 6, sy - 6); }
-      else if (act === 'panic' || act === 'hurry') { arm(bx - 14, sy, bx - 20 - shake, sy - 8); arm(bx + 14, sy, bx + 20 + shake, sy - 8); }
-      else if (act === 'keyboard') { arm(bx - 14, sy, bx - 8, deskY + tap); arm(bx + 14, sy, bx + 8, deskY + 1 - tap); }
-      else if (act === 'click' || act === 'search' || act === 'monitor') { arm(bx - 14, sy, bx - 9, deskY); arm(bx + 14, sy, bx + 22 + (act === 'click' ? tap : 0), deskY + 1); }
-      else if (act === 'despair') { arm(bx - 14, sy, bx - 6, deskY - 4); arm(bx + 14, sy, bx + 6, deskY - 4); }
-      else { arm(bx - 14, sy, bx - 9, deskY); arm(bx + 14, sy, bx + 9, deskY); }
-      /* 책상 앞면 · 자판 · 마우스 · 사원증 줄은 몸 그림에 있음 */
-      g.fillStyle = '#5c3d1e'; g.fillRect(0, deskY + 2, 80, 2); g.fillStyle = '#8a5a30'; g.fillRect(0, deskY + 4, 80, 13); g.fillStyle = '#a8743f'; g.fillRect(0, deskY + 4, 80, 2);
-      g.fillStyle = '#2b2f3e'; g.fillRect(bx - 16, deskY - 1, 30, 5); g.fillStyle = '#c9c3b5'; for (let k = 0; k < 6; k++) g.fillRect(bx - 15 + k * 5, deskY, 4, 1);
-      if (act === 'keyboard') { g.fillStyle = '#ffd54a'; g.fillRect(bx - 15 + (Math.floor(t * 12) % 6) * 5, deskY, 4, 1); }
-      g.fillStyle = '#1d2233'; g.fillRect(bx + 19, deskY - 1, 6, 5); g.fillStyle = '#e9e4d6'; g.fillRect(bx + 20, deskY, 4, 3);
-      if (act === 'click' && tap) { g.fillStyle = '#ffd54a'; g.fillRect(bx + 20, deskY - 4, 1, 2); g.fillRect(bx + 24, deskY - 4, 1, 2); }
+      const slump = act === 'despair' ? 5 : 0, lean = act === 'monitor' || act === 'search' ? 2 : 0;
+      const hop = act === 'cheer' ? Math.round(Math.abs(Math.sin(t * 9)) * 3) : act === 'panic' ? 2 : 0;
+      const br = Math.sin(t * 2.2) > .6 ? 1 : 0, tap = Math.floor(t * 12) % 2, kb = act === 'keyboard' ? tap : 0;
+      const bx = 40 + shake, deskY = 73, top = 9 + slump + lean - hop + br + kb;
+      if (sImg.complete && sImg.naturalWidth) { const sc = 100 * u / SF.h; g.drawImage(sImg, Math.round(R(bx) - SF.cx * sc), R(top), Math.round(SF.w * sc), Math.round(SF.h * sc)); }
+      /* 책상 앞면 · 자판 · 마우스 */
+      box(0, deskY + 2, 80, 2, '#5c3d1e'); box(0, deskY + 4, 80, 13, '#8a5a30'); box(0, deskY + 4, 80, 2, '#a8743f');
+      box(24, deskY - 1, 30, 5, '#2b2f3e'); for (let k = 0; k < 6; k++) box(25 + k * 5, deskY, 4, 1, '#c9c3b5');
+      if (act === 'keyboard') box(25 + (Math.floor(t * 12) % 6) * 5, deskY, 4, 1, '#ffd54a');
+      box(59, deskY - 1, 6, 5, '#1d2233'); box(60, deskY, 4, 3, '#e9e4d6');
+      if (act === 'click' && tap) { box(60, deskY - 4, 1, 2, '#ffd54a'); box(64, deskY - 4, 1, 2, '#ffd54a'); }
+      /* 표시(땀 · ? · ! · … · ♪) */
+      const k = EMO[act]; if (k) { g.save(); g.translate(R(bx + 22), R(top + 8));
+        if (k === 'sweat') { const d = Math.floor(t * 3) % 2 ? u : 0; g.fillStyle = '#9fd4ff'; g.strokeStyle = '#2d5d8a'; g.lineWidth = Math.max(1, u * .6); g.beginPath(); g.moveTo(0, -4 * u + d); g.quadraticCurveTo(3.5 * u, 1.5 * u + d, 0, 3 * u + d); g.quadraticCurveTo(-3.5 * u, 1.5 * u + d, 0, -4 * u + d); g.fill(); g.stroke(); }
+        else { g.font = `900 ${Math.round(11 * u)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = Math.max(2, 2 * u); g.strokeStyle = '#1b1530'; g.fillStyle = k === '!' ? '#ffd54a' : k === '?' ? '#9fd4ff' : '#ffb3d1'; g.strokeText(k, 0, 0); g.fillText(k, 0, 0); }
+        g.restore(); }
     };
 
     /* ---------- 배경 5종(426×274, 2배로 보임) ---------- */

@@ -50,7 +50,7 @@ G.final = { id: 'final', name: '지부장님, 먼저 퇴근하겠습니다!', cm
     const line = h('div', { class: 'fn-line' }), say = h('div', { class: 'fn-say' }, line);
     const stampEl = h('img', { class: 'fn-stamp', src: A.stamp(), alt: '' });
     /* 직원(도트 머리 + 몸, 2배, 정수 위치) */
-    const SM = ODD_META.staff, SE = SM.staff[sid], sIm = new Image(); sIm.src = ODD_IMG.staff;
+    const SM = ODD_META.staff, SE = SM.staff[sid];
     const scv = document.createElement('canvas'); scv.width = 96; scv.height = 96; const sg = scv.getContext('2d');
     const staffBox = h('div', { class: 'fn-staff' }, scv, h('b', null, SE.name), h('small', null, practice ? '연습 중' : '퇴근 준비'));
     const bar = h('div', { class: 'fn-bar' }, h('i')), guide = h('div', { class: 'fn-guide' });
@@ -137,13 +137,22 @@ G.final = { id: 'final', name: '지부장님, 먼저 퇴근하겠습니다!', cm
     /* ---------- 직원 그리기 ---------- */
     const staff = { mood: 'neutral', bow: 0, t: 0, until: 0, then: 'focus', blinkAt: 1.2 };
     const setStaff = (m, sec, then) => { staff.mood = m; cov.staff.add(m); staff.until = sec ? staff.t + sec : 0; staff.then = then || 'focus'; };
-    const drawStaffAt = (g, mood, bow, x, y) => { if (!(sIm.complete && sIm.naturalWidth)) return; g.imageSmoothingEnabled = false;
-      const bodyTop = y + 60, fi = Math.max(0, SM.order.indexOf(mood));
-      g.drawImage(sIm, SM.body * SM.cw, SE.row * SM.ch, 46, SE.bh, x, bodyTop, 92, SE.bh * 2);
-      g.drawImage(sIm, fi * SM.cw, SE.row * SM.ch, 46, 36, x + 2, bodyTop - (SE.yc - 2) * 2 + bow * 2, 92, 72); };
+    /* 직원: 사용자 제공 전신 그림(STAFF_FULL) 그대로 — 카드는 얼굴 · 가슴, 퇴근할 때는 전신. 실제 화면 픽셀 크기 캔버스에 고품질로 줄여 그림(늘이기 · 뒤집기 없음) */
+    const SF = STAFF_FULL[sid], sImg = staffImg(sid);
+    const fitCv = cv => { const r = cv.getBoundingClientRect(); if (!r.width) return null; const dpr = window.devicePixelRatio || 1, W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const g = cv.getContext('2d'); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; return [g, W, H]; };
+    /* 표정 대신 작은 표시(땀 · ! · ♪) */
+    const emote = (g, kind, u, t, x, y) => { if (!kind) return; g.save(); g.translate(x, y);
+      if (kind === 'sweat') { const d = Math.floor(t * 3) % 2 ? u : 0; g.fillStyle = '#9fd4ff'; g.strokeStyle = '#2d5d8a'; g.lineWidth = Math.max(1, u * .8); g.beginPath(); g.moveTo(0, -6 * u + d); g.quadraticCurveTo(5 * u, 2 * u + d, 0, 4 * u + d); g.quadraticCurveTo(-5 * u, 2 * u + d, 0, -6 * u + d); g.fill(); g.stroke(); }
+      else { g.font = `900 ${Math.round(16 * u)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = Math.max(2, 3 * u); g.strokeStyle = '#1b1530'; g.fillStyle = kind === '!' ? '#ffd54a' : '#ffb3d1'; g.strokeText(kind, 0, 0); g.fillText(kind, 0, 0); }
+      g.restore(); };
+    const MOOD = { fluster: 'sweat', startled: '!', caught: 'sweat', smile: '♪', relief: '♪' };
     const drawStaff = dt => { staff.t += dt; if (staff.until && staff.t > staff.until) setStaff(staff.then);
-      let m = staff.mood; if ((m === 'neutral' || m === 'focus') && staff.t > staff.blinkAt) { m = 'blink'; if (staff.t > staff.blinkAt + .14) staff.blinkAt = staff.t + 2 + Math.random() * 3; }
-      sg.clearRect(0, 0, 96, 96); drawStaffAt(sg, m, staff.bow, 2, Math.round(Math.sin(staff.t * 2.2) > .6 ? 1 : 0)); };
+      const f = fitCv(scv); if (!f || !(sImg.complete && sImg.naturalWidth)) return; const [g, W, H] = f, u = W / 96, m = staff.mood, t = staff.t, [bx, by, bs] = SF.bust;
+      let ox = 0, oy = (Math.sin(t * 2.2) > .6 ? 1 : 0) + staff.bow * 2;
+      if (m === 'fluster') ox = Math.floor(t * 18) % 2 ? 1 : -1; else if (m === 'startled') oy -= 3; else if (m === 'smile' || m === 'relief') oy -= Math.round(Math.abs(Math.sin(t * 8)) * 2); else if (m === 'caught') oy += 2;
+      g.drawImage(sImg, bx, by, bs, bs, Math.round(ox * u), Math.round((4 + oy) * u), W, H);
+      emote(g, MOOD[m], u, t, 80 * u, 16 * u); };
 
     /* ---------- 입자 ---------- */
     const P = []; const spark = (x, y, n, cols, sp) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = (sp || 120) * (.4 + Math.random() * .8); P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, l: .6 + Math.random() * .5, c: cols[i % cols.length], s: 2 + Math.floor(Math.random() * 3) }); } };
@@ -234,7 +243,10 @@ G.final = { id: 'final', name: '지부장님, 먼저 퇴근하겠습니다!', cm
     const drawWalk = dt => { if (!walker) return; walkT += dt; const p = Math.min(1, walkT / .9), x = Math.round(walker.x0 + (744 - walker.x0) * p), y = Math.round(walker.y0 + (300 - walker.y0) * p), bob = Math.floor(walkT * 10) % 2;
       walker.cv.style.transform = `translate(${x}px,${y - bob * 2}px)`; walker.cv.style.opacity = p > .85 ? String((1 - p) / .15) : '1';
       if (Math.floor(walkT * 10) !== Math.floor((walkT - dt) * 10) && p < 1) snd('step');
-      walker.g.clearRect(0, 0, 92, 96); drawStaffAt(walker.g, 'smile', 0, 0, -6); walker.g.fillStyle = '#5a3a24'; walker.g.fillRect(64, 74 - bob * 2, 22, 16); walker.g.fillStyle = '#a8743f'; walker.g.fillRect(64, 74 - bob * 2, 22, 3); walker.g.fillStyle = '#2a1d14'; walker.g.fillRect(72, 70 - bob * 2, 6, 4); };
+      const f = fitCv(walker.cv); if (!f || !(sImg.complete && sImg.naturalWidth)) return; const [g, W, H] = f, u = W / 92, sc = H * .97 / SF.h, dw = Math.round(SF.w * sc), dh = Math.round(SF.h * sc), oy = bob * u;
+      g.drawImage(sImg, Math.round(W / 2 - SF.cx * sc), Math.round(H - dh - oy), dw, dh);
+      const hx = Math.round(W / 2 + 10 * u), hy = Math.round(H - dh * .44 - oy), bw = Math.round(20 * u), bh = Math.round(14 * u);
+      g.fillStyle = '#2a1d14'; g.fillRect(hx + Math.round(7 * u), hy - Math.round(4 * u), Math.round(6 * u), Math.round(4 * u)); g.fillStyle = '#5a3a24'; g.fillRect(hx, hy, bw, bh); g.fillStyle = '#a8743f'; g.fillRect(hx, hy, bw, Math.max(1, Math.round(3 * u))); g.fillStyle = '#3b2616'; g.fillRect(hx, hy + bh - Math.max(1, Math.round(u)), bw, Math.max(1, Math.round(u))); };
     function pressFake(f, el) {
       if (c.over || phase !== 'exit') return;
       phase = 'fail'; c.pause(true); el.classList.add('bad'); snd('fake'); wrap.classList.add('shake'); boss.a.sway = 0; boss.set(f.kind === 'work' ? 'comic' : 'happy'); boss.play('surprise', .4);
