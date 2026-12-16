@@ -976,6 +976,7 @@ const Game = (() => {
     const al = album(), n = Object.keys(al.ends).length, hk = Object.keys(HIDDEN), hn = hk.filter(k => al.cgs[k]).length;
     const ach = al.ach || {}, an = ACH.filter(a => ach[a.k]).length;
     return modal(`<h3>💌 엔딩 앨범<small>${n} / ${CHAR_IDS.length + 1} 수집 · 🏆 업적 ${an} / ${ACH.length}</small></h3><div class="scroll"><div class="album">${CHAR_IDS.map(id => `<div class="${al.ends[id] ? '' : 'lock'}"><img src="${facePath(id, 'happy')}" alt=""><b>${al.ends[id] ? CHARS[id].name : '???'}</b>${al.ends[id] ? '마음 결재 승인' : '아직 못 본 이야기'}</div>`).join('')}<div class="${al.ends.normal ? '' : 'lock'}"><img src="img/ch/gpt/f_proud.webp" alt=""><b>${al.ends.normal ? '정규직 전환' : '???'}</b>${al.ends.normal ? '모두의 동료 엔딩' : '아직 못 본 이야기'}</div></div>
+      <h3 style="margin-top:18px">🎵 주제가<small>누르면 지금 흐르는 음악이 바뀌어요</small></h3><div class="songs"><button data-song="op">▶ 오프닝 「오늘은 누구와」</button><button data-song="ed"${n ? '' : ' disabled title="엔딩을 한 번 보면 열려요"'}>▶ 엔딩 「사진 한 장만 더」${n ? '' : ' 🔒'}</button></div>
       <h3 style="margin-top:18px">🏆 업적<small>${an} / ${ACH.length} · 회차를 넘어 남아요</small></h3>
       <div class="achs">${ACH.map(a => `<div class="${ach[a.k] ? 'on' : ''}"><i>${a.ic}</i><b>${a.t}</b><span>${a.d}</span>${ach[a.k] ? `<small>${ach[a.k]} 달성</small>` : ''}</div>`).join('')}</div>
       ${Object.keys(al.reels || {}).length ? `<h3 style="margin-top:18px">🎞 4월의 앨범 다시 보기<small>엔딩마다 그 회차에 본 장면이 흘러갑니다</small></h3><div class="reelbtns">${Object.entries(al.reels).map(([k, r]) => `<button data-reel="${k}"><img src="${CHARS[k] ? facePath(k, 'happy') : 'img/ch/gpt/f_proud.webp'}" alt=""><b>${CHARS[k] ? CHARS[k].name + ' 엔딩' : '정규직 엔딩'}</b><small>${r.name} 사원 · 사진 ${r.list.length}장</small></button>`).join('')}</div>` : ''}
@@ -986,7 +987,7 @@ const Game = (() => {
       <div class="album-hid ill">${Object.keys(STILLS).map(k => al.ills[k] && illOn(k) ? `<button data-ill="${k}" title="${STILLS[k].t}" style="background-image:url(img/cg/ill_${k}.webp)"><span>${STILLS[k].t}</span></button>` : '<button class="lock" disabled></button>').join('')}</div>
       <h3 style="margin-top:18px">📷 히든 컷<small>${hn} / ${hk.length} · 주말 나들이와 집에서 찾을 수 있어요</small></h3>
       <div class="album-hid">${hk.map(k => { const h = HIDDEN[k], on = al.cgs[k]; return on ? `<button data-hid="${k}" title="${CHARS[k] ? CHARS[k].name : '우리 집'}" style="background-image:url(${CG_IMG.includes(k) ? `img/cg/${k}.webp` : BG.img(h.bg, h.time, true) || ''})">${CHARS[k] && !CG_IMG.includes(k) ? `<img src="${facePath(k, 'happy')}" alt="">` : ''}</button>` : '<button class="lock" disabled></button>'; }).join('')}</div></div>`,
-      (m, done) => { m.querySelectorAll('[data-sec]').forEach(b => { b.onclick = async () => { done(); await secretView(b.dataset.sec); openAlbum(); }; }); m.querySelectorAll('[data-letter]').forEach(b => { b.onclick = async () => { const k = b.dataset.letter; done(); await modal(`<h3>📨 마음 결재 요청의 건</h3><div class="scroll">${docHtml(al.letters[k], k, false)}</div>`); openAlbum(); }; }); m.querySelectorAll('[data-reel]').forEach(b => { b.onclick = async () => { const k = b.dataset.reel, r = al.reels[k]; done(); await fadeOut(); await albumReel(CHARS[k] ? k : null, r.list, r.name); await fadeIn(); }; }); m.querySelectorAll('[data-ill]').forEach(b => { b.onclick = () => { const k = b.dataset.ill; m.querySelector('.sheet').innerHTML = `<button class="x" data-close>✕</button><h3>🎬 ${STILLS[k].t}<small>${STILLS[k].who ? CHARS[STILLS[k].who].name : '지력상사'}</small></h3><div class="album-view"><div class="hidcut full"><div class="pic" style="background-image:url(img/cg/ill_${k}.webp)"></div></div></div>`; }; }); m.querySelectorAll('[data-hid]').forEach(b => { b.onclick = () => { m.querySelector('.sheet').innerHTML = `<button class="x" data-close>✕</button><h3>📷 히든 컷<small>${CHARS[b.dataset.hid] ? CHARS[b.dataset.hid].name : '우리 집'}</small></h3><div class="album-view">${hiddenHtml(b.dataset.hid)}</div>`; }; }); });
+      (m, done) => { m.querySelectorAll('[data-song]').forEach(b => { b.onclick = () => { SND.init(); SND.bgm(b.dataset.song); m.querySelectorAll('[data-song]').forEach(x => x.classList.toggle('on', x === b)); }; }); m.querySelectorAll('[data-sec]').forEach(b => { b.onclick = async () => { done(); await secretView(b.dataset.sec); openAlbum(); }; }); m.querySelectorAll('[data-letter]').forEach(b => { b.onclick = async () => { const k = b.dataset.letter; done(); await modal(`<h3>📨 마음 결재 요청의 건</h3><div class="scroll">${docHtml(al.letters[k], k, false)}</div>`); openAlbum(); }; }); m.querySelectorAll('[data-reel]').forEach(b => { b.onclick = async () => { const k = b.dataset.reel, r = al.reels[k]; done(); await fadeOut(); await albumReel(CHARS[k] ? k : null, r.list, r.name); await fadeIn(); }; }); m.querySelectorAll('[data-ill]').forEach(b => { b.onclick = () => { const k = b.dataset.ill; m.querySelector('.sheet').innerHTML = `<button class="x" data-close>✕</button><h3>🎬 ${STILLS[k].t}<small>${STILLS[k].who ? CHARS[STILLS[k].who].name : '지력상사'}</small></h3><div class="album-view"><div class="hidcut full"><div class="pic" style="background-image:url(img/cg/ill_${k}.webp)"></div></div></div>`; }; }); m.querySelectorAll('[data-hid]').forEach(b => { b.onclick = () => { m.querySelector('.sheet').innerHTML = `<button class="x" data-close>✕</button><h3>📷 히든 컷<small>${CHARS[b.dataset.hid] ? CHARS[b.dataset.hid].name : '우리 집'}</small></h3><div class="album-view">${hiddenHtml(b.dataset.hid)}</div>`; }; }); });
   }
   function refreshHud() {
     const hb = $('#hud-btns');
@@ -2003,7 +2004,7 @@ const Game = (() => {
       <div class="trk">${list.map((r, i) => `<div class="pc"><div class="im" style="background-image:url(${r[0]})"></div><div class="cp"><b>${fmt(r[2] || '')}</b>${r[1] != null ? `<span>4월 ${r[1] + 1}일</span>` : ''}</div>${i % 3 === 0 ? '<i class="tp"></i>' : ''}</div>`).join('')}</div>
       <div class="ft">${c ? `그리고 그 장면들 가장 가까운 곳에, ${c.name} ${id === 'gpt' ? '지부장님' : '씨'}가 있었다.` : '한 달 전에는 이름도 몰랐던 사람들과, 이만큼의 장면이 생겼다.'}</div>
       <button class="sk">넘기기 ▶▶</button><div class="hint">누르면 빨리 넘어갑니다</div>`;
-    $('#stage').appendChild(el); $('#hud').classList.add('off'); SND.bgm('love');
+    $('#stage').appendChild(el); $('#hud').classList.add('off'); SND.bgm('ed');
     const pcs = [...el.querySelectorAll('.pc')], bks = [...el.querySelectorAll('.bk')];
     const total = START + (n - 1) * GAP + CW / 2 + 40;   // 마지막 장이 왼쪽 밖으로 나갈 때까지
     let x = 0, boost = fast() ? 6 : 1, cur = -1, fl = 0, stop = false;
@@ -2063,7 +2064,7 @@ const Game = (() => {
         <dt>최종 결재</dt><dd><b>${c ? c.name : '지피티'}</b>${c ? '승인 — 마음 결재의 건' : '승인 — 정규직 전환의 건'}</dd></dl>
         <p class="thx">그리고, 4월 한 달을 함께해 준 당신에게</p></div></div>
       <div class="last"><q>${fmt(ec[1])}</q><b>— ${c ? c.name : '지력상사 일동'}</b></div><div class="hint">누르면 빨리 넘어갑니다</div>`;
-    $('#stage').appendChild(el); $('#hud').classList.add('off'); SND.bgm('love');
+    $('#stage').appendChild(el); $('#hud').classList.add('off'); SND.bgm('ed');
     const phs = [...el.querySelectorAll('.ph')]; let i = 0;
     pics.slice(2).forEach(n => IMG.get(`img/cg/${n}.webp`));
     const tm = setInterval(() => { if (phs.length < 2) return; phs[i].classList.remove('on'); i = (i + 1) % phs.length; phs[i].classList.add('on'); }, 4600);
@@ -2082,7 +2083,7 @@ const Game = (() => {
       <tr><td>내용</td><td>${c ? '퇴근 후의 시간을 앞으로도 함께하고자 함' : '열 명의 동료와 함께 더 오래 걸어가고자 함'}</td></tr></table><div class="seal">${c ? '승인' : '합격'}</div></div>
       <div class="row"><button class="btn" data-go="title">타이틀로</button><button class="btn sub" data-go="album">엔딩 앨범</button></div>
       <div class="count">엔딩 ${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 새 게임에서 다른 사람의 이야기도 만나 보세요</div>`;
-    el.classList.remove('hidden'); $('#hud').classList.add('off'); SND.bgm('love'); FX.on('sakura'); await fadeIn(); setTimeout(() => SND.sfx('stamp'), 1000);
+    el.classList.remove('hidden'); $('#hud').classList.add('off'); SND.bgm('ed'); FX.on('sakura'); await fadeIn(); setTimeout(() => SND.sfx('stamp'), 1000);
     localStorage.removeItem(SAVE_KEY);
     await new Promise(() => { el.onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'album') openAlbum(); else location.reload(); }; });
   }
@@ -2301,14 +2302,14 @@ const Game = (() => {
     $('#stage').classList.add('on-title');
     let ac = null; try { ac = sessionStorage.getItem('jr-autocont'); sessionStorage.removeItem('jr-autocont'); } catch (e) { /* */ }
     if (ac && sv) setTimeout(() => { const b = el.querySelector('[data-go=cont]'); if (b) b.click(); }, 300);
-    el.classList.remove('hidden'); FX.on('sakura'); SND.bgm('love'); refreshHud();
+    el.classList.remove('hidden'); FX.on('sakura'); SND.bgm('op'); refreshHud();
     el.onclick = async e => {
       SND.init();
       const w = e.target.closest('[data-who]'); if (w && !busyModal) { SND.sfx('choice'); feature(CHAR_IDS.indexOf(w.dataset.who)); spin(); return; }
       const b = e.target.closest('[data-go]'); if (!b || b.disabled || busyModal) return;
       SND.sfx('choice');
       const go = b.dataset.go;
-      if (go === 'album') return openAlbum();
+      if (go === 'album') return openAlbum().then(() => { if (!G) SND.bgm('op'); });
       if (go === 'set') return openSettings(false);
       if (go === 'slots') return openSlots(false);
       if (go === 'new') {

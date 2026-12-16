@@ -980,3 +980,7 @@ ul.clue li { margin: 4px 0; }
 .secph { width: min(960px, 86vw); margin: 4px auto 10px; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px #0004; }
 .secph img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #222; }
 .seccap { max-width: 860px; margin: 0 auto 6px; font-size: 16px; color: #5a678f; }
+.songs { display: flex; gap: 10px; flex-wrap: wrap; }
+.songs button { border: 0; border-radius: 12px; padding: 9px 16px; background: #fff; color: var(--navy); font-size: 15px; box-shadow: 0 3px 8px #0002; cursor: pointer; }
+.songs button.on { background: linear-gradient(135deg, #ff8fa8, #c77dff); color: #fff; }
+.songs button:disabled { opacity: .5; cursor: default; }

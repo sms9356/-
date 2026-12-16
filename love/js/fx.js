@@ -87,6 +87,8 @@ const SND = (() => {
   // 음량: master(소리 켜기/끄기) ← musicVol(배경음 크기) · sfxGain(효과음 크기) 따로
   let ac, master, bgmGain, musicVol, sfxGain, mood = null, cur = null, want = 0;
   const BGM_DIR = 'assets/audio/bgm/', FADE = 1.5, FILE_LV = .75, raw = {}, dec = new Map(), bad = {};
+  // 주제가(보컬, 3분대): 통째로 풀면 용량이 커서 <audio>로 흘려 받으며 재생. 실패하면 fb 합성 음악
+  const SONGS = { op: { fb: 'love', lv: .55, t: '오늘은 누구와' }, ed: { fb: 'love', lv: .55, t: '사진 한 장만 더' } }, els = {};
   const st = { on: true, bgm: .5, sfx: .7 };
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -170,13 +172,25 @@ const SND = (() => {
     const c = cur; cur = null; if (!c) return;
     ramp(c.g, 0);
     if (c.src) { try { c.src.stop(ac.currentTime + FADE + .05); } catch (e) { /* 이미 멈춤 */ } }
-    setTimeout(() => { if (c.timer) clearInterval(c.timer); c.g.disconnect(); }, FADE * 1000 + 120);
+    setTimeout(() => { if (c.timer) clearInterval(c.timer); if (c.el && (!cur || cur.el !== c.el)) c.el.pause(); if (c.node) { try { c.node.disconnect(c.g); } catch (e) { /* */ } } c.g.disconnect(); }, FADE * 1000 + 120);
   }
   function startSynth(name) {
     const g = ac.createGain(); g.gain.value = 0; g.connect(bgmGain);
     const inst = { name, g, step: 0, nextT: ac.currentTime + .08, kind: 'synth', at: ac.currentTime };
     inst.timer = setInterval(() => schedule(inst), 60); schedule(inst);
     cur = inst; ramp(g, 1);
+  }
+  function startSong(name) {
+    const S = SONGS[name];
+    let e = els[name];
+    if (!e) { e = els[name] = { el: new Audio() }; e.el.preload = 'auto'; e.el.loop = true; e.el.src = BGM_DIR + name + '.ogg'; e.node = ac.createMediaElementSource(e.el); }
+    const g = ac.createGain(); g.gain.value = 0; e.node.connect(g); g.connect(musicVol);
+    const c = { name, g, kind: 'song', at: ac.currentTime, el: e.el, node: e.node };
+    const fail = err => { if (bad[name]) return; bad[name] = String(err && err.message || err || 'error'); console.warn('[BGM] 주제가를 불러오지 못해 합성 음악으로 대신합니다:', name, bad[name]); if (cur === c) { fadeOutCur(); startSynth(S.fb); } };
+    e.el.onerror = () => fail(e.el.error && ('media ' + e.el.error.code));
+    try { e.el.currentTime = 0; } catch (er) { /* 아직 못 받음 */ }
+    const p = e.el.play(); if (p && p.catch) p.catch(fail);
+    cur = c; ramp(g, S.lv);
   }
   function startFile(name, buf) {
     const g = ac.createGain(); g.gain.value = 0; g.connect(musicVol);
@@ -195,6 +209,8 @@ const SND = (() => {
   }
   async function play(name) {
     const tk = ++want;
+    if (SONGS[name] && location.protocol === 'file:') bad[name] = bad[name] || 'file://';   // 파일로 열면 <audio> 소리를 Web Audio 로 못 받는다
+    if (SONGS[name]) { fadeOutCur(); if (bad[name]) startSynth(SONGS[name].fb); else startSong(name); return; }
     if (!bad[name]) {
       try { const buf = await load(name); if (tk !== want) return; fadeOutCur(); startFile(name, buf); return; }
       catch (e) { bad[name] = String(e && e.message || e); console.warn('[BGM] 음원을 불러오지 못해 합성 음악으로 대신합니다:', name, bad[name]); }
@@ -203,7 +219,7 @@ const SND = (() => {
     fadeOutCur(); startSynth(name);
   }
   function bgm(name) {
-    if (name === 'off' || !MOODS[name]) { mood = null; want++; if (ac) fadeOutCur(); return; }
+    if (name === 'off' || !(MOODS[name] || SONGS[name])) { mood = null; want++; if (ac) fadeOutCur(); return; }
     if (mood === name) return;           // 같은 곡을 다시 부르면 처음부터 다시 틀지 않는다
     mood = name;
     if (!ac) return;                     // 첫 입력(init) 전에는 이름만 기억했다가 init 에서 튼다
@@ -214,6 +230,6 @@ const SND = (() => {
     if (!ac) return;
     master.gain.value = st.on ? 1 : 0; musicVol.gain.value = st.bgm; sfxGain.gain.value = st.sfx;
   }
-  const status = () => ({ mood, playing: cur && cur.name, lv: cur ? +cur.g.gain.value.toFixed(3) : 0, kind: cur && cur.kind, at: cur && cur.at, len: cur && cur.len, loop: !!(cur && cur.src && cur.src.loop), bad: { ...bad }, cached: [...dec.keys()], ac: ac && ac.state, vol: ac ? { master: master.gain.value, music: musicVol.gain.value, sfx: sfxGain.gain.value } : null });
-  return { init, sfx, bgm, set, st, mood: () => mood, status };
+  const status = () => ({ mood, playing: cur && cur.name, lv: cur ? +cur.g.gain.value.toFixed(3) : 0, kind: cur && cur.kind, at: cur && cur.at, len: cur && cur.len, loop: !!(cur && (cur.src ? cur.src.loop : cur.el && cur.el.loop)), pos: cur && cur.el ? +cur.el.currentTime.toFixed(2) : null, bad: { ...bad }, cached: [...dec.keys()], ac: ac && ac.state, vol: ac ? { master: master.gain.value, music: musicVol.gain.value, sfx: sfxGain.gain.value } : null });
+  return { init, sfx, bgm, set, st, mood: () => mood, status, SONGS };
 })();
