@@ -965,7 +965,7 @@ const Game = (() => {
       ${sec('💗', '호감도와 엔딩', [`하트 1개 = 호감도 ${NEED.end / 5}`, `인물마다 이야기 3편: 호감도 ${NEED.ev2} 이상(4월 ${EV_DAY[1] + 1}일부터), ${NEED.ev3} 이상(4월 ${EV_DAY[2] + 1}일부터)에 다음 편이 열려요. 지도에 <b>!</b> 표시`, `이야기 3편을 다 보고 호감도 ${NEED.end}(하트 5개)가 되면 창립기념일 밤에 마음을 전할 수 있어요`, `호감도 ${DATE_NEED} 이상이면 주말에 데이트 신청이 와요`, '📒 수첩에는 만난 동료만 적혀요. 가까워질수록 소개 · 좋아하는 것 · 생일 · 최애 · 취미가 하나씩 열리고, 호감도 MAX면 📷 시크릿 사진이 열려요', '💬 수다 떨기는 호감도에 따라 대화 내용과 말투가 달라져요'])}
       ${sec('🤝', '약속 · 메시지 · 선물', [`휴대폰 메시지로 점심·퇴근 후·주말 약속을 잡아요 (하루 최대 ${APPT_MAX}개). 어기면 호감도가 내려가요`, '수첩에 적힌 좋아하는 것을 선물하면 크게 올라요. 생일엔 두 배', '퇴근 후 동료의 취미 장소에서 마주치면 취미를 알게 돼요'])}
       ${sec('📈', '수습 평가', [`평가 점수 = 업무 점수 + 알게 된 취미 × 2 (S ${GRADE.S} · A ${GRADE.A} 이상)`, '아침 일찍 출근 · 내 자리 업무 · 야근으로 업무 점수가 올라요', '4월 15일 중간 면담에서 정한 목표는 평가 날 지부장님이 확인해요'])}
-      ${sec('🎋', '사내 생활', ['🎵 장소와 시간마다 배경음과 주변 소리(사무실 · 카페 · 빗소리 · 밤 풀벌레 · 물결 · 거리)가 달라요. ⚙ 설정에서 배경음과 효과음 크기를 따로 맞출 수 있어요', '⚡ 평일 점심·퇴근 전에는 돌발 상황(24가지)이 가끔 끼어들어요', '누군가와 이야기할 때, 나를 좋아하는 다른 동료가 질투할 때가 있어요', '꽤 가까워지면 사내 익명 게시판에 소문이 날 수도…', '가까운 동료가 몸살로 쉬는 날엔, 퇴근길에 챙겨 줄 수 있어요', '아침 책상에 이름 없는 포스트잇이 붙어 있으면, 단서를 보고 주인을 맞혀 보세요', '💬 밤마다 「지력상사 수다방」 단톡방에 새 대화가 올라와요. 대화가 실시간으로 이어지고, 가끔 약속 제안도 와요', '💻 집 책상 위 노트북으로 지력그램(스토리) · 오늘 일정 · 이메일 · 단톡방을 볼 수 있어요', '🏋️ 새 장소: 헬스장 · 미술관 · 꽃집', '💌 가까워지면 동료가 밤에 먼저 개인톡을 보내요. 사진이 올 때도, 약속을 잡자고 할 때도 있어요', '🛍️ 노트북 「지력몰」에서 선물을 주문하면 다음 날 아침 도착 · 🃏 「짝 맞추기」는 하루 한 번 기분 전환', '📢 메신저 맨 위 「사내 공지」방: 공지 확인 · 가끔 퀴즈 이벤트(상품권)', '📱 휴대폰 홈 화면과 💻 노트북은 같은 앱 · 같은 기록이에요. 메신저 「연락처」 탭에서 상태 메시지와 프로필을 볼 수 있어요', '💰 돈 버는 법: 💼 부업(하루 한 번 오탈자 찾기) · 🏷️ 중고 장터(물건 팔기) · 🏅 업무 ' + BONUS_STEP + '점마다 성과급 · 🃏 짝 맞추기 상금 · 📢 퀴즈 상품권', '4월 23일은 첫 월급날 · 4월 26일엔 내가 만든 「지력 위클리」 창간호', '창립기념일 전날 밤, 마음 결재 서류를 써 둘 수 있어요'])}
+      ${sec('🎋', '사내 생활', ['🎵 장소와 시간마다 배경음과 주변 소리(사무실 · 카페 · 빗소리 · 밤 풀벌레 · 물결 · 거리)가 달라요. ⚙ 설정에서 배경음과 효과음 크기를 따로 맞출 수 있어요', '⚡ 평일 점심·퇴근 전에는 돌발 상황(24가지)이 가끔 끼어들어요', '누군가와 이야기할 때, 나를 좋아하는 다른 동료가 질투할 때가 있어요', '꽤 가까워지면 사내 익명 게시판에 소문이 날 수도…', '가까운 동료가 몸살로 쉬는 날엔, 퇴근길에 챙겨 줄 수 있어요', '아침 책상에 이름 없는 포스트잇이 붙어 있으면, 단서를 보고 주인을 맞혀 보세요', '💬 밤마다 「지력상사 수다방」 단톡방에 새 대화가 올라와요. 대화가 실시간으로 이어지고, 가끔 약속 제안도 와요', '💻 집 책상 위 노트북으로 지력그램(스토리) · 오늘 일정 · 이메일 · 단톡방을 볼 수 있어요', '🏋️ 새 장소: 헬스장 · 미술관 · 꽃집', '💌 가까워지면 동료가 밤에 먼저 개인톡을 보내요. 사진이 올 때도, 약속을 잡자고 할 때도 있어요', '🛍️ 노트북 「지력몰」에서 선물을 주문하면 다음 날 아침 도착 · 🃏 「짝 맞추기」는 하루 한 번 기분 전환', '📢 메신저 맨 위 「사내 공지」방: 공지 확인 · 가끔 퀴즈 이벤트(상품권)', '📱 휴대폰 홈 화면과 💻 노트북은 같은 앱 · 같은 기록이에요. 메신저 「연락처」 탭에서 상태 메시지와 프로필을 볼 수 있어요', '📸 지력그램 「👤 내 계정」에서 사진첩 사진으로 하루 한 번 글을 올려요. 다음 날 아침 동료 댓글 · ♥ 답글로 호감 +1', '🔔 휴대폰 홈과 노트북에 같은 알림이 모여요 · 아주 가까워지면 세 번째 개인톡이 와요', '💰 돈 버는 법: 💼 부업(하루 한 번 오탈자 찾기) · 🏷️ 중고 장터(물건 팔기) · 🏅 업무 ' + BONUS_STEP + '점마다 성과급 · 🃏 짝 맞추기 상금 · 📢 퀴즈 상품권', '4월 23일은 첫 월급날 · 4월 26일엔 내가 만든 「지력 위클리」 창간호', '창립기념일 전날 밤, 마음 결재 서류를 써 둘 수 있어요'])}
       ${sec('⌨️', '조작', ['Space · Enter · 클릭: 다음 대사 / 숫자 1~9: 선택지', 'Ctrl 누르고 있기: 빨리 넘기기 / H 또는 우클릭: 대화창 숨기기 / F: 전체 화면', '진행은 장면마다 자동 저장 · 설정에서 저장 슬롯과 백업 코드를 쓸 수 있어요'])}
       </div></div><div class="row"><button class="btn" data-close>닫기</button></div>`);
   }
@@ -1844,7 +1844,7 @@ const Game = (() => {
       ps.forEach(p => { S.seen[p.k] = 1; });
       const stl = who ? [] : storyList(), SS = G.story || { seen: {} };
       const strow = stl.length ? '<div class="gst">' + stl.map((g, j) => '<button data-st="' + j + '" class="' + (g.items.every(x => SS.seen[x.k]) ? 'seen' : '') + '"><i><img src="' + facePath(g.id) + '" alt=""></i><b>' + CHARS[g.id].name + '</b></button>').join('') + '</div>' : '';
-      const r = await modal('<div class="gtop"><b class="logo">지력그램</b><span>' + (who ? '<button class="gback" data-back>← 피드</button>' : '<small>동료 ' + new Set(all.map(p => p.id)).size + '명 · 글 ' + all.length + '개</small>') + '</span></div>' + strow + '<div class="scroll gram">' + head + html + '</div>', (m, done) => {
+      const r = await modal('<div class="gtop"><b class="logo">지력그램</b><span>' + (who ? '<button class="gback" data-back>← 피드</button>' : '<small>동료 ' + new Set(all.map(p => p.id)).size + '명 · 글 ' + all.length + '개</small>' + (typeof MY_CM !== 'undefined' ? '<button class="gback me" data-me>👤 내 계정' + (myNew() ? ' <i>' + myNew() + '</i>' : '') + '</button>' : '')) + '</span></div>' + strow + '<div class="scroll gram">' + head + html + '</div>', (m, done) => {
         m.querySelector('.sheet').classList.add('gramsheet');
         const like = k => { if (S.like[k]) return; S.like[k] = 1; const b = m.querySelector('[data-like="' + k + '"]'); if (b) { b.classList.add('on'); b.textContent = '♥'; } const p = ps.find(x => x.k === k); const lc = b && b.parentNode.querySelector('.lc b'); if (lc && p) lc.textContent = gramLikes(p, S); SND.sfx('heart'); if (p) addAff(p.id, 1); };
         m.querySelectorAll('[data-st]').forEach(b => { b.onclick = () => done('st:' + b.dataset.st); });
@@ -1854,9 +1854,11 @@ const Game = (() => {
         m.querySelectorAll('[data-pf]').forEach(b => { b.onclick = () => { if (b.dataset.pf !== who) done('pf:' + b.dataset.pf); }; });
         m.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { const e = m.querySelector('#gp-' + b.dataset.go); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
         const bk = m.querySelector('[data-back]'); if (bk) bk.onclick = () => done('back');
+        const me = m.querySelector('[data-me]'); if (me) me.onclick = () => done('me');
       });
       if (!r) return;
       if (r === 'back') return 'back';
+      if (r === 'me') { await gramMe(); continue; }
       if (r.startsWith('st:')) { await storyView(stl, +r.slice(3)); continue; }
       if (r.startsWith('pf:')) { await gram(r.slice(3)); continue; }
       const p = ps.find(x => x.k === r.slice(3)); if (!p || S.cm[p.k] != null) continue;
@@ -2280,15 +2282,70 @@ const Game = (() => {
     if (r <= MEM_GOOD && today) { G.memDay = G.day; addMoney(MEM_PRIZE); await narr('(' + r + '번 만에 다 맞췄다! 동료들 얼굴이 이제 눈 감아도 떠오른다.)'); effOf('fresh'); }
     else await narr(r <= MEM_GOOD ? '(' + r + '번 만에 다 맞췄다. 오늘은 그냥 재미로.)' : '(' + r + '번… 조금 오래 걸렸다. 내일 다시 해 보자.)');
   }
-  const lapNew = () => (G ? gramNew() + storyNew() + msgrNew() + mailNew() : 0);
+  const lapNew = () => (G ? gramNew() + storyNew() + msgrNew() + mailNew() + myNew() : 0);
+  // ── 내 지력그램 계정(v3.6): 사진첩 사진으로 하루 한 번 글 · 다음 날 아침부터 동료 댓글 · 댓글마다 ♥ 답글(호감 +1) ──
+  const myPosts = () => (G.myPosts = G.myPosts || []);
+  const myNew = () => (G && typeof MY_CM !== 'undefined' ? myPosts().filter(p => p.d < G.day && !p.seen).reduce((a, p) => a + p.who.length, 0) : 0);
+  async function newPost() {
+    if (myPosts().some(p => p.d === G.day)) { await narr('(오늘은 이미 한 장 올렸다. 너무 자주 올리면 부담스럽겠지.)'); return; }
+    const pics = (G.reel || []).map((r, i) => ({ src: r[0], t: r[2], i })).filter(r => r.src).slice(-15).reverse();
+    if (!pics.length) { await narr('(사진첩이 아직 비어 있다. 누군가와 추억을 만들면 사진이 쌓인다.)'); return; }
+    const pi = await modal('<div class="gtop"><b class="logo">새 게시물</b><span><small>사진첩에서 한 장 고르세요</small></span></div><div class="scroll"><div class="ggrid pick">' + pics.map((r, j) => '<button data-p="' + j + '" style="background-image:url(' + r.src + ')" title="' + fmt(r.t || '') + '"></button>').join('') + '</div></div>', (m, done) => {
+      m.querySelector('.sheet').classList.add('gramsheet');
+      m.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => done(+b.dataset.p); });
+    });
+    if (pi == null) return;
+    const ci = await ask('글은 뭐라고 쓸까?', MY_CAPS.map(c => '「' + c[0] + '」'));
+    const ids = CHAR_IDS.filter(id => G.met && G.met[id] && MY_CM[id]).sort((a, b) => G.aff[b] - G.aff[a]), who = ids.filter(id => G.aff[id] >= 5).slice(0, 4);
+    if (!who.length && ids.length) who.push(ids[0]);
+    const tone = id => (G.aff[id] < 20 ? 0 : G.aff[id] < 50 ? 1 : 2);
+    myPosts().push({ k: 'm' + G.day, src: pics[pi].src, d: G.day, cap: MY_CAPS[ci][0], tag: MY_CAPS[ci][1], who: who.map(id => [id, tone(id)]), likes: ids.filter(id => G.aff[id] >= 10).length + 3 + Math.floor(Math.random() * 9), rp: {} });
+    cntUp('mypost'); SND.sfx('shutter'); $('#dlg').classList.add('hidden');
+    toast('<span class="ico">📸</span><span>지력그램에 <b>업로드 완료</b> · 동료들 반응은 내일 아침에</span>'); achCheck();
+  }
+  async function gramMe() {
+    for (;;) {
+      const L = myPosts().slice().reverse(), met = CHAR_IDS.filter(id => G.met && G.met[id]).length, today = myPosts().some(p => p.d === G.day);
+      L.forEach(p => { if (p.d < G.day) p.seen = 1; });
+      const html = L.length ? L.map(p => { const open = p.d < G.day;
+        return '<article class="gp me"><header class="gh"><span class="av meav">' + (G.name || '나').slice(0, 1) + '</span><span><b>' + G.name + '</b><small>기획전략팀 수습</small></span><time>' + (G.day - p.d ? (G.day - p.d) + '일 전' : '오늘') + '</time></header>' +
+          '<div class="gi ph" style="background-image:url(' + p.src + ')"></div><div class="ga"><span class="lk on">♥</span><span class="lc">좋아요 <b>' + (open ? p.likes : Math.ceil(p.likes / 3)) + '</b>개</span></div>' +
+          '<p class="cap"><b>' + G.name + '</b> ' + p.cap + ' <i>' + p.tag + '</i></p><div class="gc">' +
+          (open ? p.who.map(([id, t]) => '<p class="oc"><b>' + CHARS[id].name + '</b> ' + fmt(MY_CM[id][t]) + (p.rp[id] ? ' <span class="rpd">♥ 답글함</span>' : ' <button class="rp" data-rp="' + p.k + ':' + id + '">♥ 답글</button>') + '</p>').join('') : '<p class="wait">💬 동료들 반응은 내일 아침에 달려요…</p>') + '</div></article>'; }).join('') : '<p class="empty">아직 올린 글이 없어요. 사진첩의 추억을 올려 보세요.</p>';
+      const r = await modal('<div class="gtop"><b class="logo">지력그램</b><span><button class="gback" data-back>← 피드</button></span></div><div class="scroll gram"><div class="gpf"><span class="meav big">' + (G.name || '나').slice(0, 1) + '</span><div><b>' + G.name + '</b><small>기획전략팀 수습사원</small><p>지력상사 4월 입사 · 오늘도 출근 완료</p></div><ul><li><b>' + L.length + '</b>게시물</li><li><b>' + met + '</b>팔로워</li><li><b>' + met + '</b>팔로잉</li></ul></div>' +
+        '<button class="btn newpost" data-new' + (today ? ' disabled' : '') + '>' + (today ? '오늘은 이미 올렸어요' : '＋ 새 게시물 올리기') + '</button>' + html + '</div>', (m, done) => {
+        m.querySelector('.sheet').classList.add('gramsheet');
+        m.querySelector('[data-back]').onclick = () => done('back');
+        const nb = m.querySelector('[data-new]'); if (nb) nb.onclick = () => done('new');
+        m.querySelectorAll('[data-rp]').forEach(b => { b.onclick = () => { const [k, id] = b.dataset.rp.split(':'), p = myPosts().find(x => x.k === k); if (!p || p.rp[id]) return; p.rp[id] = 1; addAff(id, 1); SND.sfx('heart'); b.outerHTML = '<span class="rpd">♥ 답글함</span>'; }; });
+      });
+      if (!r || r === 'back') return;
+      if (r === 'new') await newPost();
+    }
+  }
+  // ── 알림 센터(v3.6): 휴대폰 홈과 노트북에 같은 알림 ──
+  function notifs() {
+    const out = [], S = (G.dm || {}), nn = ntNew(), gn = gcUnread(), mn = mailNew(), my = myNew(), st = storyNew();
+    if (dmUnread() && S.pend) { const id = CHAR_IDS.find(x => S.pend.startsWith(x)); if (id) out.push(['💌', '<b>' + CHARS[id].name + '</b>님의 개인톡', 'gchat']); }
+    if (my) out.push(['❤️', '내 게시물에 <b>댓글 ' + my + '개</b>', 'me']);
+    if (nn) out.push(['📢', '사내 공지 <b>' + nn + '개</b>', 'gchat']);
+    if (gn) out.push(['💬', GCHAT_ROOM + ' <b>새 대화</b>', 'gchat']);
+    if (mn) out.push(['📧', '새 메일 <b>' + mn + '통</b>', 'mail']);
+    if (st) out.push(['⭕', '새 스토리 <b>' + st + '명</b>', 'gram']);
+    const ap = (G.appts || []).filter(a => a.day === G.day + 1 && !a.off && CHARS[a.id]);
+    if (ap.length) out.push(['🗓️', '내일 약속: <b>' + ap.map(a => CHARS[a.id].name).join(', ') + '</b>', 'sched']);
+    if ((G.ship || []).length) out.push(['📦', '지력몰 배송 중 <b>' + G.ship.length + '개</b> · 내일 아침 도착', 'mall']);
+    return out;
+  }
+  const notiHtml = max => { const L = notifs(); return L.length ? '<div class="noti">' + L.slice(0, max).map(([ic, t, a]) => '<button data-app="' + a + '"><i>' + ic + '</i><span>' + t + '</span></button>').join('') + (L.length > max ? '<small>알림 ' + (L.length - max) + '개 더</small>' : '') + '</div>' : '<div class="noti none"><small>새 알림 없음 ✨</small></div>'; };
   // 휴대폰 홈 화면(v3.5): 노트북과 같은 앱 · 같은 기록 · 같은 알림 숫자
   function phoneHome(mode, done) {
     const sat = mode === 'sat', night = mode === 'night', clock = night ? '21:30' : sat ? '13:10' : '08:10';
-    const apps = [['gram', '📸', '지력그램', gramNew() + storyNew()], ['gchat', '💬', '메신저', msgrNew()], ['mail', '📧', '이메일', mailNew()], ['sched', '🗓️', '일정', (G.appts || []).filter(a => a.day === G.day + 1 && !a.off).length],
+    const apps = [['gram', '📸', '지력그램', gramNew() + storyNew() + myNew()], ['gchat', '💬', '메신저', msgrNew()], ['mail', '📧', '이메일', mailNew()], ['sched', '🗓️', '일정', (G.appts || []).filter(a => a.day === G.day + 1 && !a.off).length],
       ['mall', '🛍️', '지력몰', 0], ['side', '💼', '부업', G.sideDay !== G.day ? '!' : 0], ['sell', '🏷️', '중고 장터', 0], ['game', '🃏', '짝 맞추기', 0],
       ['gal', '🖼️', '사진첩', 0], ...(G.weekly ? [['weekly', '📰', '위클리', 0]] : []), ...(sat ? [['status', '👀', '상태 메시지', 0]] : [])];
     const dock = [['call', '📞', done.call ? '통화 끝' : '전화'], ['msg', '✉️', '문자'], ['x', '⏏️', '내려놓기']];
-    return modal('<div class="phn' + (night ? ' night' : '') + '"><div class="pst"><b>' + clock + '</b><span>📶 🔋 87%</span></div><div class="pwid"><b>4월 ' + (G.day + 1) + '일 ' + DAY_NAMES[WD(G.day)] + '</b><span>' + WEATHER[wxOf()].ic + ' ' + WEATHER[wxOf()].name + ' · 💰 ' + won(G.money) + '</span><small>💻 노트북과 연동됨</small></div><div class="papps">' +
+    return modal('<div class="phn' + (night ? ' night' : '') + '"><div class="pst"><b>' + clock + '</b><span>📶 🔋 87%</span></div><div class="pwid"><b>4월 ' + (G.day + 1) + '일 ' + DAY_NAMES[WD(G.day)] + '</b><span>' + WEATHER[wxOf()].ic + ' ' + WEATHER[wxOf()].name + ' · 💰 ' + won(G.money) + '</span><small>💻 노트북과 연동됨</small></div>' + notiHtml(2) + '<div class="papps">' +
       apps.map(([k, ic, nm, n]) => '<button data-app="' + k + '"><i>' + ic + (n ? '<em>' + n + '</em>' : '') + '</i><b>' + nm + '</b></button>').join('') + '</div><div class="pdock">' + dock.map(([k, ic, nm]) => '<button data-app="' + k + '"><i>' + ic + '</i><b>' + nm + '</b></button>').join('') + '</div></div>', (m, d) => {
       m.querySelector('.sheet').classList.add('phsheet');
       m.querySelectorAll('[data-app]').forEach(b => { b.onclick = () => d(b.dataset.app); });
@@ -2299,13 +2356,14 @@ const Game = (() => {
       const night = mode === 'night', clock = night ? '밤 9:30' : '오전 8:10', dl = TOTAL_DAYS - 1 - G.day;
       const apps = [['gram', '📸', '지력그램', gramNew() + storyNew()], ['sched', '🗓️', '오늘 일정', (G.appts || []).filter(a => a.day === G.day + 1 && !a.off).length], ['mail', '📧', '이메일', mailNew()], ['chat', '💬', '메신저', msgrNew()], ['mall', '🛍️', '지력몰', 0], ['side', '💼', '부업', G.sideDay !== G.day ? '!' : 0], ['sell', '🏷️', '중고 장터', 0], ['game', '🃏', '짝 맞추기', G.memDay !== G.day ? '!' : 0]];
       const k = await modal('<div class="lap' + (night ? ' night' : '') + '"><div class="scr"><div class="icons">' + apps.map(([k, ic, nm, n]) => '<button data-app="' + k + '"><i>' + ic + (n ? '<em>' + n + '</em>' : '') + '</i><b>' + nm + '</b></button>').join('') +
-        '</div><div class="wid"><b>' + clock + '</b><small>4월 ' + (G.day + 1) + '일 ' + DAY_NAMES[WD(G.day)] + '</small><span>' + WEATHER[wxOf()].ic + ' ' + WEATHER[wxOf()].name + '</span><span class="dd">창립기념일 D-' + dl + '</span></div>' +
+        '</div><div class="wid"><b>' + clock + '</b><small>4월 ' + (G.day + 1) + '일 ' + DAY_NAMES[WD(G.day)] + '</small><span>' + WEATHER[wxOf()].ic + ' ' + WEATHER[wxOf()].name + '</span><span class="dd">창립기념일 D-' + dl + '</span>' + notiHtml(4) + '</div>' +
         '<div class="bar"><span class="st">◆</span><span class="tk">' + apps.map(a => a[1]).join(' ') + '</span><span class="ck">' + clock + '</span></div></div><div class="base"></div></div>', (m, done) => {
         m.querySelector('.sheet').classList.add('lapsheet');
         m.querySelectorAll('[data-app]').forEach(b => { b.onclick = () => done(b.dataset.app); });
       });
       if (!k) return;
       if (k === 'gram') await gram();
+      else if (k === 'me') await gramMe();
       else if (k === 'sched') await modal(schedHtml(), m => m.querySelector('.sheet').classList.add('schsheet'));
       else if (k === 'mail') await mailApp();
       else if (k === 'mall') await mall();
@@ -2345,6 +2403,7 @@ const Game = (() => {
       if (k === 'sell') { await market(); continue; }
       if (k === 'game') { await memGame(); continue; }
       if (k === 'gram') { await gram(); continue; }
+      if (k === 'me') { await gramMe(); continue; }
       if (k === 'gchat') { await messenger(); continue; }
       if (k === 'gal') { await openGallery(); continue; }
       return phoneLegacy(mode, done, k);
@@ -2561,8 +2620,23 @@ const Game = (() => {
     if (G.goods.ribbon > 0) { G.goods.ribbon--; await sleep(300); addAff(id, 2); toast('<span class="ico">🎀</span><span>리본 포장 효과 <b>+2</b></span>'); }
     await sleep(500);
   }
+  // 창립기념일 약속 선물(v3.6): 세 번째 개인톡을 받은 사람이 불꽃놀이 전에 약속한 걸 들고 온다
+  async function promiseGifts() {
+    if (typeof PROMISE_GIFT === 'undefined' || !G.dm) return;
+    const L = CHAR_IDS.filter(id => PROMISE_GIFT[id] && G.dm.done && G.dm.done[id + '2']).sort((a, b) => G.aff[b] - G.aff[a]).slice(0, PROMISE_MAX);
+    if (!L.length) return;
+    await narr('(불꽃놀이를 기다리는 사이, 누군가 어깨를 톡 두드렸다.)');
+    for (const id of L) {
+      const [n, ...ls] = PROMISE_GIFT[id];
+      show(id, 'center'); SND.sfx('sparkle'); await narr(n);
+      for (const l of ls) await sayLine(id, l);
+      emote(id, 'heart'); addAff(id, 2); hide(id); await sleep(250);
+    }
+    toast('<span class="ico">🎁</span><span>약속을 지킨 사람 <b>' + L.length + '명</b> · ' + L.map(id => CHARS[id].name).join(', ') + '</span>');
+  }
   async function finale() {
     $('#dlg').classList.add('hidden');
+    await promiseGifts(); $('#dlg').classList.add('hidden');
     const ok = CHAR_IDS.filter(id => G.ev[id] >= 3 && G.aff[id] >= NEED.end);
     let id = null;
     if (ok.length) id = await pickChar(ok, '불꽃놀이가 시작되기 전에', '마음 결재를 올릴 사람을 골라 주세요', '<div class="row"><button class="btn sub" data-id="">아직은… 모두와 함께 본다</button></div>');
@@ -2743,6 +2817,7 @@ const Game = (() => {
     if (o.sig && o.sig.call) await incomingCall(o.sig.call);
     shipCheck();
     const dmId = night ? dmArrive() : null;
+    if (!night && myNew()) setTimeout(() => toast('<span class="ico">❤️</span><span>지력그램 내 게시물에 <b>댓글 ' + myNew() + '개</b> · 📱 휴대폰에서</span>'), 900);
     if (dmId) { SND.sfx('vibrate'); setTimeout(() => toast(`<span class="ico">💌</span><span><b>${CHARS[dmId].name}</b>에게서 개인톡이 왔다 · 💬 메신저에서</span>`), 1200); }
     if (night && gcUnread()) { SND.sfx('vibrate'); toast(`<span class="ico">💬</span><span>${GCHAT_ROOM} · <b>새 대화</b>가 올라오고 있다 · 💻 노트북이나 📱 휴대폰으로</span>`); }
     const unread = () => (o.sig && !done.phone ? o.sig.msgs.length : 0);
@@ -2871,7 +2946,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v3.5 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v3.6 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -3007,6 +3082,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote } };
+  return { boot, story, _dbg: { promiseGifts, finale, gramMe, newPost, notifs, myNew, noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote } };
 })();
 const STORY = Game.story;
