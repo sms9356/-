@@ -1382,8 +1382,18 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 <!-- patch notes: the single source. build/build.mjs copies this block to dist/web/version.json, which every running copy of the game polls -->
 <script type="application/json" id="patch-data">
 {
- "ver": "6.7",
+ "ver": "6.8",
  "notes": [
+  {
+   "v": "6.8",
+   "d": "2026.12.15",
+   "t": "회식 고기 굽기 리마스터",
+   "n": [
+    "「회식 고기 굽기」 리마스터: 실시간 3D 숯불 불판.",
+    "누르면 집게가 직접 뒤집고 접시로 · 예약 1점까지.",
+    "일찍 뒤집기 · 덜 익음 · 태우기 실패 · 24초 그대로."
+   ]
+  },
   {
    "v": "6.7",
    "d": "2026.12.15",
@@ -1864,7 +1874,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 6.7 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 6.8 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -14544,8 +14554,420 @@ add({ id: 'rain', name: '우산 의전', cmd: '지부장이 비를 맞지 않게
     }); k.hud('젖음');
   } });
 
-add({ id: 'grill', name: '회식 고기 굽기', cmd: '고기를 노릇할 때 뒤집고, 다 익으면 건져라', hint: '반짝일 때 클릭 · 앞뒤 한 번씩 · 덜 익히거나 태우면 실패', boss: '고기는 막내가 굽는 거야. 태우지 말고.', time: 24, need: 13.6, lv: 2, icon: '🥩',
-  setup(root, c) {
+/* 회식 고기 굽기(grill) v6.8 — 고기 배치 · 굽기 시간 · 집게 시간 · 판정(브라우저와 node 검사가 같은 코드)
+   기존 규칙: 고기 4개(완화 3) · 반짝일 때 클릭 = 뒤집기 → 다시 반짝일 때 클릭 = 건지기 · 덜 익히거나(너무 일찍 클릭) 태우면 실패 · 24초.
+   진행도는 면마다 따로: 아랫면(불판에 닿은 면)만 익음. 1.0 = 노릇(뒤집기/건지기 가능), burn = 탐. 들려 있는 동안은 멈춤. */
+const GR_DATA = (() => {
+  /* 난이도(기존 전달 relax → 쉬움, 단계 0 → 보통, 1 이상 → 어려움): 첫 면 · 둘째 면이 노릇해지는 시간(초), 노릇한 뒤 타기까지 여유(초), 첫 고기끼리 간격 */
+  const DIFF = {
+    easy: { name: '쉬움', n: 3, s1: [4.2, 5.4], s2: [3.4, 4.4], win: 3.0, gap: [1.6, 2.2], heat: [.95, 1.05] },
+    normal: { name: '보통', n: 4, s1: [3.8, 5.0], s2: [3.0, 4.0], win: 2.4, gap: [1.3, 1.8], heat: [.9, 1.12] },
+    hard: { name: '어려움', n: 4, s1: [3.4, 4.6], s2: [2.6, 3.6], win: 1.9, gap: [1.15, 1.5], heat: [.88, 1.18] } };
+  const diffOf = (tier, relax) => relax ? 'easy' : !tier ? 'normal' : 'hard';
+  /* 집게 동작 시간(초): 뒤집기 8단계 · 건지기 10단계 — 거리에 따라 접근 · 이동만 조금 늘어남 */
+  const FLIP = { approach: .14, open: .08, grab: .08, lift: .12, turn: .25, down: .12, release: .08, ret: .16 };
+  const SERVE = { approach: .14, open: .08, grab: .08, lift: .12, carry: .22, over: .1, down: .12, release: .08, settle: .06, ret: .18 };
+  const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+  const FLIP_T = sum(FLIP), SERVE_T = sum(SERVE);       // 약 1.03초 · 1.18초
+  const MEATS = ['등심', '채끝', '안심', '갈비살', '부채살', '살치살', '삼겹살', '목살', '항정살', '돼지갈비', '우삼겹', '대패'];
+  const BEEF = 6;                                       // 기본 모드는 소고기(앞 6종)
+  const rng = seed => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const rr = (r, a, b) => a + r() * (b - a);
+  const shuffle = (r, arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  /* 불판 반지름 1(단위 원), 고기는 반지름 0.62 안 · 서로 0.62 이상 떨어짐. 열량: 가운데 1.1~1.18, 가장자리 0.9 */
+  const heatAt = (x, z, H) => { const d = Math.min(1, Math.hypot(x, z) / .62); return H[1] - (H[1] - H[0]) * d; };
+  function generate(seed, dk) {
+    const D = DIFF[dk], r = rng(seed), n = D.n, meats = [];
+    /* 고리 위 n칸(무작위 회전) + 작은 흔들림 → 항상 겹치지 않음(중심 간 ≥ .58) */
+    const rot = r() * Math.PI * 2;
+    for (let tries = 0; meats.length < n && tries < 400; tries++) {
+      const k = meats.length, a = rot + k * Math.PI * 2 / n + rr(r, -.12, .12), d = rr(r, .4, .47);
+      const x = Math.cos(a) * d, z = Math.sin(a) * d;
+      if (meats.some(m => Math.hypot(m.x - x, m.z - z) < .58)) continue;
+      meats.push({ x, z });
+    }
+    if (meats.length < n) return null;
+    /* 첫 면이 노릇해지는 순서와 간격을 먼저 정하고(몰리지 않게), 그 시각에 맞춰 속도를 정함 */
+    const order = shuffle(r, meats.map((_, i) => i)); let t = rr(r, D.s1[0], D.s1[1]);
+    const kinds = shuffle(r, MEATS.slice(0, BEEF));
+    order.forEach((i, k) => {
+      const m = meats[i], heat = heatAt(m.x, m.z, D.heat);
+      m.id = 'M' + (i + 1); m.kind = kinds[k % kinds.length]; m.heat = heat;
+      m.ready1 = t;                                  // 첫 면 노릇 시각(시작부터, 초)
+      m.rate1 = 1 / t;                               // 진행/초(열량 포함한 결과값)
+      m.rate2 = 1 / rr(r, D.s2[0], D.s2[1]) * (heat / ((D.heat[0] + D.heat[1]) / 2));
+      m.burn = 1 + D.win / t * 1;                    // 첫 면: 노릇 뒤 D.win초 지나면 탐
+      m.burn2 = 1 + D.win * m.rate2;                 // 둘째 면: 같은 여유(초)
+      m.yaw = rr(r, -.6, .6); m.scale = rr(r, .92, 1.08); m.thick = rr(r, .9, 1.12); m.shape = Math.floor(r() * 4);
+      t += rr(r, D.gap[0], D.gap[1]);
+    });
+    return { seed, difficulty: dk, n, meats, win: D.win };
+  }
+  /* 판정 상태: 아랫면 진행 p(면 0 → 1), 뒤집은 수 f, 상태 이름(색 · 효과는 여기서 나온 값만 씀) */
+  const WARN = .72;                                   // 노릇~탐 사이 72% 지나면 '타기 직전'
+  function stateOf(m) {
+    if (m.served) return 'SERVED';
+    const p = m.f ? m.p2 : m.p1, B = m.f ? m.burn2 : m.burn;
+    if (p >= B) return 'BURNT';
+    if (p >= 1 + (B - 1) * WARN) return 'OVERCOOKED';
+    if (p >= 1) return m.f ? 'READY_TO_SERVE' : 'READY_TO_FLIP';
+    if (p > .05) return m.f ? 'FLIPPED' : 'COOKING';
+    return m.f ? 'FLIPPED' : 'RAW';
+  }
+  /* 클릭 판정(클릭한 그 순간의 데이터로) */
+  function judge(m) {
+    const st = stateOf(m);
+    if (st === 'BURNT') return { ok: false, why: 'burnt' };
+    if (!m.f) return (m.p1 >= 1) ? { ok: true, act: 'flip' } : { ok: false, why: 'early' };
+    return (m.p2 >= 1) ? { ok: true, act: 'serve' } : { ok: false, why: 'raw' };
+  }
+  /* 봇 시뮬레이션: 반응 react초, 집게는 한 번에 하나(대기 1). 노릇해진 지 react초 뒤 클릭. 성공 여부 · 끝난 시각 */
+  function simulate(g, react, dt) {
+    dt = dt || 1 / 120; const ms = g.meats.map(m => Object.assign({}, m, { p1: 0, p2: 0, f: 0, served: false, held: false, claimed: false, seen: -1 }));
+    let t = 0, busy = 0, queue = null, cur = null, done = 0;
+    while (t < 40) {
+      t += dt;
+      for (const m of ms) { if (m.served || m.held || m.claimed) continue; if (!m.f) m.p1 += m.rate1 * dt; else m.p2 += m.rate2 * dt; if (stateOf(m) === 'BURNT') return { ok: false, t, why: 'burnt', id: m.id }; }
+      /* 봇 입력: 처음 노릇해진 시각 기록 → react초 뒤 클릭 */
+      for (const m of ms) { if (m.served || m.claimed) continue; const ready = (m.f ? m.p2 : m.p1) >= 1; if (ready && m.seen < 0) m.seen = t; if (!ready) m.seen = -1;
+        if (m.seen >= 0 && t - m.seen >= react && !queue && cur !== m) { const j = judge(m); if (!j.ok) return { ok: false, t, why: j.why, id: m.id }; if (!cur) { cur = m; m.claimed = true; busy = j.act === 'flip' ? FLIP_T : SERVE_T; cur.act = j.act; } else { queue = m; m.claimed = true; m.act = j.act; } m.seen = -1; } }
+      if (cur) { busy -= dt; if (busy <= 0) { if (cur.act === 'flip') { cur.f = 1; } else { cur.served = true; done++; } cur.claimed = false; cur = null;
+          if (queue) { cur = queue; queue = null; busy = cur.act === 'flip' ? FLIP_T : SERVE_T; } } }
+      if (done >= g.n) return { ok: true, t };
+    }
+    return { ok: false, t, why: 'time' };
+  }
+  const api = { DIFF, diffOf, FLIP, SERVE, FLIP_T, SERVE_T, MEATS, BEEF, generate, stateOf, judge, simulate, heatAt, WARN };
+  if (typeof module !== 'undefined') module.exports = api;
+  return api;
+})();
+
+/* 회식 고기 굽기 전용 스타일 — 모든 선택자는 gb- 접두사(공통 CSS와 겹치지 않음) · 숯불 주황 + 원목 갈색 + 금색 */
+const GRILL_CSS = [
+  '.gb-root{overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}',
+  '.gb-root canvas.dio{cursor:default}',
+  '.gb-root.hov canvas.dio{cursor:pointer}',
+  '.gb-top{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;padding:6px 14px 7px 8px;border-radius:12px;background:linear-gradient(#3b2418,#2a1a12);border:2px solid #E9B44C;box-shadow:0 3px 0 rgba(0,0,0,.35);color:#fbe9c8;pointer-events:none;white-space:nowrap}',
+  '.gb-top i{font-style:normal;font-size:11px;font-weight:900;color:#2a1a12;background:#F2BB66;border-radius:6px;padding:3px 6px;line-height:1.1;text-align:center}',
+  '.gb-top b{display:block;font-size:15px;font-weight:900;color:#fff;letter-spacing:-.01em}',
+  '.gb-top span{display:block;font-size:11.5px;color:#f6d9a6;margin-top:1px}',
+  '.gb-mis{position:absolute;left:10px;top:66px;z-index:5;width:178px;padding:10px 11px 11px;border-radius:12px;background:linear-gradient(rgba(43,27,18,.93),rgba(30,19,13,.93));border:2px solid rgba(233,180,76,.85);color:#fbe9c8;box-shadow:0 4px 0 rgba(0,0,0,.3);pointer-events:none}',
+  '.gb-mis h4{margin:0 0 6px;font-size:12px;font-weight:900;color:#F2BB66;letter-spacing:.04em;display:flex;align-items:center;gap:5px}',
+  '.gb-mis h4:before{content:"";width:8px;height:8px;border-radius:2px;background:#F2BB66;box-shadow:0 0 6px #F2BB66}',
+  '.gb-cnt{display:flex;align-items:baseline;gap:6px;padding:6px 8px;border-radius:9px;background:rgba(0,0,0,.28);margin-bottom:7px}',
+  '.gb-cnt small{font-size:12px;color:#f6d9a6;font-weight:700}',
+  '.gb-cnt strong{font-size:27px;font-weight:900;color:#fff;line-height:1}',
+  '.gb-cnt em{font-style:normal;font-size:16px;color:#F2BB66;font-weight:900}',
+  '.gb-cnt.bump strong{animation:gbBump .4s ease-out}',
+  '@keyframes gbBump{0%{transform:scale(1)}40%{transform:scale(1.25);color:#ffe28a}100%{transform:scale(1)}}',
+  '.gb-mis ul{margin:0;padding:0;list-style:none}',
+  '.gb-mis li{display:flex;align-items:flex-start;gap:6px;font-size:12px;line-height:1.3;margin:4px 0;color:#fbe9c8}',
+  '.gb-mis li b{flex:none;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;color:#2a1a12;background:#F2BB66;margin-top:1px}',
+  '.gb-mis li.no b{background:#d8402c;color:#fff}',
+  '.gb-gauge{margin-top:8px;padding-top:7px;border-top:1px dashed rgba(233,180,76,.45)}',
+  '.gb-gauge p{margin:0 0 4px;font-size:11px;color:#f6d9a6}',
+  '.gb-gauge div{display:flex;align-items:center;gap:5px;font-size:11px;margin:3px 0}',
+  '.gb-gauge div span{flex:none;width:44px}',
+  '.gb-gauge div i{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}',
+  '.gb-gauge div i u{position:absolute;left:0;top:0;bottom:0;background:#e9a92c;border-radius:4px}',
+  '.gb-gauge div i u.ok{background:#4caf62}.gb-gauge div i u.hot{background:#d8402c}',
+  '.gb-guide{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;padding:7px 16px 8px;border-radius:20px;background:rgba(30,19,13,.86);border:2px solid rgba(233,180,76,.7);color:#fff;font-size:14px;font-weight:800;white-space:nowrap;pointer-events:none;transition:border-color .2s,background .2s}',
+  '.gb-guide.go{border-color:#ffd35a;background:rgba(80,52,12,.9);box-shadow:0 0 14px rgba(255,211,90,.45)}',
+  '.gb-guide.serve{border-color:#7fd88f;background:rgba(22,60,34,.9)}',
+  '.gb-guide.hot{border-color:#ff7a5c;background:rgba(90,22,14,.92);animation:gbHot .5s steps(2) infinite}',
+  '@keyframes gbHot{50%{border-color:#ffd0c4}}',
+  '.gb-plate{position:absolute;right:12px;bottom:12px;z-index:5;padding:5px 10px;border-radius:10px;background:rgba(255,253,248,.92);color:#3b2418;font-size:12px;font-weight:900;border:2px solid #E9B44C;pointer-events:none}',
+  '.gb-plate b{color:#B8402F;font-size:15px}',
+  '.gb-pop{position:absolute;z-index:6;transform:translate(-50%,-100%);padding:3px 9px;border-radius:9px;font-size:13px;font-weight:900;color:#fff;background:rgba(30,19,13,.85);border:2px solid #F2BB66;pointer-events:none;white-space:nowrap;animation:gbPop 1s ease-out forwards}',
+  '.gb-pop.ok{border-color:#7fd88f}.gb-pop.bad{border-color:#ff7a5c;background:rgba(90,22,14,.9)}',
+  '@keyframes gbPop{0%{opacity:0;margin-top:6px}15%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-16px}}',
+  '.gb-stamp{position:absolute;left:50%;top:44%;z-index:8;transform:translate(-50%,-50%) rotate(-8deg) scale(1);padding:14px 26px 16px;border:5px solid #B8402F;border-radius:14px;background:rgba(255,250,240,.95);color:#B8402F;text-align:center;font-weight:900;box-shadow:0 8px 30px rgba(0,0,0,.4);animation:gbStamp .45s cubic-bezier(.2,1.6,.4,1) both;pointer-events:none}',
+  '.gb-stamp b{display:block;font-size:26px;letter-spacing:-.02em}',
+  '.gb-stamp span{display:block;font-size:15px;color:#3b2418;margin-top:4px}',
+  '@keyframes gbStamp{0%{transform:translate(-50%,-50%) rotate(-8deg) scale(2.4);opacity:0}100%{transform:translate(-50%,-50%) rotate(-8deg) scale(1);opacity:1}}',
+  '.gb-fail{position:absolute;left:50%;top:40%;z-index:8;transform:translate(-50%,-50%);min-width:300px;padding:14px 22px 16px;border-radius:14px;background:rgba(43,16,12,.95);border:3px solid #ff7a5c;color:#fff;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.45);animation:gbShake .5s ease-out both;pointer-events:none}',
+  '.gb-fail i{display:block;font-style:normal;font-size:30px;line-height:1}',
+  '.gb-fail b{display:block;font-size:22px;font-weight:900;margin-top:4px}',
+  '.gb-fail span{display:block;font-size:13px;color:#ffd0c4;margin-top:4px}',
+  '@keyframes gbShake{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}30%{transform:translate(-46%,-50%) scale(1.05);opacity:1}45%{transform:translate(-54%,-50%)}60%{transform:translate(-48%,-50%)}75%{transform:translate(-52%,-50%)}100%{transform:translate(-50%,-50%)}}',
+  '.gb-root.shk canvas.dio{animation:gbCam .35s linear}',
+  '@keyframes gbCam{25%{transform:translate(4px,-2px)}50%{transform:translate(-4px,2px)}75%{transform:translate(2px,1px)}}'
+].join('\n');
+
+/* 회식 고기 굽기(grill) v6.8 — 3D 장면(코드로 만든 모델, 외부 파일 없음): 원목 테이블 · 스테인리스 숯불 불판 · 그릴 살 · 숯 · 환풍기 후드 ·
+   고기(윗면/아랫면 재질 따로) · 집게(TongRoot > Pitch > Roll > Handle · Hinge · LeftJaw · RightJaw · GripPoint) · 완성 접시(슬롯 4) · 생고기 접시 · 소품 18종 · 파티클 풀.
+   1 데이터 단위(불판 반지름 1) = 월드 2.0. 불판 살 윗면 높이 GY. */
+const GR_ART = (() => {
+  const GY = .56, SC = 2.0;
+  /* 고기 종류별 생고기 색 · 지방(마블링) 양 · 지방 띠 */
+  const LOOK = {
+    등심: { raw: '#b5303c', deep: '#8e1f2c', fat: .5, band: 1 }, 채끝: { raw: '#ac2c39', deep: '#861c29', fat: .38, band: 1 }, 안심: { raw: '#a3283a', deep: '#7c1828', fat: .14, band: 0 },
+    갈비살: { raw: '#b83a44', deep: '#8f2431', fat: .62, band: 0 }, 부채살: { raw: '#a72f3b', deep: '#831f2c', fat: .3, band: 0, vein: 1 }, 살치살: { raw: '#c0444d', deep: '#932936', fat: .8, band: 0 },
+    삼겹살: { raw: '#d9858a', deep: '#b55c64', fat: 1, band: 2 }, 목살: { raw: '#cf6f72', deep: '#a94c55', fat: .5, band: 0 }, 항정살: { raw: '#e3a2a2', deep: '#c27b80', fat: .9, band: 0 },
+    돼지갈비: { raw: '#b4574f', deep: '#8a3a36', fat: .4, band: 0 }, 우삼겹: { raw: '#c9505a', deep: '#9c3441', fat: .9, band: 2 }, 대패: { raw: '#df8f93', deep: '#bd6a70', fat: .9, band: 2 } };
+  const rng = seed => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+  function build(k, o) {
+    const { T, scene, cam, M, lin } = k, low = !!o.low, own = [];
+    const keep = x => { own.push(x); return x; };
+    const geo = g => keep(g), mt = m => keep(m);
+    const put = (g, m, x, y, z, parent, shadow) => { const me = new T.Mesh(g, m); me.position.set(x, y, z); me.castShadow = shadow !== false; me.receiveShadow = true; (parent || scene).add(me); return me; };
+    const ctex = (w, h, draw) => { const c = cv(w, h); draw(c.getContext('2d'), c); const t = keep(new T.CanvasTexture(c)); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; };
+    const steel = mt(new T.MeshStandardMaterial({ color: lin(0xc9ced6), roughness: .26, metalness: .9, envMapIntensity: 1 }));
+    const steelD = mt(new T.MeshStandardMaterial({ color: lin(0x6f747c), roughness: .38, metalness: .85 }));
+    const sootM = mt(new T.MeshStandardMaterial({ color: lin(0x26211f), roughness: .9, metalness: .2 }));
+    const grateM = mt(new T.MeshStandardMaterial({ color: lin(0x55565b), roughness: .45, metalness: .8 }));
+    const env = K3.env(k.R); if (env) { scene.environment = env; keep(env); }
+
+    /* ---------- 식당 배경 · 테이블 ---------- */
+    scene.background = lin(0x2b1d18); scene.fog = new T.Fog(lin(0x2b1d18), 14, 26);
+    const woodT = ctex(512, 512, g => {
+      const r = rng(77); g.fillStyle = '#a06a3c'; g.fillRect(0, 0, 512, 512);
+      for (let p = 0; p < 6; p++) { const y0 = p * 86; g.fillStyle = ['#a46d3d', '#9a6436', '#a87342', '#9d6738', '#a26b3b', '#986233'][p]; g.fillRect(0, y0, 512, 85); g.fillStyle = 'rgba(40,20,8,.55)'; g.fillRect(0, y0 + 85, 512, 2); }
+      for (let i = 0; i < 520; i++) { const y = r() * 512, x = r() * 512, len = 40 + r() * 260; g.strokeStyle = r() < .65 ? `rgba(70,36,14,${(.05 + r() * .16).toFixed(3)})` : `rgba(255,220,170,${(.05 + r() * .12).toFixed(3)})`; g.lineWidth = .6 + r() * 1.6; g.beginPath(); g.moveTo(x, y); for (let s = 1; s <= 8; s++) g.lineTo(x + len * s / 8, y + Math.sin(s * .8 + i) * 1.6); g.stroke(); }
+      for (let i = 0; i < 6; i++) { const x = r() * 470 + 20, y = r() * 470 + 20; for (let q = 9; q > 0; q -= 2) { g.strokeStyle = `rgba(60,28,10,${(.1 + (9 - q) * .03).toFixed(3)})`; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x, y, q * 2.2, q * .9, 0, 0, 7); g.stroke(); } }
+    });
+    woodT.wrapS = woodT.wrapT = T.RepeatWrapping; woodT.repeat.set(1.6, 1.1);
+    const tableM = mt(new T.MeshStandardMaterial({ map: woodT, roughness: .5, metalness: 0, envMapIntensity: .5 }));
+    put(geo(K3.rgeo(12.4, .34, 8.2, .08, 2).clone()), tableM, 0, -.17, -.2, scene, false);
+    const back = mt(new T.MeshStandardMaterial({ map: ctex(256, 128, g => { g.fillStyle = '#3c2820'; g.fillRect(0, 0, 256, 128); for (let x = 0; x < 256; x += 32) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, 0, 2, 128); g.fillStyle = 'rgba(255,200,140,.06)'; g.fillRect(x + 2, 0, 3, 128); } g.fillStyle = '#5a3a22'; g.fillRect(0, 84, 256, 6); }), roughness: .8 }));
+    put(geo(new T.PlaneGeometry(40, 14)), back, 0, 2, -9, scene, false);
+    for (const x of [-7, 0, 7]) { const lamp = k.glow(0xffc98a, 6, .35, x, 4.2, -8.6); lamp.material.fog = false; put(geo(new T.SphereGeometry(.4, 14, 10)), mt(new T.MeshBasicMaterial({ color: 0xffe2b0, toneMapped: false, fog: false })), x, 4.2, -8.6, scene, false); }
+    put(geo(new T.PlaneGeometry(40, 30)), mt(new T.MeshStandardMaterial({ color: lin(0x2a1a14), roughness: .9 })), 0, -3, 0, scene, false).rotation.x = -Math.PI / 2;
+
+    /* ---------- 불판(원형 숯불) ---------- */
+    const grill = new T.Group(); scene.add(grill);
+    put(geo(new T.TorusGeometry(2.32, .07, 10, 64)), steel, 0, .01, 0, grill).rotation.x = Math.PI / 2;                               // 테이블 매립 테두리
+    put(geo(new T.CylinderGeometry(2.25, 2.25, .02, 64)), sootM, 0, .005, 0, grill, false);
+    const bowl = put(geo(new T.CylinderGeometry(2.06, 1.84, .52, 64, 1, true)), steel, 0, .27, 0, grill);
+    put(geo(new T.CylinderGeometry(2.0, 1.8, .5, 64, 1, true)), mt(new T.MeshStandardMaterial({ color: lin(0x3a3532), roughness: .6, metalness: .6, side: T.BackSide })), 0, .27, 0, grill, false);
+    bowl.receiveShadow = true;
+    put(geo(new T.TorusGeometry(2.06, .055, 10, 72)), steel, 0, .53, 0, grill).rotation.x = Math.PI / 2;                              // 불판 테두리
+    put(geo(new T.CylinderGeometry(1.86, 1.86, .03, 48)), sootM, 0, .12, 0, grill, false);
+    for (const s of [-1, 1]) { const hd = put(geo(K3.rgeo(.42, .08, .5, .03, 2).clone()), steel, s * 2.3, .42, 0, grill); hd.rotation.z = s * .25; put(geo(K3.rgeo(.12, .3, .1, .03, 1).clone()), steelD, s * 2.08, .32, 0, grill); }
+    /* 숯: 검은 숯 + 빛나는 불씨(인스턴스) */
+    const r0 = rng(31), NC = low ? 34 : 70;
+    const coalG = geo(new T.DodecahedronGeometry(.2, 0)), coal = new T.InstancedMesh(coalG, mt(new T.MeshStandardMaterial({ color: lin(0x1d1816), roughness: .95, metalness: .05, flatShading: true })), NC);
+    const emberM = mt(new T.MeshBasicMaterial({ color: lin(0xff7a2a), toneMapped: false })), ember = new T.InstancedMesh(geo(new T.DodecahedronGeometry(.13, 0)), emberM, NC);
+    const dm = new T.Object3D(), embC = [];
+    for (let i = 0; i < NC; i++) {
+      const a = r0() * 6.283, d = Math.sqrt(r0()) * 1.62, x = Math.cos(a) * d, z = Math.sin(a) * d, s = .7 + r0() * .7;
+      dm.position.set(x, .2 + r0() * .1, z); dm.rotation.set(r0() * 3, r0() * 3, r0() * 3); dm.scale.set(s, s * .8, s); dm.updateMatrix(); coal.setMatrixAt(i, dm.matrix);
+      dm.position.y += .05; dm.scale.multiplyScalar(.92); dm.updateMatrix(); ember.setMatrixAt(i, dm.matrix);
+      const cc = new T.Color().setHSL(.04 + r0() * .05, 1, .35 + r0() * .25); ember.setColorAt(i, cc); embC.push(cc.clone());
+    }
+    coal.receiveShadow = true; grill.add(coal, ember);
+    const coalLight = new T.PointLight(0xff7a30, low ? 1.2 : 1.6, 6.5, 2); coalLight.position.set(0, .3, 0); grill.add(coalLight);
+    const cg1 = k.glow(0xff6a20, 5.2, .55, 0, .35, 0, grill), cg2 = k.glow(0xffa040, 3, .4, .5, .4, .3, grill);
+    /* 그릴 살: 가로 막대 + 바깥 고리 + 받침 둘 → 한 번에 그리도록 묶음(bake) */
+    const bars = new T.Group(), barG = geo(new T.CylinderGeometry(.026, .026, 1, 8)); barG.rotateZ(Math.PI / 2);
+    for (let z = -1.76; z <= 1.761; z += .16) { const half = Math.sqrt(Math.max(0, 1.84 ** 2 - z * z)); if (half < .2) continue; const b = new T.Mesh(barG, grateM); b.scale.x = half * 2; b.position.set(0, GY - .026, z); bars.add(b); }
+    const ringG = geo(new T.TorusGeometry(1.84, .04, 8, 64)); ringG.rotateX(Math.PI / 2); const rg = new T.Mesh(ringG, grateM); rg.position.y = GY - .03; bars.add(rg);
+    for (const x of [-.9, .9]) { const sp = new T.Mesh(geo(new T.BoxGeometry(.05, .05, 3.3)), grateM); sp.position.set(x, GY - .07, 0); bars.add(sp); }
+    if (low) grill.add(bars); else K3.bake(bars, grill);
+
+    /* ---------- 환풍기 후드(원통) ---------- */
+    const hood = new T.Group(); hood.position.set(0, 3.35, -.6); scene.add(hood);
+    put(geo(new T.CylinderGeometry(1.0, 1.32, .5, 48, 1, true)), mt(new T.MeshStandardMaterial({ color: lin(0xb9bec6), roughness: .3, metalness: .9, side: T.DoubleSide })), 0, .25, 0, hood);
+    put(geo(new T.CylinderGeometry(1.0, 1.0, 1.0, 48, 1, true)), steel, 0, 1.0, 0, hood);
+    put(geo(new T.TorusGeometry(1.32, .035, 8, 60)), steel, 0, 0, 0, hood).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 5; i++) put(geo(new T.TorusGeometry(.48, .04, 8, 32)), steelD, 0, 1.6 + i * .32, 0, hood).rotation.x = Math.PI / 2;
+    put(geo(new T.CylinderGeometry(.46, .46, 2.2, 24, 1, true)), steelD, 0, 2.3, 0, hood);
+    put(geo(new T.CircleGeometry(.98, 32)), mt(new T.MeshBasicMaterial({ color: 0x1a1412 })), 0, .9, 0, hood, false).rotation.x = Math.PI / 2;
+
+    /* ---------- 접시 · 소품(선택 판정 없음, 집게 길 밖) ---------- */
+    const porcelain = mt(new T.MeshStandardMaterial({ color: lin(0xf6f3ee), roughness: .22, metalness: 0, envMapIntensity: .8 }));
+    const plateG = new T.Group(); plateG.position.set(3.3, 0, 1.45); plateG.rotation.y = -.12; scene.add(plateG);
+    put(geo(K3.rgeo(2.75, .12, 2.3, .06, 3).clone()), porcelain, 0, .06, 0, plateG);
+    put(geo(K3.rgeo(2.5, .03, 2.05, .02, 2).clone()), mt(new T.MeshStandardMaterial({ color: lin(0xebe6de), roughness: .3 })), 0, .115, 0, plateG, false);
+    const SLOT = [[-.62, -.48], [.62, -.48], [-.62, .48], [.62, .48]].map(([x, z], i) => { const s = new T.Object3D(); s.name = 'PlateSlot0' + (i + 1); s.position.set(x, .13, z); plateG.add(s); return s; });
+    k.ao(3.3, .003, 1.5, 3.4, 3.0, .4);
+    /* 생고기 접시(왼쪽 아래): 차돌 · 삼겹 말이 */
+    const rawP = new T.Group(); rawP.position.set(-3.95, 0, 2.15); rawP.rotation.y = .3; scene.add(rawP);
+    put(geo(new T.CylinderGeometry(1.0, .86, .1, 40)), porcelain, 0, .05, 0, rawP);
+    const rollM = [M(0xd8848a, { roughness: .55 }), M(0xc9505a, { roughness: .55 }), M(0xefd9cf, { roughness: .5 })];
+    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28, r = i % 2 ? .5 : .32; const rl = put(geo(new T.CylinderGeometry(.13, .13, .42, 14)), rollM[i % 2], Math.cos(a) * r, .2, Math.sin(a) * r, rawP); rl.rotation.z = Math.PI / 2; rl.rotation.y = a; const st = put(geo(new T.TorusGeometry(.13, .018, 6, 16)), rollM[2], Math.cos(a) * r, .2, Math.sin(a) * r, rawP); st.rotation.y = a + Math.PI / 2; }
+    k.ao(-3.95, .003, 2.15, 2.4, 2.4, .4);
+    /* 소품 */
+    const props = [];
+    const P = (name, fn) => { const g = new T.Group(); g.name = name; fn(g); scene.add(g); props.push(name); return g; };
+    const bowlAt = (g, r, h, col, fill) => { put(geo(new T.CylinderGeometry(r, r * .7, h, 28, 1, true)), porcelain, 0, h / 2, 0, g); put(geo(new T.CircleGeometry(r * .7, 24)), porcelain, 0, .01, 0, g, false).rotation.x = -Math.PI / 2; if (fill) put(geo(new T.CircleGeometry(r * .93, 24)), M(fill, { roughness: .55 }), 0, h * .78, 0, g, false).rotation.x = -Math.PI / 2; };
+    P('소금통', g => { g.position.set(-3.5, 0, -1.55); put(geo(new T.CylinderGeometry(.2, .22, .55, 20)), mt(new T.MeshStandardMaterial({ color: 0xffffff, roughness: .08, transparent: true, opacity: .45, metalness: 0 })), 0, .28, 0, g); put(geo(new T.CylinderGeometry(.18, .18, .28, 16)), M(0xf4f4f2), 0, .15, 0, g); put(geo(new T.CylinderGeometry(.21, .21, .14, 20)), steel, 0, .6, 0, g); });
+    P('마늘', g => { g.position.set(-1.55, 0, -3.05); bowlAt(g, .45, .22, 0xf1e6c8); for (let i = 0; i < 6; i++) put(geo(new T.SphereGeometry(.09, 10, 8)), M(0xf3ead2, { roughness: .5 }), Math.cos(i) * .2, .22, Math.sin(i) * .2, g).scale.set(1, .8, 1.2); });
+    P('쌈장', g => { g.position.set(-.35, 0, -3.25); bowlAt(g, .38, .2, 0x8a4a22); put(geo(new T.SphereGeometry(.05, 8, 6)), M(0x4a8a3e), .06, .18, .02, g); });
+    P('상추 바구니', g => { g.position.set(3.05, 0, -2.35); put(geo(new T.CylinderGeometry(.85, .7, .38, 24, 1, true)), mt(new T.MeshStandardMaterial({ color: lin(0xa87a44), roughness: .8, side: T.DoubleSide, map: ctex(64, 32, q => { q.fillStyle = '#a87a44'; q.fillRect(0, 0, 64, 32); q.strokeStyle = 'rgba(60,34,12,.6)'; for (let x = 0; x < 64; x += 4) { q.beginPath(); q.moveTo(x, 0); q.lineTo(x + 4, 32); q.stroke(); } }) })), 0, .19, 0, g);
+      const leaf = M(0x5fa04a, { roughness: .6, side: T.DoubleSide, flatShading: true }), leaf2 = M(0x8cc461, { roughness: .6, side: T.DoubleSide, flatShading: true });
+      for (let i = 0; i < 9; i++) { const l = put(geo(new T.SphereGeometry(.34, 8, 6, 0, Math.PI)), i % 2 ? leaf : leaf2, Math.cos(i * 1.9) * .35, .42 + (i % 3) * .05, Math.sin(i * 1.9) * .3, g); l.rotation.set(-1.2 + (i % 3) * .3, i, .4); l.scale.set(1, .5, 1.3); }
+      P('깻잎', q => { q.position.set(3.0, .62, -2.2); for (let i = 0; i < 4; i++) { const l = put(geo(new T.CircleGeometry(.2, 7)), M(0x3c6e34, { roughness: .6, side: T.DoubleSide }), i * .05, i * .01, -i * .03, q, false); l.rotation.set(-1.3, 0, i * .3); } }); });
+    P('김치', g => { g.position.set(1.35, 0, -3.25); bowlAt(g, .4, .16, 0xc8432c); for (let i = 0; i < 5; i++) put(geo(new T.BoxGeometry(.16, .05, .1)), M(0xd9583a, { roughness: .5 }), Math.cos(i * 1.3) * .14, .17, Math.sin(i * 1.3) * .14, g).rotation.y = i; });
+    P('파절이', g => { g.position.set(-2.85, 0, -2.85); bowlAt(g, .42, .18); for (let i = 0; i < 16; i++) { const s = put(geo(new T.CylinderGeometry(.012, .012, .5, 4)), M(i % 3 ? 0x86b85a : 0xe9eedd), Math.cos(i) * .14, .2, Math.sin(i * 1.7) * .14, g, false); s.rotation.set(1.3, i, .3); } });
+    P('양파 · 버섯', g => { g.position.set(-3.55, 0, -.25); put(geo(new T.CylinderGeometry(.48, .4, .06, 24)), porcelain, 0, .03, 0, g); for (let i = 0; i < 3; i++) put(geo(new T.TorusGeometry(.12 - i * .03, .025, 6, 20)), M(0xf2ecd6, { roughness: .4 }), -.15, .08, .05, g).rotation.x = Math.PI / 2;
+      for (let i = 0; i < 3; i++) { put(geo(new T.SphereGeometry(.1, 10, 6, 0, 6.3, 0, 1.6)), M(0x9a7a5a), .16 + i * .08, .12, -.1 + i * .1, g); put(geo(new T.CylinderGeometry(.035, .04, .1, 8)), M(0xefe4d0), .16 + i * .08, .07, -.1 + i * .1, g); } });
+    P('물컵', g => { g.position.set(4.55, 0, -.35); put(geo(new T.CylinderGeometry(.26, .22, .55, 24, 1, true)), mt(new T.MeshStandardMaterial({ color: lin(0xd6dbe2), roughness: .15, metalness: 1, side: T.DoubleSide })), 0, .28, 0, g); put(geo(new T.CircleGeometry(.22, 20)), steel, 0, .01, 0, g, false).rotation.x = -Math.PI / 2; });
+    P('물병', g => { g.position.set(4.85, 0, -1.45); put(geo(new T.CylinderGeometry(.24, .26, .95, 24)), mt(new T.MeshStandardMaterial({ color: lin(0x8fc0d8), roughness: .1, transparent: true, opacity: .55 })), 0, .48, 0, g); put(geo(new T.CylinderGeometry(.12, .2, .2, 16)), mt(new T.MeshStandardMaterial({ color: lin(0x8fc0d8), roughness: .1, transparent: true, opacity: .55 })), 0, 1.04, 0, g); put(geo(new T.CylinderGeometry(.11, .11, .1, 16)), M(0x3d6ea8), 0, 1.18, 0, g); put(geo(new T.CylinderGeometry(.245, .245, .3, 24, 1, true)), M(0xf2f2f2, { side: T.DoubleSide }), 0, .5, 0, g); });
+    P('젓가락 · 수저', g => { g.position.set(-2.55, 0, 3.05); g.rotation.y = .5; for (const dz of [-.05, .05]) put(geo(new T.BoxGeometry(1.4, .025, .035)), steel, 0, .02, dz, g); put(geo(new T.BoxGeometry(1.1, .02, .07)), steel, 0, .02, .28, g); put(geo(new T.SphereGeometry(.14, 14, 8)), steel, -.62, .02, .28, g).scale.set(1.2, .2, .8); });
+    P('가위', g => { g.position.set(2.0, 0, 3.15); g.rotation.y = -.4; for (const s of [-1, 1]) { const bl = put(geo(new T.BoxGeometry(.75, .02, .06)), steel, .2, .03, s * .03, g); bl.rotation.y = s * .12; put(geo(new T.TorusGeometry(.1, .025, 6, 16)), M(0x2f2f35), -.3, .03, s * .1, g).rotation.x = Math.PI / 2; } });
+    P('휴지 케이스', g => { g.position.set(-4.75, 0, -1.6); g.rotation.y = .2; put(geo(K3.rgeo(.6, .5, 1.0, .06, 2).clone()), M(0x3a2c26), 0, .25, 0, g); put(geo(new T.PlaneGeometry(.3, .26)), M(0xfdfdfb, { side: T.DoubleSide }), 0, .6, 0, g).rotation.y = 1.4; });
+    P('앞접시', g => { g.position.set(-4.4, 0, .95); put(geo(new T.CylinderGeometry(.5, .42, .06, 28)), porcelain, 0, .03, 0, g); });
+    /* 집게 받침(쉬는 자리) */
+    const restG = new T.Group(); restG.position.set(1.85, 0, 2.5); restG.rotation.y = -.35; scene.add(restG); put(geo(K3.rgeo(.3, .08, .5, .03, 2).clone()), steelD, 0, .04, 0, restG);
+
+    /* ---------- 집게: TongRoot(끝 = GripPoint) > Pitch > Roll > {Hinge, Handle, LeftJaw(위), RightJaw(아래)} — +x = 손잡이 쪽 ---------- */
+    const tong = new T.Group(); tong.name = 'TongRoot'; scene.add(tong);
+    const tPitch = new T.Group(), tRoll = new T.Group(); tong.add(tPitch); tPitch.add(tRoll);
+    const L = 1.9, hinge = new T.Group(); hinge.name = 'Hinge'; hinge.position.x = L; tRoll.add(hinge);
+    const grip = new T.Object3D(); grip.name = 'GripPoint'; tRoll.add(grip);
+    const sil = M(0x1d1d22, { roughness: .7 });
+    put(geo(new T.TorusGeometry(.09, .025, 8, 20)), steel, .06, 0, 0, hinge); put(geo(new T.CylinderGeometry(.045, .045, .14, 12)), steelD, 0, 0, 0, hinge).rotation.x = Math.PI / 2;
+    const jaw = (name, s) => {
+      const p = new T.Group(); p.name = name; hinge.add(p);
+      const arm = put(geo(K3.rgeo(L, .022, .11, .008, 1).clone()), steel, -L / 2, s * .012, 0, p); arm.castShadow = true;
+      put(geo(K3.rgeo(.7, .05, .13, .02, 1).clone()), sil, -.42, s * .025, 0, p);                                   // 실리콘 손잡이
+      const tip = new T.Group(); tip.position.set(-L, 0, 0); p.add(tip);
+      for (let i = 0; i < 4; i++) put(geo(new T.BoxGeometry(.06, .05, .03)), steel, .04 + i * .065, -s * .025, (i % 2 ? .035 : -.035), tip);   // 톱니 끝
+      put(geo(K3.rgeo(.32, .024, .16, .008, 1).clone()), steel, .14, -s * .012, 0, tip).rotation.z = s * .18;
+      return p;
+    };
+    const jawU = jaw('LeftJaw', 1), jawD = jaw('RightJaw', -1);
+    const tongShadow = k.ao(0, .02, 0, 2.4, .5, .35);
+
+    /* ---------- 고기 ---------- */
+    function rawTex(m, r) {
+      const lk = LOOK[m.kind] || LOOK.등심, c = cv(128, 128), g = c.getContext('2d');
+      const gr = g.createRadialGradient(64, 64, 6, 64, 64, 70); gr.addColorStop(0, lk.raw); gr.addColorStop(1, lk.deep); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+      g.globalAlpha = .25; for (let i = 0; i < 60; i++) { g.strokeStyle = i % 2 ? lk.deep : '#e07a80'; g.lineWidth = .8; const y = r() * 128; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(40, y + 6 * r(), 80, y - 6 * r(), 128, y + 3); g.stroke(); } g.globalAlpha = 1;   // 근섬유
+      const nf = Math.round(18 + lk.fat * 70); g.fillStyle = '#f4ddd2';
+      for (let i = 0; i < nf; i++) { const x = r() * 128, y = r() * 128, w = 1 + r() * 4 * (.5 + lk.fat), a = r() * 3; g.globalAlpha = .55 + r() * .4; g.beginPath(); g.ellipse(x, y, w * 1.8, w * .55, a, 0, 7); g.fill();
+        if (r() < .5) { g.strokeStyle = '#f2d6cb'; g.lineWidth = .7 + r(); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 10 * r(), y + 8 * r(), x + 18 * r() - 6, y + 14 * r() - 4); g.stroke(); } }
+      g.globalAlpha = 1;
+      if (lk.vein) { g.strokeStyle = '#f6e6dc'; g.lineWidth = 3; g.beginPath(); g.moveTo(10, 64); g.bezierCurveTo(40, 58, 88, 70, 118, 62); g.stroke(); }
+      if (lk.band === 1) { g.fillStyle = '#f5e4d8'; g.beginPath(); g.moveTo(0, 0); g.lineTo(128, 0); g.lineTo(128, 14 + r() * 6); g.bezierCurveTo(90, 24, 40, 12, 0, 20); g.fill(); }
+      if (lk.band === 2) for (let y = 18; y < 128; y += 30) { g.fillStyle = 'rgba(246,232,224,.85)'; g.fillRect(0, y + r() * 4, 128, 6 + r() * 5); }
+      return c;
+    }
+    function cookTex(rawC, yaw, r) {
+      const c = cv(128, 128), g = c.getContext('2d');
+      const gr = g.createRadialGradient(64, 64, 8, 64, 64, 72); gr.addColorStop(0, '#9a5a2c'); gr.addColorStop(.75, '#7d431e'); gr.addColorStop(1, '#5e2f15'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+      g.globalAlpha = .4; g.globalCompositeOperation = 'luminosity'; g.drawImage(rawC, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;   // 마블링 자리가 노릇하게 남음
+      for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${r() < .5 ? '216,160,96' : '120,62,26'},${(.15 + r() * .3).toFixed(2)})`; g.beginPath(); g.arc(r() * 128, r() * 128, 1 + r() * 3, 0, 7); g.fill(); }
+      /* 그릴 자국: 월드 x축(그릴 살 방향)에 맞춰 돌림 */
+      g.save(); g.translate(64, 64); g.rotate(yaw); g.strokeStyle = 'rgba(48,22,8,.78)'; g.lineCap = 'round';
+      for (let y = -120; y <= 120; y += 17) { g.lineWidth = 4.2; g.beginPath(); g.moveTo(-120, y); g.lineTo(120, y); g.stroke(); }
+      g.strokeStyle = 'rgba(255,200,130,.18)'; g.lineWidth = 1.5; for (let y = -120; y <= 120; y += 17) { g.beginPath(); g.moveTo(-120, y + 4); g.lineTo(120, y + 4); g.stroke(); }
+      g.restore();
+      g.fillStyle = 'rgba(255,236,200,.35)'; for (let i = 0; i < 14; i++) { g.beginPath(); g.arc(r() * 128, r() * 128, .8 + r() * 1.3, 0, 7); g.fill(); }   // 기름 윤기 점
+      return c;
+    }
+    const burntC = (() => { const c = cv(128, 128), g = c.getContext('2d'), r = rng(5); g.fillStyle = '#2b1a12'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 260; i++) { g.fillStyle = r() < .6 ? 'rgba(10,6,4,.7)' : 'rgba(90,50,26,.5)'; g.beginPath(); g.arc(r() * 128, r() * 128, .6 + r() * 3.2, 0, 7); g.fill(); } return c; })();
+    const shapeOf = (m, r) => {
+      const a = .52 * m.scale, b = .36 * m.scale, ph = [r() * 6, r() * 6, r() * 6], amp = [.05 + r() * .03, .03 + r() * .03, .02 + r() * .02], pts = [];
+      const sq = [0, .25, .45, .12][m.shape % 4];             // 각진 정도(갈비살 · 등심 같은 모양 차이)
+      for (let i = 0; i < 44; i++) { const t = i / 44 * Math.PI * 2, ct = Math.cos(t), st = Math.sin(t);
+        const sx = Math.sign(ct) * Math.pow(Math.abs(ct), 1 - sq * .6), sy = Math.sign(st) * Math.pow(Math.abs(st), 1 - sq * .6);
+        const f = 1 + amp[0] * Math.sin(2 * t + ph[0]) + amp[1] * Math.sin(3 * t + ph[1]) + amp[2] * Math.sin(5 * t + ph[2]);
+        pts.push(new T.Vector2(sx * a * f, sy * b * f)); }
+      return pts;
+    };
+    const invisible = mt(new T.MeshBasicMaterial({ visible: false }));
+    function meat(m, seed) {
+      const r = rng(seed), pts = shapeOf(m, r), shape = new T.Shape(pts), H = .1 * m.thick, BT = .04;
+      const g = new T.Group(); g.name = 'Meat_' + m.id;
+      const lk = LOOK[m.kind] || LOOK.등심, rawC = rawTex(m, r);
+      const faces = [0, 1].map(fi => {
+        const c = cv(128, 128), tx = keep(new T.CanvasTexture(c)); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4;
+        const mat = mt(new T.MeshStandardMaterial({ map: tx, roughness: .62, metalness: 0, envMapIntensity: .55 }));
+        const sh = fi === 1 ? shape : new T.Shape(pts.map(p => new T.Vector2(p.x, -p.y)));   /* 윗면 = 도형 그대로(−π/2), 아랫면 = 뒤집은 도형(+π/2) → 둘 다 월드 (x, −y) 윤곽 */
+        const fg = geo(new T.ShapeGeometry(sh, 6)); fg.rotateX(fi === 0 ? Math.PI / 2 : -Math.PI / 2);
+        /* UV: 도형 좌표(-.65~.65) → 0~1 */
+        const uv = fg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 1.3 + .5, uv.getY(i) / 1.3 + .5);
+        const me = new T.Mesh(fg, mat); me.position.y = fi === 0 ? -(H / 2 + BT) - .001 : (H / 2 + BT) + .001; me.castShadow = true; me.receiveShadow = true; g.add(me);
+        return { c, g2: c.getContext('2d'), tx, mat, me, key: -1, cook: cookTex(rawC, (fi === 0 ? -1 : 1) * (m.yawW || 0), r) };
+      });
+      const sideMat = mt(new T.MeshStandardMaterial({ color: lin(lk.deep), roughness: .7 }));
+      const eg = geo(new T.ExtrudeGeometry(shape, { depth: H, bevelEnabled: true, bevelThickness: BT, bevelSize: .035, bevelSegments: 2, steps: 1, curveSegments: 6 }));
+      eg.rotateX(-Math.PI / 2); eg.translate(0, -H / 2, 0);
+      const side = new T.Mesh(eg, [invisible, sideMat]); side.castShadow = true; g.add(side);
+      /* 고르기 쉬운 투명 판정 원통(터치용으로 넉넉히) */
+      const hit = new T.Mesh(geo(new T.CylinderGeometry(.62 * m.scale, .62 * m.scale, .5, 16)), invisible); hit.userData.meat = m.id; g.add(hit);
+      return { g, faces, sideMat, hit, H: H + BT * 2, rawC, pts, raw: lin(lk.deep).clone(), side: lin(0x6b3a1e) };
+    }
+    /* 면 그림: 가장자리부터 익음(진행 p, 탐 기준 B) */
+    const tmp = cv(128, 128), tg = tmp.getContext('2d');
+    function paintFace(F, rawC, p, B) {
+      const key = Math.round(Math.min(p, B) * 40); if (key === F.key) return; F.key = key;
+      const g = F.g2, c = Math.max(0, Math.min(1, p)), ov = Math.max(0, Math.min(1, (p - 1) / Math.max(.01, B - 1)));
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(rawC, 0, 0);
+      if (c > .02) {
+        tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, 128, 128); tg.drawImage(F.cook, 0, 0);
+        const gr = tg.createRadialGradient(64, 64, 0, 64, 64, 66); gr.addColorStop(0, `rgba(0,0,0,${(c * c * .95).toFixed(3)})`); gr.addColorStop(Math.max(.01, Math.min(.98, 1 - c * .9)), `rgba(0,0,0,${(c * c * .95).toFixed(3)})`); gr.addColorStop(1, `rgba(0,0,0,${Math.min(1, c * 1.8).toFixed(3)})`);
+        tg.globalCompositeOperation = 'destination-in'; tg.fillStyle = gr; tg.fillRect(0, 0, 128, 128); tg.globalCompositeOperation = 'source-over';
+        g.drawImage(tmp, 0, 0);
+      }
+      if (ov > 0) { g.globalAlpha = Math.min(1, ov * .95); g.drawImage(burntC, 0, 0); g.globalAlpha = 1; }
+      F.tx.needsUpdate = true;
+      F.mat.roughness = .62 - c * .22 + ov * .3;                    // 익을수록 기름 윤기
+    }
+
+    /* ---------- 표시: 외곽선 · 별 · 아이콘 · 파티클 ---------- */
+    const starT = ctex(64, 64, g => { g.translate(32, 32); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 30); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,240,190,.6)'); gr.addColorStop(1, 'rgba(255,220,120,0)'); g.fillStyle = gr; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, rr = i % 2 ? 5 : 30; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.fill(); });
+    const softT = ctex(64, 64, g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+    const icon = (draw) => ctex(64, 64, draw);
+    const ICON = {
+      check: icon(g => { g.fillStyle = '#2f9e57'; g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); g.lineWidth = 8; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(19, 33); g.lineTo(28, 42); g.lineTo(45, 22); g.stroke(); }),
+      warn: icon(g => { g.fillStyle = '#d8402c'; g.beginPath(); g.moveTo(32, 5); g.lineTo(60, 56); g.lineTo(4, 56); g.closePath(); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(); g.fillStyle = '#fff'; g.fillRect(29, 21, 6, 20); g.fillRect(29, 45, 6, 6); }),
+      flip: icon(g => { g.fillStyle = '#e9a92c'; g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); g.lineWidth = 5; g.beginPath(); g.arc(32, 32, 12, Math.PI * .1, Math.PI * 1.3); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(40, 14); g.lineTo(48, 26); g.lineTo(34, 26); g.fill(); }) };
+    function ringGeo(pts, a, b) {
+      const sc = (s) => pts.map(p => new T.Vector2(p.x * (1 + s / .45), p.y * (1 + s / .3)));
+      const sh = new T.Shape(sc(a)), hole = new T.Path(sc(b).reverse()); sh.holes.push(hole);
+      const gg = geo(new T.ShapeGeometry(sh, 6)); gg.rotateX(-Math.PI / 2); return gg;
+    }
+    const pool = [], NP = low ? 50 : 110;
+    for (let i = 0; i < NP; i++) { const s = new T.Sprite(mt(new T.SpriteMaterial({ map: softT, transparent: true, depthWrite: false, opacity: 0 }))); s.visible = false; scene.add(s); pool.push({ s, life: 0 }); }
+    let pi = 0;
+    function emit(kind, x, y, z, o) {
+      const P = pool[pi = (pi + 1) % NP]; o = o || {}; const s = P.s, m = s.material;
+      P.kind = kind; P.age = 0; P.x = x; P.y = y; P.z = z; P.vx = o.vx || 0; P.vy = o.vy || 0; P.vz = o.vz || 0; P.g = 0; P.grow = 0;
+      if (kind === 'smoke') { m.map = softT; m.blending = T.NormalBlending; m.color.setRGB(o.dark ? .22 : .75, o.dark ? .2 : .72, o.dark ? .19 : .7); P.life = 1.6 + Math.random() * .8; P.a = o.dark ? .55 : .22; P.size = .4 + Math.random() * .3; P.grow = 1.1; P.vy = .7 + Math.random() * .4; P.vx = (Math.random() - .5) * .25; }
+      else if (kind === 'steam') { m.map = softT; m.blending = T.NormalBlending; m.color.setRGB(1, 1, 1); P.life = .9 + Math.random() * .4; P.a = .25; P.size = .22; P.grow = .9; P.vy = 1.1; P.vx = (Math.random() - .5) * .2; }
+      else if (kind === 'oil') { m.map = softT; m.blending = T.AdditiveBlending; m.color.setRGB(1, .93, .75); P.life = .55; P.a = .9; P.size = .06; P.g = -7; }
+      else if (kind === 'ember') { m.map = softT; m.blending = T.AdditiveBlending; m.color.setRGB(1, .5, .15); P.life = .8 + Math.random() * .6; P.a = .9; P.size = .07; P.vy = 1.2 + Math.random(); P.vx = (Math.random() - .5) * .5; P.vz = (Math.random() - .5) * .5; }
+      else if (kind === 'flare') { m.map = softT; m.blending = T.AdditiveBlending; m.color.setRGB(1, .55, .15); P.life = .32; P.a = .9; P.size = .5; P.grow = 1.8; P.vy = .8; }
+      else if (kind === 'spark') { m.map = starT; m.blending = T.AdditiveBlending; m.color.setRGB(1, .9, .55); P.life = .7; P.a = 1; P.size = .32; P.grow = -.3; P.vy = .2; }
+      else if (kind === 'dust') { m.map = softT; m.blending = T.NormalBlending; m.color.setRGB(.15, .12, .1); P.life = 1.2; P.a = .5; P.size = .5; P.grow = 1.4; P.vy = .5; }
+      m.needsUpdate = true; s.visible = true; s.position.set(x, y, z); s.scale.setScalar(P.size); return P;
+    }
+    function stepParticles(dt) {
+      for (const P of pool) { if (!P.s.visible) continue; P.age += dt; if (P.age >= P.life) { P.s.visible = false; continue; }
+        P.vy += P.g * dt; P.x += P.vx * dt; P.y += P.vy * dt; P.z += P.vz * dt;
+        if (P.kind === 'oil' && P.y < .3) { P.s.visible = false; if (Math.random() < .5) emit('flare', P.x, .35, P.z); if (o.onOil) o.onOil(); continue; }
+        const f = P.age / P.life; P.s.position.set(P.x, P.y, P.z); P.s.scale.setScalar(Math.max(.01, P.size * (1 + P.grow * f)));
+        P.s.material.opacity = P.a * (P.kind === 'smoke' || P.kind === 'steam' ? Math.sin(Math.PI * Math.min(1, f * 1.2)) : 1 - f); }
+    }
+    function sprite(tex, size) { const s = new T.Sprite(mt(new T.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }))); s.scale.setScalar(size); s.renderOrder = 10; s.visible = false; scene.add(s); return s; }
+    const ringMat = () => mt(new T.MeshBasicMaterial({ color: 0xffd35a, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, blending: T.AdditiveBlending, side: T.DoubleSide }));
+
+    /* ---------- 숯 · 후드 · 조명 움직임 ---------- */
+    let tt = 0;
+    function update(dt, heatK) {
+      tt += dt;
+      const fl = .85 + Math.sin(tt * 7.3) * .06 + Math.sin(tt * 13.1) * .05 + Math.sin(tt * 2.1) * .04;
+      coalLight.intensity = (low ? 1.2 : 1.6) * fl * (.9 + heatK * .2); cg1.material.opacity = .5 * fl; cg2.material.opacity = .35 + Math.sin(tt * 5) * .08;
+      emberM.color.setRGB(1 * fl, .45 * fl, .14 * fl);
+      if (Math.random() < dt * (low ? 3 : 6)) { const a = Math.random() * 6.28, d = Math.random() * 1.5; emit('ember', Math.cos(a) * d, .35, Math.sin(a) * d); }
+      stepParticles(dt);
+    }
+    function dispose() {
+      for (const x of own) { try { x.dispose(); } catch (e) {} }
+      own.length = 0;
+    }
+    return { GY, SC, grill, tong, tPitch, tRoll, jawU, jawD, grip, tongShadow, plate: plateG, SLOT, props, meat, paintFace, ringGeo, ringMat, sprite, ICON, starT, emit, update, dispose, keep, mt, geo };
+  }
+  return { GY, SC, LOOK, build };
+})();
+
+/* 회식 고기 굽기 — v6.7까지의 2D 도트 판(WebGL을 못 쓸 때 그대로 씀) */
+function grillSetup2D(root, c) {
     const k = KD(root, c), g = k.g, N = c.relax ? 3 : 4, CX = 106, CY = 78, pcs = [];
     for (let i = 0; i < N; i++) { const a = i / N * 6.28 + .6; pcs.push({ x: Math.round(CX + Math.cos(a) * 30), y: Math.round(CY + Math.sin(a) * 20), p: -rand(0, 1.6) - i * .35, side: 0, rate: 1 / rand(2.3, 3.1), out: false }); }
     const bg = BG.wood(q => { q.fillStyle = 'rgba(36,28,26,.25)'; q.beginPath(); q.ellipse(CX, CY + 5, 64, 44, 0, 0, 7); q.fill(); q.fillStyle = '#241C1A'; q.beginPath(); q.ellipse(CX, CY, 62, 42, 0, 0, 7); q.fill(); q.fillStyle = '#5c6679'; q.beginPath(); q.ellipse(CX, CY, 58, 38, 0, 0, 7); q.fill(); q.fillStyle = '#2a211e'; q.beginPath(); q.ellipse(CX, CY, 52, 33, 0, 0, 7); q.fill(); q.fillStyle = '#B8402F'; for (let i = 0; i < 40; i++) { const a = i * 2.4, r = (i * 7) % 30; q.fillRect(Math.round(CX + Math.cos(a) * r * 1.5), Math.round(CY + Math.sin(a) * r), 2, 1); } q.fillStyle = '#6a625c'; for (let x = CX - 50; x <= CX + 50; x += 6) { const hh = Math.round(33 * Math.sqrt(Math.max(0, 1 - ((x - CX) / 52) ** 2))); q.fillRect(x, CY - hh, 1, hh * 2); } q.drawImage(SQ.cup, 6, 20); DOT.bev(q, 176, 104, 30, 22, '#FFFDF8'); });
@@ -14561,6 +14983,267 @@ add({ id: 'grill', name: '회식 고기 굽기', cmd: '고기를 노릇할 때 �
       for (let i = 0; i < served; i++) { g.fillStyle = '#241C1A'; g.fillRect(180 + (i % 2) * 11, 108 + (i >> 1) * 8, 10, 6); g.fillStyle = '#9a5f2c'; g.fillRect(181 + (i % 2) * 11, 109 + (i >> 1) * 8, 8, 4); }
       k.fx.draw(g, dt);
     });
+}
+add({ id: 'grill', name: '회식 고기 굽기', cmd: '고기를 노릇할 때 뒤집고, 다 익으면 건져라', hint: '반짝일 때 클릭 · 앞뒤 한 번씩 · 덜 익히거나 태우면 실패', boss: '고기는 막내가 굽는 거야. 태우지 말고.', time: 24, need: 18.5, lv: 2, icon: '🥩',
+  setup(root, c) {
+    /* v6.8: 실시간 3D 숯불구이. 규칙은 그대로(반짝일 때 클릭 = 뒤집기 → 다시 반짝일 때 클릭 = 건지기 · 4개(완화 3) · 너무 일찍 / 덜 익음 / 탐 = 실패).
+       판정은 색이 아니라 GR_DATA의 면별 진행값으로. 집게는 한 번에 하나, 대기 1개(대기 중인 고기는 익지 않음). WebGL이 없으면 기존 2D 판. */
+    const D = GR_DATA, TST = window.__grillTest || null;
+    if (!window.THREE || !K3 || (TST && TST.flat)) return grillSetup2D(root, c);
+    const k = g3(root, c, false); if (!k) return grillSetup2D(root, c);
+    const A = GR_ART, { T, scene, cam } = k;
+    if (!document.getElementById('gb-css')) document.head.append(h('style', { id: 'gb-css' }, GRILL_CSS));
+    root.classList.add('gb-root');
+    const dk = TST && TST.diff || D.diffOf(c.tier, c.relax), seed = TST && TST.seed || 1 + Math.floor(Math.random() * 2e9);
+    let G = null; for (let s = seed, i = 0; !G && i < 30; i++, s++) G = D.generate(s, dk);
+    const N = G.n, meats = G.meats;
+    const art = A.build(k, { low: !!(TST && TST.low), onOil: () => { if (Math.random() < .5) snd('oil'); } });
+    c.cleanup(() => art.dispose());
+    const GY = art.GY, SC = art.SC;
+    const cov = { snd: {}, anim: {} }, seeA = n => { cov.anim[n] = (cov.anim[n] || 0) + 1; };
+
+    /* ---------- 소리(음소거 연동) ---------- */
+    let nb = null;
+    const nbuf = () => { if (!actx) return null; if (nb) return nb; const n = actx.sampleRate * 2; nb = actx.createBuffer(1, n, actx.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return nb; };
+    const noise = (sec, type, f, vol, q, when, f2) => { if (opt.muted || !actx) return; try { const s = actx.createBufferSource(), fl = actx.createBiquadFilter(), g = actx.createGain(), t0 = actx.currentTime + (when || 0); s.buffer = nbuf(); fl.type = type; fl.frequency.setValueAtTime(f, t0); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t0 + sec); fl.Q.value = q || 1; g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + sec); s.connect(fl); fl.connect(g); g.connect(out()); s.start(t0); s.stop(t0 + sec + .05); } catch (e) {} };
+    const SND = {
+      open: () => { tone(2600, .03, 'triangle', .025); tone(3300, .025, 'triangle', .02, .02); },
+      close: () => { tone(1900, .03, 'square', .02); noise(.05, 'highpass', 3000, .05); },
+      grab: () => noise(.09, 'lowpass', 900, .08),
+      flip: () => noise(.22, 'bandpass', 700, .07, 1.2, 0, 2400),
+      land: () => { noise(.45, 'highpass', 3200, .12); noise(.2, 'bandpass', 5200, .06, 2, .05); },
+      oil: () => { noise(.06, 'bandpass', 1800 + Math.random() * 1500, .07, 3); noise(.18, 'lowpass', 500, .05, 1, .03); },
+      plate: () => { tone(1760, .07, 'sine', .05); tone(2640, .05, 'sine', .03, .02); tone(1320, .09, 'sine', .025, .04); },
+      ready: () => { tone(1320, .06, 'sine', .035); tone(1760, .09, 'sine', .03, .06); },
+      flipOk: () => { tone(660, .05, 'triangle', .04); tone(990, .07, 'triangle', .035, .05); },
+      serveOk: () => { tone(784, .06, 'triangle', .045); tone(1046, .06, 'triangle', .04, .06); tone(1318, .1, 'triangle', .035, .12); },
+      warn: () => { tone(880, .07, 'square', .03); tone(880, .07, 'square', .03, .12); },
+      burn: () => { noise(.6, 'lowpass', 700, .14); tone(140, .35, 'sawtooth', .04); },
+      busy: () => tone(320, .06, 'square', .025),
+      win: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, .12, 'triangle', .05, i * .09)),
+      fail: () => { tone(330, .14, 'sawtooth', .05); tone(247, .22, 'sawtooth', .05, .14); } };
+    const snd = n => { cov.snd[n] = (cov.snd[n] || 0) + 1; if (SND[n]) SND[n](); };
+    /* 계속 나는 소리: 지글(굽는 고기 수 · 상태) · 식당 웅성임 · 환풍기 */
+    const loops = [];
+    try { if (actx) {
+      const mk = (type, f, q) => { const s = actx.createBufferSource(), fl = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = nbuf(); s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q || .7; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(out()); s.start(); loops.push(s); return g; };
+      var gSiz = mk('highpass', 2600), gRoom = mk('lowpass', 380), gFan = mk('bandpass', 170, 2);
+    } } catch (e) {}
+    c.cleanup(() => { for (const s of loops) { try { s.stop(); } catch (e) {} } });
+    const setLoop = (g, v) => { if (!g) return; try { g.gain.setTargetAtTime(opt.muted ? 0 : v, actx.currentTime, .12); } catch (e) {} };
+
+    /* ---------- 고기 배치 ---------- */
+    const v3 = new T.Vector3(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), UP = new T.Vector3(0, 1, 0);
+    meats.forEach((m, i) => {
+      m.idx = i; m.p1 = 0; m.p2 = 0; m.f = 0; m.served = false; m.claimed = false; m.held = false; m.flash = 0; m.seenReady = 0; m.warned = 0;
+      m.wx = m.x * SC; m.wz = m.z * SC; const rad = Math.atan2(m.wz, m.wx); m.wyaw = -rad + m.yaw * .4;
+      const o = art.meat(m, seed * 13 + i * 101); m.o = o; o.g.position.set(m.wx, GY + o.H / 2, m.wz); o.g.rotation.y = m.wyaw; scene.add(o.g);
+      m.ring = new T.Mesh(art.ringGeo(o.pts, .075, .012), art.ringMat()); m.ring.position.set(m.wx, GY + .005, m.wz); m.ring.rotation.y = m.wyaw; m.ring.renderOrder = 2; scene.add(m.ring);
+      m.icon = art.sprite(art.ICON.flip, .42); m.sparkT = 0; m.emT = Math.random();
+    });
+    const hits = meats.map(m => m.o.hit);
+
+    /* ---------- HUD ---------- */
+    const top = h('div', { class: 'gb-top' }, h('i', null, '지력상사', h('br'), '미니게임'), h('div', null, h('b', null, '고기를 노릇할 때 뒤집고, 다 익으면 건져라!'), h('span', null, '반짝일 때 클릭 · 앞뒤 한 번씩 · 덜 익히거나 태우면 실패!')));
+    const cntS = h('strong', null, '0'), cnt = h('div', { class: 'gb-cnt' }, h('small', null, '건진 고기'), cntS, h('em', null, '/ ' + N));
+    const gauge = S.practice ? h('div', { class: 'gb-gauge' }, h('p', null, '연습 모드 · 아랫면 익힘'), ...meats.map((m, i) => h('div', null, h('span', null, `고기 ${i + 1}`), h('i', null, h('u'))))) : null;
+    const mis = h('div', { class: 'gb-mis' }, h('h4', null, '미션 정보'), cnt, h('ul', null,
+      h('li', null, h('b', null, '✓'), '반짝일 때 뒤집기'), h('li', null, h('b', null, '✓'), '앞뒤 각각 한 번씩'), h('li', { class: 'no' }, h('b', null, '✕'), '덜 익은 고기 건지기 금지'), h('li', { class: 'no' }, h('b', null, '✕'), '태우기 금지')), gauge);
+    const guide = h('div', { class: 'gb-guide' }, '고기가 익는 중… 반짝이면 눌러 뒤집기');
+    const plateL = h('div', { class: 'gb-plate' }, '완성 접시 ', h('b', null, '0'), ` / ${N}`);
+    root.append(top, mis, guide, plateL);
+    const pop = (m, text, cls) => { const p = scr(m.o.g.position); const e = h('div', { class: 'gb-pop ' + (cls || '') , style: `left:${Math.max(70, Math.min(782, p[0]))}px;top:${Math.max(40, p[1] - 26)}px` }, text); root.append(e); c.after(1000, () => e.remove()); };
+    const scr = pos => { v3.copy(pos).project(cam); return [(v3.x + 1) / 2 * 852, (1 - v3.y) / 2 * 548]; };
+
+    /* ---------- 카메라(짧은 접근) ---------- */
+    const CAM0 = new T.Vector3(0, 9.6, 8.6), CAM1 = new T.Vector3(0, 7.4, 6.0), LOOK = new T.Vector3(0, .15, -.15);
+    cam.fov = 40; cam.near = .1; cam.far = 60; cam.updateProjectionMatrix(); cam.position.copy(CAM0); cam.lookAt(LOOK);
+    let intro = TST && TST.fast ? 1 : 0; seeA('A01_intro');
+
+    /* ---------- 집게 자세 · 동작 ---------- */
+    const L = 1.9, REST = { x: 1.15, y: .07, z: 2.1, yaw: -.5, pitch: .06, roll: 0, u: .03, d: .03 };
+    const pose = Object.assign({}, REST);
+    const applyPose = p => {
+      art.tong.position.set(p.x, p.y, p.z); art.tong.rotation.set(0, p.yaw, 0); art.tPitch.rotation.z = p.pitch; art.tRoll.rotation.x = p.roll;
+      art.jawU.rotation.z = -p.u; art.jawD.rotation.z = p.d;
+      const hx = Math.cos(p.yaw) * Math.cos(p.pitch) * L * .5, hz = -Math.sin(p.yaw) * Math.cos(p.pitch) * L * .5;
+      art.tongShadow.position.set(p.x + hx, .02, p.z + hz); art.tongShadow.rotation.z = p.yaw; art.tongShadow.material.opacity = Math.max(.08, .38 - p.y * .18);
+    };
+    applyPose(pose);
+    const lerpA = (a, b, e) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * e; };
+    const mix = (a, b, e, arc) => ({ x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e + (arc || 0) * Math.sin(Math.PI * e), z: a.z + (b.z - a.z) * e, yaw: lerpA(a.yaw, b.yaw, e), pitch: a.pitch + (b.pitch - a.pitch) * e, roll: a.roll + (b.roll - a.roll) * e, u: a.u + (b.u - a.u) * e, d: a.d + (b.d - a.d) * e });
+    const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const workPose = (m, o) => { const hx = m.wx * .45, hz = 1, l = Math.hypot(hx, hz), yaw = Math.atan2(-hz / l, hx / l); return Object.assign({ x: m.wx, y: GY + m.o.H / 2, z: m.wz, yaw, pitch: .38, roll: 0, u: .06, d: .02 }, o); };
+    const TONG = { approach: 'APPROACHING', open: 'OPENING', grab: 'GRABBING', lift: 'LIFTING', turn: 'FLIPPING', down: 'PLACING', carry: 'SERVING', over: 'SERVING', release: 'RELEASING', settle: 'RELEASING', ret: 'RETURNING' };
+    let job = null, queue = null, served = 0, state = 'PLAYING', hover = null, t = 0;
+    const slotUsed = [false, false, false, false];
+    function startJob(m, from) {
+      const act = m.act, ph = act === 'flip' ? D.FLIP : D.SERVE, order = Object.keys(ph);
+      const W = workPose(m), th = Math.atan((m.o.H / 2 + .008) / L);
+      job = { m, act, order, ph, i: 0, u: 0, from: Object.assign({}, from || pose), W, th, hd: new T.Vector3(Math.cos(W.yaw), 0, -Math.sin(W.yaw)) };
+      if (act === 'serve') { const si = slotUsed.indexOf(false); slotUsed[si] = true; job.slot = si; }
+      m.held = true; enter(job);
+    }
+    function enter(j) {
+      const name = j.order[j.i], m = j.m, g = m.o.g; j.u = 0; j.a = Object.assign({}, pose);
+      if (name === 'approach') { seeA('A02_approach'); }
+      if (name === 'open') { snd('open'); seeA('A03_open'); }
+      if (name === 'grab') { seeA('A04_grab'); }
+      if (name === 'lift') { art.grip.updateMatrixWorld(true); art.grip.attach(g); snd('grab'); seeA('A05_lift'); for (let i = 0; i < 4; i++) art.emit('oil', m.wx + (Math.random() - .5) * .5, GY + .05, m.wz + (Math.random() - .5) * .4); art.emit('steam', m.wx, GY + .3, m.wz); }
+      if (name === 'turn') { snd('flip'); seeA('A06_turn'); }
+      if (name === 'down') { seeA('A07_down'); j.q0 = g.quaternion.clone(); j.p0 = g.position.clone();
+        /* 목표(월드): 뒤집기 = 집게 축(수평)으로 180° 돈 평평한 자세 · 접시 = 지금 앞뒤 그대로 평평하게 */
+        if (j.act === 'flip') { q1.setFromAxisAngle(j.hd, Math.PI); g.getWorldQuaternion(q2); j.tq = q1.multiply(new T.Quaternion().setFromAxisAngle(UP, m.wyaw)).clone(); if (m.f) j.tq.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), Math.PI)); j.tp = new T.Vector3(m.wx, GY + m.o.H / 2, m.wz); }
+        else { const s = art.SLOT[j.slot]; s.updateMatrixWorld(true); j.tp = s.getWorldPosition(new T.Vector3()); j.tp.y += m.o.H / 2; const yw = art.plate.rotation.y + (Math.random() - .5) * .16; j.tq = new T.Quaternion().setFromAxisAngle(UP, yw); if (m.f) j.tq.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), Math.PI)); } }
+      if (name === 'carry') { seeA('A10_carry'); }
+      if (name === 'release') { snd('open'); seeA('A08_release');
+        scene.attach(g); g.position.copy(j.tp); g.quaternion.copy(j.tq);
+        if (j.act === 'flip') { m.f = 1; m.held = false; m.claimed = false; m.seenReady = 0; m.warned = 0; snd('land'); snd('flipOk'); pop(m, '뒤집기 성공!', 'ok'); for (let i = 0; i < 5; i++) art.emit('steam', m.wx + (Math.random() - .5) * .6, GY + .2, m.wz + (Math.random() - .5) * .4); art.emit('flare', m.wx, .35, m.wz); }
+        else { m.served = true; m.held = false; m.claimed = false; served++; cntS.textContent = served; plateL.querySelector('b').textContent = served; cnt.classList.remove('bump'); void cnt.offsetWidth; cnt.classList.add('bump'); snd('plate'); snd('serveOk'); pop(m, '접시 완성!', 'ok');
+          for (let i = 0; i < 4; i++) art.emit('spark', j.tp.x + (Math.random() - .5) * .5, j.tp.y + .2, j.tp.z + (Math.random() - .5) * .5); } }
+      if (name === 'settle') { seeA('A11_settle'); }
+      if (name === 'ret') { seeA('A09_return'); if (queue) { /* 대기 중인 고기가 있으면 돌아가지 않고 바로 다음 고기로 */ const nx = queue; queue = null; job = null; if (served >= N) return; startJob(nx, pose); return; } }
+    }
+    function stepJob(dt) {
+      const j = job; if (!j) return;
+      const name = j.order[j.i], dur = j.ph[name], m = j.m; j.u = Math.min(1, j.u + dt / dur); const e = ease(j.u);
+      const W = j.W;
+      if (name === 'approach') Object.assign(pose, mix(j.a, W, e, .7 * (1 - Math.min(1, Math.hypot(j.a.x - W.x, j.a.z - W.z) < .3))));
+      else if (name === 'open') Object.assign(pose, mix(j.a, Object.assign({}, W, { u: .17, d: .05 }), e));
+      else if (name === 'grab') Object.assign(pose, mix(j.a, Object.assign({}, W, { u: j.th, d: j.th }), e));
+      else if (name === 'lift') Object.assign(pose, mix(j.a, Object.assign({}, j.a, { y: W.y + .9, pitch: .12 }), e));
+      else if (name === 'turn') Object.assign(pose, mix(j.a, Object.assign({}, j.a, { roll: Math.PI }), e, .12));
+      else if (name === 'carry') { const s = art.SLOT[j.slot]; s.updateMatrixWorld(true); s.getWorldPosition(v3); Object.assign(pose, mix(j.a, Object.assign({}, j.a, { x: v3.x, y: v3.y + 1.25, z: v3.z, yaw: -.25, pitch: .22 }), e, .25)); }
+      else if (name === 'over') { const s = art.SLOT[j.slot]; s.getWorldPosition(v3); Object.assign(pose, mix(j.a, Object.assign({}, j.a, { y: v3.y + m.o.H / 2 + .3 }), e)); }
+      else if (name === 'down') {
+        const tgt = j.act === 'flip' ? Object.assign({}, j.a, { y: W.y, pitch: .38 }) : Object.assign({}, j.a, { y: j.tp.y, pitch: .3 });
+        Object.assign(pose, mix(j.a, tgt, e));
+        applyPose(pose); art.tong.updateMatrixWorld(true);
+        /* 고기: 집게에 붙은 채로, 마지막에 정확한 목표 자세가 되도록 로컬 자세를 맞춤(끝에서 튐 없음) */
+        const g = m.o.g, inv = new T.Matrix4().copy(art.grip.matrixWorld).invert(), lp = j.tp.clone().applyMatrix4(inv), gq = art.grip.getWorldQuaternion(new T.Quaternion()).invert(), lq = gq.multiply(j.tq);
+        g.position.lerpVectors(j.p0, lp, e); g.quaternion.copy(j.q0).slerp(lq, e);
+      }
+      else if (name === 'release') Object.assign(pose, mix(j.a, Object.assign({}, j.a, { u: .14, d: .06, y: j.a.y + .05 }), e));
+      else if (name === 'settle') { const g = m.o.g; g.scale.y = 1 - Math.sin(Math.PI * j.u) * .12; }
+      else if (name === 'ret') Object.assign(pose, mix(j.a, Object.assign({}, REST, { roll: j.a.roll > 1 ? Math.PI * 2 : 0 }), e, .5));
+      applyPose(pose);
+      if (j.u >= 1) {
+        if (name === 'settle') m.o.g.scale.y = 1;
+        if (name === 'ret') { pose.roll = 0; applyPose(pose); job = null; if (queue) { const nx = queue; queue = null; startJob(nx); } return; }
+        j.i++; if (j.i >= j.order.length) { job = null; return; } enter(j);
+        if (state !== 'PLAYING' && j.order[j.i - 1] === 'release' && served >= N) return;
+      }
+    }
+    const tongState = () => job ? TONG[job.order[job.i]] : 'IDLE';
+
+    /* ---------- 클릭 ---------- */
+    const ray = new T.Raycaster(), ndc = new T.Vector2();
+    const pickAt = (ev) => { const r = k.R.domElement.getBoundingClientRect(); ndc.set((ev.clientX - r.left) / r.width * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam);
+      const live = meats.filter(m => !m.served && !m.held && !m.claimed).map(m => m.o.hit); const hit = ray.intersectObjects(live, false)[0]; return hit ? meats.find(m => m.o.hit === hit.object) : null; };
+    function act(m) {
+      if (state !== 'PLAYING' || c.over || !m || m.served) return 'ignored';
+      if (m.claimed || m.held) return 'dup';                                   // 같은 고기 두 번(이미 집게가 처리 중)
+      if (job && queue) { snd('busy'); return 'full'; }                        // 대기열은 1개까지
+      const j = D.judge(m);
+      if (!j.ok) { failWith(j.why, m); return 'fail:' + j.why; }
+      m.claimed = true; m.act = j.act;
+      if (!job) startJob(m); else queue = m;
+      snd('close');
+      return j.act;
+    }
+    c.on(k.R.domElement, 'pointerdown', ev => { if (ev.button > 0) return; const m = pickAt(ev); if (m) { ev.preventDefault(); act(m); } });
+    c.on(k.R.domElement, 'pointermove', ev => { const m = pickAt(ev); hover = m; root.classList.toggle('hov', !!m); });
+
+    /* ---------- 실패 · 성공 ---------- */
+    const FAIL = {
+      early: ['고기를 너무 일찍 뒤집었습니다!', '반짝일 때(아랫면이 노릇할 때) 뒤집어야 합니다.', '🥩'],
+      raw: ['아직 덜 익었습니다!', '뒤집은 면도 반짝일 때까지 기다려야 합니다.', '🥩'],
+      burnt: ['고기가 타버렸습니다!', '반짝이면 바로 집어야 합니다.', '🔥'] };
+    function failWith(why, m) {
+      if (state !== 'PLAYING') return; state = 'FAIL'; c.pause(true); queue = null; guide.textContent = '실패!'; guide.className = 'gb-guide hot';
+      const [a, b, ic] = FAIL[why] || FAIL.burnt; seeA('A20_fail');
+      snd(why === 'burnt' ? 'burn' : 'fail'); if (why !== 'burnt') snd('fail');
+      if (m) { m.failRed = 1; for (let i = 0; i < (why === 'burnt' ? 14 : 5); i++) art.emit(why === 'burnt' ? 'smoke' : 'steam', m.wx + (Math.random() - .5) * .6, GY + .2, m.wz + (Math.random() - .5) * .5, { dark: why === 'burnt' }); }
+      root.classList.add('shk'); root.append(h('div', { class: 'gb-fail' }, h('i', null, ic), h('b', null, a), h('span', null, b)));
+      c.after(TST && TST.fast ? 200 : 1300, () => c.fail(a + '\n' + b));
+    }
+    function winNow() {
+      state = 'WIN'; c.pause(true); seeA('A19_win'); snd('win'); guide.textContent = '회식 미션 성공!'; guide.className = 'gb-guide serve';
+      art.plate.updateMatrixWorld(true); const pp = art.plate.getWorldPosition(new T.Vector3());
+      for (let i = 0; i < 16; i++) art.emit('spark', pp.x + (Math.random() - .5) * 1.8, .4 + Math.random() * .6, pp.z + (Math.random() - .5) * 1.8);
+      root.append(h('div', { class: 'gb-stamp' }, h('b', null, '완벽하게 구웠습니다!'), h('span', null, '회식 미션 성공!')));
+      c.after(TST && TST.fast ? 200 : 1400, () => c.win());
+    }
+
+    /* ---------- 매 프레임 ---------- */
+    const GOLD = new T.Color(0xffd35a), GREEN = new T.Color(0x7fe08f), RED = new T.Color(0xff5a3c), WHITE = new T.Color(0xffffff), BLUE = new T.Color(0x9fd0ff);
+    let lastGuide = '', fpsT = [], warnAny = false;
+    c.frame(dt => {
+      t += dt;
+      if (intro < 1) { intro = Math.min(1, intro + dt / .9); const e = ease(intro); cam.position.lerpVectors(CAM0, CAM1, e); cam.lookAt(LOOK); }
+      /* 조리: 아랫면만, 들려 있거나 대기 중이면 멈춤 */
+      let cooking = 0, hot = 0, readyN = 0, serveN = 0;
+      if (state === 'PLAYING') for (const m of meats) {
+        if (m.served || m.held || m.claimed) continue;
+        if (!m.f) m.p1 += m.rate1 * dt; else m.p2 += m.rate2 * dt;
+        if (D.stateOf(m) === 'BURNT') { failWith('burnt', m); break; }
+      }
+      for (const m of meats) {
+        const st = D.stateOf(m), o = m.o;
+        art.paintFace(o.faces[0], o.rawC, m.p1, m.burn); art.paintFace(o.faces[1], o.rawC, m.p2, m.burn2);
+        const avg = Math.min(1, (Math.min(m.p1, 1.2) + Math.min(m.p2, 1.2)) / 2.1);
+        o.sideMat.color.copy(o.raw).lerp(o.side, avg); if (st === 'OVERCOOKED' || st === 'BURNT') o.sideMat.color.multiplyScalar(.7);
+        if (!m.held && !m.served) { const s = 1 - avg * .06; o.g.scale.set(s, o.g.scale.y, s); }
+        /* 외곽선 · 아이콘 · 반짝임 */
+        const rm = m.ring.material; let ro = 0, col = GOLD;
+        const live = !m.served && !m.held;
+        if (live && m.claimed) { ro = .45; col = BLUE; }
+        else if (live && (st === 'READY_TO_FLIP' || st === 'READY_TO_SERVE')) { ro = .55 + .35 * Math.sin(t * 8); col = st === 'READY_TO_FLIP' ? GOLD : GREEN; if (st === 'READY_TO_FLIP') readyN++; else serveN++; }
+        else if (live && st === 'OVERCOOKED') { ro = .6 + .4 * Math.sin(t * 16); col = RED; hot++; }
+        else if (live && m === hover) { ro = .25; col = WHITE; }
+        if (m.failRed) { ro = .9; col = RED; }
+        rm.opacity = ro; rm.color.copy(col); m.ring.visible = ro > .01; m.ring.position.set(o.g.position.x, GY + .005, o.g.position.z); if (!m.held) m.ring.quaternion.copy(o.g.quaternion);   /* 뒤집힌 고기는 윤곽도 뒤집힘 */
+        const ic = m.icon; ic.visible = live && !m.claimed && (st === 'READY_TO_FLIP' || st === 'READY_TO_SERVE' || st === 'OVERCOOKED') && state === 'PLAYING';
+        if (ic.visible) { const want = st === 'READY_TO_FLIP' ? art.ICON.flip : st === 'READY_TO_SERVE' ? art.ICON.check : art.ICON.warn; if (ic.material.map !== want) { ic.material.map = want; ic.material.needsUpdate = true; }
+          ic.position.set(o.g.position.x, GY + .95 + Math.sin(t * 5 + m.idx) * .06, o.g.position.z); ic.scale.setScalar(.42 + (st === 'OVERCOOKED' ? Math.sin(t * 16) * .05 : 0)); }
+        if (live && !m.claimed) {
+          if (st === 'READY_TO_FLIP' || st === 'READY_TO_SERVE') { if (!m.seenReady) { m.seenReady = 1; snd('ready'); seeA(st === 'READY_TO_FLIP' ? 'A12_sparkle' : 'A13_serveGlow'); }
+            m.sparkT -= dt; if (m.sparkT <= 0) { m.sparkT = .22; const a = Math.random() * 6.28; art.emit('spark', o.g.position.x + Math.cos(a) * .35, GY + .16, o.g.position.z + Math.sin(a) * .25); } }
+          if (st === 'OVERCOOKED' && !m.warned) { m.warned = 1; snd('warn'); seeA('A14_overcook'); }
+          /* 김 · 연기 · 기름: 익는 정도와 상태에 따라 */
+          m.emT -= dt; if (m.emT <= 0 && state === 'PLAYING') { const p = m.f ? m.p2 : m.p1; m.emT = st === 'OVERCOOKED' ? .18 : .55 - Math.min(.3, p * .25);
+            const x = o.g.position.x + (Math.random() - .5) * .6, z = o.g.position.z + (Math.random() - .5) * .45;
+            if (st === 'OVERCOOKED') { art.emit('smoke', x, GY + .2, z, { dark: true }); seeA('A15_smoke'); } else art.emit(p > .5 ? 'smoke' : 'steam', x, GY + .2, z); seeA('A16_steam');
+            if (Math.random() < .35) { art.emit('oil', x, GY - .02, z); seeA('A17_oil'); } }
+          cooking++;
+        }
+        if (gauge) { const u = gauge.children[m.idx + 1].querySelector('u'), p = m.served ? 1 : (m.f ? m.p2 : m.p1); u.style.width = Math.min(100, p * 100) + '%'; u.className = st === 'OVERCOOKED' ? 'hot' : p >= 1 ? 'ok' : ''; }
+      }
+      seeA('A18_coal');
+      art.update(dt, cooking / Math.max(1, N));
+      stepJob(dt);
+      if (state === 'PLAYING' && served >= N && !job) winNow();
+      else if (state === 'PLAYING' && served >= N && job && job.order[job.i] === 'ret') { job = null; applyPose(pose); winNow(); }
+      /* 안내 문구 */
+      const gtxt = hot ? '타기 직전! 빨간 고기부터 바로 집기!' : readyN ? '반짝이는 고기를 눌러 뒤집기!' : serveN ? '다 익었다! 눌러서 접시로!' : queue ? '집게가 다음 고기를 집으러 갑니다' : job ? '집게가 움직이는 중…' : '고기가 익는 중… 반짝이면 누르기';
+      if (gtxt !== lastGuide && state === 'PLAYING') { lastGuide = gtxt; guide.textContent = gtxt; guide.className = 'gb-guide' + (hot ? ' hot' : readyN ? ' go' : serveN ? ' serve' : ''); }
+      warnAny = hot > 0;
+      setLoop(gSiz, .02 * cooking + .045 * hot); setLoop(gRoom, .012); setLoop(gFan, .008);
+      k.render();
+      if (fpsT.length < 600) fpsT.push(dt);
+    });
+    k.render();
+
+    /* ---------- 검사 창구 ---------- */
+    const hook = {
+      info: () => ({ state, diff: dk, seed: G.seed, n: N, served, tong: tongState(), queue: queue ? queue.id : null, limit: c.limit, speed: c.speed, warn: warnAny, slots: slotUsed.slice(), props: art.props.length,
+        meats: meats.map(m => ({ id: m.id, kind: m.kind, p1: +m.p1.toFixed(3), p2: +m.p2.toFixed(3), f: m.f, st: D.stateOf(m), served: m.served, claimed: m.claimed, held: m.held, burn: +m.burn.toFixed(3), burn2: +m.burn2.toFixed(3), x: m.wx, z: m.wz, sc: scr(m.o.g.position), wy: +m.o.g.position.y.toFixed(3), up: +new T.Vector3(0, 1, 0).applyQuaternion(m.o.g.getWorldQuaternion(new T.Quaternion())).y.toFixed(3) })),
+        cov, tongPos: [+pose.x.toFixed(2), +pose.y.toFixed(2), +pose.z.toFixed(2), +pose.roll.toFixed(2)], grip: art.grip.children.length }),
+      act: i => act(meats[i]),
+      pos: i => scr(meats[i].o.g.position),
+      setP: (i, p1, p2) => { const m = meats[i]; if (p1 != null) m.p1 = p1; if (p2 != null) m.p2 = p2; },
+      frames: () => fpsT.slice() };
+    if (window.__toegun) { window.__toegun.grill = hook; c.cleanup(() => { if (window.__toegun.grill === hook) delete window.__toegun.grill; }); }
   } });
 
 /* ---------- v3.8 「빈 택시 잡기」 art, drawn once in code: 426×274 night street in layers (sky · city · street/road), sedan taxi in 6 liveries,

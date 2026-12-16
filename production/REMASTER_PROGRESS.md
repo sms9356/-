@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 45 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) |
+| 완료 | 46 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) |
 | 진행 중 | 0 |
-| 미작업 | 59 |
+| 미작업 | 58 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -546,6 +546,19 @@
 - 시간: `time` 14 → 40초(요청서 권장 90초보다 짧게 잡음).
 - 하지 않은 것
   - 요청서의 다른 모드(B~E: 가장 오래된 파일 · 가장 큰 파일 등)는 데이터 생성기에만 있고 게임에서는 쓰지 않음.
+  - 모바일 실기기 터치, 사람 플레이 테스트.
+
+## v6.8 실행(회식 고기 굽기 3D 리마스터)에서 한 일
+- 장면(모두 코드로 만든 three.js 모델, GLB 없음): 원목 테이블, 테이블에 묻힌 스테인리스 원형 숯불 불판(테두리 · 손잡이 · 그릴 살 23줄 · 숯 70개 + 불씨 · 숯불 점광원), 원통 환풍기 후드, 생고기 접시(차돌 · 삼겹 말이), 흰 사각 완성 접시(슬롯 PlateSlot01~04), 소품 14묶음(소금통 · 마늘 · 쌈장 · 상추 바구니 · 깻잎 · 김치 · 파절이 · 양파 · 버섯 · 물컵 · 물병 · 젓가락 · 수저 · 가위 · 휴지 케이스 · 앞접시), 집게 받침.
+- 고기: 매 판 불규칙한 윤곽(44점) · 두께 · 크기 · 종류(기본 모드 소고기 6종: 등심 · 채끝 · 안심 · 갈비살 · 부채살 · 살치살; 12종 색 · 마블링 설정은 있음). 윗면 · 아랫면 · 옆면을 따로 만들어 닿은 면만 익음(가장자리부터 갈색, 그릴 자국, 탈 때 검게). 익을수록 조금 줄어듦.
+- 판정 데이터 `GR_DATA`(node 검사와 같은 코드): 첫 면 · 둘째 면이 노릇해지는 시각을 미리 정해 4점이 한꺼번에 몰리지 않게 함, 노릇한 뒤 타기까지 여유 쉬움 3.0 · 보통 2.4 · 어려움 1.9초. 배치는 고리 위 n칸(겹침 0).
+- 집게: TongRoot > Pitch > Roll > Hinge · LeftJaw · RightJaw · GripPoint. 뒤집기 8단계(약 1.03초: 접근 · 벌림 · 집기 · 들기 · 집게 축으로 180° · 내려놓기 · 놓기 · 복귀), 건지기 10단계(약 1.18초, 놓는 순간 +1). 고기는 집게에 붙어 같이 움직이고, 내려놓는 동안 정확한 평평한 자세로 맞춰 끝에서 튀지 않음. 대기열 1개, 같은 고기 중복 클릭 무시.
+- 표시: 뒤집기 가능 = 금색 외곽선 + 별 반짝임 + 아이콘, 건지기 가능 = 초록 외곽선 + 체크, 타기 직전 = 빨간 외곽선 + 짙은 연기 + 경고음. 김 · 연기 · 기름 방울(숯에 떨어지면 불꽃) · 불씨 파티클(풀 110개). 연습 모드에서만 작은 익힘 막대.
+- 소리: 지글(굽는 고기 수 따라 커짐) · 식당 웅성임 · 환풍기 + 집게 여닫기 · 집기 · 뒤집기 · 불판 닿음 · 기름 · 접시 · 노릇 알림 · 성공 · 경고 · 탐 · 실패 등 15종, 음소거 연동.
+- 시간: `time` 24초 그대로, `need` 13.6 → 18.5(집게 동작이 생겨 완벽하게 해도 게임 시간 약 15~18초 걸림).
+- 하지 않은 것
+  - 고기 12종 중 돼지고기 6종은 데이터만 있고 기본 모드에서 나오지 않음.
+  - 저사양 모드는 따로 켜는 장치 없음(그림자 지도 2048 그대로). WebGL이 없을 때만 기존 2D 판.
   - 모바일 실기기 터치, 사람 플레이 테스트.
 
 ## 다음 작업
