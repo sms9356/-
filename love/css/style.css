@@ -1508,3 +1508,30 @@ ul.clue li { margin: 4px 0; }
 @keyframes strg2 { to { transform: rotate(360deg); } }
 /* 사진첩 제목 줄이 닫기 단추에 가리지 않게 */
 .gal .gtop { padding-right: 58px; }
+
+/* v3.9.2 지력그램 게시물 카드: 그라데이션 액자 · 프로필 링 · ••• · ♡ 💬 ✈ 🔖 */
+.gramsheet .gp.gp2 { border: 3px solid transparent; border-radius: 22px; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(45deg, #ffc83d 0%, #ff7a2f 22%, #ff1f6b 48%, #e010c8 74%, #7b1cf2 100%) border-box; box-shadow: 0 6px 18px rgba(120, 40, 140, .10); overflow: hidden; }
+.gramsheet .gp.gp2.new { box-shadow: 0 6px 22px rgba(255, 40, 110, .22); }
+.gramsheet .gp2 .gh { padding: 10px 12px 10px 14px; gap: 11px; border-bottom: 1px solid #e7e7ee; }
+.gramsheet .gp2 .gh .av { padding: 2.5px; background: conic-gradient(from 200deg, #ffc83d, #ff7a2f, #ff1f6b, #e010c8, #7b1cf2, #ffc83d); }
+.gramsheet .gp2 .gh .av img { width: 40px; height: 40px; border: 2.5px solid #fff; background: #f2f2f5; }
+.gramsheet .gp2 .gh b { font-size: 16px; color: #16181f; }
+.gramsheet .gp2 .gh em.nw { font-style: normal; color: #ff2d6b; font-weight: 700; }
+.gramsheet .gp2 .gh time { margin-left: auto; }
+.gramsheet .gp2 .gmore { background: none; border: 0; padding: 2px 4px 6px; font: 900 18px/1 var(--ui); letter-spacing: 1px; color: #22242c; cursor: pointer; }
+.gramsheet .gp2 .gi { border-bottom: 1px solid #e7e7ee; }
+.gramsheet .gp2 .ga { display: flex; align-items: center; gap: 4px; padding: 8px 10px 2px; }
+.gramsheet .gp2 .ga button { width: 40px; height: 40px; padding: 7px; display: grid; place-items: center; background: none; border: 0; border-radius: 10px; cursor: pointer; transition: transform .15s, background .15s; }
+.gramsheet .gp2 .ga button:hover:not([disabled]) { background: #f3f3f7; transform: scale(1.08); }
+.gramsheet .gp2 .ga button[disabled] { opacity: .3; }
+.gramsheet .gp2 .ga svg { width: 26px; height: 26px; fill: none; stroke: #16181f; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+.gramsheet .gp2 .ga .lk.on svg { fill: #ff3060; stroke: #ff3060; }
+.gramsheet .gp2 .ga .lk.on { animation: likepop .35s ease; }
+.gramsheet .gp2 .ga .sv { margin-left: auto; }
+.gramsheet .gp2 .ga .sv.on svg { fill: #16181f; }
+.gramsheet .gp2 > p.lc { margin: 0 14px 2px; font-size: 14px; color: #16181f; } .gramsheet .gp2 > p.lc b { font-weight: 800; }
+.gramsheet .gp2 > p.cap, .gramsheet .gp2 .gc p { word-break: keep-all; overflow-wrap: anywhere; }
+.gramsheet .gp2 > p.cap { margin: 2px 14px 6px; color: #16181f; }
+.gramsheet .gp2 > p.cap i { color: #2f5fb8; }
+.gramsheet .gp2 .gc { padding: 0 14px 12px; }
+.gramsheet .gp2 > p.lc, .gramsheet .gp2 > p.cap, .gramsheet .gp2 .gc { text-align: left; }

@@ -1839,11 +1839,19 @@ const Game = (() => {
     return out;
   }
   const gramLikes = (p, S) => 6 + hsh(p.k) % 23 + (S.like[p.k] ? 1 : 0);
+  // v3.9.2: 게시물 카드 — 그라데이션 액자 · 프로필 링 · ••• · ♡ 💬 ✈ · 🔖
+  const GI = {
+    heart: '<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.8 1.2 5 3 1.2-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>',
+    cm: '<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z"/></svg>',
+    send: '<svg viewBox="0 0 24 24"><path d="M21.5 3 2.8 9.6l7.6 3.4L21.5 3zm0 0-7.4 18-3.7-8"/></svg>',
+    save: '<svg viewBox="0 0 24 24"><path d="M5.5 3.5h13v17.5L12 15.2l-6.5 5.8z"/></svg>',
+  };
   function gramPostHtml(p, S) {
-    const c = CHARS[p.id], ci = S.cm[p.k], [bk, bt] = (p.bg || '/').split('/'), ago = G.day - p.d;
-    return '<article class="gp' + (S.seen[p.k] ? '' : ' new') + '" id="gp-' + p.k + '"><header class="gh"><button class="av" data-pf="' + p.id + '"><img src="' + facePath(p.id) + '" alt=""></button><span><b data-pf="' + p.id + '">' + c.name + '</b><small>' + c.role.split(' · ')[0] + '</small></span><time>' + (ago ? ago + '일 전' : '오늘') + '</time></header>' +
+    const c = CHARS[p.id], ci = S.cm[p.k], [bk, bt] = (p.bg || '/').split('/'), ago = G.day - p.d, sv = (S.save || {})[p.k];
+    return '<article class="gp gp2' + (S.seen[p.k] ? '' : ' new') + '" id="gp-' + p.k + '"><header class="gh"><button class="av" data-pf="' + p.id + '"><img src="' + facePath(p.id) + '" alt=""></button><span><b data-pf="' + p.id + '">' + c.name + '</b><small>' + c.role.split(' · ')[0] + (S.seen[p.k] ? '' : ' · <em class="nw">새 글</em>') + '</small></span><time>' + (ago ? ago + '일 전' : '오늘') + '</time><button class="gmore" data-pf="' + p.id + '" title="프로필 보기">•••</button></header>' +
       '<div class="gi' + (p.img ? ' ph' : '') + '" data-dbl="' + p.k + '" style="background-image:url(' + (p.img ? snsImg(p.img) : BG.img(bk, bt, true)) + ')"><span class="stk">' + p.st + '</span><i class="burst">♥</i></div>' +
-      '<div class="ga"><button data-like="' + p.k + '" class="lk' + (S.like[p.k] ? ' on' : '') + '">' + (S.like[p.k] ? '♥' : '♡') + '</button><button data-cm="' + p.k + '"' + (ci != null ? ' disabled' : '') + '>💬</button><span class="lc">좋아요 <b>' + gramLikes(p, S) + '</b>개</span></div>' +
+      '<div class="ga"><button data-like="' + p.k + '" class="lk' + (S.like[p.k] ? ' on' : '') + '" title="좋아요">' + GI.heart + '</button><button data-cm="' + p.k + '"' + (ci != null ? ' disabled' : '') + ' title="' + (ci != null ? '댓글 달았어요' : '댓글 달기') + '">' + GI.cm + '</button><button data-dm="' + p.id + '" title="' + c.name + '에게 톡 보내기">' + GI.send + '</button><button data-save="' + p.k + '" class="sv' + (sv ? ' on' : '') + '" title="저장">' + GI.save + '</button></div>' +
+      '<p class="lc">좋아요 <b>' + gramLikes(p, S) + '</b>개</p>' +
       '<p class="cap"><b>' + c.name + '</b> ' + fmt(p.t) + ' <i>' + p.tag + '</i></p>' +
       '<div class="gc">' + gramOc(p).map(([w, t]) => '<p><b>' + CHARS[w].name + '</b> ' + fmt(t) + '</p>').join('') +
       (ci != null ? '<p class="mine"><b>' + G.name + '</b> ' + fmt(p.cm[ci][0].replace(/^「|」$/g, '')) + '</p><p class="re"><b>' + c.name + '</b> ' + fmt(p.cm[ci][1].split('|').slice(1).join('|')) + '</p>' : '') + '</div></article>';
@@ -1864,11 +1872,13 @@ const Game = (() => {
       const strow = stl.length ? '<div class="gst">' + stl.map((g, j) => '<button data-st="' + j + '" class="' + (g.items.every(x => SS.seen[x.k]) ? 'seen' : '') + '"><i><img src="' + facePath(g.id) + '" alt=""></i><b>' + CHARS[g.id].name + '</b></button>').join('') + '</div>' : '';
       const r = await modal('<div class="gtop"><b class="logo">지력그램</b><span>' + (who ? '<button class="gback" data-back>← 피드</button>' : '<small>동료 ' + new Set(all.map(p => p.id)).size + '명 · 글 ' + all.length + '개</small>' + (typeof MY_CM !== 'undefined' ? '<button class="gback me" data-me>👤 내 계정' + (myNew() ? ' <i>' + myNew() + '</i>' : '') + '</button>' : '')) + '</span></div>' + strow + '<div class="scroll gram">' + head + html + '</div>', (m, done) => {
         m.querySelector('.sheet').classList.add('gramsheet');
-        const like = k => { if (S.like[k]) return; S.like[k] = 1; const b = m.querySelector('[data-like="' + k + '"]'); if (b) { b.classList.add('on'); b.textContent = '♥'; } const p = ps.find(x => x.k === k); const lc = b && b.parentNode.querySelector('.lc b'); if (lc && p) lc.textContent = gramLikes(p, S); SND.sfx('heart'); if (p) addAff(p.id, 1); };
+        const like = k => { if (S.like[k]) return; S.like[k] = 1; const b = m.querySelector('[data-like="' + k + '"]'); if (b) b.classList.add('on'); const p = ps.find(x => x.k === k); const lc = m.querySelector('#gp-' + k + ' .lc b'); if (lc && p) lc.textContent = gramLikes(p, S); SND.sfx('heart'); if (p) addAff(p.id, 1); };
         m.querySelectorAll('[data-st]').forEach(b => { b.onclick = () => done('st:' + b.dataset.st); });
         m.querySelectorAll('[data-like]').forEach(b => { b.onclick = () => like(b.dataset.like); });
         m.querySelectorAll('[data-dbl]').forEach(b => { b.ondblclick = () => { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); like(b.dataset.dbl); }; });
         m.querySelectorAll('[data-cm]').forEach(b => { b.onclick = () => done('cm:' + b.dataset.cm); });
+        m.querySelectorAll('[data-dm]').forEach(b => { b.onclick = () => done('dm:' + b.dataset.dm); });
+        m.querySelectorAll('[data-save]').forEach(b => { b.onclick = () => { const k = b.dataset.save, sv = S.save = S.save || {}; sv[k] = !sv[k]; b.classList.toggle('on', !!sv[k]); SND.sfx('click'); toast(sv[k] ? '🔖 저장했어요' : '저장을 취소했어요'); }; });
         m.querySelectorAll('[data-pf]').forEach(b => { b.onclick = () => { if (b.dataset.pf !== who) done('pf:' + b.dataset.pf); }; });
         m.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { const e = m.querySelector('#gp-' + b.dataset.go); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
         const bk = m.querySelector('[data-back]'); if (bk) bk.onclick = () => done('back');
@@ -1879,6 +1889,7 @@ const Game = (() => {
       if (r === 'me') { await gramMe(); continue; }
       if (r.startsWith('st:')) { await storyView(stl, +r.slice(3)); continue; }
       if (r.startsWith('pf:')) { await gram(r.slice(3)); continue; }
+      if (r.startsWith('dm:')) { await talkRoom(r.slice(3)); continue; }
       const p = ps.find(x => x.k === r.slice(3)); if (!p || S.cm[p.k] != null) continue;
       const opts = p.cm.map((c, i) => [c, i]).sort(() => Math.random() - .5);
       const i = await ask(CHARS[p.id].name + '의 글에 댓글 달기', opts.map(([c]) => c[0]));
@@ -3219,7 +3230,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v3.9.1 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v3.9.2 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
