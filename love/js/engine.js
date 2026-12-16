@@ -965,7 +965,7 @@ const Game = (() => {
       ${sec('💗', '호감도와 엔딩', [`하트 1개 = 호감도 ${NEED.end / 5}`, `인물마다 이야기 3편: 호감도 ${NEED.ev2} 이상(4월 ${EV_DAY[1] + 1}일부터), ${NEED.ev3} 이상(4월 ${EV_DAY[2] + 1}일부터)에 다음 편이 열려요. 지도에 <b>!</b> 표시`, `이야기 3편을 다 보고 호감도 ${NEED.end}(하트 5개)가 되면 창립기념일 밤에 마음을 전할 수 있어요`, `호감도 ${DATE_NEED} 이상이면 주말에 데이트 신청이 와요`, '📒 수첩에는 만난 동료만 적혀요. 가까워질수록 소개 · 좋아하는 것 · 생일 · 최애 · 취미가 하나씩 열리고, 호감도 MAX면 📷 시크릿 사진이 열려요', '💬 수다 떨기는 호감도에 따라 대화 내용과 말투가 달라져요'])}
       ${sec('🤝', '약속 · 메시지 · 선물', [`휴대폰 메시지로 점심·퇴근 후·주말 약속을 잡아요 (하루 최대 ${APPT_MAX}개). 어기면 호감도가 내려가요`, '수첩에 적힌 좋아하는 것을 선물하면 크게 올라요. 생일엔 두 배', '퇴근 후 동료의 취미 장소에서 마주치면 취미를 알게 돼요'])}
       ${sec('📈', '수습 평가', [`평가 점수 = 업무 점수 + 알게 된 취미 × 2 (S ${GRADE.S} · A ${GRADE.A} 이상)`, '아침 일찍 출근 · 내 자리 업무 · 야근으로 업무 점수가 올라요', '4월 15일 중간 면담에서 정한 목표는 평가 날 지부장님이 확인해요'])}
-      ${sec('🎋', '사내 생활', ['🎵 장소와 시간마다 배경음과 주변 소리(사무실 · 카페 · 빗소리 · 밤 풀벌레 · 물결 · 거리)가 달라요. ⚙ 설정에서 배경음과 효과음 크기를 따로 맞출 수 있어요', '⚡ 평일 점심·퇴근 전에는 돌발 상황(24가지)이 가끔 끼어들어요', '누군가와 이야기할 때, 나를 좋아하는 다른 동료가 질투할 때가 있어요', '꽤 가까워지면 사내 익명 게시판에 소문이 날 수도…', '가까운 동료가 몸살로 쉬는 날엔, 퇴근길에 챙겨 줄 수 있어요', '아침 책상에 이름 없는 포스트잇이 붙어 있으면, 단서를 보고 주인을 맞혀 보세요', '4월 23일은 첫 월급날 · 4월 26일엔 내가 만든 「지력 위클리」 창간호', '창립기념일 전날 밤, 마음 결재 서류를 써 둘 수 있어요'])}
+      ${sec('🎋', '사내 생활', ['🎵 장소와 시간마다 배경음과 주변 소리(사무실 · 카페 · 빗소리 · 밤 풀벌레 · 물결 · 거리)가 달라요. ⚙ 설정에서 배경음과 효과음 크기를 따로 맞출 수 있어요', '⚡ 평일 점심·퇴근 전에는 돌발 상황(24가지)이 가끔 끼어들어요', '누군가와 이야기할 때, 나를 좋아하는 다른 동료가 질투할 때가 있어요', '꽤 가까워지면 사내 익명 게시판에 소문이 날 수도…', '가까운 동료가 몸살로 쉬는 날엔, 퇴근길에 챙겨 줄 수 있어요', '아침 책상에 이름 없는 포스트잇이 붙어 있으면, 단서를 보고 주인을 맞혀 보세요', '💬 밤마다 「지력상사 수다방」 단톡방에 새 대화가 올라와요. 대화가 실시간으로 이어지고, 가끔 약속 제안도 와요', '💻 집 책상 위 노트북으로 지력그램(스토리) · 오늘 일정 · 이메일 · 단톡방을 볼 수 있어요', '🏋️ 새 장소: 헬스장 · 미술관 · 꽃집', '4월 23일은 첫 월급날 · 4월 26일엔 내가 만든 「지력 위클리」 창간호', '창립기념일 전날 밤, 마음 결재 서류를 써 둘 수 있어요'])}
       ${sec('⌨️', '조작', ['Space · Enter · 클릭: 다음 대사 / 숫자 1~9: 선택지', 'Ctrl 누르고 있기: 빨리 넘기기 / H 또는 우클릭: 대화창 숨기기 / F: 전체 화면', '진행은 장면마다 자동 저장 · 설정에서 저장 슬롯과 백업 코드를 쓸 수 있어요'])}
       </div></div><div class="row"><button class="btn" data-close>닫기</button></div>`);
   }
@@ -1005,6 +1005,7 @@ const Game = (() => {
       <div class="album-hid">${hk.map(k => { const h = HIDDEN[k], on = al.cgs[k]; return on ? `<button data-hid="${k}" title="${CHARS[k] ? CHARS[k].name : '우리 집'}" style="background-image:url(${CG_IMG.includes(k) ? `img/cg/${k}.webp` : BG.img(h.bg, h.time, true) || ''})">${CHARS[k] && !CG_IMG.includes(k) ? `<img src="${facePath(k, 'happy')}" alt="">` : ''}</button>` : '<button class="lock" disabled></button>'; }).join('')}</div></div>`,
       (m, done) => { m.querySelectorAll('[data-song]').forEach(b => { b.onclick = () => { SND.init(); SND.bgm(b.dataset.song); m.querySelectorAll('[data-song]').forEach(x => x.classList.toggle('on', x === b)); }; }); m.querySelectorAll('[data-sec]').forEach(b => { b.onclick = async () => { done(); await secretView(b.dataset.sec); openAlbum(); }; }); m.querySelectorAll('[data-letter]').forEach(b => { b.onclick = async () => { const k = b.dataset.letter; done(); await modal(`<h3>📨 마음 결재 요청의 건</h3><div class="scroll">${docHtml(al.letters[k], k, false)}</div>`); openAlbum(); }; }); m.querySelectorAll('[data-reel]').forEach(b => { b.onclick = async () => { const k = b.dataset.reel, r = al.reels[k]; done(); await fadeOut(); await albumReel(CHARS[k] ? k : null, r.list, r.name); await fadeIn(); }; }); m.querySelectorAll('[data-ill]').forEach(b => { b.onclick = () => { const k = b.dataset.ill; m.querySelector('.sheet').innerHTML = `<button class="x" data-close>✕</button><h3>🎬 ${STILLS[k].t}<small>${STILLS[k].who ? CHARS[STILLS[k].who].name : '지력상사'}</small></h3><div class="album-view"><div class="hidcut full"><div class="pic" style="background-image:url(img/cg/ill_${k}.webp)"></div></div></div>`; }; }); m.querySelectorAll('[data-hid]').forEach(b => { b.onclick = () => { m.querySelector('.sheet').innerHTML = `<button class="x" data-close>✕</button><h3>📷 히든 컷<small>${CHARS[b.dataset.hid] ? CHARS[b.dataset.hid].name : '우리 집'}</small></h3><div class="album-view">${hiddenHtml(b.dataset.hid)}</div>`; }; }); });
   }
+  const hudPrev = {};
   function refreshHud() {
     const hb = $('#hud-btns');
     hb.querySelector('[data-act=auto]').classList.toggle('on', auto);
@@ -1015,7 +1016,10 @@ const Game = (() => {
       const SL_IC = { 아침: '☀', 오전: '☀', 점심: '🍱', 오후: '🌤', '퇴근 전': '💼', '퇴근 후': '🌆', 저녁: '🌆', 밤: '🌙' };
       const dl = TOTAL_DAYS - 1 - G.day, wd = WD(G.day);
       $('#hud-date').innerHTML = `<div class="cal${wd >= 5 ? ' wk' : ''}"><small>APR</small><b>${G.day + 1}</b></div><div class="inf"><div class="tp"><span class="wd">${DAY_NAMES[wd]}</span><span class="dd${dl <= 3 ? ' hot' : ''}">창립기념일 D-${dl}</span>${clockOf(cur) ? `<span class="clk">🕘 ${clockOf(cur)}</span>` : ''}<span class="wx" title="오늘 날씨: ${WEATHER[wxOf()].name}">${WEATHER[wxOf()].ic}</span></div><div class="sl">${slotsOf().map((t, i) => `<i class="${i === cur ? 'on' : i < cur ? 'past' : ''}"><em>${SL_IC[t] || '•'}</em>${t}${i === cur && SLOT_HOUR[t] ? `<small>${SLOT_HOUR[t]}</small>` : ''}</i>`).join('')}</div></div>`;
-      $('#hud-stat').innerHTML = `<span class="mn"><em>₩</em>${G.money.toLocaleString('ko-KR')}</span><span class="wk"><em>▲</em>업무 ${G.work}</span>`;
+      const bump = (k, v) => { const ch = hudPrev[k] !== undefined && hudPrev[k] !== v; hudPrev[k] = v; return ch ? ' bump' : ''; };
+      $('#hud-stat').innerHTML = `<span class="mn${bump('m', G.money)}"><em>₩</em>${G.money.toLocaleString('ko-KR')}</span><span class="wk${bump('w', G.work)}"><em>▲</em>업무 ${G.work}</span>`;
+      const top = CHAR_IDS.filter(id => G.met && G.met[id]).sort((a, b) => G.aff[b] - G.aff[a]).slice(0, 3), nt = lapNew();
+      $('#hud-bond').innerHTML = top.length ? `${top.map(id => { const p = Math.max(0, Math.min(100, G.aff[id] / NEED.end * 100)); return `<span class="bf${bump('a' + id, G.aff[id])}" title="${CHARS[id].name} · 호감도 ${G.aff[id]}" style="--p:${p}%"><img src="${facePath(id)}" alt=""><i>${hearts(G.aff[id]) || ''}</i></span>`; }).join('')}${nt ? `<span class="nt" title="읽지 않은 알림 (지력그램 · 단톡방 · 메일)">🔔<b>${nt}</b></span>` : ''}<em class="pg" style="--g:${Math.round(G.day / (TOTAL_DAYS - 1) * 100)}%"><small>수습 ${G.day + 1}/${TOTAL_DAYS}일</small></em>` : '';
     }
     $('#hud').classList.toggle('off', !G || G.phase === 'interview');
   }
@@ -1096,7 +1100,7 @@ const Game = (() => {
     const r = h % 100; return r < 50 ? alt[0] : alt[1 + (r % (alt.length - 1))];
   }
   async function slotPhase() {
-    refreshHud(); SND.bgm(G.slot ? 'night' : 'office');
+    refreshHud(); SND.bgm(G.slot ? 'night' : 'office'); gcPing();
     const lev = G.slot === 0 && CAL[G.day] && CAL[G.day].lunch;   // 점심 행사(v2.8): 지도 대신 행사 장면
     if (lev && SCENES[lev] && !G.flags['lev' + G.day]) { G.flags['lev' + G.day] = 1; await fadeIn(); await run(lev); await fadeOut(); endScene(); save(); return; }
     await sudden();
@@ -1265,6 +1269,7 @@ const Game = (() => {
     amuse: [86, 22, '🎡'], pcbang: [57, 50, '🎮'], batting: [75, 51, '⚾'], store: [40, 55, '🏪'], pocha: [26, 63, '🏮'], bar: [47, 66, '🎹'],
     river: [63, 75, '🌉'], aquarium: [71, 62, '🐠'], street: [36, 44, '🚶'],
     bowling: [84, 43, '🎳'], boardcafe: [24, 25, '🎲'], market: [11, 30, '🧺'],
+    gym: [90, 60, '🏋️'], gallery: [17, 77, '🖼️'], flower: [14, 61, '💐'],
   };
   function townSvg() {
     const tree = (x, y, r, c) => `<circle cx="${x}" cy="${y + r * .5}" r="${r}" fill="#000" opacity=".08"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .45}" fill="#fff" opacity=".18"/>`;
@@ -1605,7 +1610,7 @@ const Game = (() => {
   function freshBonus(id) { if (!G.fresh || G.fresh !== G.day) return; G.fresh = 0; addAff(id, 1); toast('<span class="ico">🌿</span><span>기분 전환 효과 <b>+1</b></span>'); }
   // 혼자 보내는 시간
   // 혼자 보내는 시간. 회사 밖에서는 그곳 사람(가게 주인·알바생…)과 이야기하거나 뭔가를 사고, 가끔 작은 일이 생긴다
-  const PLACE_BGM = { bar: 'jazz', pub: 'jazz', karaoke: 'party', amuse: 'fun', pcbang: 'fun', batting: 'fun', bowling: 'fun', downtown: 'weekend', pocha: 'night', river: 'walk', coast: 'walk', cinema: 'cinema', aquarium: 'love', park: 'walk', bookstore: 'cafe', bakery: 'cafe', cafe: 'cafe', boardcafe: 'cafe', market: 'weekend', store: 'calm', street: 'night', home: 'home' };
+  const PLACE_BGM = { bar: 'jazz', pub: 'jazz', karaoke: 'party', amuse: 'fun', pcbang: 'fun', batting: 'fun', bowling: 'fun', downtown: 'weekend', pocha: 'night', river: 'walk', coast: 'walk', cinema: 'cinema', aquarium: 'love', park: 'walk', bookstore: 'cafe', bakery: 'cafe', cafe: 'cafe', boardcafe: 'cafe', market: 'weekend', store: 'calm', street: 'night', home: 'home', gym: 'fun', gallery: 'cafe', flower: 'walk' };
   function effOf(eff) {
     if (eff === 'fresh') { G.fresh = G.day + 1; toast('<span class="ico">🌿</span><span>기분 전환 · 다음 만남 <b>♥+1</b></span>'); }
     else if (eff === 'work') addWork(1);
@@ -1809,24 +1814,260 @@ const Game = (() => {
     for (;;) {
       const ps = gramPosts();
       const html = ps.length ? ps.map(p => {
-        const c = CHARS[p.id], ci = S.cm[p.k], [bk, bt] = p.bg.split('/');
+        const c = CHARS[p.id], ci = S.cm[p.k], [bk, bt] = (p.bg || '/').split('/');
         return `<div class="gp${S.seen[p.k] ? '' : ' new'}"><div class="gh"><img src="${facePath(p.id)}" alt=""><b>${c.name}</b><small>4월 ${p.d + 1}일</small></div>` +
-          `<div class="gi" style="background-image:url(${BG.img(bk, bt, true)})"><span>${p.st}</span></div>` +
+          `<div class="gi${p.img ? ' ph' : ''}" style="background-image:url(${p.img ? snsImg(p.img) : BG.img(bk, bt, true)})"><span>${p.st}</span></div>` +
           `<div class="ga"><button data-like="${p.k}" class="${S.like[p.k] ? 'on' : ''}">${S.like[p.k] ? '♥' : '♡'}</button><button data-cm="${p.k}"${ci != null ? ' disabled' : ''}>💬</button></div>` +
           `<p><b>${c.name}</b> ${fmt(p.t)} <i>${p.tag}</i></p>` +
           (ci != null ? `<div class="gc"><p><b>${G.name}</b> ${fmt(p.cm[ci][0].replace(/^「|」$/g, ''))}</p><p class="re"><b>${c.name}</b> ${fmt(p.cm[ci][1].split('|').slice(1).join('|'))}</p></div>` : '') + '</div>';
       }).join('') : '<p class="empty">아직 올라온 글이 없어요. 동료들을 만나면 피드가 채워져요.</p>';
       ps.forEach(p => { S.seen[p.k] = 1; });
-      const r = await modal(`<h3>📸 지력그램<small>사내 SNS · 만난 동료의 글만 보여요 · ♡ 좋아요 · 💬 댓글은 글마다 한 번</small></h3><div class="scroll gram">${html}</div>`, (m, done) => {
+      const stl = storyList(), SS = G.story || { seen: {} };
+      const strow = stl.length ? `<div class="gst">${stl.map((g, j) => `<button data-st="${j}" class="${g.items.every(x => SS.seen[x.k]) ? 'seen' : ''}"><i><img src="${facePath(g.id)}" alt=""></i><b>${CHARS[g.id].name}</b></button>`).join('')}</div>` : '';
+      const r = await modal(`<h3>📸 지력그램<small>사내 SNS · 위쪽 동그라미는 스토리(사흘 동안) · ♡ 좋아요 · 💬 댓글은 글마다 한 번</small></h3>${strow}<div class="scroll gram">${html}</div>`, (m, done) => {
+        m.querySelectorAll('[data-st]').forEach(b => { b.onclick = () => done('st:' + b.dataset.st); });
         m.querySelectorAll('[data-like]').forEach(b => { b.onclick = () => { const k = b.dataset.like; if (S.like[k]) return; S.like[k] = 1; b.classList.add('on'); b.textContent = '♥'; SND.sfx('heart'); const p = ps.find(x => x.k === k); if (p) addAff(p.id, 1); }; });
         m.querySelectorAll('[data-cm]').forEach(b => { b.onclick = () => done(b.dataset.cm); });
       });
       if (!r) return;
+      if (r.startsWith('st:')) { await storyView(stl, +r.slice(3)); continue; }
       const p = ps.find(x => x.k === r); if (!p || S.cm[p.k] != null) return;
       const opts = p.cm.map((c, i) => [c, i]).sort(() => Math.random() - .5);
       const i = await ask(`${CHARS[p.id].name}의 글에 댓글 달기`, opts.map(([c]) => c[0]));
       const [c, ci] = opts[i]; S.cm[p.k] = ci; cntUp('gram'); SND.sfx('msg');
       addAff(p.id, c[2]); $('#dlg').classList.add('hidden');
+    }
+  }
+
+  // ═════════ v3.4: 지력그램 스토리 · 단톡방 · 이메일 · 노트북 ═════════
+  const snsImg = (n, t) => 'img/sns/' + (t ? 't_' : '') + n + '.webp';
+  const elx = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  // 스토리: 만난 동료의 사진, 올린 날부터 STORY_DAYS 일 동안. 안 본 사람이 앞에 온다
+  function storyList() {
+    if (typeof GSTORY === 'undefined' || !G) return [];
+    const S = G.story || { seen: {} };
+    return CHAR_IDS.filter(id => GSTORY[id] && G.met && G.met[id]).map(id => ({ id, items: GSTORY[id].map((x, i) => ({ ...x, id, k: id + 's' + i })).filter(x => x.d <= G.day && G.day < x.d + STORY_DAYS) }))
+      .filter(g => g.items.length).sort((a, b) => a.items.every(x => S.seen[x.k]) - b.items.every(x => S.seen[x.k]));
+  }
+  const storyNew = () => { const S = (G && G.story) || { seen: {} }; return storyList().filter(g => g.items.some(x => !S.seen[x.k])).length; };
+  function storyView(list, ci) {
+    const S = G.story = G.story || { seen: {}, re: {} }; S.re = S.re || {};
+    return new Promise(res => {
+      busyModal++;
+      const el = elx('div'); el.id = 'story'; $('#stage').appendChild(el);
+      let c = ci, i = 0, t0 = Date.now(), hold = 0; const DUR = 5600;
+      const close = () => { clearInterval(tm); el.remove(); busyModal = Math.max(0, busyModal - 1); document.removeEventListener('keydown', key, true); SND.sfx('click'); res(); };
+      const go = n => { i += n; if (i < 0) { if (c > 0) { c--; i = list[c].items.length - 1; } else i = 0; } else if (i >= list[c].items.length) { c++; i = 0; if (c >= list.length) return close(); } draw(); };
+      const draw = () => {
+        const g = list[c], x = g.items[i], ago = G.day - x.d; S.seen[x.k] = 1; t0 = Date.now();
+        el.innerHTML = '<div class="pic"></div><div class="shade"></div>' +
+          '<div class="bars">' + g.items.map((_, j) => '<i class="' + (j < i ? 'done' : '') + '"><b' + (j === i ? ' class="run" style="animation-duration:' + DUR + 'ms"' : '') + '></b></i>').join('') + '</div>' +
+          '<div class="who"><img src="' + facePath(g.id) + '" alt=""><b>' + CHARS[g.id].name + '</b><small>' + (ago ? ago + '일 전' : '오늘') + ' · ' + CHARS[g.id].role + '</small><button class="sx" data-x>✕</button></div>' +
+          '<button class="nav l" data-nav="-1" aria-label="이전"></button><button class="nav r" data-nav="1" aria-label="다음"></button>' +
+          '<div class="cap"><span class="stk">' + x.st + '</span><p></p></div><div class="rep"></div>';
+        el.querySelector('.pic').style.backgroundImage = 'url(' + snsImg(x.img) + ')';
+        el.querySelector('.cap p').textContent = fmt(x.t);
+        const rp = el.querySelector('.rep');
+        if (S.re[x.k]) rp.append(elx('span', 'sent', S.re[x.k] + ' 답장 보냄'));
+        else { STORY_REACT.forEach(e => { const b = elx('button', '', e); b.dataset.re = e; rp.append(b); }); rp.append(elx('small', '', '반응을 보내면 호감 +1')); }
+        SND.sfx('page');
+      };
+      el.onclick = e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.x != null) return close();
+        if (b.dataset.nav) return go(+b.dataset.nav);
+        if (b.dataset.re) {
+          const g = list[c], x = g.items[i]; if (S.re[x.k]) return;
+          S.re[x.k] = b.dataset.re; addAff(g.id, 1); SND.sfx('msg');
+          const ln = any(STORY_REPLY[g.id] || ['smile|고마워요!']);
+          setTimeout(() => toast('<span class="ico">💬</span><span><b>' + CHARS[g.id].name + '</b> ' + fmt(ln.split('|').slice(1).join('|')) + '</span>'), 700);
+          t0 = Date.now() - DUR + 2600; const run = el.querySelector('.bars .run'); if (run) { run.style.animation = 'none'; run.style.width = '55%'; }
+          const rp = el.querySelector('.rep'); rp.innerHTML = ''; rp.append(elx('span', 'sent', b.dataset.re + ' 답장 보냄'));
+        }
+      };
+      el.onpointerdown = e => { if (!e.target.closest('button') || e.target.closest('.nav')) hold = Date.now(); };
+      const key = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } else if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); go(1); } else if (e.key === 'ArrowLeft') { e.stopPropagation(); e.preventDefault(); go(-1); } };
+      document.addEventListener('keydown', key, true);
+      const tm = setInterval(() => { if (Date.now() - t0 >= (fast() ? 400 : DUR)) go(1); }, 120);
+      draw();
+    });
+  }
+
+  // 단톡방: 대화가 시간차를 두고 올라온다(입력 중… 표시). 화면을 누르면 빨리 넘어간다. 가끔 약속 제안이 끼어 있다
+  const gcList = () => (typeof GCHAT === 'undefined' || !G ? [] : GCHAT.filter(t => t.d <= G.day));
+  const gcState = () => { const S = G.gchat = G.gchat || {}; S.read = S.read || {}; S.pick = S.pick || {}; S.ev = S.ev || {}; S.miss = S.miss || {}; return S; };
+  const gcUnread = () => (G && typeof GCHAT !== 'undefined' ? gcList().filter(t => !((G.gchat || {}).read || {})[t.k] && t.d >= G.day - 2).length : 0);
+  function gcEvDay(ev) { for (let d = G.day + 1; d <= TOTAL_DAYS - 2; d++) if (WD(d) === ev.wd) return d; return -1; }
+  function gcEvOk(ev) {
+    const d = gcEvDay(ev); if (d < 0 || !(G.met && G.met[ev.id])) return 0;
+    const c = CAL[d] || {}, wkd = WD(d) >= 5;
+    if (apptCount(d) >= APPT_MAX) return 0;
+    if (wkd ? (c.wk && ev.slot < 2) : c.eve) return 0;
+    if ((G.appts || []).some(a => a.id === ev.id && a.day === d && !a.off)) return 0;
+    return d + 1;
+  }
+  const gcWho = w => (w === 'me' ? G.name : w === 'sys' ? '알림' : CHARS[w].name);
+  function gcBubble(box, who, text, time) {
+    const prev = box.lastElementChild, cont = prev && prev.dataset && prev.dataset.who === who && who !== 'sys';
+    let d;
+    if (who === 'sys') d = elx('div', 'gs', text);
+    else {
+      d = elx('div', 'gm' + (who === 'me' ? ' me' : '') + (cont ? ' cont' : '')); d.dataset.who = who;
+      if (who !== 'me' && !cont) { const im = elx('img'); im.src = facePath(who); im.alt = ''; d.append(im, elx('b', '', CHARS[who].name)); }
+      d.append(elx('p', '', text)); if (time) d.append(elx('time', '', time));
+    }
+    box.appendChild(d); box.scrollTop = box.scrollHeight; return d;
+  }
+  async function gchatPlay(th) {
+    const S = gcState(), mem = [...new Set(th.l.map(x => x[0]).filter(w => CHARS[w]))];
+    $('#dlg').classList.add('hidden');
+    const r = await modal('<div class="gcw"><div class="gch"><div class="gf">' + mem.slice(0, 4).map(w => '<img src="' + facePath(w) + '" alt="">').join('') + '</div><div><b>' + GCHAT_ROOM + '</b><small>' + th.t + ' · 4월 ' + (th.d + 1) + '일 밤</small></div><span class="live">● LIVE</span></div><div class="gcm"></div><div class="gct"></div><div class="gcr"><span class="wait">대화가 올라오는 중… 화면을 누르면 빨리 넘어가요</span></div></div>', (m, done) => {
+      m.querySelector('.sheet').classList.add('gcsheet');
+      const box = m.querySelector('.gcm'), typ = m.querySelector('.gct'), rp = m.querySelector('.gcr');
+      let hurry = 0, mm = 2 + Math.floor(Math.random() * 6); box.onclick = () => { hurry = 1; };
+      const wait = ms => new Promise(ok => { const t0 = Date.now(), iv = setInterval(() => { if (hurry || fast() || Date.now() - t0 >= ms) { clearInterval(iv); ok(); } }, 30); });
+      const tm = () => { mm += Math.random() < .5 ? 0 : 1; return '밤 9:' + String(Math.min(59, mm)).padStart(2, '0'); };
+      const line = async (w, t) => {
+        t = fmt(t);
+        if (CHARS[w]) { typ.innerHTML = '<img src="' + facePath(w) + '" alt=""><span>' + CHARS[w].name + ' 님이 입력 중</span><i></i><i></i><i></i>'; typ.classList.add('on'); await wait(600 + Math.min(1500, t.length * 38)); typ.classList.remove('on'); }
+        else await wait(w === 'me' ? 260 : 520);
+        hurry = 0; gcBubble(box, w, t, w === 'sys' ? '' : tm());
+        SND.sfx(w === 'me' ? 'pop' : w === 'sys' ? 'ding' : 'msg'); logs.push({ n: gcWho(w) + ' (단톡방)', t });
+      };
+      const choose = (q, opts) => new Promise(ok => {
+        rp.innerHTML = ''; rp.classList.add('ask'); rp.append(elx('small', 'q', q));
+        opts.forEach((o, i) => { const b = elx('button', '', o.t); if (o.off) b.disabled = true; b.onclick = e => { e.stopPropagation(); rp.classList.remove('ask'); rp.innerHTML = '<span class="wait">…</span>'; SND.sfx('choice'); ok(i); }; rp.append(b); });
+        box.scrollTop = box.scrollHeight;
+      });
+      (async () => {
+        const aff = {}; let plan = null;
+        const addA = o => { for (const [k, v] of Object.entries(o || {})) aff[k] = (aff[k] || 0) + v; };
+        await wait(350);
+        for (const [w, t] of th.l) await line(w, t);
+        if (th.q) {
+          const [q, os] = th.q, order = os.map((_, i) => i).sort(() => Math.random() - .5);
+          const i = order[await choose(q, order.map(j => ({ t: os[j][0] })))];
+          S.pick[th.k] = i; await line('me', os[i][0]); for (const [w, t] of os[i][1]) await line(w, t); addA(os[i][2]);
+        }
+        if (th.ev) {
+          const ev = th.ev; for (const [w, t] of ev.ask) await line(w, t);
+          const ok = gcEvOk(ev), d = ok - 1;
+          const k = await choose(ok ? '📅 ' + (d + 1) + '일 ' + DAY_NAMES[WD(d)] + ' · ' + ELOCS[ev.loc].name + ' — 약속을 잡을까?' : '📅 그날은 이미 일정이 꽉 찼다', [{ t: ev.yes + (ok ? '' : ' (일정이 안 돼요)'), off: !ok }, { t: ev.no }]);
+          if (k === 0) { await line('me', ev.yes); for (const [w, t] of ev.ok) await line(w, t); S.ev[th.k] = 1; plan = { kind: 'out', id: ev.id, day: d, slot: ev.slot, loc: ev.loc }; addA({ [ev.id]: 1 }); }
+          else { await line('me', ev.no); for (const [w, t] of ev.nok) await line(w, t); S.ev[th.k] = 0; }
+        }
+        for (const [w, t] of th.end || []) await line(w, t);
+        S.read[th.k] = 1; cntUp('gchat');
+        rp.innerHTML = ''; rp.classList.add('ask'); const b = elx('button', 'out', '💬 대화방 나가기'); b.onclick = e => { e.stopPropagation(); done({ aff, plan }); }; rp.append(b);
+      })();
+    }, false);
+    if (!r) return;
+    for (const [id, n] of Object.entries(r.aff)) if (CHARS[id] && n) addAff(id, n);
+    if (r.plan) addAppt(r.plan);
+  }
+  function gchatLog() {
+    const S = gcState(), L = gcList().filter(t => S.read[t.k] || S.miss[t.k]).sort((a, b) => b.d - a.d);
+    return modal('<div class="gcw log"><div class="gch"><div class="gf"><img src="' + facePath('meru') + '" alt=""></div><div><b>' + GCHAT_ROOM + '</b><small>지난 대화 ' + L.length + '개 · 새 대화는 밤마다 올라와요</small></div></div><div class="gcm"></div></div>', m => {
+      m.querySelector('.sheet').classList.add('gcsheet');
+      const box = m.querySelector('.gcm');
+      if (!L.length) { box.append(elx('p', 'empty', '아직 대화가 없어요.')); return; }
+      for (const th of L) {
+        box.append(elx('div', 'gday', '4월 ' + (th.d + 1) + '일 · ' + th.t + (S.miss[th.k] ? ' · 못 읽고 지나간 대화' : '')));
+        for (const [w, t] of th.l) gcBubble(box, w, fmt(t));
+        if (S.miss[th.k]) continue;
+        if (th.q && S.pick[th.k] != null) { const o = th.q[1][S.pick[th.k]]; gcBubble(box, 'me', fmt(o[0])); for (const [w, t] of o[1]) gcBubble(box, w, fmt(t)); }
+        if (th.ev && S.ev[th.k] != null) { for (const [w, t] of th.ev.ask) gcBubble(box, w, fmt(t)); gcBubble(box, 'me', fmt(S.ev[th.k] ? th.ev.yes : th.ev.no)); for (const [w, t] of (S.ev[th.k] ? th.ev.ok : th.ev.nok)) gcBubble(box, w, fmt(t)); }
+        for (const [w, t] of th.end || []) gcBubble(box, w, fmt(t));
+      }
+      box.scrollTop = 0;
+    });
+  }
+  async function gchatOpen() {
+    const S = gcState();
+    for (const t of gcList()) if (!S.read[t.k] && t.d < G.day - 2) S.miss[t.k] = 1;   // 사흘 넘게 안 읽은 대화는 지나간다
+    const nx = gcList().filter(t => !S.read[t.k] && !S.miss[t.k]).sort((a, b) => a.d - b.d)[0];
+    if (nx) { await gchatPlay(nx); return; }
+    await gchatLog();
+  }
+  // 낮에 단톡방 미리보기 알림(밤에 집에서 읽는다)
+  function gcPing() {
+    if (typeof GCHAT === 'undefined' || Math.random() > .55) return;
+    const th = GCHAT.find(t => t.d === G.day && !gcState().read[t.k]); if (!th) return;
+    const ln = th.l.find(x => CHARS[x[0]]); if (!ln) return;
+    const t = fmt(ln[1]); SND.sfx('vibrate');
+    toast('<span class="ico">💬</span><span><b>' + CHARS[ln[0]].name + '</b> ' + (t.length > 22 ? t.slice(0, 22) + '…' : t) + ' <small>· 단톡방</small></span>');
+  }
+
+  // 이메일
+  const mailList = () => (typeof MAILS === 'undefined' || !G ? [] : MAILS.filter(m => m.d <= G.day).sort((a, b) => b.d - a.d));
+  const mailNew = () => { const R = ((G && G.mail) || {}).read || {}; return mailList().filter(m => !R[m.k]).length; };
+  const mailFromName = m => (CHARS[m.from] ? CHARS[m.from].name + ' · ' + CHARS[m.from].role : MAIL_FROM[m.from] || '지력상사');
+  async function mailApp() {
+    const S = G.mail = G.mail || {}; S.read = S.read || {}; S.rep = S.rep || {};
+    let open = (mailList().find(m => !S.read[m.k]) || mailList()[0] || {}).k || null;
+    for (;;) {
+      if (open) S.read[open] = 1;
+      const L = mailList(), m0 = L.find(m => m.k === open);
+      const ic = m => (CHARS[m.from] ? '<img src="' + facePath(m.from) + '" alt="">' : '<i>' + ({ hr: '🗂️', ga: '📦', it: '🛡️', ceo: '🏢' }[m.from] || '✉️') + '</i>');
+      let view = '<p class="empty">받은 메일이 없어요.</p>';
+      if (m0) {
+        view = '<div class="mvh"><h4>' + fmt(m0.sub) + '</h4><div class="fr">' + ic(m0) + '<span><b>' + mailFromName(m0) + '</b><small>받는 사람: ' + G.name + ' · 4월 ' + (m0.d + 1) + '일</small></span></div></div><div class="mvb">' + fmt(m0.body).split('\n').map(x => x ? '<p>' + x + '</p>' : '<br>').join('') + '</div>';
+        if (m0.q && S.rep[m0.k] != null) { const q = m0.q[S.rep[m0.k]]; view += '<div class="mre me"><small>↩ 보낸 답장</small><p>' + fmt(q[0]) + '</p></div><div class="mre"><small>↩ ' + CHARS[m0.from].name + '의 답장</small><p>' + fmt(q[1].split('|').slice(1).join('|')) + '</p></div>'; }
+        else if (m0.q) view += '<div class="mrq"><small>답장 보내기 · 한 번만 보낼 수 있어요</small>' + m0.q.map((q, i) => '<button data-rep="' + m0.k + ':' + i + '">↩ ' + fmt(q[0]) + '</button>').join('') + '</div>';
+      }
+      const r = await modal('<div class="mailw"><div class="mh"><b>📧 지력메일</b><small>받은편지함 ' + L.length + '통 · 안 읽음 ' + L.filter(m => !S.read[m.k]).length + '통</small></div><div class="mb"><div class="ml">' +
+        L.map(m => '<button data-m="' + m.k + '" class="' + (S.read[m.k] ? '' : 'unr') + (open === m.k ? ' on' : '') + '">' + ic(m) + '<span><b>' + (CHARS[m.from] ? CHARS[m.from].name : MAIL_FROM[m.from]) + '</b><em>' + fmt(m.sub) + '</em></span><small>4/' + (m.d + 1) + (S.rep[m.k] != null ? ' ↩' : m.q ? ' ✉' : '') + '</small></button>').join('') +
+        '</div><div class="mv">' + view + '</div></div></div>', (mm, done) => {
+        mm.querySelector('.sheet').classList.add('mailsheet');
+        mm.querySelectorAll('[data-m]').forEach(b => { b.onclick = () => done('o:' + b.dataset.m); });
+        mm.querySelectorAll('[data-rep]').forEach(b => { b.onclick = () => done('r:' + b.dataset.rep); });
+        const on = mm.querySelector('.ml .on'); if (on) on.scrollIntoView({ block: 'nearest' });
+      });
+      if (!r) return;
+      if (r.startsWith('o:')) { open = r.slice(2); continue; }
+      const [, k, i] = r.split(':'), m = MAILS.find(x => x.k === k); if (!m || !m.q || S.rep[k] != null) continue;
+      S.rep[k] = +i; cntUp('mail'); SND.sfx('msg');
+      toast('<span class="ico">📧</span><span>' + CHARS[m.from].name + '에게 <b>답장</b>을 보냈다</span>');
+      addAff(m.from, m.q[+i][2]);
+    }
+  }
+
+  // 오늘 일정(노트북 · 일주일)
+  function schedHtml() {
+    const out = [];
+    for (let d = G.day; d <= Math.min(G.day + 6, TOTAL_DAYS - 1); d++) {
+      const c = CAL[d] || {}, it = [], bd = typeof BIRTHDAY !== 'undefined' && BIRTHDAY[d];
+      if (c.cal && calKnown(d)) it.push(['📌', c.cal, 'ev']); else if (c.cal) it.push(['❔', '비공개 일정 (누군가는 알고 있다)', 'unk']);
+      if (bd && (((G.facts || {})[bd] || []).includes(0) || (G.calKnown || {})[d] || memFact(bd, 0))) it.push(['🎂', CHARS[bd].name + ' 생일', 'bd']);
+      (G.appts || []).filter(a => a.day === d && !a.off && CHARS[a.id]).sort((x, y) => (x.kind === 'lunch' ? -1 : x.slot) - (y.kind === 'lunch' ? -1 : y.slot))
+        .forEach(a => it.push([a.kind === 'lunch' ? '🍱' : '🤝', apptLabel(a) + ' · ' + CHARS[a.id].name + ' · ' + (a.kind === 'lunch' ? '로비 카페' : (ELOCS[a.loc] || { name: '' }).name), 'pr']));
+      if (WD(d) === 4 && !c.eve) it.push(['🔥', '불금 — 퇴근 후 누군가 말을 걸지도', 'fri']);
+      if (d === TOTAL_DAYS - 1) it.push(['🎉', '창립기념일 · 수습 평가', 'ev']);
+      out.push('<div class="sd' + (d === G.day ? ' today' : '') + (WD(d) >= 5 ? ' we' : '') + '"><div class="dh"><b>' + (d === G.day ? '오늘' : d === G.day + 1 ? '내일' : (d + 1) + '일') + '</b><small>4월 ' + (d + 1) + '일 ' + DAY_NAMES[WD(d)] + '</small>' + (d <= G.day + 3 ? '<i title="' + WEATHER[wxOf(d)].name + '">' + WEATHER[wxOf(d)].ic + '</i>' : '') + '</div>' +
+        (it.length ? it.map(x => '<p class="' + x[2] + '"><em>' + x[0] + '</em>' + x[1] + '</p>').join('') : '<p class="none">비어 있음 — 누군가와 약속을 잡아 볼까?</p>') + '</div>');
+    }
+    const top = CHAR_IDS.filter(id => G.met && G.met[id]).sort((a, b) => G.aff[b] - G.aff[a]).slice(0, 3);
+    return '<h3>🗓️ 오늘 일정<small>앞으로 7일 · 약속은 달력에도 표시돼요 · 하루 최대 ' + APPT_MAX + '개</small></h3><div class="scroll"><div class="sched">' + out.join('') + '</div>' +
+      (top.length ? '<div class="schtop"><b>💗 요즘 가까운 사람</b>' + top.map(id => '<span><img src="' + facePath(id) + '" alt="">' + CHARS[id].name + ' ' + '♥'.repeat(Math.max(1, hearts(G.aff[id]))) + '</span>').join('') + '</div>' : '') + '</div>';
+  }
+
+  // 노트북: 집 책상 위. 지력그램 · 오늘 일정 · 이메일 · 단톡방
+  const lapNew = () => (G ? gramNew() + storyNew() + gcUnread() + mailNew() : 0);
+  async function laptop(mode) {
+    for (;;) {
+      const night = mode === 'night', clock = night ? '밤 9:30' : '오전 8:10', dl = TOTAL_DAYS - 1 - G.day;
+      const apps = [['gram', '📸', '지력그램', gramNew() + storyNew()], ['sched', '🗓️', '오늘 일정', (G.appts || []).filter(a => a.day === G.day + 1 && !a.off).length], ['mail', '📧', '이메일', mailNew()], ['chat', '💬', '단톡방', gcUnread()]];
+      const k = await modal('<div class="lap' + (night ? ' night' : '') + '"><div class="scr"><div class="icons">' + apps.map(([k, ic, nm, n]) => '<button data-app="' + k + '"><i>' + ic + (n ? '<em>' + n + '</em>' : '') + '</i><b>' + nm + '</b></button>').join('') +
+        '</div><div class="wid"><b>' + clock + '</b><small>4월 ' + (G.day + 1) + '일 ' + DAY_NAMES[WD(G.day)] + '</small><span>' + WEATHER[wxOf()].ic + ' ' + WEATHER[wxOf()].name + '</span><span class="dd">창립기념일 D-' + dl + '</span></div>' +
+        '<div class="bar"><span class="st">◆</span><span class="tk">' + apps.map(a => a[1]).join(' ') + '</span><span class="ck">' + clock + '</span></div></div><div class="base"></div></div>', (m, done) => {
+        m.querySelector('.sheet').classList.add('lapsheet');
+        m.querySelectorAll('[data-app]').forEach(b => { b.onclick = () => done(b.dataset.app); });
+      });
+      if (!k) return;
+      if (k === 'gram') await gram();
+      else if (k === 'sched') await modal(schedHtml(), m => m.querySelector('.sheet').classList.add('schsheet'));
+      else if (k === 'mail') await mailApp();
+      else await gchatOpen();
     }
   }
   // ── 꿈(v3.3): 잠들 때 가끔, 가장 가까운 동료가 꿈에 나온다(사람마다 한 번 · 한 회차 최대 DREAM_MAX번) ──
@@ -1848,11 +2089,12 @@ const Game = (() => {
     addAff(id, 2);
   }
   async function phoneMenu(mode, done) {
-    const gn = gramNew(), opts = [['gal', '📷 사진첩 보기'], ...(typeof GRAM !== 'undefined' ? [['gram', `📸 지력그램${gn ? ` (새 글 ${gn})` : ''}`]] : []), ...(G.weekly ? [['weekly', '📰 지력 위클리 창간호 보기']] : []), ['msg', '💬 메시지 보내기'], ['call', done.call ? '📞 전화 걸기 (오늘은 이미 통화했다)' : '📞 전화 걸기'], ...(mode === 'sat' ? [['status', '👀 동료들 상태 메시지 보기']] : []), ['x', '휴대폰 내려놓기']];
+    const gn = gramNew() + storyNew(), opts = [['gal', '📷 사진첩 보기'], ...(typeof GRAM !== 'undefined' ? [['gram', `📸 지력그램${gn ? ` (새 글 ${gn})` : ''}`]] : []), ...(typeof GCHAT !== 'undefined' ? [['gchat', `💬 단톡방${gcUnread() ? ` (새 대화 ${gcUnread()})` : ''}`]] : []), ...(G.weekly ? [['weekly', '📰 지력 위클리 창간호 보기']] : []), ['msg', '💬 메시지 보내기'], ['call', done.call ? '📞 전화 걸기 (오늘은 이미 통화했다)' : '📞 전화 걸기'], ...(mode === 'sat' ? [['status', '👀 동료들 상태 메시지 보기']] : []), ['x', '휴대폰 내려놓기']];
     const i = await ask('휴대폰으로 무엇을 할까?', opts.map(o => o[1])), k = opts[i][0];
     if (k === 'x') return;
     if (k === 'gal') { $('#dlg').classList.add('hidden'); await openGallery(); return; }
     if (k === 'gram') { $('#dlg').classList.add('hidden'); await gram(); return; }
+    if (k === 'gchat') { $('#dlg').classList.add('hidden'); await gchatOpen(); return; }
     if (k === 'weekly') { await weekly(); return; }
     if (k === 'status') {
       await narr('(사내 메신저의 상태 메시지를 훑어봤다.)');
@@ -2175,7 +2417,7 @@ const Game = (() => {
   const HOME_SPOTS = {
     door: { x: 7.4, y: 50, ic: '🚪', nm: '현관' }, bed: { x: 21, y: 72, ic: '🛏️', nm: '침대' }, phone: { x: 35.5, y: 57, ic: '📱', nm: '휴대폰' },
     plant: { x: 40.5, y: 34.5, ic: '🪴', nm: '화분' }, cal: { x: 45.3, y: 52.5, ic: '📅', nm: '달력' }, desk: { x: 56, y: 61, ic: '📒', nm: '수첩' },
-    mirror: { x: 71, y: 52, ic: '🪞', nm: '거울' }, fridge: { x: 85.6, y: 73, ic: '🧊', nm: '냉장고' }, window: { x: 54.5, y: 21, ic: '🪟', nm: '창밖' },
+    mirror: { x: 71, y: 52, ic: '🪞', nm: '거울' }, laptop: { x: 51.5, y: 44, ic: '💻', nm: '노트북' }, fridge: { x: 85.6, y: 73, ic: '🧊', nm: '냉장고' }, window: { x: 54.5, y: 21, ic: '🪟', nm: '창밖' },
   };
   const PLANT_SAY = ['(화분에 물을 줬다. 이사 올 때 엄마가 쥐여 준, 이름 모를 화분이다. 아직은 흙뿐이다.)', '(물을 줬다. 흙 사이로 연두색 점 하나가 보인다. …싹인가?)', '(싹이 손톱만큼 자랐다. 회사에서 버틴 날 수만큼 크는 것 같다.)',
     '(잎이 두 장이 됐다. 창 쪽으로 고개를 돌리고 있다.)', '(줄기 끝에 작은 봉오리가 맺혔다. 무슨 색 꽃일까.)', '(…꽃이 피었다! 하얀 꽃잎에 노란 꽃술. 아침 햇살에 꽃잎이 반쯤 비친다.)', '(꽃이 잘 버티고 있다. 물을 주고, 잎을 한 번 쓸어 줬다.)'];
@@ -2238,11 +2480,12 @@ const Game = (() => {
     if (o.scene && SCENES[o.scene]) await run(o.scene);
     for (const t of o.intro || []) await narr(t);
     if (o.sig && o.sig.call) await incomingCall(o.sig.call);
+    if (night && gcUnread()) { SND.sfx('vibrate'); toast(`<span class="ico">💬</span><span>${GCHAT_ROOM} · <b>새 대화</b>가 올라오고 있다 · 💻 노트북이나 📱 휴대폰으로</span>`); }
     const unread = () => (o.sig && !done.phone ? o.sig.msgs.length : 0);
     for (;;) {
       $('#dlg').classList.add('hidden');
       layer.innerHTML = `<div class="tip">${night ? '🌙 방 안의 물건을 눌러 보세요 · <b>침대</b>를 누르면 하루가 끝납니다' : `☀️ 방 안의 물건을 눌러 보세요 · 준비가 끝나면 <b>현관</b>으로`}</div>` +
-        Object.entries(HOME_SPOTS).filter(([k]) => k !== (night ? 'door' : 'bed')).map(([k, s]) => `<button data-k="${k}" class="${done[k] ? 'done' : ''}${k === 'bed' || k === 'door' ? ' go' : ''}${k === 'phone' && o.nudge && unread() ? ' nudge' : ''}" style="left:${s.x}%;top:${s.y}%"><i>${s.ic}</i><b>${k === 'bed' ? '잠자기' : k === 'door' ? (mode === 'first' ? '출근하기' : '외출하기') : s.nm}</b>${k === 'phone' && unread() ? `<em>${unread()}</em>` : ''}</button>`).join('');
+        Object.entries(HOME_SPOTS).filter(([k]) => k !== (night ? 'door' : 'bed')).map(([k, s]) => `<button data-k="${k}" class="${done[k] ? 'done' : ''}${k === 'bed' || k === 'door' ? ' go' : ''}${k === 'phone' && o.nudge && unread() ? ' nudge' : ''}" style="left:${s.x}%;top:${s.y}%"><i>${s.ic}</i><b>${k === 'bed' ? '잠자기' : k === 'door' ? (mode === 'first' ? '출근하기' : '외출하기') : s.nm}</b>${k === 'phone' && unread() ? `<em>${unread()}</em>` : ''}${k === 'laptop' && lapNew() ? `<em>${lapNew()}</em>` : ''}</button>`).join('');
       layer.classList.add('on');
       const k = await new Promise(r => { layer.onclick = e => { const b = e.target.closest('[data-k]'); if (b && !busyModal) r(b.dataset.k); }; });
       layer.classList.remove('on'); layer.onclick = null; SND.sfx('choice');
@@ -2289,6 +2532,10 @@ const Game = (() => {
       $('#dlg').classList.add('hidden'); await openCal(); return false;
     }
     if (k === 'desk') { $('#dlg').classList.add('hidden'); await openNote(); return false; }
+    if (k === 'laptop') {
+      if (!done.laptop) await narr(night ? '(노트북을 열었다. 화면 불빛이 방을 파랗게 물들인다.)' : '(출근 전에 노트북을 잠깐 열었다. 메일함부터 확인하자.)');
+      $('#dlg').classList.add('hidden'); SND.sfx('click'); await laptop(mode); return false;
+    }
     if (k === 'mirror') {
       if (!night) { await narr(mode === 'first' ? '(거울 앞에서 넥타이… 는 없고, 옷깃을 세 번 고쳤다. 정장이 아직 나보다 어른스럽다.)' : '(주말의 나는 평일보다 표정이 느슨하다. 나쁘지 않다.)'); return false; }
       if (done.mirror) { await narr('(인사 연습은 한 번이면 충분하다. 더 하면 이상한 사람이 된다.)'); return false; }
@@ -2360,7 +2607,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v3.3 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v3.4 · 4월 한 달 · 직원 10명 · 데이트 10종 · 엔딩 11종 · 엔딩 컷 20장</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -2496,6 +2743,6 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { gram, dream, gramPosts, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote } };
+  return { boot, story, _dbg: { gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote } };
 })();
 const STORY = Game.story;
