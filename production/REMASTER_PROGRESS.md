@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 56 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) · v6.9 `photo`(도트 + DOM 카메라) · v7.0 `stairs`(도트 + DOM) · v7.1 `cubes`(픽셀 배경 + 3D) · v7.2 `chat`(도트 + DOM 메신저) · v7.3 `para`(도트 캔버스) · v7.4 `pour`(배경 캔버스 + 3D) · v7.5 `final`(DOM + 도트 캔버스) · v7.6 `bossfight` 2차(v3.5에서 이미 셈) · v7.7 `sprint`(횡스크롤 캔버스 + 직원 전신) · v7.8 `lights`(원근 캔버스 + 직원 전신) · v7.9 `count`(캔버스 + 직원 전신 9명) |
+| 완료 | 57 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) · v6.9 `photo`(도트 + DOM 카메라) · v7.0 `stairs`(도트 + DOM) · v7.1 `cubes`(픽셀 배경 + 3D) · v7.2 `chat`(도트 + DOM 메신저) · v7.3 `para`(도트 캔버스) · v7.4 `pour`(배경 캔버스 + 3D) · v7.5 `final`(DOM + 도트 캔버스) · v7.6 `bossfight` 2차(v3.5에서 이미 셈) · v7.7 `sprint`(횡스크롤 캔버스 + 직원 전신) · v7.8 `lights`(원근 캔버스 + 직원 전신) · v7.9 `count`(캔버스 + 직원 전신 9명, v8.0 개편) · v8.0 `tamb`(캔버스 + 직원 전신 + BOSS_FACE) |
 | 진행 중 | 0 |
-| 미작업 | 48 |
+| 미작업 | 47 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -719,8 +719,18 @@
 - 회의실 5곳(셔플, 같은 곳 연속 없음): 대회의실 · 소회의실 A · 화상회의실 · 임원 회의실 · 아이디어 라운지.
 - 하지 않은 것: 전용 배경음, 모바일 실기기 터치, 사람 플레이 테스트(난이도 체감은 미확인).
 
+## v8.0 실행(회식 탬버린 리마스터 · 회의실 인원 개편)에서 한 일
+- 회식 탬버린(4차 배치 네 번째): 규칙 그대로(3줄 · 간격 한 벌을 섞은 16개/완화 13개 · 판정 ±0.17초 · 4번/완화 6번 놓치면 실패 · 15초, 속도 64px/s × 4). 노래방 5곳, 방마다 지어낸 노래 제목 · 가사(실제 곡 아님)가 화면에서 진행. 지부장은 BOSS_FACE 원본을 둥근 틀에 그대로(기울기 · 테두리 색 · 말 표시만), 놓치면 sus → angry, 5콤보면 smug. 오른쪽에서 직원(전신 그림)이 탬버린을 흔듦. 완창하면 '완창!' 1초 뒤 성공.
+- 회의실 인원 개편(사용자 요청 "들어갔다 나갔다 · 조금 어렵게 · 처음 5초 · 최대 20명 · 직원 말고도 여러 개 · 너무 쉬움"):
+  - 처음 6~12명(완화 4~8명)을 5초 동안 유리 너머(앞줄 · 뒷줄 20자리, 판마다 섞음)와 '처음 N명'으로 보여 준 뒤 블라인드를 내리고 숫자도 숨김.
+  - 인원 변화 8번(완화 6번): 들어가기 · 나오기 1~3명, 30%(완화 15%)는 들어가는 사람과 나오는 사람이 동시에. 문을 그냥 지나가는 사람 2명(완화 없음). 안 인원 0~20명. 보기는 정답 ±3 범위.
+  - 제한 시간 20 → 26초, need 13.2 → 19.5(질문이 가장 늦게 나오는 경우 17.8초).
+  - 방문객 20명(택배 기사 · 배달 기사 · 거래처 손님 · 면접자 · 청소 담당 · 경비원 · 정수기 기사 · 후드 차림 × 머리 · 피부 변형)을 코드로 그림(`CT_GUEST`). 이미지 생성 도구가 없어 그림 파일이 아니라 캔버스 벡터 그림임. 직원 9명은 사용자 전신 그림 그대로.
+  - 신원 유지 검증(`t_count.js`): 일반 · 완화 각 2만 판 모순 0.
+- 하지 않은 것: 사람 플레이로 난이도 확인(체감 난이도는 미확인), 모바일 실기기 터치, 전용 배경음.
+
 ## 다음 작업
-1. 4차 배치 계속: `tamb` `fish` `trace` `slice` `key` `stroke` `chase`(직원은 사용자 전신 그림 `STAFF_FULL` / `staffParts`만 사용)
+1. 4차 배치 계속: `fish` `trace` `slice` `key` `stroke` `chase`(직원은 사용자 전신 그림 `STAFF_FULL` / `staffParts`만 사용)
 2. 지부장 변형(야근 모드·변장 등)을 실제 게임 연출에 쓸지 결정 — 지금은 시트·개별 PNG만 있고 게임에는 넣지 않음
 3. 세로 휴대폰(390×844)에서 화면 전체가 작게 줄어드는 것은 공통 레이아웃 문제 — 공통 코드라 손대지 않고 보고만 함
 
