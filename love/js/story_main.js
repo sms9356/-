@@ -425,6 +425,12 @@ quokka.wink: 배터리 20퍼센트 밑으로 떨어지면 불안해서요. 자, 
 # fri1_ramu
 @show ramu center
 ramu.happy: 와, 제 옆이에요? 사이다 한 잔 받으세요! 짠!
+@if flag:arcA
+ramu.wink: 그리고 이건 견적서 은인한테 드리는 한 잔이에요. 조용히 말해 준 값이에요, 헤헤.
+@endif
+@if flag:arcC
+ramu.think: …저 그날 경위서 썼어요. 처음 써 봤어요. 근데 쓰고 나니까 0은 안 잊어버리겠더라고요.
+@endif
 me: 라무 씨는 진짜 한 잔도 안 마셔요?
 @emo ramu blush
 ramu.wink: 비밀인데요, 한 잔 마시면 잠들어요. 곰이라 겨울잠 자나 봐요, 헤헤.

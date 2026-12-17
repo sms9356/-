@@ -1679,3 +1679,28 @@ button.idc.sm:hover { transform: translateY(-4px) rotate(-1.5deg); }
 .idc.sm .pic img { object-position: 50% 22%; }
 .idc.sm .nm { font-size: 16.5px; } .idc.sm .dp { font-size: 12px; } .idc.sm .no { font-size: 10.5px; margin-top: 3px; }
 .idc.sm.lock { cursor: default; opacity: .72; } .idc.sm.lock:hover { transform: none; }
+
+/* ── v4.3: 스타일 선택지 표시 · 나의 스타일 · 선택 일지 ── */
+#choices button.need { border-color: var(--c, #b45ad8); box-shadow: 0 0 0 3px rgba(180, 90, 216, .18), 0 6px 0 rgba(42, 60, 110, .12); }
+#choices button .nd { display: inline-block; margin-right: 10px; padding: 2px 11px; border-radius: 14px; font-style: normal; font-size: 15px; font-weight: 700; color: #fff; background: var(--c, #b45ad8); vertical-align: 2px; }
+.sheet.stylesheet { width: 900px; }
+.stylebox { display: flex; gap: 26px; text-align: left; align-items: flex-start; }
+.stylebox .stl { flex: none; width: 380px; } .stylebox .str { flex: 1; min-width: 0; }
+.sttitle { background: linear-gradient(135deg, #24345f, #3d5a9c); color: #fff; border-radius: 16px; padding: 12px 18px; margin-bottom: 12px; }
+.sttitle small { display: block; font-size: 13px; opacity: .8; } .sttitle b { font-size: 23px; }
+.stb { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid #e6ebf5; border-radius: 14px; padding: 8px 14px; margin-bottom: 7px; }
+.stb.on { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); }
+.stb i { font-style: normal; font-size: 21px; } .stb b { width: 44px; font-size: 16.5px; color: #1d2a4d; }
+.stb span { flex: 1; height: 12px; background: #eef1f8; border-radius: 8px; overflow: hidden; } .stb u { display: block; height: 100%; background: var(--c); border-radius: 8px; text-decoration: none; transition: width .4s; }
+.stb em { font-style: normal; font-weight: 700; width: 26px; text-align: right; color: var(--c); font-size: 17px; }
+.stfav { background: #fff7ee; border-radius: 14px; padding: 10px 14px; margin-top: 10px; font-size: 14.5px; color: #6a5a48; }
+.stfav > span { display: block; font-weight: 700; color: #8a5a2a; } .stfav > div { display: flex; gap: 6px; margin: 6px 0 4px; }
+.stfav img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid #ffd9b0; } .stfav small { color: #9a8468; font-size: 13px; }
+.sthint { margin: 8px 2px 0; font-size: 13.5px; color: #7d8aa3; }
+.stylebox .str > b { color: #1d2a4d; font-size: 16.5px; }
+.stylebox .str ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 400px; overflow-y: auto; }
+.stylebox .str li { background: #fff; border: 2px solid #e6ebf5; border-radius: 12px; padding: 7px 13px; margin-bottom: 6px; }
+.stylebox .str li span { display: block; font-size: 12.5px; color: #8a96b0; font-weight: 700; } .stylebox .str li em { font-style: normal; font-size: 15.5px; color: #1d2a4d; word-break: keep-all; }
+.stylebox .str li.no { background: #f6f7fb; border-style: dashed; } .stylebox .str li.no em { color: #b3bccf; }
+.stylesheet .row { margin-top: 12px; justify-content: flex-end; }
+.stylebox p.sthint { text-align: left; font-size: 13.5px; line-height: 1.5; color: #7d8aa3; margin: 8px 2px 0; }
