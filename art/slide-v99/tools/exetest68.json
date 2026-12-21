@@ -1,0 +1,47 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "real mouse",
+   "stageOnPage": [
+    852,
+    548
+   ],
+   "canvasWidth": 852,
+   "frames": "{\"p50\":16.6,\"p95\":17.4}",
+   "last": {
+    "st": "won",
+    "moves": 6,
+    "fit": 8,
+    "map": "studio",
+    "mix": 6,
+    "t": 4.01
+   }
+  },
+  {
+   "how": "real arrow keys",
+   "frames": "{\"p50\":16.7,\"p95\":21.1}",
+   "last": {
+    "st": "won",
+    "moves": 6,
+    "fit": 8,
+    "map": "scan",
+    "mix": 6,
+    "t": 3.35
+   }
+  },
+  {
+   "how": "no input",
+   "last": {
+    "st": "play",
+    "moves": 0,
+    "fit": 2,
+    "map": "night",
+    "mix": 6,
+    "t": 37.32
+   }
+  }
+ ],
+ "state": "{\"ver\":\"ver 9.9 ·\",\"games\":101}",
+ "errs": "[]"
+}
