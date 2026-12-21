@@ -1,0 +1,52 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "real Space at -0.1",
+   "sleepAt": true,
+   "stageOnPage": [
+    852,
+    548
+   ],
+   "canvasOnPage": [
+    852,
+    548
+   ],
+   "last": {
+    "st": "won",
+    "t": -0.034,
+    "lead": 3.6,
+    "map": "sunset",
+    "staff": "03",
+    "relax": false
+   },
+   "why": null
+  },
+  {
+   "how": "real mouse button at -0.1",
+   "last": {
+    "st": "won",
+    "t": -0.045,
+    "lead": 3.6,
+    "map": "friday",
+    "staff": "08",
+    "relax": false
+   },
+   "why": null
+  },
+  {
+   "how": "real Space at -1.0",
+   "last": {
+    "st": "early",
+    "t": -0.969,
+    "lead": 3.6,
+    "map": "rain",
+    "staff": "05",
+    "relax": false
+   },
+   "why": "0.97초 일찍 일어났습니다.\n“아직 6시 아닌데?”"
+  }
+ ],
+ "state": "{\"ver\":\"ver 9.0 ·\",\"games\":101}",
+ "errs": "[]"
+}
