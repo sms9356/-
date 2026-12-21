@@ -41,7 +41,7 @@ quokka.happy: {name} 님도 누워 봐요! 꽃잎이 떨어지는 게 꼭 로딩
 me: 무슨 게임 로딩 화면이 이렇게 예뻐요?
 @emo quokka music
 quokka.joy: 인생 게임이요! 오늘 그래픽 옵션은 최고 설정이에요!
-- 도시락 담당 추리 씨를 돕는다 | mok+2, mona+1
+- 도시락 담당 츄리 씨를 돕는다 | mok+2, mona+1
 @show mok left
 @show mona right
 mok.joy: 계란말이 배급 담당 임명! 하나씩만이에요, 진짜 하나씩!
@@ -82,10 +82,10 @@ ramu.happy: 와, 저랑 한 팀이에요? 생일 선물 받은 기분이에요!
 me: 오늘 라무 씨 생일이잖아요. 꼭 이겨요.
 @emo ramu heart
 ramu.joy: 졌을 때 커피 당번도 같이 해 줄 거죠? 그럼 져도 좋아요!
-- 쿼카 씨 · 추리 씨 팀 (분위기 담당) | quokka+2, mok+2
+- 쿼카 씨 · 츄리 씨 팀 (분위기 담당) | quokka+2, mok+2
 @ill bowl2
 (첫 프레임. 내가 굴린 공이 굴러가 핀 열 개를 전부 쓰러뜨렸다.)
-[쿼카 · 추리]: 스트라이크! 하이파이브!
+[쿼카 · 츄리]: 스트라이크! 하이파이브!
 @ill off
 @show quokka left
 @show mok right
@@ -153,7 +153,7 @@ ramu.flustered: 세, 세고 있었어요?! 생일 다음 주라 봐주는 거 �
 @hide all
 @bg rooftop night
 해가 지고 도시에 불이 켜졌다. 그릴 불이 잦아들 무렵, 쿼카 씨가 커다란 가방에서 망원경을 꺼냈다.
-@ill bbq2
+@ill bbq2 breathe stars
 quokka.joy: 오늘 날씨 최고예요! 저기, 저 밝은 별이 목성이에요. 렌즈 들여다봐요!
 itwo.smile: 별 보러 옥상에 오는 회사, 여기밖에 없을 거예요.
 (렌즈 너머로 작은 점 하나가 또렷해졌다. 줄무늬까지 보인다.)
@@ -188,7 +188,7 @@ byeong.proud: 별은 보면 뭐 해. 목 아파. …그래도 오늘 하늘은 �
 mona.worry: 아, 우산을… 아침에 비품실에 두고 왔어요. 비품실은 벌써 잠겼고요…
 ? 어떻게 할까?
 - 내 우산을 같이 쓰자고 한다 | mona+4
-@ill umbrella
+@ill umbrella zoom rain
 투명한 우산 하나. 손잡이를 같이 잡았다. 우산이 자꾸 그녀 쪽으로 기운다.
 mona.flustered: 어, 어깨 젖으세요… 우산을 저 쪽으로만 하시면…
 me: 괜찮아요. 저 오늘 비 맞고 싶었어요.

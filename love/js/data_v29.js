@@ -65,7 +65,7 @@ const ACH = [
 // JEAL_NEED = 질투하는 사람의 호감도 기준, JEAL_P = 만날 때마다 일어날 확률(하루 한 번, 같은 짝은 한 번)
 const JEAL_NEED = 45, JEAL_P = .3;
 // 동료끼리, 내가 그 사람을 부를 때 쓰는 이름
-const JNAME = { gpt: '지부장님', meru: '메루 씨', singyu: '싱유 씨', byeong: '병살 씨', itwo: '이투 씨', quokka: '쿼카 씨', ramu: '라무 씨', mok: '추리 씨', aryeon: '아련 씨', mona: '모나 씨' };
+const JNAME = { gpt: '지부장님', meru: '메루 씨', singyu: '싱유 씨', byeong: '병살 씨', itwo: '이투 씨', quokka: '쿼카 씨', ramu: '라무 씨', mok: '츄리 씨', aryeon: '아련 씨', mona: '모나 씨' };
 // see = 보고 질투하는 말({other} = 나와 있던 사람), caught = 들킨 쪽, both/won/sulk = 질투한 쪽(셋이 함께 · 따라감 · 남음),
 // left/kept = 원래 같이 있던 쪽(내가 떠남 · 남음), after = 다음에 만났을 때 질투했던 사람의 한마디 [함께, 따라감, 남음]
 const JEAL = {

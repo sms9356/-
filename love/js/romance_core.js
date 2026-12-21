@@ -56,7 +56,9 @@
     return '낯섦';
   }
   function nextEmotion(g,who,opts={}){
-    return C.scenes.find(e=>e.kind==='emotion'&&e.who===who&&eligibility(g,e.id,who,opts).ok)||null;
+    // v4.5 사이드: 그 사람을 지정 장소에서 만났을 때만(opts.loc). 수첩 힌트처럼 장소와 상관없이 볼 때는 anyLoc.
+    const here=e=>!e.sideLocations||opts.anyLoc||e.sideLocations.includes(opts.loc);
+    return C.scenes.find(e=>e.kind==='emotion'&&e.who===who&&here(e)&&eligibility(g,e.id,who,opts).ok)||null;
   }
   function commonMatch(e,g,who,ctx){
     switch(e.trigger){

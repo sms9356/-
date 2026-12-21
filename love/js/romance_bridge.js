@@ -6,9 +6,11 @@
   const common=typeof module==='object'&&module.exports;
   const value=factory(common?require('./romance_core.js'):root.LoveRomanceCore,
     common?require('./romance_content.js'):root.LoveRomanceContent,
-    common?require('./romance_ui.js'):root.LoveRomanceUI);
+    common?require('./romance_ui.js'):root.LoveRomanceUI,
+    common?require('./romance_context.js'):root.LoveRomanceContext,
+    common?require('./romance_arc.js'):root.LoveRomanceArc);
   if(common)module.exports=value;else root.LoveRomanceBridge=value;
-})(typeof globalThis!=='undefined'?globalThis:this,function(R,C,U){
+})(typeof globalThis!=='undefined'?globalThis:this,function(R,C,U,X,A){
   'use strict';
   function create(api){
     const state=()=>api.getState(), roster=()=>api.roster();
@@ -16,8 +18,18 @@
     const ctx=()=>({allows:api.allows,maxPerDay:api.maxPerDay,dayLabel:api.dayLabel,placeName:api.placeName});
     const hasScene=id=>!!(api.hasScene&&api.hasScene(id));
     let running=false;
+    // v4.5: 갈등·화해는 확장 레지스트리(A)가 판정·기록한다. 나머지는 기존 core(R).
+    const model=e=>A&&A.byId[e.id]?A:R;
+    const eventOf=id=>C.byId[id]||(A&&A.byId[id])||null;
+    const live=new Set();   // v4.4.1: 같은 이벤트가 겹쳐 시작되지 않게
     async function playLive(e,who,o,date=false){
-      const g=state(); if(!R.eligibility(g,e.id,who,{away:api.isAway(who)}).ok)return false;
+      const g=state(); if(live.has(e.id)||!model(e).eligibility(g,e.id,who,{away:api.isAway(who)}).ok)return false;
+      live.add(e.id);
+      try{return await playOnce(e,who,o,date,g);}finally{live.delete(e.id);}
+    }
+    async function playOnce(e,who,o,date,g){
+      // v4.4.1: 장면 직전 그 회차의 선택 깃발 · 이름을 찍어 둔다 (기록 성공 때만 저장)
+      let before=null;try{before=X?X.capture(g,e.id):null;}catch(err){before=null;}
       await api.prepareScene(who,o.loc,o.time,date);
       let choice;
       if(hasScene(e.id)){
@@ -35,9 +47,10 @@
         await api.narr(e.end);
       }
       if(!Number.isInteger(choice)||!e.choices[choice]||state()!==g)return false;
-      const result=R.commit(g,e.id,who,choice,{away:api.isAway(who)});
+      const result=model(e).commit(g,e.id,who,choice,{away:api.isAway(who)});
       if(!result.ok)return false;
       if(result.affDelta)api.addAff(who,result.affDelta);
+      try{if(X&&before)X.persist(g,before,result.receipt);}catch(err){if(typeof console!=='undefined')console.warn('LOVE romance context:',err);}
       api.notify('마음 수첩에 추억을 기록했어요 · '+e.choices[choice].memory);
       return true;
     }
@@ -60,7 +73,7 @@
       const g=state();if(running||!g||!o||!C.ids.includes(o.id)||o.kind||o.promise||o.appt||api.isAway(o.id))return;
       const who=o.id, r=R.ensure(g);r.offered=r.offered||{};
       if(r.offered[who]===g.day)return;
-      const event=R.nextEmotion(g,who)||R.nextCommon(g,who,{out:!!o.out,loc:o.loc,weather:api.weather(),promised:false});
+      const event=R.nextEmotion(g,who,{loc:o.loc})||(A?A.next(g,who,{away:api.isAway(who)}):null)||R.nextCommon(g,who,{out:!!o.out,loc:o.loc,weather:api.weather(),promised:false});
       // v4.4: a date can be proposed after an office chat as well as after meeting outside.
       const booked=(g.appts||[]).some(a=>R.dateAppt(a)&&a.id===who&&a.day>g.day);
       const dates=booked?[]:R.dateOptions(g,who,ctx());
@@ -85,22 +98,48 @@
       try{
         await api.prepareInvite();
         await api.narr('오늘은 '+name(ap.id)+'와 '+event.title+' 약속이 있는 날이다.'+(api.placeName?' 장소는 '+api.placeName(ap.loc)+'.':''));
-        const n=await api.ask('오늘의 약속을 어떻게 할까?',['약속 장소로 간다','다른 날짜로 변경한다','오늘은 만나지 않는다']);
-        if(state()!==g)return false;
-        if(n===0){
-          const ok=await playLive(event,ap.id,{loc:ap.loc,time:api.time(ap.loc)},true);
-          if(ok){ap.kept=1;ap.romanceStatus='completed';return true;}
-          R.cancelDate(ap,'deferred');
-        }else{
-          R.cancelDate(ap,n===1?'rescheduled':'cancelled');
-          if(n===1)await book(ap.id,event);
-          else api.notify('약속을 취소했어요. 호감도는 그대로예요.');
+        while(true){
+          const n=await api.ask('오늘의 약속을 어떻게 할까?',['약속 장소로 간다','다른 날짜로 변경한다','오늘은 만나지 않는다']);
+          if(state()!==g)return false;
+          if(n===0){
+            const ok=await playLive(event,ap.id,{loc:ap.loc,time:api.time(ap.loc)},true);
+            if(ok){ap.kept=1;ap.romanceStatus='completed';return true;}
+            R.cancelDate(ap,'deferred');break;
+          }
+          if(n===1){
+            const days=moveDays(g,ap);
+            if(!days.length){api.notify('바꿀 수 있는 날이 없어요. 약속은 그대로예요.');continue;}
+            const j=await api.ask('어느 날로 옮길까?',days.map(d=>api.dayLabel(d.day)+' · 저녁 6시').concat('그대로 둔다'));
+            if(state()!==g)return false;
+            if(!days[j])continue;                       // 고르지 않으면 원래 약속 그대로 다시 묻는다
+            if(!commitMove(g,ap,days[j].day))continue;
+            break;
+          }
+          R.cancelDate(ap,'cancelled');api.notify('약속을 취소했어요. 호감도는 그대로예요.');
+          // v4.5: 상대는 일정을 존중하는 짧은 답장 한 통(점수 변화 없음)
+          {const rl=api.respectLine?api.respectLine(ap.id):null;if(rl&&api.pushTalk)api.pushTalk(ap.id,rl);}
+          break;
         }
         await api.returnToMap();return false;
       }finally{running=false;}
     }
     function expireNight(){const g=state();return g?R.expireDates(g):[];}
-    function mergeArchive(al){const g=state();return g?R.mergeArchive(g,al):al;}
+    // v4.5: the night before a booked date the partner sends a short confirmation by private chat.
+    function remindTomorrow(){
+      const g=state();if(!g||!api.pushTalk)return [];
+      const list=(g.appts||[]).filter(a=>R.dateAppt(a)&&a.day===g.day+1&&!a.reminded);
+      for(const a of list){
+        const e=C.byId[a.romanceEvent], t=(C.remindSay?.[a.id]||'내일 6시에 봐요.').replace('{place}',api.placeName?api.placeName(a.loc):a.loc).replace('{title}',e?e.title:'');
+        a.reminded=1;api.pushTalk(a.id,t);
+      }
+      return list;
+    }
+    function mergeArchive(al){
+      const g=state();if(!g)return al;
+      R.mergeArchive(g,al);
+      try{if(X)X.mergeIntoAlbum(g,al);}catch(err){if(typeof console!=='undefined')console.warn('LOVE romance context archive:',err);}
+      return al;
+    }
     function wire(m,done){
       for(const b of m.querySelectorAll('[data-rom-close]'))b.onclick=()=>done(null);
       for(const [attr,type] of [['who','who'],['filter','filter'],['entry','entry'],['reply','reply'],['move','move'],['cancel','cancel'],['pick','pick']]){
@@ -109,17 +148,31 @@
       for(const img of m.querySelectorAll('.rom-face,.rom-cg'))img.addEventListener('error',()=>{img.hidden=true;},{once:true});
     }
     // v4.4: change or cancel a booked date from the note. Nothing else changes (no affection loss).
+    // v4.4.1: 기존 약속을 뺀 가상 일정으로만 후보를 계산한다 (원본은 확정 순간까지 그대로)
+    function draftOf(g,a){return {...g,appts:(g.appts||[]).filter(x=>x!==a)};}
+    function moveDays(g,a){
+      const e=C.byId[a.romanceEvent];if(!e||!R.dateAppt(a))return [];
+      const opt=R.dateOptions(draftOf(g,a),a.id,ctx()).find(x=>x.event.id===e.id);
+      return opt?opt.days.filter(d=>d.day!==a.day):[];
+    }
+    function evaluateMove(g,a,day){
+      const e=C.byId[a.romanceEvent];
+      if(!(g.appts||[]).includes(a)||!R.dateAppt(a))return {ok:false,reason:'not_active'};
+      if(day===a.day)return {ok:false,reason:'same_day'};
+      return R.bookingCheck(draftOf(g,a),e,day,2,ctx());
+    }
+    function commitMove(g,a,day){
+      const res=evaluateMove(g,a,day);                 // 확정 직전에 현재 상태로 다시 검사
+      if(!res.ok){api.notify('그날은 다른 일정과 겹쳐요. 기존 약속은 그대로예요.');return false;}
+      a.off=1;a.romanceStatus='rescheduled';api.addBooking(res.appointment);api.notify('약속 날짜를 바꿨어요.');
+      return true;
+    }
     async function moveBooking(g,a){
       const e=C.byId[a.romanceEvent];if(!e)return;
-      const prevOff=a.off;a.off=1;   // free the slot while looking for another day
-      const opt=R.dateOptions(g,a.id,ctx()).find(x=>x.event.id===e.id), days=opt?opt.days.filter(d=>d.day!==a.day):[];
+      const days=moveDays(g,a);
       const pick=await api.modal(U.pick('약속 날짜 변경',name(a.id)+' · '+e.title,
         days.map(d=>({value:String(d.day),label:api.dayLabel(d.day)+' · 저녁 6시'})),'바꿀 수 있는 날이 없어요. 기존 약속은 그대로예요.'),wire);
-      if(state()===g&&pick&&pick.type==='pick'){
-        const res=R.bookingCheck(g,e,Number(pick.value),2,ctx());
-        if(res.ok){a.romanceStatus='rescheduled';api.addBooking(res.appointment);api.notify('약속 날짜를 바꿨어요.');return;}
-      }
-      if(prevOff===undefined)delete a.off;else a.off=prevOff;
+      if(state()===g&&pick&&pick.type==='pick')commitMove(g,a,Number(pick.value));
     }
     async function cancelBooking(g,a){
       const e=C.byId[a.romanceEvent];if(!e)return;
@@ -132,7 +185,7 @@
       const g=state();if(!g)return;
       let who=null;
       while(state()===g){
-        const html=who?U.detail(g,who,roster(),api.faceFor,ctx()):U.note(g,roster(),api.faceFor);
+        const html=who?U.detail(g,who,roster(),api.faceFor,{...ctx(),arc:A?{memories:A.memories(g,who),words:A.rapportWords(g,who),hint:A.hint(g,who)}:null}):U.note(g,roster(),api.faceFor);
         const action=await api.modal(html,wire);
         if(!action){if(who){who=null;continue;}return;}
         if(action.type==='who'&&C.ids.includes(action.value)&&R.isMet(g,action.value))who=action.value;
@@ -142,31 +195,54 @@
         }
       }
     }
-    // Read-only replay: the album's recorded choices decide which callbacks show.
-    function flagFrom(al){
-      const list=Object.values(al?.romanceV1?.receipts||{});
-      return f=>{const m=/^rc_(.+)_(\d+)$/.exec(f);return !!m&&list.some(r=>r&&r.eventId===m[1]&&r.choice===Number(m[2]));};
+    // v4.4.1: 다시 보기는 그 회차 기록만 읽는다. 다른 회차 기록을 섞지 않는다.
+    function archiveList(al){
+      const base=R.archiveEntries(al), runs=X?X.archiveRuns(al):[], out=[];
+      const runNo={};let n=0;for(const r of runs)if(!(r.runId in runNo))runNo[r.runId]=r.run.at||++n;
+      for(const {runId,run,rec} of runs){
+        const e=eventOf(rec.eventId);if(!e||!e.choices[rec.choice])continue;
+        out.push({key:'run:'+runId+':'+e.id,event:e,who:rec.who,receipt:rec,unlocked:true,exact:true,
+          runLabel:(runNo[runId]||'?')+'회차 · '+(rec.playerName||run.playerName||'신입'),playerName:rec.playerName||run.playerName||'신입',flagOn:X.flagFromReceipt(rec)});
+      }
+      for(const x of base){
+        if(x.receipt){
+          if(runs.some(r=>r.rec.eventId===x.event.id&&r.rec.who===x.who&&r.rec.choice===x.receipt.choice))continue;
+          out.push({...x,legacy:true,runLabel:'이전 기록 · 맥락 미확인',playerName:'',flagOn:X?X.none:()=>false});
+        }else{
+          const a=al?.romanceV2, rid=a?.endRun?.[x.who], run=rid&&a.runs?.[rid];
+          out.push({...x,runLabel:run?(run.at||'')+'회차 엔딩 · '+(run.playerName||'신입'):'',playerName:run?run.playerName:'',flagOn:run&&X?X.flagFromRun(run):()=>false});
+        }
+      }
+      return out;
     }
     async function openArchive(){
       let filter='all';
       while(true){
-        const al=api.getAlbum(), action=await api.modal(U.archive(al,roster(),api.faceFor,filter),wire);
+        const al=api.getAlbum(), list=archiveList(al), action=await api.modal(U.archive(al,roster(),api.faceFor,filter,list),wire);
         if(!action)return;
         if(action.type==='filter'&&(action.value==='all'||C.ids.includes(action.value))){filter=action.value;continue;}
         if(action.type!=='entry')continue;
-        const entry=R.archiveEntries(al).find(x=>x.key===action.value&&x.unlocked);if(!entry)continue;
+        const entry=list.find(x=>x.key===action.value&&x.unlocked);if(!entry)continue;
         let selection=null;
         while(true){
           const pick=entry.receipt?entry.receipt.choice:selection;
-          const lines=api.transcript&&hasScene(entry.event.id)?api.transcript(entry.event.id,pick,flagFrom(al)):null;
-          const reply=await api.modal(U.replay(entry,roster(),api.faceFor,selection,lines,api.playerName?api.playerName():''),wire);
+          const who=entry.playerName||(api.playerName?api.playerName():'')||'신입';
+          const lines=api.transcript&&hasScene(entry.event.id)?api.transcript(entry.event.id,pick,entry.flagOn,who):null;
+          const reply=await api.modal(U.replay(entry,roster(),api.faceFor,selection,lines,who),wire);
           if(!reply)break;
           if(reply.type==='reply'&&!entry.receipt&&['0','1'].includes(reply.value)){selection=Number(reply.value);continue;}
           break;
         }
       }
     }
-    return Object.freeze({afterMeet,beforeOutside,expireNight,mergeArchive,openNotes,openArchive});
+    // v4.5: 화해한 날 밤, 그 사람에게서 톡 한 통 (이벤트마다 한 번)
+    function followUps(){
+      const g=state();if(!g||!A||!api.pushTalk)return [];
+      const list=A.pendingFollow(g);
+      for(const f of list)if(A.markFollow(g,f.id))api.pushTalk(f.who,f.text);
+      return list;
+    }
+    return Object.freeze({afterMeet,beforeOutside,expireNight,remindTomorrow,followUps,mergeArchive,openNotes,openArchive});
   }
   return Object.freeze({create});
 });

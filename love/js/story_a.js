@@ -280,7 +280,7 @@ meru.smile: …표정으로 대답하는 거 반칙이라니까.
 @cg off
 meru.flustered: 있지. 처음엔 그냥 귀여운 후배였거든. 근데 요즘은 퇴근할 때마다 내일 뭐 물어볼까가 아니라… 내일도 보겠네, 그 생각부터 해.
 @emo meru love
-@ill meru3
+@ill meru3 rise petal
 (꽃잎이 선배의 어깨 위에 내려앉았다. 털어 주려다, 손을 멈췄다.)
 
 # meru_t1
@@ -343,7 +343,7 @@ meru.joy: 근거는 됐어. 나도 한 달 치 있으니까. 실행 계획은 �
 @emo meru heart
 meru.wink: 승인! 대신 회사에서는 선배야. 퇴근하면… 그때부터는 마음대로 해요.
 @fx boom
-@ill hands
+@ill hands zoom bokeh
 (불꽃이 터질 때마다 리본이 붉게 빛났다. 내 사원증 줄에도, 선배의 머리에도.)
 @ill end_meru_a
 (샴페인 잔이 찰랑일 때마다 그녀가 웃었다. 눈가가 반짝이는 건 불꽃 때문만은 아니었다.)
@@ -442,7 +442,7 @@ singyu.smile: …기다려 주는 사람이네요, {name} 씨는. 그게 계산�
 @fx bokeh
 singyu.flustered: 왜 영수증도 없는 사람이 자꾸 머릿속에 남는지. 차변도 대변도 안 맞는데… 싫지가 않아요.
 @emo singyu heart
-@ill singyu3
+@ill singyu3 zoom bokeh
 (이어폰 줄이 짧아서, 우리는 벤치에서 조금 더 가까이 앉았다.)
 
 # singyu_t1
@@ -506,7 +506,7 @@ singyu.joy: 맞네요. 몇 번을 다시 해도 같은 답이에요. 저도, 좋
 @emo singyu heart
 singyu.wink: 승인이에요. 도장은… 여기 찍을게요.
 @fx boom
-@ill hands
+@ill hands zoom bokeh
 (그녀가 내 손등에 손가락으로 작은 음표를 그렸다. 영수증보다 오래 남을 것 같았다.)
 @ill end_singyu_a
 (손목에 묶은 코사지 너머로 그녀가 얼굴을 가렸다. 불꽃은 스물네 발째. 이번엔 세지 않았다.)
@@ -669,7 +669,7 @@ byeong.joy: 받았어. 글러브 한가운데로. 스트라이크야, 완전히.
 @emo byeong heart
 byeong.proud: 콜. 대신 계약 조건 하나. 내 이름으로 웃으면 삼진 아웃이지만… 넌 평생 볼넷으로 걸어 나가게 해 줄게.
 @fx boom
-@ill hands
+@ill hands zoom bokeh
 (보라색 머리 위로 불꽃이 터졌다. 생전 처음으로, 병살이 세상에서 제일 좋은 말이 됐다.)
 @ill end_byeong_a
 (내민 잔을 받자 선배가 처음으로 시선을 피했다. 직구는 생각보다 정확히 들어간 모양이다.)
@@ -830,7 +830,7 @@ itwo.flustered: …평생 남의 마음만 읽었는데. 제 마음을 읽어 �
 @emo itwo blush
 itwo.happy: 접수 완료, 즉시 승인이에요. 처리 기한은… 무기한으로 해 둘게요.
 @fx boom
-@ill hands
+@ill hands zoom bokeh
 (그녀가 처음으로, 누구의 표정도 살피지 않고 활짝 웃었다. 불꽃보다 그 얼굴을 오래 봤다.)
 @ill end_itwo_a
 (그녀의 잔은 여전히 가득했다. 처음으로, 누군가 그녀의 이야기를 먼저 듣겠다고 했으니까.)
