@@ -29,19 +29,19 @@ G.joke = { id: 'joke', name: '아재개그 피하기', cmd: '날아오는 아재
     const jokes = JKR_JOKES.slice(); for (let i = jokes.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [jokes[i], jokes[j]] = [jokes[j], jokes[i]]; }
     const FACES = {}; for (const f of ['smug', 'idle', 'down', 'shock']) { const im = new Image(); im.src = BOSS_FACE[f] || BOSS_FACE.idle; FACES[f] = im; }
     let ds = 7 + mi * 53; const rr = () => { ds = (ds * 16807) % 2147483647; return (ds - 1) / 2147483646; };
-    if (!document.getElementById('jr-css')) document.head.append(h('style', { id: 'jr-css' }, `
-.jr{position:absolute;inset:0;overflow:hidden;background:#2a2620;font-family:'Galmuri11','Galmuri Display',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;color:#fff}
-.jr-cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;cursor:crosshair}
-.jr-tag{position:absolute;left:12px;top:10px;padding:5px 10px;border-radius:8px;background:rgba(16,14,12,.74);box-shadow:0 0 0 2px rgba(255,255,255,.14) inset;font-size:12px;line-height:1.3;pointer-events:none}
-.jr-tag b{display:block;font-size:15px;color:#ffd36b}
-.jr-hud{position:absolute;right:12px;top:10px;padding:7px 12px;border-radius:8px;background:rgba(16,14,12,.74);box-shadow:0 0 0 2px rgba(255,255,255,.14) inset;font-size:13px;pointer-events:none}
-.jr-hud b{font-size:19px;color:#ffe08a;margin:0 2px}
-.jr-tip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);margin:0;padding:4px 12px;border-radius:8px;background:rgba(16,14,12,.6);font-size:12px;white-space:nowrap;pointer-events:none}
+    if (!document.getElementById('jq-css')) document.head.append(h('style', { id: 'jq-css' }, `
+.jq{position:absolute;inset:0;overflow:hidden;background:#2a2620;font-family:'Galmuri11','Galmuri Display',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;color:#fff}
+.jq-cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;cursor:crosshair}
+.jq-tag{position:absolute;left:12px;top:10px;padding:5px 10px;border-radius:8px;background:rgba(16,14,12,.74);box-shadow:0 0 0 2px rgba(255,255,255,.14) inset;font-size:12px;line-height:1.3;pointer-events:none}
+.jq-tag b{display:block;font-size:15px;color:#ffd36b}
+.jq-hud{position:absolute;right:12px;top:10px;padding:7px 12px;border-radius:8px;background:rgba(16,14,12,.74);box-shadow:0 0 0 2px rgba(255,255,255,.14) inset;font-size:13px;pointer-events:none}
+.jq-hud b{font-size:19px;color:#ffe08a;margin:0 2px}
+.jq-tip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);margin:0;padding:4px 12px;border-radius:8px;background:rgba(16,14,12,.6);font-size:12px;white-space:nowrap;pointer-events:none}
 `));
-    root.classList.add('jr');
-    const cv = h('canvas', { class: 'jr-cv', width: W * 2, height: H * 2 }), g = cv.getContext('2d');
-    const nB = h('b', null, '0'), hud = h('div', { class: 'jr-hud' }, '버틴 개그 ', nB, ` / ${need}`);
-    root.append(cv, h('div', { class: 'jr-tag' }, h('b', null, M.name), '지부장의 아재개그를 피하라'), hud, h('p', { class: 'jr-tip' }, '마우스 · ← → 로 피하기 · 웃으면 끝'));
+    root.classList.add('jq');
+    const cv = h('canvas', { class: 'jq-cv', width: W * 2, height: H * 2 }), g = cv.getContext('2d');
+    const nB = h('b', null, '0'), hud = h('div', { class: 'jq-hud' }, '버틴 개그 ', nB, ` / ${need}`);
+    root.append(cv, h('div', { class: 'jq-tag' }, h('b', null, M.name), '지부장의 아재개그를 피하라'), hud, h('p', { class: 'jq-tip' }, '마우스 · ← → 로 피하기 · 웃으면 끝'));
     const mk = (w, hh) => { const k = document.createElement('canvas'); k.width = Math.ceil(w * 2); k.height = Math.ceil(hh * 2); const q = k.getContext('2d'); q.scale(2, 2); return [k, q]; };
     const F = (q, px, wt) => { q.font = `${wt || 700} ${px}px 'Galmuri11',sans-serif`; };
     const CT = 166;   // 뒤쪽 탁자 · 칸막이 · 무대 윗면(지부장 아랫몸을 가림)

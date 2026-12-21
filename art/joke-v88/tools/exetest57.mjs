@@ -21,7 +21,7 @@ try {
   out.state = await ask(`JSON.stringify({ ver: document.querySelector('.t-credit').textContent.slice(0, 9), games: window.__toegun.ids.length })`);
   const keyA = async (down) => send('Input.dispatchKeyEvent', { type: down ? 'rawKeyDown' : 'keyUp', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
   const startJ = (o, bot) => ask(`(async () => { const T = window.__toegun; T.end && T.end(); await new Promise(r => setTimeout(r, 300)); window.__jokeLast = null; window.__jokeTest = ${JSON.stringify(o)}; T.play('joke'); T.state.practice = true; const tok = window.__botTok = {};
-      if (${bot ? 'true' : 'false'}) (function f() { if (window.__botTok !== tok) return; const J = window.__toegun.joke; if (!J) { if (!window.__jokeLast) requestAnimationFrame(f); return; } const s = J.st(); if (s.st !== 'play') return; const cv = document.querySelector('.jr-cv'), rc = cv.getBoundingClientRect();
+      if (${bot ? 'true' : 'false'}) (function f() { if (window.__botTok !== tok) return; const J = window.__toegun.joke; if (!J) { if (!window.__jokeLast) requestAnimationFrame(f); return; } const s = J.st(); if (s.st !== 'play') return; const cv = document.querySelector('.jq-cv'), rc = cv.getBoundingClientRect();
         const sim = cand => { let px = s.x; const ss = s.shots.map(q => ({ ...q })), dt = 1 / 60; for (let k = 1; k <= 66; k++) { px += (cand - px) * Math.min(1, dt * 12); for (const q of ss) { q.x += q.vx * dt; q.y += q.vy * dt; if (Math.abs(q.x - px) < q.w / 2 + 20 && q.y + 20 > 432 && q.y - 20 < 542) return k; } } return 99; };
         let best = s.x, bs = -1e9; for (let cx = 40; cx <= 812; cx += 12) { const h = sim(cx), sc = h * 100 - Math.abs(cx - s.x) * .05 - Math.abs(cx - 426) * .02; if (sc > bs) { bs = sc; best = cx; } } const want = sim(s.x) >= 99 ? s.x : best;
         cv.dispatchEvent(new PointerEvent('pointermove', { clientX: rc.left + want / 852 * rc.width, clientY: rc.top + rc.height * .8, bubbles: true })); requestAnimationFrame(f); })();
@@ -31,9 +31,9 @@ try {
   const waitEnd = async () => { for (let i = 0; i < 400; i++) { const l = await ask(`JSON.stringify(window.__jokeLast)`); if (l && l !== 'null') return JSON.parse(l); await sleep(100); } return null; };
   // 1) 실제 ← 0.4초, 실제 마우스 이동
   { await startJ({ map: 'meeting', staff: '03', seed: 5 }); const s0 = await ST(); await keyA(1); await sleep(400); await keyA(0); await sleep(250); const s1 = await ST();
-    const b = JSON.parse(await ask(`(() => { const r = document.querySelector('.jr-cv').getBoundingClientRect(); return JSON.stringify([r.left, r.top, r.width / 852, r.height / 548]); })()`));
+    const b = JSON.parse(await ask(`(() => { const r = document.querySelector('.jq-cv').getBoundingClientRect(); return JSON.stringify([r.left, r.top, r.width / 852, r.height / 548]); })()`));
     await mouse('mouseMoved', b[0] + 700 * b[2], b[1] + 450 * b[3]); await sleep(500); const s2 = await ST();
-    out.runs.push({ how: 'ArrowLeft 0.4s + mouse to 700', left: Math.round(s0.x - s1.x), mouseX: s2 && s2.x }); await ask('window.__toegun.end && window.__toegun.end(); 1'); }
+    out.runs.push({ how: 'ArrowLeft 0.4s + mouse to 700', left: Math.round(s0.x - s1.x), mouseX: s2 && s2.x, canvasOnPage: [Math.round(b[2] * 852), Math.round(b[3] * 548)], stageOnPage: JSON.parse(await ask(`(() => { const r = document.querySelector('.jq').getBoundingClientRect(); return JSON.stringify([Math.round(r.width), Math.round(r.height)]); })()`)) }); await ask('window.__toegun.end && window.__toegun.end(); 1'); }
   // 2) 피하는 봇
   { await startJ({ map: 'party', staff: '07', seed: 21 }, true); const last = await waitEnd(); out.runs.push({ how: 'bot', last, why: await ask('window.__why') }); await ask('window.__botTok = null; 1'); }
   // 3) 가만히 → 맞음

@@ -3,8 +3,16 @@
  "runs": [
   {
    "how": "ArrowLeft 0.4s + mouse to 700",
-   "left": 199,
-   "mouseX": 699.7
+   "left": 104,
+   "mouseX": 699.6,
+   "canvasOnPage": [
+    852,
+    548
+   ],
+   "stageOnPage": [
+    852,
+    548
+   ]
   },
   {
    "how": "bot",
@@ -24,8 +32,8 @@
    "last": {
     "st": "bad",
     "passed": 0,
-    "n": 2,
-    "t": 1.39,
+    "n": 1,
+    "t": 1.37,
     "map": "night",
     "staff": "09",
     "hitBy": "잉카!"
@@ -33,6 +41,6 @@
    "why": "“차가 울면? 잉카!”\n아재개그에 맞아 웃음이 터졌습니다. 지부장이 2절을 시작합니다."
   }
  ],
- "state": "{\"ver\":\"ver 8.8 ·\",\"games\":101}",
+ "state": "{\"ver\":\"ver 8.8.1\",\"games\":101}",
  "errs": "[]"
 }

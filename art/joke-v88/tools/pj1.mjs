@@ -10,7 +10,7 @@ export default async function run(page) {
   const start = async (o, bot) => { await page.evaluate(([o, bot]) => { const T = window.__toegun; T.end && T.end(); window.__jokeLast = null; window.__jokeTest = o; T.play('joke'); T.state.practice = true;
       const tok = window.__botTok = {}, t0 = performance.now();
       if (bot) { let dir = 1; (function f() { if (window.__botTok !== tok) return; const J = window.__toegun.joke; if (!J) { if (performance.now() - t0 < 30000 && !window.__jokeLast) requestAnimationFrame(f); return; }
-        const s = J.st(), cv = document.querySelector('.jr-cv'); if (s.st !== 'play') return; const rc = cv.getBoundingClientRect(); let want = s.x;
+        const s = J.st(), cv = document.querySelector('.jq-cv'); if (s.st !== 'play') return; const rc = cv.getBoundingClientRect(); let want = s.x;
         if (bot === 'naive') { want = s.x + dir * 60; if (want > 800) dir = -1; if (want < 52) dir = 1; }
         else { const sim = cand => { let px = s.x; const ss = s.shots.map(q => ({ ...q })), dt = 1 / 60; for (let k = 1; k <= 66; k++) { px += (cand - px) * Math.min(1, dt * 12); for (const q of ss) { q.x += q.vx * dt; q.y += q.vy * dt; if (Math.abs(q.x - px) < q.w / 2 + 14 + 6 && q.y + 20 > 438 - 6 && q.y - 20 < 536 + 6) return k; } } return 99; };
           let best = s.x, bs = -1e9; for (let cx = 40; cx <= 812; cx += 12) { const h = sim(cx), sc = h * 100 - Math.abs(cx - s.x) * .05 - Math.abs(cx - 426) * .02; if (sc > bs) { bs = sc; best = cx; } } const keep = sim(s.x); want = keep >= 99 ? s.x : best;
@@ -20,7 +20,7 @@ export default async function run(page) {
     await page.evaluate(() => { const c = window.__toegun.state.ctx, f0 = c.fail; window.__why = null; c.fail = function (w) { window.__why = w || 'timeup'; return f0.apply(this, arguments); }; }); };
   const ST = () => page.evaluate(() => window.__toegun.joke ? window.__toegun.joke.st() : null);
   const waitEnd = () => page.waitForFunction(() => window.__jokeLast, null, { timeout: 40000 }).catch(() => {});
-  const grab = async n => { const url = await page.evaluate(() => document.querySelector('.jr-cv').toDataURL('image/png')); fs.writeFileSync(OUT + n + '.png', Buffer.from(url.split(',')[1], 'base64')); };
+  const grab = async n => { const url = await page.evaluate(() => document.querySelector('.jq-cv').toDataURL('image/png')); fs.writeFileSync(OUT + n + '.png', Buffer.from(url.split(',')[1], 'base64')); };
   const MAPS = ['meeting', 'pantry', 'lunch', 'night', 'party'], SF = ['02', '05', '08', '09', '10'];
   for (let m = 0; m < 5; m++) { await start({ map: MAPS[m], staff: SF[m], seed: 3 + m }, 'smart');
     await page.waitForFunction(() => { const s = window.__toegun.joke && window.__toegun.joke.st(); return s && s.shots.length >= 2 && s.n >= 4; }, null, { timeout: 20000 }).catch(() => {}); await grab('j_' + MAPS[m]);
@@ -30,7 +30,7 @@ export default async function run(page) {
   { await start({ map: 'meeting', staff: '04', seed: 7 }); await page.waitForFunction(() => window.__toegun.state.ctx && window.__toegun.state.ctx.over || (window.__toegun.joke && window.__toegun.joke.st().st === 'bad'), null, { timeout: 10000 }); await page.waitForTimeout(300); await grab('j_bad'); await waitEnd(); r.still = { last: await page.evaluate(() => window.__jokeLast), why: await page.evaluate(() => window.__why) }; }
   // 실제 ← 0.5초 · 마우스
   { await start({ map: 'night', staff: '06', seed: 8 }); const s0 = await ST(); await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(500); await page.keyboard.up('ArrowLeft'); await page.waitForTimeout(250); const s1 = await ST();
-    const b = await page.evaluate(() => { const rc = document.querySelector('.jr-cv').getBoundingClientRect(); return [rc.left, rc.top, rc.width / 852, rc.height / 548]; }); await page.mouse.move(b[0] + 700 * b[2], b[1] + 450 * b[3]); await page.waitForTimeout(500); const s2 = await ST();
+    const b = await page.evaluate(() => { const rc = document.querySelector('.jq-cv').getBoundingClientRect(); return [rc.left, rc.top, rc.width / 852, rc.height / 548]; }); await page.mouse.move(b[0] + 700 * b[2], b[1] + 450 * b[3]); await page.waitForTimeout(500); const s2 = await ST();
     r.input = { left: Math.round(s0.x - s1.x), mouseTo700: s2 && s2.x, st: s2 && s2.st }; await page.evaluate(() => window.__toegun.end && window.__toegun.end()); }
   // 왕복만 하는 봇(난이도 감)
   for (let k = 0; k < 6; k++) { await start({ map: k % 5, staff: '03', seed: 40 + k }, 'naive'); await waitEnd(); const l = await page.evaluate(() => window.__jokeLast); r.naive.push(l && l.st + ':' + l.passed); }
