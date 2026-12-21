@@ -219,10 +219,12 @@ const LoveS2UI = (() => {
       const cx = X().COMMON[e.id]; if (cx) { for (const f of cx.fx || []) A().fx([f]); await lines(cx.pre); }
       await A().say({ who: null, text: e.kind === 'free' ? `(${e.intro})` : `(${e.intro})` });
       const sp = e.speaker !== 'me' && CHARS[e.speaker] ? e.speaker : null;
+      const cgOn = A().s2cg ? await A().s2cg(e.id) : false;   // LOVE_V511_S2CG 대표 대사 동안 CG
       if (sp) { A().show(sp, 'center'); await A().say({ who: sp, expr: e.expression || 'smile', text: e.line }); }
       else await A().say({ who: null, text: e.line });
       const depth = typeof LoveS2DepthV51 !== 'undefined' ? LoveS2DepthV51.get(e.id) : null;
       await depthV51(depth?.pre, sp);
+      if (cgOn) { A().hide('all'); await A().s2cg(null); }   // 선택지 전에 CG를 닫는다
       const before = Object.assign({}, r.stats);
       const i = await A().ask(e.kind === 'free' ? '오늘 저녁은 어떻게 보낼까?' : '어떻게 할까?', e.choices.map(c => c.label));
       // 고르는 즉시 확정: 최신 기록과 revision 이 같을 때만 쓴다(다른 탭에서 바뀌었으면 쓰지 않는다)

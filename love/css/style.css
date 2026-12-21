@@ -1801,3 +1801,14 @@ button.idc.sm:hover { transform: translateY(-4px) rotate(-1.5deg); }
 .spr .mood img.fx:not([src]) { display: none; }
 .spr.fxon[data-mood="shy"] .mood .ck { opacity: .22; animation: none; }
 .spr.fxon[data-mood="shy"] .mood .fl { opacity: .35; }
+/* v5.1.1 번외 특별편 · 설정을 한 줄에 (타이틀 메뉴 7칸이 화면 아래로 넘치지 않게) */
+#screen-title .menu .pair { display: flex; gap: 10px; }
+#screen-title .menu .pair .btn { flex: 1 1 auto; width: auto; padding: 10px 14px; font-size: 20px; gap: 6px; white-space: nowrap; animation-delay: 1.15s; }
+#screen-title .menu .pair .btn:last-child { flex: 0 0 auto; }
+#screen-title .menu .pair .btn span { width: 24px; font-size: 18px; }
+/* v5.1.1 메뉴가 6칸 이상이면(이어하기·새 이야기·5월·불러오기·회상·특별편/설정) 위로 올리고 촘촘하게 — 화면 아래로 잘리지 않게 */
+#screen-title .menu:has(> :nth-child(6)) { top: 322px; gap: 8px; }
+#screen-title .menu:has(> :nth-child(6)) .btn { padding-top: 7px; padding-bottom: 7px; font-size: 22px; }
+#screen-title .menu:has(> :nth-child(6)) .btn:nth-child(1) { padding-top: 10px; padding-bottom: 10px; font-size: 26px; }
+#screen-title .menu:has(> :nth-child(6)) .pair .btn { font-size: 19px; }
+#screen-title .menu .btn small { white-space: nowrap; }

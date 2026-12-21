@@ -28,17 +28,18 @@
   }
   function detail(g,who,roster,faceFor,ctx){
     const title=name(roster,who), stage=R.stage(g,who);let list=R.listMemories(g,who);
-    const dates=R.dateOptions(g,who,ctx);
-    const next=R.nextEmotion(g,who,{anyLoc:true});
+    const nr=!!(ctx&&ctx.noRomance&&ctx.noRomance(who));   // LOVE_V511_NOROM: 지피티는 멘토 — 연애·데이트 힌트를 보이지 않는다
+    const dates=nr?[]:R.dateOptions(g,who,ctx);
+    const next=nr?null:R.nextEmotion(g,who,{anyLoc:true});
     const dl=d=>ctx?.dayLabel?ctx.dayLabel(d):'4월 '+(d+1)+'일', pn=k=>ctx?.placeName?ctx.placeName(k):k;
     const pending=C.scenes.find(e=>e.who===who&&e.kind==='emotion'&&!R.seen(g,e.id));
     const why=e=>{const r=[];if(g.day<e.firstDay)r.push(dl(e.firstDay)+'부터');if(R.aff(g,who)<e.minAff)r.push('호감도 '+e.minAff+' 이상 (지금 '+R.aff(g,who)+')');
       const req=e.requires.filter(x=>!R.seen(g,x));if(req.length)r.push('「'+req.map(x=>C.byId[x].title).join('」, 「')+'」 뒤에');if(e.sideLocations)r.push(at(e)+'에서 만났을 때');return r;};
     const at=e=>e.sideLocations.map(pn).join(' 또는 ');
-    const hint='<ul class="rom-hints">'+(next?'<li>오늘 '+(next.sideLocations?esc(at(next))+'에서 ':'')+'만나서 이야기를 나누면 <b>「'+esc(next.title)+'」</b> 이야기가 이어져요.</li>':
+    const hint=nr?'<ul class="rom-hints"><li>지부장님과는 멘토이자 동료로 지내요. 업무 이야기와 동료 대화는 그대로 이어져요.</li>':'<ul class="rom-hints">'+(next?'<li>오늘 '+(next.sideLocations?esc(at(next))+'에서 ':'')+'만나서 이야기를 나누면 <b>「'+esc(next.title)+'」</b> 이야기가 이어져요.</li>':
       pending?'<li>다음 이야기 <b>「'+esc(pending.title)+'」</b> — '+esc(why(pending).join(' · ')||'오늘은 이미 다른 추억을 만들었어요. 내일 다시 만나 보세요')+'</li>':'<li>감정 이야기를 모두 함께했어요.</li>');
     const dateLeft=C.scenes.filter(e=>e.who===who&&e.kind==='date'&&!R.seen(g,e.id));
-    const dateHint=(dateLeft.length?dateLeft.map(e=>'<li>데이트 <b>「'+esc(e.title)+'」</b> · '+esc(pn(e.loc))+(why(e).length?' — '+esc(why(e).join(' · ')):' — 지금 약속할 수 있어요')+'</li>').join(''):'<li>데이트 이야기 두 편을 모두 함께했어요.</li>')+'</ul>';
+    const dateHint=nr?'</ul>':(dateLeft.length?dateLeft.map(e=>'<li>데이트 <b>「'+esc(e.title)+'」</b> · '+esc(pn(e.loc))+(why(e).length?' — '+esc(why(e).join(' · ')):' — 지금 약속할 수 있어요')+'</li>').join(''):'<li>데이트 이야기 두 편을 모두 함께했어요.</li>')+'</ul>';
     // v4.5: 갈등·화해 기억도 같은 연표에 (날짜순)
     const arc=ctx&&ctx.arc, arcRows=Array.isArray(arc?.memories)?arc.memories:[];
     list=list.map(r=>({...r,title:C.byId[r.eventId]?.title})).concat(arcRows).sort((a,b)=>a.day-b.day);

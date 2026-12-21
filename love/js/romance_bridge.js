@@ -15,9 +15,12 @@
   function create(api){
     const state=()=>api.getState(), roster=()=>api.roster();
     const name=id=>roster()[id]?.name||id;
-    const ctx=()=>({allows:api.allows,maxPerDay:api.maxPerDay,dayLabel:api.dayLabel,placeName:api.placeName});
+    const ctx=()=>({allows:api.allows,maxPerDay:api.maxPerDay,dayLabel:api.dayLabel,placeName:api.placeName,noRomance:api.noRomance});
     const hasScene=id=>!!(api.hasScene&&api.hasScene(id));
     let running=false;
+    // LOVE_V511_NOROM: 연애 루트가 없는 인물(지피티는 멘토). 새 감정·데이트·공통 장면과 새 갈등은 열지 않는다.
+    // 옛 저장에서 이미 시작한 화해(repair)는 마무리할 수 있게 둔다. 기록은 지우지 않는다.
+    const noRom=id=>!!(api.noRomance&&api.noRomance(id));   // 게임이 정책을 넘겨준다(엔진: 지피티)
     // v4.5: 갈등·화해는 확장 레지스트리(A)가 판정·기록한다. 나머지는 기존 core(R).
     const model=e=>A&&A.byId[e.id]?A:R;
     const eventOf=id=>C.byId[id]||(A&&A.byId[id])||null;
@@ -55,6 +58,7 @@
       return true;
     }
     async function book(who,only,reply=false){
+      if(noRom(who))return false;
       const g=state(); const entries=R.dateOptions(g,who,ctx()).filter(x=>!only||x.event.id===only.id);
       if(!entries.length){api.notify('지금 잡을 수 있는 저녁 약속이 없어요.');return false;}
       const place=e=>e.loc&&api.placeName?' · '+api.placeName(e.loc):'';
@@ -73,10 +77,11 @@
       const g=state();if(running||!g||!o||!C.ids.includes(o.id)||o.kind||o.promise||o.appt||api.isAway(o.id))return;
       const who=o.id, r=R.ensure(g);r.offered=r.offered||{};
       if(r.offered[who]===g.day)return;
-      const event=R.nextEmotion(g,who,{loc:o.loc})||(A?A.next(g,who,{away:api.isAway(who)}):null)||R.nextCommon(g,who,{out:!!o.out,loc:o.loc,weather:api.weather(),promised:false});
+      const nr=noRom(who), ae=A?A.next(g,who,{away:api.isAway(who)}):null;
+      const event=nr?(ae&&ae.kind==='repair'?ae:null):(R.nextEmotion(g,who,{loc:o.loc})||ae||R.nextCommon(g,who,{out:!!o.out,loc:o.loc,weather:api.weather(),promised:false}));
       // v4.4: a date can be proposed after an office chat as well as after meeting outside.
       const booked=(g.appts||[]).some(a=>R.dateAppt(a)&&a.id===who&&a.day>g.day);
-      const dates=booked?[]:R.dateOptions(g,who,ctx());
+      const dates=booked||nr?[]:R.dateOptions(g,who,ctx());
       if(!event&&!dates.length)return;
       const choices=[], actions=[];
       if(event){choices.push('조금 더 이야기한다 · '+event.title);actions.push(()=>playLive(event,who,o));}
@@ -90,6 +95,7 @@
       const g=state(), ap=R.due(g,slot);if(!ap||running)return false;
       const event=C.byId[ap.romanceEvent];
       if(R.seen(g,event.id)){ap.kept=1;return false;}
+      if(noRom(ap.id)){R.cancelDate(ap,'no_romance');return false;}   // 옛 저장에 잡혀 있던 지피티 데이트는 조용히 내린다(호감 변화 없음)
       if(R.dateConflict(g,ap)||!api.allows({day:g.day,slot,loc:ap.loc,who:ap.id})||
         !R.eligibility(g,event.id,ap.id,{away:api.isAway(ap.id)}).ok){
         R.cancelDate(ap,'deferred_by_schedule');api.notify('오늘의 데이트는 일정에 맞춰 미뤘어요.');return false;
@@ -243,7 +249,7 @@
       for(const f of list)if(A.markFollow(g,f.id))api.pushTalk(f.who,f.text);
       return list;
     }
-    return Object.freeze({afterMeet,beforeOutside,expireNight,remindTomorrow,followUps,mergeArchive,openNotes,openArchive});
+    return Object.freeze({noRom,afterMeet,beforeOutside,expireNight,remindTomorrow,followUps,mergeArchive,openNotes,openArchive});
   }
   return Object.freeze({create});
 });
