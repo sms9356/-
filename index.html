@@ -1382,8 +1382,17 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 <!-- patch notes: the single source. build/build.mjs copies this block to dist/web/version.json, which every running copy of the game polls -->
 <script type="application/json" id="patch-data">
 {
- "ver": "8.0",
+ "ver": "8.0.1",
  "notes": [
+  {
+   "v": "8.0.1",
+   "d": "2026.12.16",
+   "t": "회의실 인원: 정답 공개",
+   "n": [
+    "「회의실 인원」: 틀려도 블라인드가 열려 실제 인원을 보여 줍니다.",
+    "정답 보기는 초록 · 고른 보기는 빨강."
+   ]
+  },
   {
    "v": "8.0",
    "d": "2026.12.16",
@@ -2000,7 +2009,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 8.0 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 8.0.1 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -15849,6 +15858,8 @@ add({ id: 'count', name: '회의실 인원', cmd: '회의실에 몇 명이 남�
 .ct-ask button:hover{background:#ffe9a8}
 .ct-ask button:active{transform:translateY(3px);box-shadow:0 2px 0 #b9a67e}
 .ct-ask button.ok{background:#8fe0a0}
+.ct-ask button.no{background:#f2a39a}
+.ct-pop.bad{color:#ff8a7a}
 .ct-pop{position:absolute;left:0;right:0;top:58px;text-align:center;font-size:30px;font-weight:900;color:#ffd36b;text-shadow:0 3px 0 #1b1530,0 0 14px rgba(0,0,0,.7);opacity:0;transition:opacity .2s;pointer-events:none}
 .ct-pop.on{opacity:1}
 `));
@@ -15886,14 +15897,15 @@ add({ id: 'count', name: '회의실 인원', cmd: '회의실에 몇 명이 남�
     const [floorC, fq] = mk(W, H - GY); { for (let r = 0; r < 4; r++) for (let k = 0; k < 14; k++) { fq.fillStyle = M.floor[(r + k) % 2]; fq.fillRect(k * 64 - r * 10, r * 29, 64, 29); } const gr = fq.createLinearGradient(0, 0, 0, 30); gr.addColorStop(0, 'rgba(0,0,0,.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); fq.fillStyle = gr; fq.fillRect(0, 0, W, 30); }
 
     /* ---------- 상태 ---------- */
-    let t = 0, asked = false, picked = false, won = 0, winT = 0, blind = 0, doorA = 0; const walkers = [];
+    let t = 0, asked = false, picked = false, won = 0, rev = 0, winT = 0, blind = 0, doorA = 0; const walkers = [];
     /* 유리 너머 자리 20곳(유리창마다 앞줄 5 · 뒷줄 5), 판마다 섞음 */
     const SLOT = []; for (const [gx] of GL) for (let k = 0; k < 5; k++) { SLOT.push({ x: gx + 30 + k * 44, row: 1 }); SLOT.push({ x: gx + 52 + k * 44, row: 0 }); } for (let i = SLOT.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [SLOT[i], SLOT[j]] = [SLOT[j], SLOT[i]]; }
     const seat = {}; PL.first.forEach((id, k) => { seat[id] = SLOT[k]; });
     const seatEnd = {}; { const used = new Set(), rest = []; for (const id of PL.inside) { if (seat[id]) { seatEnd[id] = seat[id]; used.add(seat[id]); } else rest.push(id); } const freeS = SLOT.filter(s2 => !used.has(s2)); rest.forEach((id, k) => { seatEnd[id] = freeS[k]; }); }
     const answer = v => { if (!asked || picked || c.over) return; picked = true;
-      if (v === cur) { won = 1; winT = 0; for (const b of askEl.children) if (+b.dataset.v === v) b.classList.add('ok'); sfx.ok(); popEl.textContent = `정답! ${cur}명`; popEl.classList.add('on'); msgEl.style.opacity = '0'; c.pause(true); c.after(1300, () => c.win()); }
-      else c.fail(`회의실에는 ${cur}명이 남아 있었습니다.\n도시락이 ${Math.abs(v - cur)}개 틀렸습니다.`); };
+      rev = 1; winT = 0; msgEl.style.opacity = '0'; c.pause(true); for (const b of askEl.children) { if (+b.dataset.v === cur) b.classList.add('ok'); else if (+b.dataset.v === v) b.classList.add('no'); }
+      if (v === cur) { won = 1; for (const b of askEl.children) if (+b.dataset.v === v) b.classList.add('ok'); sfx.ok(); popEl.textContent = `정답! ${cur}명`; popEl.classList.add('on'); msgEl.style.opacity = '0'; c.after(1700, () => c.win()); }
+      else { /* 오답도 블라인드를 열어 실제 인원을 보여 준 뒤 실패 */ sfx.tap(); popEl.textContent = `오답! 정답은 ${cur}명`; popEl.classList.add('on', 'bad'); c.after(1900, () => c.fail(`회의실에는 ${cur}명이 남아 있었습니다.\n도시락이 ${Math.abs(v - cur)}개 틀렸습니다.`)); } };
     c.on(window, 'keydown', e => { const m = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (m && asked && !e.repeat) { const b = askEl.children[+m[1] - 1]; if (b) { e.preventDefault(); answer(+b.dataset.v); } } });
     window.__toegun.count = { st: () => ({ t: +t.toFixed(2), cur, start, asked, picked, map: M.id, endT: PL.endT, walkers: walkers.length, pass: walkers.filter(w => !w.d).length, blind: +blind.toFixed(2), opts: [...askEl.children].map(b => +b.dataset.v), plan: PL }), answer };
     c.cleanup(() => { window.__countLast = { cur, start, asked, picked, won, map: M.id }; delete window.__toegun.count; });
@@ -15904,13 +15916,13 @@ add({ id: 'count', name: '회의실 인원', cmd: '회의실에 몇 명이 남�
     const inside = (id, s2) => { const p = PARTS[id]; if (!p || !s2) return; const k = s2.row ? .96 : .9, fy = s2.row ? GY + 2 : GY - 54; for (const n of ['l', 'r', 'u']) { const q = p[n]; g.drawImage(q.c, s2.x + q.x / 2 * k, fy + q.y / 2 * k, q.c.width / 2 * k, q.c.height / 2 * k); } };
     const crowd = map => { const a = Object.keys(map).map(id => [id, map[id]]).filter(e => e[1]); a.sort((p, q) => p[1].row - q[1].row || p[1].x - q[1].x); for (const [id, s2] of a) inside(id, s2); };
     c.frame(dt => {
-      t += dt; if (won) winT += dt;
-      blind = won ? Math.max(0, 1 - winT / .45) : Math.min(1, Math.max(0, (t - (PL.show - .45)) / .45));
+      t += dt; if (rev) winT += dt;
+      blind = rev ? Math.max(0, 1 - winT / .45) : Math.min(1, Math.max(0, (t - (PL.show - .45)) / .45));
       if (t < PL.show) { const left = '회의실 안 인원을 세어 두세요 · ' + Math.max(1, Math.ceil(PL.show - t)) + '초'; if (msgEl.textContent !== left) msgEl.textContent = left; } else if (!asked && msgEl.textContent !== '몇 명이 드나드는지 세어 보세요') { msgEl.textContent = '몇 명이 드나드는지 세어 보세요'; hudEl.textContent = '인원 변동 중'; }
       while (ev.length && ev[0].t <= t) { const e = ev.shift(); walkers.push({ x: e.d < 0 ? DX : -22, d: e.d, id: e.id, tx: e.d > 0 ? DX : 914, ph: Math.random() * 2 }); if (e.d) tone(e.d > 0 ? 520 : 360, .04, 'square', .03); }
       g.setTransform(2, 0, 0, 2, 0, 0); g.drawImage(inC, 0, 0, W, H);
       /* 유리 너머 사람(처음 인원 · 정답 뒤 실제 인원) */
-      if (blind < 1) crowd(won ? seatEnd : seat);
+      if (blind < 1) crowd(rev ? seatEnd : seat);
       g.fillStyle = 'rgba(190,225,255,.16)'; for (const [x, y, w, hh] of GL) { g.fillRect(x, y, w, hh); }
       g.fillStyle = 'rgba(255,255,255,.12)'; for (const [x, y, w, hh] of GL) { g.beginPath(); g.moveTo(x + 20, y); g.lineTo(x + 70, y); g.lineTo(x + 30, y + hh); g.lineTo(x, y + hh); g.lineTo(x, y + 40); g.fill(); }
       /* 블라인드 */

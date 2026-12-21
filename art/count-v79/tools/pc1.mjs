@@ -22,8 +22,9 @@ export default async function run(page) {
   }
   /* 오답 */
   await start({ map: 1, seed: 4242 }, true); await page.waitForFunction(() => window.__toegun.count && window.__toegun.count.st().asked, null, { timeout: 20000 });
-  const sw = await ST(); const wrong = sw.opts.find(v => v !== sw.cur); await page.click(`.ct-ask button:nth-child(${sw.opts.indexOf(wrong) + 1})`); await page.waitForTimeout(400);
-  r.wrong = { cur: sw.cur, picked: wrong, why: await page.evaluate(() => window.__why) };
+  const sw = await ST(); const wrong = sw.opts.find(v => v !== sw.cur); await page.click(`.ct-ask button:nth-child(${sw.opts.indexOf(wrong) + 1})`); await page.waitForTimeout(700);
+  const wMid = { why: await page.evaluate(() => window.__why), blind: (await ST()).blind, pop: await page.evaluate(() => document.querySelector('.ct-pop').textContent), ok: await page.evaluate(() => document.querySelector('.ct-ask .ok').textContent), no: await page.evaluate(() => document.querySelector('.ct-ask .no').textContent) }; await stage('c_wrong'); await page.waitForTimeout(1600);
+  r.wrong = { cur: sw.cur, picked: wrong, duringReveal: wMid, why: await page.evaluate(() => window.__why) };
   /* 질문 전 숫자 키는 무시 */
   await start({ map: 2, seed: 99 }, true); await page.keyboard.press('Digit1'); await page.keyboard.press('Digit2'); await page.waitForTimeout(300); const sk = await ST(); r.earlyKeys = { asked: sk.asked, picked: sk.picked, why: await page.evaluate(() => window.__why) };
   /* 시간 초과(실제 판, 답 안 함) */
