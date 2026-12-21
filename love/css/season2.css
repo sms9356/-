@@ -142,3 +142,10 @@
 #stage.bigui #s2 .s2cal .gd i { height: 31px; }
 #stage.bigui #s2 h2 small { color: #5a3c48; text-shadow: 0 1px 0 #fff, 0 0 6px #fff, 0 0 10px #fff; }
 #stage.bigui:has(#s2:not(.hidden)) #modal .sheet:has(.s2gal) { width: calc(100% - 16px); }
+
+/* v5.3 5월 앨범의 CG 칸 */
+.s2cgs button, .s2cgs .lk { padding: 0; border-radius: 8px; overflow: hidden; background: #f4f0f2; color: #3d2b33; text-align: center; }
+.s2cgs img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; } .s2cgs b { display: block; padding: 6px 4px 8px; font-size: 14px; }
+.s2cgs .lk i { display: grid; place-items: center; aspect-ratio: 16 / 9; font-style: normal; font-size: 24px; } .s2cgs .lk { color: #998; }
+.s2cgv { position: fixed; inset: 0; z-index: 5; background: #000d; display: grid; place-items: center; cursor: pointer; }
+.s2cgv img { max-width: 100%; max-height: 100%; object-fit: contain; } .s2cgv span { position: absolute; bottom: 16px; color: #fff; font-size: 16px; text-shadow: 0 1px 6px #000; }

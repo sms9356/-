@@ -241,6 +241,21 @@ const LoveS2UI = (() => {
       if (r2.phase === 'finished') { await A().fadeOut(); A().endScene(); await playEnding(r2, false); }
     });
   }
+  // LOVE_V53 엔딩 뒤 6월 초의 짧은 장면(js/s2_epilogue_v53.js). 저장 · 점수 · 해금은 건드리지 않는다
+  async function epilogue(run, id) {
+    const ep = typeof S2Epilogue !== 'undefined' ? S2Epilogue.get(run.route, run.category) : null; if (!ep) return;
+    const work = ['office', 'meeting', 'chief', 'server', 'hall', 'pantry', 'cafeteria', 'rooftop'].includes(ep.bg[0]);
+    A().setDress(work ? null : 'casual'); sun(true, ep.bg[1]); await A().setBg(ep.bg[0], ep.bg[1], 'dip');
+    const f0 = ep.lines.map(l => l[0] === '@' ? id : l[0]).find(w => w && w !== 'me' && CHARS[w]);
+    let on = null; if (!ep.far && f0) { A().show(f0, 'center'); on = f0; }   // 제목이 떠 있는 동안 그림을 미리 불러 둔다
+    await A().card('후일담', '6월의 어느 날', '', 1300);
+    for (const [w, x, t] of ep.lines) {
+      const who = w === '@' ? id : w;
+      if (who && who !== 'me' && CHARS[who]) { if (!ep.far && on !== who) { if (on) A().hide(on); A().show(who, 'center'); on = who; } await A().say({ who, expr: x || 'smile', text: t }); }
+      else await A().say({ who: who === 'me' ? 'me' : null, text: t });
+    }
+    A().hide('all');
+  }
   async function playEnding(run, replay) {
     if (!run || run.phase !== 'finished') return;
     const end = S2().ending(run), rel = run.relationshipType, id = CHARS[run.characterId] ? run.characterId : null;
@@ -252,8 +267,9 @@ const LoveS2UI = (() => {
     await A().card(`${ICON[rel]} ${end.title}`, `${nameOf(run.characterId)} · ${REL[rel]} · ${X().CAT_NAME[run.category]}`, '5월의 마지막 결재', 2600);
     await A().say({ who: null, text: `(${end.text})` });
     if (['together', 'main'].includes(run.category)) { A().fx(['fireworks']); A().fx(['boom']); }
-    await A().say({ who: null, text: '(6월의 달력을 넘겼다. 다음 결재는 아직 비어 있다.)' });
     A().fx(['fireworks', 'off']); A().hide('all');
+    await epilogue(run, id);   // LOVE_V53 후일담
+    await A().say({ who: null, text: '(6월의 달력을 넘겼다. 다음 결재는 아직 비어 있다.)' });
     await A().card('6월 — 다음 결재 대기 중', '「수습 딱지를 떼고」 그 다음 이야기', '6월 이야기는 준비 중이에요', 2000);
   }
 
@@ -277,7 +293,15 @@ const LoveS2UI = (() => {
       const on = got[rt.id + ':' + k], en = rt.endings[k];
       return on ? `<div class="en on"><span class="rb rb-${rt.relationship}">${ICON[rt.relationship]} ${REL[rt.relationship]}</span><b>${esc(en.title)}</b><small>${X().CAT_NAME[k]}</small><p>${esc(en.text)}</p></div>` : `<div class="en"><span class="rb rb-${rt.relationship}">${ICON[rt.relationship]} ${REL[rt.relationship]}</span><b>🔒 ???</b><small>${X().CAT_NAME[k]}</small></div>`;
     }).join('')).join('')}</div></div>`).join('');
-    return A().modal(`<h3>🖼 5월 관계 앨범<small>엔딩 ${n} / 52 · 사람 → 관계 → 엔딩 · 완주한 결말만 열려요</small></h3><div class="scroll">${html}</div>`);
+    // LOVE_V53 5월 CG 칸: 본 그림만 열리고, 누르면 크게 본다
+    const cgs = A().s2cgInfo ? A().s2cgInfo() : [], cn = cgs.filter(c => c.on).length;
+    const cgHtml = cgs.length ? `<div class="s2gal"><div class="hd"><b>📷 5월 CG ${cn} / ${cgs.length}</b></div><div class="rows s2cgs">${cgs.map((c, i) => c.on ? `<button data-cg="${i}"><img src="${c.src}" alt="" loading="lazy"><b>${esc(c.title)}</b></button>` : '<div class="lk"><i>🔒</i><b>???</b></div>').join('')}</div></div>` : '';
+    return A().modal(`<h3>🖼 5월 관계 앨범<small>엔딩 ${n} / 52 · 사람 → 관계 → 엔딩 · 완주한 결말만 열려요</small></h3><div class="scroll">${cgHtml}${html}</div>`, m => {
+      m.querySelectorAll('[data-cg]').forEach(b => { b.onclick = () => {
+        const c = cgs[+b.dataset.cg], v = document.createElement('div'); v.className = 's2cgv'; v.innerHTML = `<img src="${c.src}" alt="${esc(c.title)}"><span>${esc(c.title)} · 누르면 닫혀요</span>`;
+        v.onclick = e => { e.stopPropagation(); v.remove(); }; m.appendChild(v);
+      }; });
+    });
   }
   function download(name, text) {
     const u = URL.createObjectURL(new Blob([text], { type: 'application/json' })), a = document.createElement('a');
