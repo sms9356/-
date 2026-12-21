@@ -1,0 +1,65 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "real mouse main",
+   "size": [
+    852,
+    548,
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.6,\"p95\":23.6}",
+   "last": {
+    "st": "won",
+    "why": null,
+    "left": 0,
+    "map": "main",
+    "gap": 850,
+    "t": 6.04
+   }
+  },
+  {
+   "how": "real mouse glass",
+   "size": [
+    852,
+    548,
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":27.3}",
+   "last": {
+    "st": "won",
+    "why": null,
+    "left": 0,
+    "map": "glass",
+    "gap": 850,
+    "t": 5.52
+   }
+  },
+  {
+   "how": "wrong floor",
+   "last": {
+    "st": "fail",
+    "why": "아무도 2층을 말하지 않았습니다.\n엘리베이터가 엉뚱한 층에 섰습니다.",
+    "left": 4,
+    "map": "exec",
+    "gap": 850,
+    "t": 5.26
+   }
+  },
+  {
+   "how": "no input",
+   "last": {
+    "st": "play",
+    "why": null,
+    "left": 4,
+    "map": "old",
+    "gap": 850,
+    "t": 22.78
+   }
+  }
+ ],
+ "state": "{\"ver\":\"ver 10.0 \",\"games\":101}",
+ "errs": "[]"
+}
