@@ -1,0 +1,77 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "real Space on 건배",
+   "stageOnPage": [
+    852,
+    548
+   ],
+   "canvasOnPage": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":22.6}",
+   "last": {
+    "st": "won",
+    "rt": 0,
+    "words": [
+     "건실한 우리 회사…",
+     "건배… 하려다 말았네~",
+     "건네줄게…",
+     "건너편…",
+     "건배!"
+    ],
+    "trick": true,
+    "map": "pork"
+   },
+   "why": null
+  },
+  {
+   "how": "real mouse click (gala)",
+   "frames": "{\"p50\":19.3,\"p95\":23.5}",
+   "last": {
+    "st": "won",
+    "rt": 0,
+    "words": [
+     "건수 올려야지…",
+     "건축 허가…",
+     "건강보험…",
+     "건배!"
+    ],
+    "trick": false,
+    "map": "gala"
+   },
+   "why": null
+  },
+  {
+   "how": "early Space",
+   "last": {
+    "st": "early",
+    "rt": null,
+    "words": [
+     "건달…"
+    ],
+    "trick": false,
+    "map": "rooftop"
+   },
+   "why": "혼자 먼저 잔을 들었습니다.\n지부장의 건배사가 아직 끝나지 않았습니다."
+  },
+  {
+   "how": "no press",
+   "last": {
+    "st": "late",
+    "rt": null,
+    "words": [
+     "건물주…",
+     "건배!"
+    ],
+    "trick": false,
+    "map": "chicken"
+   },
+   "why": "건배에 혼자 늦었습니다.\n모두가 잔을 든 채 김사원을 쳐다봅니다."
+  }
+ ],
+ "state": "{\"ver\":\"ver 9.6 ·\",\"games\":101}",
+ "errs": "[]"
+}
