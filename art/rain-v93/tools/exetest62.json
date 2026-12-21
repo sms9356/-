@@ -1,0 +1,62 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "real arrow keys",
+   "stageOnPage": [
+    852,
+    548
+   ],
+   "canvasOnPage": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.8,\"p95\":23}",
+   "last": {
+    "st": "won",
+    "t": 5.09,
+    "wet": 0,
+    "wetPeak": 0,
+    "bx": 186.4,
+    "map": "storm",
+    "staff": "03",
+    "relax": false,
+    "uncoverT": 0
+   },
+   "why": null
+  },
+  {
+   "how": "real mouse",
+   "last": {
+    "st": "won",
+    "t": 6.34,
+    "wet": 0,
+    "wetPeak": 0,
+    "bx": 186.4,
+    "map": "front",
+    "staff": "08",
+    "relax": false,
+    "uncoverT": 0
+   },
+   "why": null
+  },
+  {
+   "how": "no move",
+   "last": {
+    "st": "fail",
+    "t": 3.47,
+    "wet": 100.8,
+    "wetPeak": 100.8,
+    "bx": 80.5,
+    "map": "storm",
+    "staff": "05",
+    "relax": false,
+    "uncoverT": 2.13
+   },
+   "why": "지부장의 정장이 흠뻑 젖었습니다.\n우산이 머리 위를 벗어났습니다."
+  }
+ ],
+ "state": "{\"ver\":\"ver 9.3 ·\",\"games\":101}",
+ "frames": "{\"p50\":18.2,\"p95\":32.5}",
+ "errs": "[]"
+}
