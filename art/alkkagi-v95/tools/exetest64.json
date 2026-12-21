@@ -1,0 +1,47 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "real mouse drag",
+   "stageOnPage": [
+    852,
+    548
+   ],
+   "canvasOnPage": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":17.8,\"p95\":29.8}",
+   "last": {
+    "st": "won",
+    "shots": 2,
+    "left": 0,
+    "hits": 3,
+    "hv": true,
+    "map": "dev"
+   },
+   "why": null
+  },
+  {
+   "how": "real mouse drag (roof)",
+   "frames": "{\"p50\":17.1,\"p95\":24.8}",
+   "last": {
+    "st": "won",
+    "shots": 0,
+    "left": 0,
+    "map": "roof"
+   },
+   "why": null
+  },
+  {
+   "how": "self out",
+   "last": {
+    "st": "fail",
+    "shots": 3
+   },
+   "why": "내 돌이 책상 밖으로 떨어졌습니다."
+  }
+ ],
+ "state": "{\"ver\":\"ver 9.5 ·\",\"games\":101}",
+ "errs": "[]"
+}

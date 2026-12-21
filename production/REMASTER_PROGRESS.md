@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 71 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) · v6.9 `photo`(도트 + DOM 카메라) · v7.0 `stairs`(도트 + DOM) · v7.1 `cubes`(픽셀 배경 + 3D) · v7.2 `chat`(도트 + DOM 메신저) · v7.3 `para`(도트 캔버스) · v7.4 `pour`(배경 캔버스 + 3D) · v7.5 `final`(DOM + 도트 캔버스) · v7.6 `bossfight` 2차(v3.5에서 이미 셈) · v7.7 `sprint`(횡스크롤 캔버스 + 직원 전신) · v7.8 `lights`(원근 캔버스 + 직원 전신) · v7.9 `count`(캔버스 + 직원 전신 9명, v8.0 개편) · v8.0 `tamb`(캔버스 + 직원 전신 + BOSS_FACE) · v8.1 `fish`(캔버스 + 직원 전신) · v8.2 `trace`(캔버스 + 직원 전신) · v8.3 `slice`(캔버스 + 직원 전신) · v8.4 `key`(캔버스 + 직원 전신) · v8.5 `stroke`(캔버스 + 직원 전신) · v8.6 `chase`(3/4 캔버스 + 직원 전신 + BOSS_FACE) · v8.7 `sneak`(캔버스 + 직원 전신 + BOSS_FACE) · v8.8 `joke`(캔버스 + 직원 전신 + BOSS_FACE) · v8.9 `mole`(캔버스 + 직원 전신 + BOSS_FACE 상반신) · v9.0 `clock`(캔버스 + 직원 전신 + BOSS_FACE 상반신) · v9.1 `rope`(캔버스 + 직원 전신 5명 + BOSS_FACE 상반신) · v9.2 `tug`(캔버스 + 직원 전신 6명 + BOSS_FACE 상반신) · v9.3 `rain`(캔버스 + 직원 전신 + BOSS_FACE 상반신 · 비 효과) · v9.4 `jegi`(캔버스 + 직원 전신 5명 + BOSS_FACE 상반신 · 날씨 효과) |
+| 완료 | 72 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) · v6.9 `photo`(도트 + DOM 카메라) · v7.0 `stairs`(도트 + DOM) · v7.1 `cubes`(픽셀 배경 + 3D) · v7.2 `chat`(도트 + DOM 메신저) · v7.3 `para`(도트 캔버스) · v7.4 `pour`(배경 캔버스 + 3D) · v7.5 `final`(DOM + 도트 캔버스) · v7.6 `bossfight` 2차(v3.5에서 이미 셈) · v7.7 `sprint`(횡스크롤 캔버스 + 직원 전신) · v7.8 `lights`(원근 캔버스 + 직원 전신) · v7.9 `count`(캔버스 + 직원 전신 9명, v8.0 개편) · v8.0 `tamb`(캔버스 + 직원 전신 + BOSS_FACE) · v8.1 `fish`(캔버스 + 직원 전신) · v8.2 `trace`(캔버스 + 직원 전신) · v8.3 `slice`(캔버스 + 직원 전신) · v8.4 `key`(캔버스 + 직원 전신) · v8.5 `stroke`(캔버스 + 직원 전신) · v8.6 `chase`(3/4 캔버스 + 직원 전신 + BOSS_FACE) · v8.7 `sneak`(캔버스 + 직원 전신 + BOSS_FACE) · v8.8 `joke`(캔버스 + 직원 전신 + BOSS_FACE) · v8.9 `mole`(캔버스 + 직원 전신 + BOSS_FACE 상반신) · v9.0 `clock`(캔버스 + 직원 전신 + BOSS_FACE 상반신) · v9.1 `rope`(캔버스 + 직원 전신 5명 + BOSS_FACE 상반신) · v9.2 `tug`(캔버스 + 직원 전신 6명 + BOSS_FACE 상반신) · v9.3 `rain`(캔버스 + 직원 전신 + BOSS_FACE 상반신 · 비 효과) · v9.4 `jegi`(캔버스 + 직원 전신 5명 + BOSS_FACE 상반신 · 날씨 효과) · v9.5 `alkkagi`(원근 캔버스 + 직원 전신 4명 + BOSS_FACE 상반신) |
 | 진행 중 | 0 |
-| 미작업 | 33 |
+| 미작업 | 32 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -848,8 +848,17 @@
 - 그림 확인에서 고친 것: 제기가 작아 잘 안 보임 → 1.6배, 실패 '툭…' 글자가 내 얼굴을 가림 → 오른쪽으로.
 - 하지 않은 것: 사람 플레이(박자 체감), 모바일 실기기 터치, 전용 효과음(합성음만).
 
+## v9.5 실행(책상 알까기 리마스터)에서 한 일
+- P2 아홉 번째. 효과를 계속 넉넉히. 규칙은 그대로(도트 단위, 책상 34~179 × 26~124, 돌 반지름 6): 흰 돌 14 이내를 눌러 끌었다 놓으면 발사, 힘 = min(끈 거리, 46) × 6.2, 5 미만은 취소, 기회 4번, 마찰 (1 − 1.7dt), 속도 7 미만 멈춤, 중심이 책상 밖이면 떨어짐, 다 멈춘 뒤 내 돌 떨어짐 → '내 돌이 책상 밖으로 떨어졌습니다.' · 검은 돌 0 → 성공 · 기회 0 → '기회를 다 썼습니다.' 실패, 검은 돌 3개(완화 2), 26초.
+- 장면: 사무실 5곳(영업팀 사무실 · 개발팀 야근 · 대회의실 · 탕비실 · 노을 옥상 정원, 셔플 백). 판정 평면은 그대로 두고 그림만 원근으로: 먼 쪽 y 196(폭 0.78배) → 가까운 쪽 486(1.12배), 세로 간격은 배율² 비례(멀수록 납작). 누른 위치는 역변환(뉴턴법)으로 도트 좌표로 되돌림. 맞은편에 지부장 상반신(가슴은 책상이 가림), 뒤 양옆 · 앞 오른쪽에 동료 셋, 앞 왼쪽이 나('나' 표시).
+- 효과: 책상 결 · 옹이 · 탁상 조명 · 앞면 · 그림자, 입체 바둑돌(옆면 · 반사광 · 그림자, 미리 구운 그림), 출발점 점선, 내 차례면 흰 돌 둘레가 숨 쉼, 조준 고무줄 · 힘 고리(초록 → 빨강) · '힘 %' · 예상 방향 점선, 발사 '딱!' · 바람 줄, 움직이는 돌 잔상, 충돌 불꽃 · 고리 · '탁!'(지부장 돌은 '쿵!') · 센 충돌 화면 흔들림, 책상 끝에서 떨어지는 돌(가까운 쪽은 바닥으로 툭, 먼 쪽은 넘어가며 사라짐), '아웃!' · '지부장 돌 아웃!' · 동료 점프 · 지부장 놀람, 한 번에 두 개 이상 '더블!' '트리플!' + 색종이, 내 돌이 떨어지면 '앗!' · 붉은 가장자리, 맵마다 먼지 빛 · 모니터 글자 · 커피 김 · 낙엽, 성공 색종이.
+- 바뀐 것(조금 어렵게): 보통에서는 가운데 검은 돌이 금테 '지부장 돌'(무게 1.6배, 충돌식은 질량 있는 탄성 충돌 — 무게 같으면 원래 식과 똑같음). 정면으로 맞히면 77%만 밀리고 내 돌은 살짝 튕겨 나옴. 사람처럼 방향 ±4° · 힘 ±10% 어긋나는 봇(시드 8개): 지부장 돌 있음 2/8 · 없음 3/8. 미리 다 굴려 보는 봇은 둘 다 거의 다 이김. 완화는 그대로.
+- 그림 확인에서 고친 것: 책상 윤곽을 변마다 새 경로로 그려 판이 칠해지지 않음(바닥 · 지부장 셔츠가 비침) → 한 경로로, 책상에 덮인 화분 · 지부장 머리 뒤 메뉴판 · HUD 밑 간판 · 지부장 턱을 가리던 명패 옮김.
+- 성능: 배경 · 책상 · 돌 그림을 미리 굽고, HUD는 바뀔 때만 고침. 개발팀 17ms · 옥상 19.5ms · 두더지 17.6ms(같은 때 잰 값, 이때 PC 부하로 p95는 둘 다 63ms).
+- 하지 않은 것: 사람 플레이(원근에서 끄는 감각), 모바일 실기기 터치.
+
 ## 다음 작업
-1. P1은 모두 끝남. 다음은 P2 9종(`alkkagi` `cheers` `shake` `lock` `slide` `floors` · 숨은 미션 `safe` `lotto` `dark`), 그다음 P3 24종(직원은 사용자 전신 그림 `STAFF_FULL` / `staffParts`만 사용)
+1. P1은 모두 끝남. 다음은 P2 8종(`cheers` `shake` `lock` `slide` `floors` · 숨은 미션 `safe` `lotto` `dark`), 그다음 P3 24종(직원은 사용자 전신 그림 `STAFF_FULL` / `staffParts`만 사용)
 2. 지부장 변형(야근 모드·변장 등)을 실제 게임 연출에 쓸지 결정 — 지금은 시트·개별 PNG만 있고 게임에는 넣지 않음
 3. 세로 휴대폰(390×844)에서 화면 전체가 작게 줄어드는 것은 공통 레이아웃 문제 — 공통 코드라 손대지 않고 보고만 함
 
