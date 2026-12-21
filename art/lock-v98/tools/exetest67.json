@@ -1,0 +1,65 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "real digit keys + Enter",
+   "stageOnPage": [
+    852,
+    548
+   ],
+   "canvasOnPage": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":18,\"p95\":21.5}",
+   "last": {
+    "st": "won",
+    "why": null,
+    "code": "4026",
+    "cur": "4026",
+    "map": "hr",
+    "show": 2800,
+    "t": 3.46
+   }
+  },
+  {
+   "how": "real mouse arrows + open (secret)",
+   "frames": "{\"p50\":18.8,\"p95\":24.2}",
+   "last": {
+    "st": "won",
+    "why": null,
+    "code": "0947",
+    "cur": "0947",
+    "map": "secret",
+    "show": 2800,
+    "t": 5.7
+   }
+  },
+  {
+   "how": "wrong code",
+   "last": {
+    "st": "fail",
+    "why": "자물쇠가 열리지 않습니다.\n번호는 7 1 0 3 이었습니다.",
+    "code": "7103",
+    "cur": "7103",
+    "map": "office",
+    "show": 2800,
+    "t": 4.62
+   }
+  },
+  {
+   "how": "no input",
+   "last": {
+    "st": "play",
+    "why": null,
+    "code": "9682",
+    "cur": "6129",
+    "map": "night",
+    "show": 2800,
+    "t": 20.69
+   }
+  }
+ ],
+ "state": "{\"ver\":\"ver 9.8 ·\",\"games\":101}",
+ "errs": "[]"
+}
