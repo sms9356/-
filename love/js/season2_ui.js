@@ -165,6 +165,14 @@ const LoveS2UI = (() => {
       else await A().say({ who: id === 'me' ? 'me' : null, text: t });
     }
   }
+  // LOVE_V51_DEPTH_START
+  async function depthV51(list, sp) {
+    for (const [who, expr, text] of list || []) {
+      if (who === '@' && sp) { A().show(sp, 'center'); await A().say({ who: sp, expr: expr || 'smile', text }); }
+      else await A().say({ who: who === 'me' ? 'me' : null, text });
+    }
+  }
+  // LOVE_V51_DEPTH_END
   const pick = (list, n) => list[n % list.length];
   async function playEvent(ev, r) {
     const fx = ev.fx || [];
@@ -213,6 +221,8 @@ const LoveS2UI = (() => {
       const sp = e.speaker !== 'me' && CHARS[e.speaker] ? e.speaker : null;
       if (sp) { A().show(sp, 'center'); await A().say({ who: sp, expr: e.expression || 'smile', text: e.line }); }
       else await A().say({ who: null, text: e.line });
+      const depth = typeof LoveS2DepthV51 !== 'undefined' ? LoveS2DepthV51.get(e.id) : null;
+      await depthV51(depth?.pre, sp);
       const before = Object.assign({}, r.stats);
       const i = await A().ask(e.kind === 'free' ? '오늘 저녁은 어떻게 보낼까?' : '어떻게 할까?', e.choices.map(c => c.label));
       // 고르는 즉시 확정: 최신 기록과 revision 이 같을 때만 쓴다(다른 탭에서 바뀌었으면 쓰지 않는다)
@@ -220,6 +230,8 @@ const LoveS2UI = (() => {
       const r2 = s.runs[r.id], ch = e.choices[i];
       if (sp) await A().say({ who: sp, expr: ['worry', 'think'].includes(e.expression) ? 'smile' : (e.expression || 'smile'), text: ch.reply });
       else await A().say({ who: null, text: `(${ch.reply})` });
+      await depthV51(depth?.branches[i], sp);
+      await depthV51(depth?.after, sp);
       const dh = deltaHtml(before, r2.stats, rel); if (dh) A().toast(dh);
       A().toast(`<span class="ico">📒</span><span>추억 <b>${esc(ch.memory)}</b></span>`);
       if (e.kind === 'route') await A().say({ who: null, text: pick(X().AFTER[rel] || X().AFTER.team, day) });
@@ -248,7 +260,9 @@ const LoveS2UI = (() => {
     const { s } = readS(), r = s && s.runs[s.active]; if (!r) return;
     const rows = r.receipts.slice().reverse().map(a => {
       const e = S2().dayScene(r.route, a.day), ch = e.choices[a.choice], ev = e.kind === 'free' ? X().eventOf(a.day) : null;
-      return `<div class="s2log"><b>5월 ${a.day}일 · ${esc(e.kind === 'free' ? (ev ? '☀ ' + ev.t : '자유 일정') : e.title)}</b>${e.kind !== 'free' ? `<p><em>${esc(nameOf(e.speaker))}</em> ${esc(e.line)}</p>` : ''}<p class="me">▶ ${esc(ch.label)}</p><p>${esc(ch.reply)}</p><small>📒 ${esc(ch.memory)}</small></div>`;
+      const deep = typeof LoveS2DepthV51 !== 'undefined' ? LoveS2DepthV51.get(e.id) : null;
+      const renderDeep = list => (list || []).map(([w,x,t]) => `<p><em>${esc(w === '@' ? nameOf(e.speaker) : w === 'me' ? r.name : '내레이션')}</em> ${esc(String(t).replace(/\{name\}/g, r.name))}</p>`).join('');
+      return `<div class="s2log"><b>5월 ${a.day}일 · ${esc(e.kind === 'free' ? (ev ? '☀ ' + ev.t : '자유 일정') : e.title)}</b>${e.kind !== 'free' ? `<p><em>${esc(nameOf(e.speaker))}</em> ${esc(e.line)}</p>` : ''}${renderDeep(deep?.pre)}<p class="me">▶ ${esc(ch.label)}</p><p>${esc(ch.reply)}</p>${renderDeep(deep?.branches[a.choice])}${renderDeep(deep?.after)}<small>📒 ${esc(ch.memory)}</small></div>`;
     }).join('');
     return A().modal(`<h3>📜 대사 회상<small>${esc(nameOf(r.characterId))} · ${REL[r.relationshipType]} · 지나간 ${r.receipts.length}일 (최근 순)</small></h3><div class="scroll"><div class="s2logs">${rows || '<p>아직 지나간 날이 없어요</p>'}</div></div>`);
   }

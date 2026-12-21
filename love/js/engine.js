@@ -289,7 +289,7 @@ const Game = (() => {
     const s = sprites[id]; if (!s || !s.mood) return;
     const reg = typeof FACEX !== 'undefined' && FACEX[id], key = FACEX_OF[expr];
     // 얼굴 각도가 같은 그림(기본·외출복·옷장 옷)에만 붙인다. 손짓·앉은 자세 등 따로 그린 포즈는 제외
-    const okLook = !s.look || ['casual', 'coat', 'date', 'party', 'sport'].includes(s.look) || (typeof WARDROBE !== 'undefined' && WARDROBE[id] && Object.values(WARDROBE[id]).some(l => l.some(([k]) => k === s.look)));
+    const okLook = !s.look || ['casual', 'coat', 'date', 'party', 'sport', 'sm1', 'sm2'].includes(s.look) || (typeof WARDROBE !== 'undefined' && WARDROBE[id] && Object.values(WARDROBE[id]).some(l => l.some(([k]) => k === s.look)));
     const box = reg && key && okLook && !s.alt && !(typeof FACEX_SKIP !== 'undefined' && FACEX_SKIP.includes(id + '/' + (s.look || 'stand'))) ? reg[key] : null;
     const [a, b] = s.mood.querySelectorAll('img.fx'), cur = a.classList.contains('on') ? a : b.classList.contains('on') ? b : null;
     if (!box) { if (cur) cur.classList.remove('on'); s.el.classList.remove('fxon'); s.fxKey = ''; return; }
@@ -4017,7 +4017,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v5.0.1 · 4월 수습 + 5월 정규직 · 직원 10명 · 4월 엔딩 11종 + 관계 엔딩 19종 · 5월 관계 엔딩 52종</div>`;
+      <div class="ver">v5.1 · 4월 수습 + 5월 정규직 · 직원 10명 · 4월 엔딩 11종 + 관계 엔딩 19종 · 5월 관계 엔딩 52종</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
