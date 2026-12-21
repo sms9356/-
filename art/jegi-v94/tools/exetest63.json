@@ -1,0 +1,48 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "real Space",
+   "stageOnPage": [
+    852,
+    548
+   ],
+   "canvasOnPage": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":17.1,\"p95\":21.4}",
+   "last": {
+    "st": "won",
+    "n": 8,
+    "t": 9.52,
+    "miss": 0,
+    "map": "night"
+   },
+   "why": null
+  },
+  {
+   "how": "real mouse click",
+   "frames": "{\"p50\":17.8,\"p95\":27.3}",
+   "last": {
+    "st": "won",
+    "n": 8,
+    "t": 9.73,
+    "miss": 0,
+    "map": "snow"
+   },
+   "why": null
+  },
+  {
+   "how": "no kick",
+   "last": {
+    "st": "fail",
+    "n": 0,
+    "t": 3.08
+   },
+   "why": "제기가 땅에 떨어졌습니다.\n찬 횟수 0 / 8"
+  }
+ ],
+ "state": "{\"ver\":\"ver 9.4 ·\",\"games\":101}",
+ "errs": "[]"
+}
