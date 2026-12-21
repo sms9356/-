@@ -1,0 +1,65 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "real Space mash",
+   "stageOnPage": [
+    852,
+    548
+   ],
+   "canvasOnPage": [
+    852,
+    548
+   ],
+   "last": {
+    "st": "won",
+    "p": 1.009,
+    "t": 2.11,
+    "taps": 25,
+    "map": "sand",
+    "staff": "03",
+    "relax": false,
+    "bursts": [
+     1.49
+    ]
+   },
+   "why": null
+  },
+  {
+   "how": "real mouse mash",
+   "last": {
+    "st": "won",
+    "p": 1.013,
+    "t": 2.14,
+    "taps": 25,
+    "map": "snow",
+    "staff": "08",
+    "relax": false,
+    "bursts": [
+     2.01
+    ]
+   },
+   "why": null
+  },
+  {
+   "how": "hold Space (auto-repeat)",
+   "tapsWhileHeld": 1,
+   "last": {
+    "st": "fail",
+    "p": -1.002,
+    "t": 4.02,
+    "taps": 1,
+    "map": "gym",
+    "staff": "05",
+    "relax": false,
+    "bursts": [
+     1.53,
+     3.83
+    ]
+   },
+   "why": "지부장 팀에게 끌려갔습니다.\n뒷정리 당번이 됐습니다."
+  }
+ ],
+ "state": "{\"ver\":\"ver 9.2 ·\",\"games\":101}",
+ "errs": "[]"
+}
