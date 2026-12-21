@@ -1,0 +1,48 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "mouse boss",
+   "got": 1,
+   "canvasOnPage": [
+    852,
+    548
+   ],
+   "stageOnPage": [
+    852,
+    548
+   ]
+  },
+  {
+   "how": "digit key",
+   "hole": 6,
+   "key": 1,
+   "before": 1,
+   "after": 2
+  },
+  {
+   "how": "mouse staff",
+   "last": {
+    "st": "bad",
+    "got": 0,
+    "t": 0.97,
+    "map": "dev",
+    "bad": "김쿼카"
+   },
+   "why": "김쿼카을(를) 눌렀습니다.\n“김사원… 저한테 왜 그러세요…”"
+  },
+  {
+   "how": "mouse bot",
+   "last": {
+    "st": "won",
+    "got": 8,
+    "t": 6.12,
+    "map": "friday",
+    "bad": null
+   },
+   "why": null
+  }
+ ],
+ "state": "{\"ver\":\"ver 8.9 ·\",\"games\":101}",
+ "errs": "[]"
+}
