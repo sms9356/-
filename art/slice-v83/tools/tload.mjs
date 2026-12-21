@@ -1,0 +1,1 @@
+export default async function run(page) { const t0 = Date.now(); await page.waitForFunction(() => window.__toegun && window.__toegun.play, null, { timeout: 280000 }); return { readyMs: Date.now() - t0 }; }

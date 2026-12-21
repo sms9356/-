@@ -11,4 +11,9 @@ if h > prev and ('(%s)' % gid) in s[h:s.index('\n', h)]: a = h
 new = io.open(src, encoding='utf-8', newline='').read().replace('\r\n', '\n').rstrip('\n')
 if '\r\n' in s: new = new.replace('\n', '\r\n')
 assert new.count("add({ id: '") == 1 and start in new
-io.open(p, 'w', encoding='utf-8', newline='').write(s[:a] + new + s[b:]); print('swap ok', gid, b - a, '->', len(new))
+out = s[:a] + new + s[b:]
+# 최상위 이름(들여쓰기 없는 const/let/var/function/class)이 겹치면 스크립트 전체가 멈추므로 쓰지 않고 멈춤
+import collections
+dup = [k for k, v in collections.Counter(re.findall(r'^(?:const|let|var|function|class) ([A-Za-z_$][\w$]*)', out, re.M)).items() if v > 1]
+assert not dup, ('최상위 이름 중복', dup)
+io.open(p, 'w', encoding='utf-8', newline='').write(out); print('swap ok', gid, b - a, '->', len(new))
