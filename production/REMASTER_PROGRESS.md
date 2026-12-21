@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 61 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) · v6.9 `photo`(도트 + DOM 카메라) · v7.0 `stairs`(도트 + DOM) · v7.1 `cubes`(픽셀 배경 + 3D) · v7.2 `chat`(도트 + DOM 메신저) · v7.3 `para`(도트 캔버스) · v7.4 `pour`(배경 캔버스 + 3D) · v7.5 `final`(DOM + 도트 캔버스) · v7.6 `bossfight` 2차(v3.5에서 이미 셈) · v7.7 `sprint`(횡스크롤 캔버스 + 직원 전신) · v7.8 `lights`(원근 캔버스 + 직원 전신) · v7.9 `count`(캔버스 + 직원 전신 9명, v8.0 개편) · v8.0 `tamb`(캔버스 + 직원 전신 + BOSS_FACE) · v8.1 `fish`(캔버스 + 직원 전신) · v8.2 `trace`(캔버스 + 직원 전신) · v8.3 `slice`(캔버스 + 직원 전신) · v8.4 `key`(캔버스 + 직원 전신) |
+| 완료 | 62 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) · v6.9 `photo`(도트 + DOM 카메라) · v7.0 `stairs`(도트 + DOM) · v7.1 `cubes`(픽셀 배경 + 3D) · v7.2 `chat`(도트 + DOM 메신저) · v7.3 `para`(도트 캔버스) · v7.4 `pour`(배경 캔버스 + 3D) · v7.5 `final`(DOM + 도트 캔버스) · v7.6 `bossfight` 2차(v3.5에서 이미 셈) · v7.7 `sprint`(횡스크롤 캔버스 + 직원 전신) · v7.8 `lights`(원근 캔버스 + 직원 전신) · v7.9 `count`(캔버스 + 직원 전신 9명, v8.0 개편) · v8.0 `tamb`(캔버스 + 직원 전신 + BOSS_FACE) · v8.1 `fish`(캔버스 + 직원 전신) · v8.2 `trace`(캔버스 + 직원 전신) · v8.3 `slice`(캔버스 + 직원 전신) · v8.4 `key`(캔버스 + 직원 전신) · v8.5 `stroke`(캔버스 + 직원 전신) |
 | 진행 중 | 0 |
-| 미작업 | 43 |
+| 미작업 | 42 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -765,8 +765,16 @@
 - 열쇠 그림은 톱니 · 색 · 강조별로 미리 구워 둠(매 프레임 그라데이션을 다시 그리지 않음) → 같은 부하에서 탬버린과 같은 프레임(p50 16.6ms).
 - 하지 않은 것: 사람 플레이, 모바일 실기기 터치, 전용 배경음.
 
+## v8.5 실행(한붓 결재선 리마스터)에서 한 일
+- 4차 배치 아홉 번째. 규칙은 원래 식: 5×4칸(완화 4×3), 무작위 출발 칸(그 칸에서 한붓 경로가 있는 판만), 모든 칸을 한 번씩, 지나온 칸 다시 못 감, 바로 전 칸으로 가면 되돌리기, R 처음부터, 26초. 실패 조건은 시간 초과뿐.
+- 장면: 벽에 붙은 사무실 배치도(층 · 팀 5곳), 칸마다 위에서 본 책상(모니터 1~2대 · 키보드 · 마우스 · 커피 · 서류 · 화분 · 의자)과 명패(성 + 직급, 출발 칸은 초록 '내 자리'), 왼쪽 결재 회람 안내 클립보드, 왼쪽 아래 직원(전신 그림 `staffParts`).
+- 진행: 빨간 마커 결재선(모서리 둥글게, 지금 칸까지 부드럽게 이어짐), 지난 책상에 '결' 도장, 지금 위치는 파란 결재 서류철, 갈 수 있는 칸은 점선 원, 막다른 칸이면 '막혔다! 되돌아가기 · R' + 직원 '?'. 끝나면 '결재 완료!' 1초 뒤 성공(시계 멈춤).
+- 조작: 방향키 · WASD · 옆 칸 클릭 · 누른 채 끌기 · Backspace(한 칸 되돌리기) · R.
+- 그림 확인에서 고친 것: 결재선이 칸 한가운데를 지나 명패를 가림 → 책상을 위로, 명패는 칸 왼쪽 아래, 도장은 오른쪽 아래로.
+- 하지 않은 것: 사람 플레이, 모바일 실기기 터치, 전용 배경음.
+
 ## 다음 작업
-1. 4차 배치 계속: `stroke` `chase`(직원은 사용자 전신 그림 `STAFF_FULL` / `staffParts`만 사용)
+1. 4차 배치 계속: `chase`(직원은 사용자 전신 그림 `STAFF_FULL` / `staffParts`만 사용)
 2. 지부장 변형(야근 모드·변장 등)을 실제 게임 연출에 쓸지 결정 — 지금은 시트·개별 PNG만 있고 게임에는 넣지 않음
 3. 세로 휴대폰(390×844)에서 화면 전체가 작게 줄어드는 것은 공통 레이아웃 문제 — 공통 코드라 손대지 않고 보고만 함
 
