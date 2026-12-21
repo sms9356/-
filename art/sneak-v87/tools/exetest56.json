@@ -1,0 +1,47 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "Space 0.3s (work)",
+   "moved": 47,
+   "state": "work"
+  },
+  {
+   "how": "bot",
+   "last": {
+    "st": "won",
+    "x": 702,
+    "goal": 702,
+    "t": 6.95,
+    "warnN": 2,
+    "lookN": 2,
+    "map": "night",
+    "staff": "07"
+   },
+   "why": null
+  },
+  {
+   "how": "Space during look",
+   "last": {
+    "st": "bad",
+    "x": 30,
+    "goal": 702,
+    "t": 2.31,
+    "warnN": 1,
+    "lookN": 1,
+    "map": "wood",
+    "staff": "09"
+   },
+   "why": "움직이다가 지부장과 눈이 마주쳤습니다.\n“이투, 어디 가나?”"
+  },
+  {
+   "how": "captcha puzzle drag (real mouse)",
+   "n": 5,
+   "inside": 5,
+   "dash": "6px, 4px",
+   "after": "next stage / step 1"
+  }
+ ],
+ "state": "{\"ver\":\"ver 8.7 ·\",\"games\":101}",
+ "errs": "[]"
+}

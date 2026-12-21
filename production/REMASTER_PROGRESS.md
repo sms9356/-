@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 63 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) · v6.9 `photo`(도트 + DOM 카메라) · v7.0 `stairs`(도트 + DOM) · v7.1 `cubes`(픽셀 배경 + 3D) · v7.2 `chat`(도트 + DOM 메신저) · v7.3 `para`(도트 캔버스) · v7.4 `pour`(배경 캔버스 + 3D) · v7.5 `final`(DOM + 도트 캔버스) · v7.6 `bossfight` 2차(v3.5에서 이미 셈) · v7.7 `sprint`(횡스크롤 캔버스 + 직원 전신) · v7.8 `lights`(원근 캔버스 + 직원 전신) · v7.9 `count`(캔버스 + 직원 전신 9명, v8.0 개편) · v8.0 `tamb`(캔버스 + 직원 전신 + BOSS_FACE) · v8.1 `fish`(캔버스 + 직원 전신) · v8.2 `trace`(캔버스 + 직원 전신) · v8.3 `slice`(캔버스 + 직원 전신) · v8.4 `key`(캔버스 + 직원 전신) · v8.5 `stroke`(캔버스 + 직원 전신) · v8.6 `chase`(3/4 캔버스 + 직원 전신 + BOSS_FACE) |
+| 완료 | 64 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) · v6.9 `photo`(도트 + DOM 카메라) · v7.0 `stairs`(도트 + DOM) · v7.1 `cubes`(픽셀 배경 + 3D) · v7.2 `chat`(도트 + DOM 메신저) · v7.3 `para`(도트 캔버스) · v7.4 `pour`(배경 캔버스 + 3D) · v7.5 `final`(DOM + 도트 캔버스) · v7.6 `bossfight` 2차(v3.5에서 이미 셈) · v7.7 `sprint`(횡스크롤 캔버스 + 직원 전신) · v7.8 `lights`(원근 캔버스 + 직원 전신) · v7.9 `count`(캔버스 + 직원 전신 9명, v8.0 개편) · v8.0 `tamb`(캔버스 + 직원 전신 + BOSS_FACE) · v8.1 `fish`(캔버스 + 직원 전신) · v8.2 `trace`(캔버스 + 직원 전신) · v8.3 `slice`(캔버스 + 직원 전신) · v8.4 `key`(캔버스 + 직원 전신) · v8.5 `stroke`(캔버스 + 직원 전신) · v8.6 `chase`(3/4 캔버스 + 직원 전신 + BOSS_FACE) · v8.7 `sneak`(캔버스 + 직원 전신 + BOSS_FACE) |
 | 진행 중 | 0 |
-| 미작업 | 41 |
+| 미작업 | 40 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -783,8 +783,17 @@
 - 두 번째 경비원 시점 고르기(도망 봇, 반응 2~9프레임 무작위, 6판씩 `art/chase-v86/tools/pcs.mjs`): 7초 · 150 → 0/6, 7.5초 · 140 → 0/6, 7.5초 · 130 → 0/6, 7초 · 120 → 0/6, 8초 · 140 → 5/6, 8초 · 150 → 5/6, 8초 · 130 → 6/6, 경비원 2 없음 → 6/6. 8초 · 150으로 정함(사람 기준 난이도는 미확인).
 - 하지 않은 것: 사람 플레이, 모바일 실기기 터치, 전용 배경음.
 
+## v8.7 실행(지부장 눈 피하기 리마스터 · 보안 인증 퍼즐 수정)에서 한 일
+- P2 첫 번째. 규칙은 그대로: 출발 30 → 비상구 702, 누르고 있는 동안 160px/s(완화 135), 지부장은 일하기 1.2~2.0초(그다음부턴 0.8~2.0초) → '…?' 신호 → 고개 들고 0.8~1.5초 봄, 볼 때 0.1초 넘게 움직이면 실패, 18초 · 최소 9.5초.
+- 바뀐 것(난이도 조금 올림): 보통 난이도에서 '…?' 4번 중 1번은 0.26초 만에 고개를 듦(원래 0.38초). 반응 모델(`art/sneak-v87/tools/sneak_model2.js`, 사람 아님)로 반응 0.3초면 성공 100% → 92%, 0.35초면 97% → 78%. 완화는 0.65초 그대로, 보통에서만 커피 마시기 · 헛기침 같은 속임 동작(고개는 안 듦).
+- 장면: 옆에서 본 퇴근 직전 사무실 5곳(오후 5시 57분 영업팀 · 비 오는 기획팀 · 해 질 녘 개발팀 · 월말 총무팀 · 불 꺼지기 직전 사무실), 창 · 이번 달 실적 그래프 · 벽시계, 가운데 지부장 책상(BOSS_FACE 원형 그대로 동그랗게: 일할 때 · '…?' · 볼 때 · 걸렸을 때), 보는 동안 시선 빛, 오른쪽 비상구(성공하면 문이 열림), 직원 9명 중 하나(전신 그림 `staffParts`, 걸을 때 다리만 정수 픽셀로 번갈아).
+- 조작: 스페이스 · 마우스 버튼 · 화면 누르기(누르고 있는 동안 이동).
+- 그림 확인에서 고친 것: 실적 그래프 막대가 액자 밖으로 나옴 → 액자 안으로, 볼 때 표시를 '쉿'으로.
+- 같이 고친 것(사용자 신고): 「보안 인증」 퍼즐 조각 맞추기 — 어려움(조각 5개)에서 오른쪽 조각 칸에 4개만 보이고 위아래가 잘림 → 조각 간격을 칸 높이에 맞춤(그림끼리는 안 겹침). 빈 자리가 어두운 사진에선 거의 안 보임 → 점선 테두리. 고른 조각의 파란 빛 · 힌트의 노란 빛이 조각 모양 자르기에 함께 잘려 안 보이던 것 → 자르기를 안쪽 그림에만 적용.
+- 하지 않은 것: 사람 플레이, 모바일 실기기 터치, 전용 배경음.
+
 ## 다음 작업
-1. P1은 모두 끝남. 다음은 P2 17종(`sneak` `joke` `mole` `clock` `rope` `tug` `rain` `jegi` `alkkagi` `cheers` `shake` `lock` `slide` `floors` · 숨은 미션 `safe` `lotto` `dark`), 그다음 P3 24종(직원은 사용자 전신 그림 `STAFF_FULL` / `staffParts`만 사용)
+1. P1은 모두 끝남. 다음은 P2 16종(`joke` `mole` `clock` `rope` `tug` `rain` `jegi` `alkkagi` `cheers` `shake` `lock` `slide` `floors` · 숨은 미션 `safe` `lotto` `dark`), 그다음 P3 24종(직원은 사용자 전신 그림 `STAFF_FULL` / `staffParts`만 사용)
 2. 지부장 변형(야근 모드·변장 등)을 실제 게임 연출에 쓸지 결정 — 지금은 시트·개별 PNG만 있고 게임에는 넣지 않음
 3. 세로 휴대폰(390×844)에서 화면 전체가 작게 줄어드는 것은 공통 레이아웃 문제 — 공통 코드라 손대지 않고 보고만 함
 
