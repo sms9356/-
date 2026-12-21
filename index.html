@@ -1382,8 +1382,17 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 <!-- patch notes: the single source. build/build.mjs copies this block to dist/web/version.json, which every running copy of the game polls -->
 <script type="application/json" id="patch-data">
 {
- "ver": "8.6",
+ "ver": "8.6.1",
  "notes": [
+  {
+   "v": "8.6.1",
+   "d": "2026.12.20",
+   "t": "술래잡기: 지부장과 경비원들",
+   "n": [
+    "지부장 술래잡기에 한아련 비서 대신 경비원 2명(4.5초 경비실 · 8초 보안실)",
+    "도망치는 직원은 9명 중 무작위 · 완화는 6초에 경비원 1명"
+   ]
+  },
   {
    "v": "8.6",
    "d": "2026.12.20",
@@ -2069,7 +2078,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 8.6 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 8.6.1 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -26905,8 +26914,8 @@ add({ id: 'stealth', name: '야간 경비 피하기', cmd: '손전등 불빛을 
     if (T && T.sheet === 'props') { const sc = A.sheetProps(); sc.className = 'sl-sheet'; sc.style.cssText = 'position:absolute;left:0;top:0;z-index:20;width:' + sc.width + 'px;background:#222'; root.append(sc); }
   } });
 
-/* ==== 지부장 술래잡기(chase) v8.6 리마스터 — 5시 59분 사무실(3/4 시점) · 벽시계 · 책상 5개 · 지부장(BOSS_FACE 원형 그대로) · 한아련 비서 · 도망치는 직원(사용자 전신 그림) ==== */
-/* 규칙은 그대로(원래 좌표 × 4): 10초(완화 8초) 버티면 성공, 지부장 176+6.4t px/s, 4.5초에 한아련 비서 등장 160+6.4t(완화 없음), 나 272 px/s, 발끝 거리 32px 안이면 잡힘, 책상 충돌 상자 그대로 */
+/* ==== 지부장 술래잡기(chase) v8.6.1 — 5시 59분 사무실(3/4 시점) · 벽시계 · 책상 5개 · 지부장(BOSS_FACE 원형 그대로) · 경비원 2명(코드 그림) · 도망치는 직원 9명 중 무작위(사용자 전신 그림) ==== */
+/* 원래 좌표 × 4: 10초(완화 8초) 버티면 성공, 지부장 176+6.4t px/s, 나 272 px/s, 발끝 거리 32px 안이면 잡힘, 책상 충돌 상자 그대로. v8.6.1(사용자 요청): 두 번째 술래를 경비원으로 — 4.5초 경비실 경비원 160+6.4t, 8초 보안실 경비원 150+6.4t(완화: 6초에 경비원 1명) */
 const CHZ_MAPS = [
   { id: 'sunset', name: '노을 지는 3층 사무실', wall: ['#d8cbb4', '#c4b498'], floor: ['#b9a88c', '#ad9c80'], desk: ['#d9b98a', '#b8925e'], sky: ['#f6a65a', '#c8607a'], fx: 0 },
   { id: 'rain', name: '비 오는 날 사무실', wall: ['#c4ccd0', '#aab4ba'], floor: ['#8e9aa2', '#84909a'], desk: ['#c8c2b4', '#a8a090'], sky: ['#6a7a8a', '#4a5866'], fx: 1 },
@@ -26920,10 +26929,10 @@ add({ id: 'chase', name: '지부장 술래잡기', cmd: '6시 정각까지 지�
     const TST = window.__chaseTest || null, W = 852, H = 548, T = c.relax ? 8 : 10, X0 = 24, X1 = 828, Y0 = 112, Y1 = 528, PSP = 272, CATCH = 32;
     const desks = [[46, 44], [150, 44], [98, 74], [46, 104], [150, 104]].map(([x, y]) => ({ x: x * 4, y: y * 4, w: 64, h: 36 }));
     const blocked = (nx, ny) => nx < X0 || nx > X1 || ny < Y0 || ny > Y1 || desks.some(d => nx > d.x - 16 && nx < d.x + d.w + 16 && ny > d.y - 4 && ny < d.y + d.h + 28);
-    const STAFF = ['02', '03', '04', '05', '06', '07', '09', '10'];
-    let si = TST && TST.staff != null ? Math.max(0, STAFF.indexOf(String(TST.staff))) : Math.floor(Math.random() * 8); if (!(TST && TST.staff != null) && si === CHZ_BAG.staff) si = (si + 1 + Math.floor(Math.random() * 7)) % 8; CHZ_BAG.staff = si;
+    const STAFF = ['02', '03', '04', '05', '06', '07', '08', '09', '10'];
+    let si = TST && TST.staff != null ? Math.max(0, STAFF.indexOf(String(TST.staff))) : Math.floor(Math.random() * 9); if (!(TST && TST.staff != null) && si === CHZ_BAG.staff) si = (si + 1 + Math.floor(Math.random() * 8)) % 9; CHZ_BAG.staff = si;
     let mi = TST && TST.map != null ? Math.max(0, CHZ_MAPS.findIndex((m, i) => m.id === TST.map || i === TST.map)) : Math.floor(Math.random() * 5); if (!(TST && TST.map != null) && mi === CHZ_BAG.map) mi = (mi + 1 + Math.floor(Math.random() * 4)) % 5; CHZ_BAG.map = mi;
-    const sid = STAFF[si], M = CHZ_MAPS[mi], PARTS = {}; staffParts(sid, 160, p => { PARTS.me = p; }); staffParts('08', 160, p => { PARTS.sec = p; });
+    const sid = STAFF[si], M = CHZ_MAPS[mi], PARTS = {}; staffParts(sid, 160, p => { PARTS.me = p; });
     const FACES = {}; for (const f of ['idle', 'angry', 'smug', 'shock']) { const im = new Image(); im.src = BOSS_FACE[f] || BOSS_FACE.idle; FACES[f] = im; }
     let ds = 7 + mi * 61; const rr = () => { ds = (ds * 16807) % 2147483647; return (ds - 1) / 2147483646; };
     if (!document.getElementById('cz-css')) document.head.append(h('style', { id: 'cz-css' }, `
@@ -26942,7 +26951,7 @@ add({ id: 'chase', name: '지부장 술래잡기', cmd: '6시 정각까지 지�
     const F = (q, px, wt) => { q.font = `${wt || 700} ${px}px 'Galmuri11',sans-serif`; };
 
     /* ---------- 배경(벽 · 창 · 문 · 바닥) ---------- */
-    const WIN = [[120, 22], [524, 22], [700, 22]];
+    const WIN = [[120, 22], [524, 22], [664, 22]];
     const [bgC, q] = mk(W, H); {
       const wg = q.createLinearGradient(0, 0, 0, 104); wg.addColorStop(0, M.wall[0]); wg.addColorStop(1, M.wall[1]); q.fillStyle = wg; q.fillRect(0, 0, W, 104);
       for (const [wx, wy] of WIN) { const sg = q.createLinearGradient(0, wy, 0, wy + 56); sg.addColorStop(0, M.sky[0]); sg.addColorStop(1, M.sky[1]); q.fillStyle = '#6a6258'; q.fillRect(wx - 4, wy - 4, 104, 64); q.fillStyle = sg; q.fillRect(wx, wy, 96, 56);
@@ -26951,13 +26960,13 @@ add({ id: 'chase', name: '지부장 술래잡기', cmd: '6시 정각까지 지�
       /* 문 두 개: 지부장실(가운데) · 비서실(왼쪽) */
       const door = (x, label, col) => { q.fillStyle = 'rgba(0,0,0,.25)'; q.fillRect(x - 2, 30, 68, 76); q.fillStyle = col; q.fillRect(x, 32, 64, 74); q.fillStyle = 'rgba(255,255,255,.12)'; q.fillRect(x + 6, 40, 24, 58); q.fillRect(x + 34, 40, 24, 58); q.fillStyle = '#d8b25a'; q.beginPath(); q.arc(x + 54, 72, 3, 0, 7); q.fill();
         q.fillStyle = '#2a2a2a'; q.fillRect(x + 6, 14, 52, 14); q.fillStyle = '#ffe08a'; F(q, 9); q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(label, x + 32, 21.5); };
-      door(392, '지부장실', '#6a4226'); door(16, '비서실', '#5a6a7a');
+      door(392, '지부장실', '#6a4226'); door(16, '경비실', '#3a4a6a'); door(772, '보안실', '#3a4a6a');
       q.fillStyle = 'rgba(0,0,0,.28)'; q.fillRect(0, 102, W, 6);
       const fg = q.createLinearGradient(0, 104, 0, H); fg.addColorStop(0, M.floor[0]); fg.addColorStop(1, M.floor[1]); q.fillStyle = fg; q.fillRect(0, 106, W, H - 106);
       q.strokeStyle = 'rgba(0,0,0,.06)'; q.lineWidth = 1; for (let x = 0; x <= W; x += 48) { q.beginPath(); q.moveTo(x, 106); q.lineTo(x, H); q.stroke(); } for (let y = 106; y <= H; y += 48) { q.beginPath(); q.moveTo(0, y); q.lineTo(W, y); q.stroke(); }
       /* 화분 · 복합기 · 정수기(벽 쪽, 길 막지 않음) */
       const plant = (x, y) => { q.fillStyle = 'rgba(0,0,0,.2)'; q.beginPath(); q.ellipse(x, y + 2, 14, 5, 0, 0, 7); q.fill(); q.fillStyle = '#8a5a3a'; q.fillRect(x - 10, y - 16, 20, 18); q.fillStyle = '#3f7a3a'; for (let k = 0; k < 7; k++) { q.beginPath(); q.ellipse(x + Math.cos(k * .9) * 10, y - 26 + Math.sin(k * 1.7) * 7, 9, 6, k, 0, 7); q.fill(); } };
-      plant(96, 102); plant(836, 102);
+      plant(96, 102);
       q.fillStyle = '#e8e8ea'; q.fillRect(312, 58, 48, 46); q.fillStyle = '#b8bcc4'; q.fillRect(312, 58, 48, 10); q.fillStyle = '#4a7ab0'; q.fillRect(344, 62, 10, 4); q.fillStyle = '#fff'; q.fillRect(320, 52, 32, 8); q.fillStyle = '#5a5e66'; F(q, 7); q.textAlign = 'center'; q.fillText('복합기', 336, 84);
       q.fillStyle = '#d8e8f4'; q.fillRect(476, 40, 24, 30); q.fillStyle = '#f2f2f2'; q.fillRect(472, 70, 32, 34); q.fillStyle = '#4a8ad0'; q.fillRect(480, 76, 6, 6); }
 
@@ -27003,13 +27012,26 @@ add({ id: 'chase', name: '지부장 술래잡기', cmd: '6시 정각까지 지�
       g.fillStyle = '#2e3446'; g.fillRect(bx - 25, by - 54 + (walk && ph ? 2 : 0), 8, 26); g.fillRect(bx + 17, by - 54 + (walk && !ph ? 2 : 0), 8, 26);
       const im = FACES[face]; g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(bx, by - 80, 26, 0, 7); g.fill(); if (im && im.complete && im.naturalWidth) { g.save(); g.beginPath(); g.arc(bx, by - 80, 24, 0, 7); g.clip(); g.drawImage(im, bx - 26, by - 106, 52, 52); g.restore(); }
       g.strokeStyle = face === 'angry' ? '#e0503a' : face === 'smug' ? '#ffe08a' : '#f2e2c0'; g.lineWidth = 3; g.beginPath(); g.arc(bx, by - 80, 25, 0, 7); g.stroke(); };
+    /* 경비원(코드 그림 — 직원이 아니라 전신 시트 없음): 남색 제복 · 모자 · 완장 · 무전기, 0번은 콧수염 · 1번은 젊은 경비원 */
+    const GUARDS = c.relax ? [{ n: 0, at: 6, x: 48, sp: 160 }] : [{ n: 0, at: 4.5, x: 48, sp: 160 }, { n: 1, at: TST && TST.g2 ? TST.g2[0] : 8, x: 804, sp: TST && TST.g2 ? TST.g2[1] : 150 }];
+    const drawGuard = (bx, by, walk, ph, n, got) => { const lA = walk ? (ph ? -3 : 0) : 0, lB = walk ? (ph ? 0 : -3) : 0, wide = n === 0 ? 2 : 0;
+      g.fillStyle = '#1e2638'; g.fillRect(bx - 10, by - 24 + lA, 8, 22); g.fillRect(bx + 2, by - 24 + lB, 8, 22); g.fillStyle = '#111'; g.fillRect(bx - 12, by - 4 + lA, 11, 5); g.fillRect(bx + 1, by - 4 + lB, 11, 5);
+      g.fillStyle = '#2c3a5c'; g.beginPath(); g.roundRect(bx - 17 - wide, by - 56, 34 + wide * 2, 36, 6); g.fill(); g.fillStyle = '#1e2638'; g.fillRect(bx - 17 - wide, by - 28, 34 + wide * 2, 4); g.fillStyle = '#d8b25a'; g.fillRect(bx - 2, by - 28, 4, 4);
+      g.fillStyle = '#dfe6f0'; g.beginPath(); g.moveTo(bx - 6, by - 56); g.lineTo(bx + 6, by - 56); g.lineTo(bx, by - 46); g.fill(); g.fillStyle = '#d8b25a'; g.beginPath(); g.arc(bx + 9, by - 48, 3, 0, 7); g.fill();
+      const armL = got ? -12 : (walk && ph ? 2 : 0), armR = walk && !ph ? 2 : 0; g.fillStyle = '#2c3a5c'; g.fillRect(bx - 23 - wide, by - 52 + armL, 7, 24); g.fillRect(bx + 16 + wide, by - 52 + armR, 7, 24);
+      g.fillStyle = '#e8c23a'; g.fillRect(bx - 23 - wide, by - 46 + armL, 7, 6); g.fillStyle = '#1a1a1a'; F(g, 5, 900); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('경비', bx - 19.5 - wide, by - 42.6 + armL);
+      g.fillStyle = '#222'; g.fillRect(bx + 18 + wide, by - 34 + armR, 6, 10); g.fillStyle = '#555'; g.fillRect(bx + 20 + wide, by - 39 + armR, 2, 5);
+      g.fillStyle = '#f0c8a0'; g.fillRect(bx - 4, by - 62, 8, 7); g.beginPath(); g.arc(bx, by - 74, 14, 0, 7); g.fill();
+      g.fillStyle = '#1a1a1a'; g.fillRect(bx - 6, by - 76, 3, 3); g.fillRect(bx + 3, by - 76, 3, 3); if (n === 0) { g.fillStyle = '#4a3a2a'; g.fillRect(bx - 6, by - 69, 12, 3); } else { g.fillStyle = '#c0605a'; g.fillRect(bx - 3, by - 68, 6, 2); }
+      if (got) { g.fillStyle = '#1a1a1a'; g.fillRect(bx - 7, by - 79, 5, 2); g.fillRect(bx + 2, by - 79, 5, 2); }
+      g.fillStyle = '#26324e'; g.beginPath(); g.ellipse(bx, by - 84, 16, 6, 0, Math.PI, 0); g.fill(); g.fillRect(bx - 14, by - 92, 28, 9); g.fillStyle = '#1a2236'; g.fillRect(bx - 16, by - 84, 32, 4); g.fillStyle = '#d8b25a'; g.beginPath(); g.arc(bx, by - 88, 3.2, 0, 7); g.fill(); };
     const shadow = (sx, sy, r, col) => { g.fillStyle = col || 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(sx, sy, r, r * .36, 0, 0, 7); g.fill(); };
     const wx = []; for (let i = 0; i < 40; i++) wx.push([rr(), rr(), .6 + rr() * .8]);
 
     c.frame(dt => {
       dt0 = dt; if (st === 'play') { t += dt;
         if (t >= T) { st = 'won'; endT = 0; c.pause(true); sfx.ok(); tone(1046, .25, 'sine', .05); say('6시 땡! 퇴근!', '#ffe08a', 426, 300, 1); c.after(1000, () => c.win()); }
-        if (st === 'play' && !c.relax && t > 4.5 && ch.length < 2) { ch.push({ who: 'sec', x: 48, y: 136, sp: 160 }); tone(300, .1, 'square', .05); say('지부장님이 찾으세요!', '#9ad0ff', 120, 150); }
+        for (const G of GUARDS) if (st === 'play' && !G.on && t > G.at) { G.on = 1; ch.push({ who: 'guard', g: G.n, x: G.x, y: 136, sp: G.sp }); tone(1800, .08, 'square', .04); c.after(90, () => tone(1800, .12, 'square', .04)); say('경비원 출동!', '#9ad0ff', G.x < 426 ? 130 : 722, 150); }
         /* 입력: 키(동시에 여러 개 가능) → 없으면 누른 곳 쪽으로 */
         let dx = (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0), dy = (keys.has('ArrowDown') || keys.has('KeyS') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('KeyW') ? 1 : 0);
         if (window.__chaseBot) { const v = window.__chaseBot(window.__toegun.chase.st()); if (v) { dx = v[0]; dy = v[1]; } }
@@ -27018,8 +27040,8 @@ add({ id: 'chase', name: '지부장 술래잡기', cmd: '6시 정각까지 지�
         danger = 0;
         if (st === 'play') for (const q of ch) { const ex = x - q.x, ey = y - q.y, d = Math.hypot(ex, ey) || 1, sp = q.sp + t * 6.4, mx = q.x + ex / d * sp * dt, my = q.y + ey / d * sp * dt; step(q, ex, ey, sp, mx, my);
           danger = Math.max(danger, 1 - Math.min(1, d / 160));
-          if (d < CATCH) { st = 'bad'; q.got = 1; endT = 0; c.pause(true); sfx.tap(); tone(180, .25, 'sawtooth', .05); say(q.who === 'boss' ? '잡았다!' : '찾았다!', '#ff8a7a', q.x, q.y - 120);
-            c.after(1000, () => c.fail(q.who === 'boss' ? '지부장에게 어깨를 잡혔습니다.\n“마침 잘됐네. 이것 좀 하고 가지.”' : '한아련 비서에게 붙잡혔습니다.\n“지부장님이 찾으세요.”')); break; } }
+          if (d < CATCH) { st = 'bad'; q.got = 1; endT = 0; c.pause(true); sfx.tap(); tone(180, .25, 'sawtooth', .05); say(q.who === 'boss' ? '잡았다!' : '거기 서세요!', '#ff8a7a', q.x, q.y - 120);
+            c.after(1000, () => c.fail(q.who === 'boss' ? '지부장에게 어깨를 잡혔습니다.\n“마침 잘됐네. 이것 좀 하고 가지.”' : '경비원에게 붙잡혔습니다.\n“지부장님이 찾으십니다. 같이 가시죠.”')); break; } }
         nB.textContent = Math.max(0, T - t).toFixed(1); } else endT += dt;
 
       g.setTransform(2, 0, 0, 2, 0, 0); g.drawImage(bgC, 0, 0, W, H);
@@ -27031,13 +27053,13 @@ add({ id: 'chase', name: '지부장 술래잡기', cmd: '6시 정각까지 지�
         const mm = st === 'won' ? 60 : 59 + sec / 60; hand(((5 + mm / 60) / 12) * Math.PI * 2, 13, 3.4, '#2a2a2a'); hand(mm / 60 * Math.PI * 2, 19, 2.4, '#2a2a2a'); hand((st === 'won' ? 0 : sec / 60) * Math.PI * 2, 21, 1.2, '#c8402f'); g.fillStyle = '#c8402f'; g.beginPath(); g.arc(cx, cy, 2.4, 0, 7); g.fill();
         g.fillStyle = 'rgba(10,8,6,.75)'; g.beginPath(); g.roundRect(cx - 30, cy + 32, 60, 16, 4); g.fill(); g.fillStyle = st === 'won' ? '#9aff9a' : '#ffe08a'; F(g, 10, 900); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(st === 'won' ? '18:00' : `17:59:${String(Math.floor(sec)).padStart(2, '0')}`, cx, cy + 40.5); }
       /* 발밑 표시 */
-      shadow(x, y, 20, 'rgba(80,200,140,.35)'); for (const q of ch) shadow(q.x, q.y, 20, q.who === 'boss' ? 'rgba(220,60,50,.35)' : 'rgba(80,140,220,.32)');
+      shadow(x, y, 20, 'rgba(80,200,140,.35)'); for (const q of ch) shadow(q.x, q.y, 20, q.who === 'boss' ? 'rgba(220,60,50,.35)' : 'rgba(240,160,40,.35)');
       /* y 순서대로: 책상 · 사람 */
       const ents = deskImg.map(d => ({ y: d.key, f: () => g.drawImage(d.k, d.x, d.y, 112, 96) }));
       const ph = Math.floor(t * 9) % 2;
       ents.push({ y, f: () => { drawStaff(PARTS.me, x, y, moving && st === 'play', ph); F(g, 11, 900); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(10,8,6,.7)'; g.beginPath(); g.roundRect(x - 13, y - 100, 26, 16, 4); g.fill(); g.fillStyle = '#9affc8'; g.fillText('나', x, y - 91.5);
         const mark = st === 'won' ? '♪' : st === 'bad' ? '!' : danger > .6 ? '!' : ''; if (mark) { F(g, 22, 900); g.lineWidth = 4; g.strokeStyle = '#111'; g.strokeText(mark, x + 22, y - 98); g.fillStyle = st === 'won' ? '#ffe08a' : '#ff6a55'; g.fillText(mark, x + 22, y - 98); } } });
-      for (const q of ch) ents.push({ y: q.y, f: () => { const walk = st === 'play'; if (q.who === 'boss') drawBoss(Math.round(q.x), Math.round(q.y), walk, ph, st === 'bad' && q.got ? 'smug' : st === 'won' ? 'shock' : Math.hypot(x - q.x, y - q.y) < 200 ? 'angry' : 'idle'); else drawStaff(PARTS.sec, q.x, q.y, walk, ph); } });
+      for (const q of ch) ents.push({ y: q.y, f: () => { const walk = st === 'play'; if (q.who === 'boss') drawBoss(Math.round(q.x), Math.round(q.y), walk, ph, st === 'bad' && q.got ? 'smug' : st === 'won' ? 'shock' : Math.hypot(x - q.x, y - q.y) < 200 ? 'angry' : 'idle'); else drawGuard(Math.round(q.x), Math.round(q.y), walk, ph, q.g, st === 'bad' && q.got); } });
       ents.sort((a, b) => a.y - b.y).forEach(e => e.f());
       /* 위험 테두리 */
       if (danger > .2 && st === 'play') { const a = danger * (.25 + .15 * Math.sin(t * 14)); g.strokeStyle = `rgba(220,40,30,${a})`; g.lineWidth = 18; g.strokeRect(9, 9, W - 18, H - 18); }

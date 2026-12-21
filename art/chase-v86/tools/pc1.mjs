@@ -1,4 +1,4 @@
-// 지부장 술래잡기 v8.6 — 사무실 5곳: 도망 봇으로 6시까지 버티기, 실제 방향키 · 대각선 · 누른 채 끌기 이동, 가만히 있으면 지부장에게 잡힘, 한아련 비서에게 잡힘 문구, 완화(8초 · 비서 없음), 프레임, 오류
+// 지부장 술래잡기 v8.6.1(경비원 2명) — 사무실 5곳: 도망 봇으로 6시까지 버티기, 실제 방향키 · 대각선 · 누른 채 끌기 이동, 가만히 있으면 지부장에게 잡힘, 경비원에게 잡힘 문구, 완화(8초 · 경비원 1명), 프레임, 오류
 import fs from 'node:fs';
 const OUT = 'C:/Users/sms93/AppData/Local/Temp/claude/s/910877069862/scratchpad/v61/shots/';
 export default async function run(page) {
@@ -24,11 +24,11 @@ export default async function run(page) {
   const waitEnd = () => page.waitForFunction(() => window.__chaseLast, null, { timeout: 20000 }).catch(() => {});
   const r = { maps: [] };
   /* 1) 도망 봇 — 5곳 */
-  for (let m = 0; m < 5; m++) { await start({ map: m, staff: ['03', '05', '07', '09', '02'][m] }, m < 3 ? true : 'slow'); let minD = 1e9, two = 0;
-    for (let k = 0; k < 120; k++) { const s = await ST(); if (!s || s.st !== 'play') break; for (const q of s.ch) minD = Math.min(minD, Math.hypot(s.x - q.x, s.y - q.y)); if (s.ch.length > 1) two = 1;
-      if (m === 1 && k === 4) await grab('c_ready'); if (m === 1 && s.t > 6.2 && !r.midShot) { r.midShot = 1; await grab('c_mid'); } if (m === 3 && s.t > 9.95 && !r.wonShot) { r.wonShot = 1; } await page.waitForTimeout(80); }
+  for (let m = 0; m < 5; m++) { await start({ map: m, staff: ['03', '05', '07', '09', '02'][m] }, m < 3 ? true : 'slow'); let minD = 1e9, two = 0, three = 0;
+    for (let k = 0; k < 120; k++) { const s = await ST(); if (!s || s.st !== 'play') break; for (const q of s.ch) minD = Math.min(minD, Math.hypot(s.x - q.x, s.y - q.y)); if (s.ch.length > 1) two = 1; if (s.ch.length > 2) three = 1;
+      if (m === 1 && k === 4) await grab('c_ready'); if (m === 1 && s.t > 8.3 && !r.midShot) { r.midShot = 1; await grab('c_mid'); } if (m === 3 && s.t > 9.95 && !r.wonShot) { r.wonShot = 1; } await page.waitForTimeout(80); }
     if (m === 3) { await page.waitForTimeout(150); await grab('c_won'); }
-    await waitEnd(); await page.waitForTimeout(200); r.maps.push({ m, bot: m < 3 ? 'fast' : 'slow', minD: Math.round(minD), two, last: await page.evaluate(() => window.__chaseLast), why: await page.evaluate(() => window.__why) }); }
+    await waitEnd(); await page.waitForTimeout(200); r.maps.push({ m, bot: m < 3 ? 'fast' : 'slow', minD: Math.round(minD), chasers: 1 + two + three, last: await page.evaluate(() => window.__chaseLast), why: await page.evaluate(() => window.__why) }); }
   await page.evaluate(() => { window.__chaseBot = null; });
   /* 2) 실제 키 · 대각선 · 누른 채 끌기 */
   { const P = await start({ map: 0, staff: '04' }); const s0 = await ST(); await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(400); await page.keyboard.up('ArrowLeft'); const s1 = await ST();
@@ -38,7 +38,7 @@ export default async function run(page) {
   /* 3) 가만히 → 지부장 */
   { await start({ map: 2, staff: '06' }); await page.waitForFunction(() => !window.__toegun.chase || window.__toegun.chase.st().st !== 'play', null, { timeout: 15000 }); await page.waitForTimeout(250); await grab('c_caught'); const s = await ST(); await waitEnd(); r.still = { t: s && s.t, why: await page.evaluate(() => window.__why) }; }
   /* 4) 지부장을 멀리 붙잡아 두고 → 한아련 비서 */
-  { await start({ map: 4, staff: '10' }); await page.evaluate(() => { (function pin() { const C = window.__toegun.chase; if (!C) return; const b = C._ch[0]; b.x = 800; b.y = 140; requestAnimationFrame(pin); })(); });
+  { await start({ map: 4, staff: '10' }); await page.evaluate(() => { (function pin() { const C = window.__toegun.chase; if (!C) return; const b = C._ch[0]; b.x = 820; b.y = 520; requestAnimationFrame(pin); })(); });
     await page.waitForFunction(() => !window.__toegun.chase || window.__toegun.chase.st().st !== 'play', null, { timeout: 15000 }); const s = await ST(); await waitEnd(); r.sec = { t: s && s.t, n: s && s.ch.length, why: await page.evaluate(() => window.__why) }; }
   /* 5) 완화 */
   { await page.evaluate(() => { window.__toegun.end && window.__toegun.end(); document.querySelector('#b-relax').click(); }); await start({ map: 1, staff: '07' }, true); let two = 0, T = 0;

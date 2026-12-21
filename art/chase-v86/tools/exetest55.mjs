@@ -1,4 +1,4 @@
-// launch the packaged exe, v8.6: 지부장 술래잡기 — 실제 방향키 누르고 있기(이동 거리), 도망 봇으로 6시까지 성공, 가만히 있으면 지부장에게 잡힘 문구, 버전
+// launch the packaged exe, v8.6 / 8.6.1(경비원): 지부장 술래잡기 — 실제 방향키 누르고 있기(이동 거리), 도망 봇으로 6시까지 성공, 가만히 있으면 지부장에게 잡힘 문구, 버전
 import { spawn, execSync } from 'node:child_process';
 import fs from 'node:fs';
 const exe = 'C:/Users/sms93/bujang-toegun/dist/BujangToegun-win32-x64/BujangToegun.exe';
@@ -17,7 +17,7 @@ try {
   const B = async () => JSON.parse(await ask(`(() => { const B = window.__toegun.boss; if (!B) return 'null'; const F = B.F; return JSON.stringify({ st: F.status, x: +F.pl.x.toFixed(1), g: F.pl.ground, roll: +F.pl.roll.toFixed(2), bombs: F.pl.bombs, shots: F.stats.shots, hp: F.hp / 100, php: F.pl.hp, bs: F.boss.state, t: +F.t.toFixed(1), art: !!(window.BS_STAFF_ART || typeof BS_STAFF_ART !== 'undefined') }); })()`));
   const key = async (code, k, vk, down) => send('Input.dispatchKeyEvent', { type: down ? 'rawKeyDown' : 'keyUp', key: k, code, windowsVirtualKeyCode: vk });
   const press = async (code, k, vk, ms) => { await key(code, k, vk, 1); await sleep(ms || 60); await key(code, k, vk, 0); };
-  await sleep(8000);
+  await sleep(8000); for (let i = 0; i < 120; i++) { try { const ok = await T((async () => { const r = await send('Runtime.evaluate', { expression: '!!(window.__toegun && window.__toegun.ids)', returnByValue: true }); return r && r.result && r.result.value; })(), 5000, 'ready'); if (ok) break; } catch (e) {} await sleep(1000); }
   await ask(`window.__errs = []; window.addEventListener('error', e => window.__errs.push(String(e.message))); window.addEventListener('unhandledrejection', e => window.__errs.push(String(e.reason))); 1`);
   out.state = await ask(`JSON.stringify({ ver: document.querySelector('.t-credit').textContent.slice(0, 9), games: window.__toegun.ids.length, boss: window.__toegun.ids.includes('bossfight') })`);
   const startG = async (t, practice) => ask(`(async () => { const T = window.__toegun; T.end && T.end(); await new Promise(r => setTimeout(r, 300)); window.__bossLast = null; window.__bossTest = ${t}; T.play('bossfight'); ${practice ? 'T.state.practice = true;' : ''}
@@ -46,6 +46,7 @@ try {
   { await startC({ map: 'sunset', staff: '03' }); const s0 = await ST(); await key('ArrowLeft', 'ArrowLeft', 37, 1); await sleep(400); await key('ArrowLeft', 'ArrowLeft', 37, 0); const s1 = await ST();
     out.runs.push({ m: 'sunset', how: 'hold ArrowLeft 0.4s', moved: Math.round(s0.x - s1.x), dy: Math.round(s1.y - s0.y) }); }
   { await startC({ map: 'snow', staff: '07' }, true); const last = await waitEnd(); out.runs.push({ m: 'snow', how: 'bot', last, why: await ask(`window.__why`) }); await ask(`window.__chaseBot = null; 1`); }
+  { await startC({ map: 'friday', staff: '08' }); await ask(`(function pin() { const C = window.__toegun.chase; if (!C) return; const b = C._ch[0]; b.x = 820; b.y = 520; requestAnimationFrame(pin); })(), 1`); const last = await waitEnd(); out.runs.push({ m: 'friday', how: 'still, 지부장 묶어 둠', last, why: await ask(`window.__why`) }); }
   { await startC({ map: 'close', staff: '10' }); const last = await waitEnd(); out.runs.push({ m: 'close', how: 'still', last, why: await ask(`window.__why`) }); }
   await ask(`window.__toegun.end && window.__toegun.end(); 1`);
   out.errs = await ask(`JSON.stringify(window.__errs === undefined ? 'reloaded' : window.__errs)`);
