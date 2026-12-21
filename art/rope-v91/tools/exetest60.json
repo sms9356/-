@@ -1,0 +1,75 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "real Space",
+   "stageOnPage": [
+    852,
+    548
+   ],
+   "canvasOnPage": [
+    852,
+    548
+   ],
+   "maxSendMs": 24,
+   "last": {
+    "st": "won",
+    "n": 8,
+    "need": 8,
+    "map": "field",
+    "staff": "03",
+    "relax": false,
+    "mults": [
+     0.941,
+     0.975,
+     0.949,
+     0.96,
+     0.947,
+     1.026,
+     0.934
+    ],
+    "why": null
+   },
+   "why": null
+  },
+  {
+   "how": "real mouse click",
+   "maxSendMs": 46,
+   "last": {
+    "st": "won",
+    "n": 8,
+    "need": 8,
+    "map": "beach",
+    "staff": "08",
+    "relax": false,
+    "mults": [
+     1.014,
+     0.952,
+     0.954,
+     0.967,
+     1.021,
+     0.98,
+     0.935
+    ],
+    "why": null
+   },
+   "why": null
+  },
+  {
+   "how": "no jump",
+   "last": {
+    "st": "fail",
+    "n": 0,
+    "need": 8,
+    "map": "gym",
+    "staff": "05",
+    "relax": false,
+    "mults": [],
+    "why": "줄에 발이 걸렸습니다.\n넘은 횟수 0 / 8"
+   },
+   "why": "줄에 발이 걸렸습니다.\n넘은 횟수 0 / 8"
+  }
+ ],
+ "state": "{\"ver\":\"ver 9.1 ·\",\"games\":101}",
+ "errs": "[]"
+}

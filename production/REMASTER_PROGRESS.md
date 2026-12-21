@@ -5,9 +5,9 @@
 | 구분 | 수 |
 |---|---|
 | 전체 업무 | 104 (일반 101 + 숨은 미션 3) |
-| 완료 | 67 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) · v6.9 `photo`(도트 + DOM 카메라) · v7.0 `stairs`(도트 + DOM) · v7.1 `cubes`(픽셀 배경 + 3D) · v7.2 `chat`(도트 + DOM 메신저) · v7.3 `para`(도트 캔버스) · v7.4 `pour`(배경 캔버스 + 3D) · v7.5 `final`(DOM + 도트 캔버스) · v7.6 `bossfight` 2차(v3.5에서 이미 셈) · v7.7 `sprint`(횡스크롤 캔버스 + 직원 전신) · v7.8 `lights`(원근 캔버스 + 직원 전신) · v7.9 `count`(캔버스 + 직원 전신 9명, v8.0 개편) · v8.0 `tamb`(캔버스 + 직원 전신 + BOSS_FACE) · v8.1 `fish`(캔버스 + 직원 전신) · v8.2 `trace`(캔버스 + 직원 전신) · v8.3 `slice`(캔버스 + 직원 전신) · v8.4 `key`(캔버스 + 직원 전신) · v8.5 `stroke`(캔버스 + 직원 전신) · v8.6 `chase`(3/4 캔버스 + 직원 전신 + BOSS_FACE) · v8.7 `sneak`(캔버스 + 직원 전신 + BOSS_FACE) · v8.8 `joke`(캔버스 + 직원 전신 + BOSS_FACE) · v8.9 `mole`(캔버스 + 직원 전신 + BOSS_FACE 상반신) · v9.0 `clock`(캔버스 + 직원 전신 + BOSS_FACE 상반신) |
+| 완료 | 68 — 1차 `seal` `shell` `vacuum` `snake` · 2차 `hanoi`(3D) `runner`(3D + 2D 대체판) `pong` `catch` `brick` `invade` · 3차 `plane` `cross` `maze` `boxes` `climb` · v3.4 개별 `wire`(3D) `stack`(3D) (`catch` 재작업) · v3.5 `bossfight` · v3.6 `shutdown` · v3.8 `taxi` · v4.0 `mailroom`(3D) · v4.2 `wipe` · v4.3 `pack` · v4.4 `cafe` · v4.5 `mosq` · v4.6 `sign` · v4.7 `pipe` · v4.8 `bus` · v4.9 `odd` · v5.0 `merge` · v5.1 `vend` · v5.2 `order` · v5.3 `tray` · v5.4 `climb` 2차 확장(3차 배치에서 이미 셈) · v5.5 `basket`(3D) · v5.6 `spot` · v5.7 `ring` · v5.8 `lander` · v5.9 `maze` 2차(3차 배치에서 이미 셈) · v6.0 `curling`(3D) · v6.1 `aircon`(도트) · v6.2 `kick`(도트) · v6.3 `darts`(3D) · v6.4 `dinner`(3D + DOM) · v6.5 `stealth`(2.5D 캔버스) · v6.6 `captcha`(사진 · 3D 렌더) · v6.7 `files`(DOM 탐색기 + 도트) · v6.8 `grill`(3D) · v6.9 `photo`(도트 + DOM 카메라) · v7.0 `stairs`(도트 + DOM) · v7.1 `cubes`(픽셀 배경 + 3D) · v7.2 `chat`(도트 + DOM 메신저) · v7.3 `para`(도트 캔버스) · v7.4 `pour`(배경 캔버스 + 3D) · v7.5 `final`(DOM + 도트 캔버스) · v7.6 `bossfight` 2차(v3.5에서 이미 셈) · v7.7 `sprint`(횡스크롤 캔버스 + 직원 전신) · v7.8 `lights`(원근 캔버스 + 직원 전신) · v7.9 `count`(캔버스 + 직원 전신 9명, v8.0 개편) · v8.0 `tamb`(캔버스 + 직원 전신 + BOSS_FACE) · v8.1 `fish`(캔버스 + 직원 전신) · v8.2 `trace`(캔버스 + 직원 전신) · v8.3 `slice`(캔버스 + 직원 전신) · v8.4 `key`(캔버스 + 직원 전신) · v8.5 `stroke`(캔버스 + 직원 전신) · v8.6 `chase`(3/4 캔버스 + 직원 전신 + BOSS_FACE) · v8.7 `sneak`(캔버스 + 직원 전신 + BOSS_FACE) · v8.8 `joke`(캔버스 + 직원 전신 + BOSS_FACE) · v8.9 `mole`(캔버스 + 직원 전신 + BOSS_FACE 상반신) · v9.0 `clock`(캔버스 + 직원 전신 + BOSS_FACE 상반신) · v9.1 `rope`(캔버스 + 직원 전신 5명 + BOSS_FACE 상반신) |
 | 진행 중 | 0 |
-| 미작업 | 37 |
+| 미작업 | 36 |
 | 만든 에셋 | Blender 렌더 → 도트 스프라이트 8종 + 그림자 8장(1차), 코드 도트 배경·스프라이트 약 20종(1차) + 약 30종(2차), three.js 메시·캔버스 텍스처(hanoi·runner) — ASSET_MANIFEST.json |
 | 캐릭터 기준 시트 | 2 — 김사원(`art/characters/kim_sawon_sheet.png`), 지부장(`art/characters/jibujang_sheet.png`, 게임 속 초상 원본 + 변형) |
 | Blender 모델 파일 | 2 (`art/seal/blender/seal_props.blend`, `art/batch1/blender/batch1_props.blend`). 2차 배치는 Blender를 쓰지 않음 |
@@ -814,8 +814,15 @@
 - 그림 확인에서 고친 것: 유리창 가운데 창틀이 지부장 얼굴을 가름 → 창틀을 옆으로, 성공 뒤 직원이 0.5초 만에 화면 밖으로 → 걷는 속도 절반.
 - 하지 않은 것: 사람 플레이(절전 뒤 실제 성공률은 봇으로 잴 수 없음), 모바일 실기기 터치, 전용 배경음.
 
+## v9.1 실행(단체 줄넘기 리마스터)에서 한 일
+- P2 다섯 번째. 규칙은 그대로: 점프 속도 108 · 중력 430(도트 단위, 공중 약 0.5초), 줄이 발밑을 지나는 순간 발 높이 3.5 이상이면 1회 · 아니면 '줄에 발이 걸렸습니다.' 실패, 8회(완화 6), 한 바퀴 1.45초에서 넘을 때마다 0.06초씩 빨라짐(최소 0.9초), 시작 0.9초 멈춤, 20초.
+- 장면: 워크숍 5곳(연수원 잔디 운동장 · 실내 강당 · 바닷가 · 본사 옥상 정원 · 단풍 캠핑장, 셔플 백). 나는 가운데(직원 9명 중 하나 · '나' 표시), 줄 돌리는 동료 둘 · 같이 뛰는 동료 둘도 직원 전신 그림(겹치지 않게 무작위). 심판석 천막의 지부장(BOSS_FACE 상반신 합성: 평소 · 2회 남으면 의심 · 실패면 흐뭇 '줄 걸렸네~' · 성공이면 놀람 '벌써 다 넘었어?!', 시작 때 '하나, 둘, 셋!'). 줄은 앞(사람 앞) · 뒤(사람 뒤)를 나눠 그리고 잔상 2겹, 줄이 낮아지면 땅 그림자가 짙어짐. 착지 먼지 · +1 · 횟수 점 · 성공 색종이.
+- 바뀐 것(난이도 조금 올림): 보통에서는 줄 돌리는 박자가 바퀴마다 ±7% 흔들림 — 박자를 외워 누르면 안 되고 줄을 보고 뛰어야 함. 완화는 일정한 박자. 흔들림 때문에 가장 느린 경우를 생각해 최소 시간 `need`를 10.9 → 11.8초로.
+- 그림 확인에서 고친 것: '+1' · 성공 글자가 '나' 표시와 겹침 → 위로, 실패 순간 같이 뛰던 동료가 공중에 멈춤 → 끝난 뒤에도 내려앉게, 처음 프레임 p95 95ms → 지부장 상반신 4장을 시작 전에 미리 만듦.
+- 하지 않은 것: 사람 플레이(박자 흔들림의 실제 체감 난이도), 모바일 실기기 터치, 전용 배경음.
+
 ## 다음 작업
-1. P1은 모두 끝남. 다음은 P2 13종(`rope` `tug` `rain` `jegi` `alkkagi` `cheers` `shake` `lock` `slide` `floors` · 숨은 미션 `safe` `lotto` `dark`), 그다음 P3 24종(직원은 사용자 전신 그림 `STAFF_FULL` / `staffParts`만 사용)
+1. P1은 모두 끝남. 다음은 P2 12종(`tug` `rain` `jegi` `alkkagi` `cheers` `shake` `lock` `slide` `floors` · 숨은 미션 `safe` `lotto` `dark`), 그다음 P3 24종(직원은 사용자 전신 그림 `STAFF_FULL` / `staffParts`만 사용)
 2. 지부장 변형(야근 모드·변장 등)을 실제 게임 연출에 쓸지 결정 — 지금은 시트·개별 PNG만 있고 게임에는 넣지 않음
 3. 세로 휴대폰(390×844)에서 화면 전체가 작게 줄어드는 것은 공통 레이아웃 문제 — 공통 코드라 손대지 않고 보고만 함
 
