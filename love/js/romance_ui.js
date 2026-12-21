@@ -52,15 +52,19 @@
       `<div class="rom-profile">${face(faceFor,who,title)}<div><h4>${esc(title)}</h4><span class="rom-tag">${esc(stage)}</span><p>현재 호감도 ${R.aff(g,who)}</p></div></div>`+
       `<div class="rom-box"><h4>다음 만남</h4>${hint}${arcHint}${dateHint}<p>${dates.length?'지금 데이트를 제안할 수 있어요. 만나서 이야기한 뒤 「다음 만남을 약속한다」를 고르세요.':'예약 가능 여부는 그때의 일정에 따라 달라져요.'}</p>${bookings?`<h4>잡아 둔 약속</h4><ul class="rom-books">${bookings}</ul><p class="rom-muted">약속을 바꾸거나 취소해도 호감도는 줄지 않아요.</p>`:''}</div>${words}<h4 class="rom-section-title">함께한 순간</h4><ol class="rom-timeline">${rows}</ol>`,'목록으로');
   }
-  function archive(al,roster,faceFor,filter='all',list=null){
-    const entries=(Array.isArray(list)?list:R.archiveEntries(al)).filter(x=>filter==='all'||x.who===filter);
+  function archive(al,roster,faceFor,filter='all',list=null,run='all'){
+    const all=Array.isArray(list)?list:R.archiveEntries(al);
+    // v4.7: 회차 필터 — 그 회차에 실제로 남은 기록만 본다(이전 기록은 따로 묶음)
+    const runs=[];for(const x of all)if(x.unlocked&&x.runKey&&!runs.some(r=>r[0]===x.runKey))runs.push([x.runKey,x.runKey==='legacy'?'이전 기록':String(x.runLabel||'').replace(/ 엔딩/,'')]);
+    if(run!=='all'&&!runs.some(r=>r[0]===run))run='all';
+    const entries=all.filter(x=>(filter==='all'||x.who===filter)&&(run==='all'||x.runKey===run));
     const filters=['all',...C.ids].map(x=>`<button class="rom-filter${x===filter?' active':''}" data-rom-filter="${esc(x)}" aria-pressed="${x===filter}">${esc(x==='all'?'전체':name(roster,x))}</button>`).join('');
     const rows=entries.map(x=>{
       const e=x.event, title=x.unlocked?e.title:'???';
       const cst=cgState(e.cgKey);
       return `<article class="rom-album-card ${x.unlocked?'':'locked'}">${x.unlocked?face(faceFor,x.who,name(roster,x.who)):'<span class="rom-face rom-placeholder">🔒</span>'}<div><small>${esc(kindName[e.kind]||'추억')}</small><b>${esc(title)}</b><small>${x.unlocked?esc(name(roster,x.who)):'해당 캐릭터 엔딩 후 해금'}</small>${x.unlocked&&x.runLabel?`<small class="rom-run${x.legacy?' legacy':''}">${esc(x.runLabel)}</small>`:''}${x.unlocked&&e.cgKey?`<small class="rom-cgstate ${cst}">${CG_LABEL[cst]}</small>`:''}</div><button class="rom-button" ${x.unlocked?`data-rom-entry="${esc(x.key)}"`:'disabled'}>${x.unlocked?'감상':'잠김'}</button></article>`;
     }).join('')||'<p class="rom-muted">이 캐릭터와의 추억을 더 만들어 보세요.</p>';
-    return shell('마음 앨범','완료한 회차의 추억과 엔딩 이후 외전을 감상합니다. 호감도와 일정은 바뀌지 않아요.',`<div class="rom-filters" aria-label="캐릭터 필터">${filters}</div><div class="rom-grid">${rows}</div>`,'앨범으로');
+    return shell('마음 앨범','완료한 회차의 추억과 엔딩 이후 외전을 감상합니다. 호감도와 일정은 바뀌지 않아요.',`<div class="rom-filters" aria-label="캐릭터 필터">${filters}</div>${runs.length>1?`<div class="rom-filters rom-runs" aria-label="회차 필터">${[['all','모든 회차'],...runs].map(([k,l])=>`<button class="rom-filter${k===run?' active':''}" data-rom-run="${esc(k)}" aria-pressed="${k===run}">${esc(l)}</button>`).join('')}</div>`:''}<div class="rom-grid">${rows}</div>`,'앨범으로');
   }
   function lineHtml(l,roster,faceFor,me){
     if(l.ask!==undefined)return '';

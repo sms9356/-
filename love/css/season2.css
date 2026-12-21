@@ -1,0 +1,99 @@
+/* v5.0 R2 — 4월 관계 결재(수첩 · 마지막 날 고르기) + 5월 「수습 딱지를 떼고」 화면. #s2 와 관계 전용 클래스 아래에만 적용한다. */
+
+/* ── 4월: 수첩의 관계 방향 ── */
+.nc .relrow { display: flex; flex-direction: column; gap: 2px; width: 100%; margin-top: 8px; padding: 8px 10px; border-radius: 10px; border: 1.5px dashed color-mix(in srgb, var(--c, #ff8fab) 60%, #fff); background: #fff8fb; text-align: left; font: inherit; cursor: pointer; min-height: 44px; }
+.nc .relrow b { font-size: 15px; color: #6a3b52; }
+.nc .relrow span { font-size: 12.5px; color: #8a6b78; }
+.nc .relrow.set { border-style: solid; background: color-mix(in srgb, var(--c, #ff8fab) 14%, #fff); }
+.nc .relrow.lk { cursor: default; border-color: #ddd; background: #fafafa; color: #999; font-size: 12.5px; min-height: 0; }
+.reldir { display: grid; gap: 10px; margin-top: 6px; }
+.reldir button { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 14px; border-radius: 12px; border: 2px solid #eee; background: #fff; text-align: left; font: inherit; cursor: pointer; min-height: 56px; }
+.reldir button b { font-size: 17px; }
+.reldir button small { grid-column: 1; color: #777; font-size: 13px; line-height: 1.5; }
+.reldir button em { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; font-weight: 700; color: #8a5a6e; }
+.reldir button.on { border-color: #ff6f91; background: #fff2f6; }
+.reldir .rd-friendship.on { border-color: #f0a640; background: #fff8ec; }
+.reldir .rd-workplace.on { border-color: #4f8fd6; background: #eef5ff; }
+
+/* ── 4월 30일: 사람 + 관계 고르기 ── */
+.relpick { display: grid; gap: 10px; }
+.relpick .rp { display: grid; grid-template-columns: 64px 1fr; grid-template-rows: auto auto; gap: 4px 14px; align-items: center; padding: 10px 12px; border-radius: 14px; background: #fff; border-left: 6px solid var(--c, #ff8fab); box-shadow: 0 2px 8px rgba(0, 0, 0, .06); }
+.relpick .rp img { grid-row: 1 / span 2; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: top; background: #f4eef2; }
+.relpick .rp b { font-size: 18px; } .relpick .rp b small { margin-left: 8px; font-weight: 400; color: #888; font-size: 13px; }
+.relpick .rp span { display: flex; flex-wrap: wrap; gap: 8px; }
+.relpick .rp button { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 2px solid #ffb3c7; background: #fff5f8; font: inherit; font-weight: 700; cursor: pointer; }
+.relpick .rp button.rt-friendship { border-color: #f6c27a; background: #fffaf0; }
+.relpick .rp button.rt-workplace { border-color: #9cc3ef; background: #f2f8ff; }
+.relpick .rp button.want { box-shadow: 0 0 0 3px #ff6f91 inset; }
+.relpick .rp button:hover, .relpick .rp button:focus-visible { filter: brightness(.96); outline: 3px solid #ff9ab5; outline-offset: 1px; }
+
+/* ── 관계 배지 ── */
+.rb { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; vertical-align: middle; background: #ffe3ec; color: #b03c64; }
+.rb-friendship { background: #ffefd2; color: #9a5a00; }
+.rb-workplace { background: #dcebff; color: #255d9c; }
+.rb-team { background: #e1f3dc; color: #3a7a2e; }
+
+/* ── 5월 허브 ── */
+#s2 { position: absolute; inset: 0; z-index: 30; display: flex; align-items: stretch; justify-content: center; background: linear-gradient(180deg, rgba(255, 246, 228, .55), rgba(255, 236, 214, .78)); font-family: inherit; }
+#s2.hidden { display: none; }
+#s2 .s2wrap { width: 100%; padding: 22px 30px 20px; display: flex; flex-direction: column; gap: 14px; color: #3d2b33; }
+#s2 .s2head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#s2 h2 { margin: 0; font-size: 30px; color: #4a2e3b; text-shadow: 0 2px 0 #fff; }
+#s2 h2 small { display: block; font-size: 15px; font-weight: 400; color: #7a5a66; margin-top: 2px; }
+#s2 .s2btns { display: flex; flex-wrap: wrap; gap: 8px; }
+#s2 button { font: inherit; cursor: pointer; }
+#s2 .s2btns button { min-height: 44px; padding: 8px 16px; border-radius: 12px; border: none; background: #fff; box-shadow: 0 2px 6px rgba(80, 40, 50, .15); font-weight: 700; color: #5a3646; }
+#s2 .s2btns button:hover, #s2 button:focus-visible { outline: 3px solid #ffb35c; outline-offset: 1px; }
+#s2 .s2cols { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-height: 0; }
+#s2 .s2cols.run { grid-template-columns: 330px 1fr; }
+#s2 .s2box { background: rgba(255, 255, 255, .92); border-radius: 18px; padding: 16px 18px; box-shadow: 0 6px 18px rgba(120, 70, 40, .16); overflow: auto; min-height: 0; }
+#s2 .s2box h3 { margin: 0 0 10px; font-size: 20px; } #s2 .s2box h3 small { font-size: 13px; font-weight: 400; color: #8a6b78; margin-left: 6px; }
+#s2 .s2box.warn { max-width: 760px; margin: 20px auto; } #s2 .s2box.warn p { line-height: 1.7; }
+#s2 .em { color: #8a6b78; line-height: 1.7; }
+#s2 .s2card { display: grid; grid-template-columns: 58px 1fr auto; gap: 12px; align-items: center; padding: 10px; margin-bottom: 10px; border-radius: 14px; background: #fffaf6; border-left: 6px solid var(--c); }
+#s2 .s2card img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; object-position: top; background: #f3e9e2; }
+#s2 .s2card b { font-size: 17px; } #s2 .s2card small { display: block; color: #806570; font-size: 13px; margin-top: 2px; }
+#s2 .s2card > button { min-height: 46px; padding: 8px 18px; border-radius: 12px; border: none; background: linear-gradient(180deg, #ffb36b, #ff8d5c); color: #fff; font-weight: 800; box-shadow: 0 3px 0 #d46a3c; }
+#s2 .s2note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #f3f0ff; font-size: 14px; } #s2 .s2note button { margin-left: 8px; min-height: 36px; border-radius: 8px; border: 1px solid #b8a9f0; background: #fff; }
+#s2 .who { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; border-top: 8px solid var(--c); }
+#s2 .who .bust { width: 128px; height: 128px; border-radius: 50%; object-fit: cover; object-position: top; background: #f6ece4; border: 4px solid #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .12); }
+#s2 .who > b { font-size: 24px; } #s2 .who > small { color: #7a5a66; font-size: 14px; }
+#s2 .s2bar { display: grid; grid-template-columns: 112px 1fr 40px; align-items: center; gap: 8px; width: 100%; font-size: 15px; text-align: left; }
+#s2 .s2bar i { height: 14px; border-radius: 8px; background: #f1e6e9; overflow: hidden; } #s2 .s2bar i b { display: block; height: 100%; border-radius: 8px; transition: width .6s; }
+#s2 .s2bar.w i b { background: linear-gradient(90deg, #7fb5ff, #4f8fd6); } #s2 .s2bar.r i b { background: linear-gradient(90deg, #ffa8c0, #ff6f91); } #s2 .s2bar.b i b { background: linear-gradient(90deg, #a6e3a1, #5cbf63); }
+#s2 .s2bar em { font-style: normal; font-weight: 800; text-align: right; }
+#s2 .hint { margin: 4px 0 0; font-size: 12.5px; color: #8a6b78; line-height: 1.5; } #s2 .hint.auto { color: #5c8a5e; }
+#s2 .s2today { padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, #fff4dc, #ffe7ef); margin-bottom: 12px; }
+#s2 .s2today small { color: #8d6a4a; font-weight: 700; } #s2 .s2today h3 { margin: 4px 0 4px; font-size: 24px; } #s2 .s2today p { margin: 0 0 10px; color: #6a5058; line-height: 1.6; }
+#s2 .s2today .go { min-height: 52px; padding: 10px 26px; border-radius: 14px; border: none; background: linear-gradient(180deg, #ff9a7a, #ff6f91); color: #fff; font-size: 19px; font-weight: 800; box-shadow: 0 4px 0 #d24d70; }
+#s2 .s2today.end { background: linear-gradient(135deg, #fff1c9, #ffd9e5); }
+#s2 .s2cal .wd, #s2 .s2cal .gd { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+#s2 .s2cal .wd u { text-decoration: none; text-align: center; font-size: 13px; color: #8a6b78; font-weight: 700; }
+#s2 .s2cal .gd i { font-style: normal; height: 50px; border-radius: 10px; background: #fff7f0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; border: 2px solid transparent; }
+#s2 .s2cal .gd i b { font-size: 14px; color: #6a4a56; } #s2 .s2cal .gd i span { font-size: 15px; min-height: 18px; }
+#s2 .s2cal .gd i.pad { background: none; }
+#s2 .s2cal .gd i.k-common { background: #eef4ff; } #s2 .s2cal .gd i.k-route { background: #fff0f5; }
+#s2 .s2cal .gd i.ok { opacity: .55; } #s2 .s2cal .gd i.ok span { color: #4b9a52; font-weight: 800; }
+#s2 .s2cal .gd i.now { border-color: #ff6f91; background: #fff; box-shadow: 0 0 0 3px rgba(255, 111, 145, .25); opacity: 1; }
+#s2 .s2cal .lg { margin-top: 8px; font-size: 12.5px; color: #8a6b78; }
+.s2logs .s2log { padding: 10px 12px; border-radius: 12px; background: #fff8f2; margin-bottom: 8px; line-height: 1.6; }
+.s2logs .s2log p { margin: 2px 0; } .s2logs .s2log em { font-style: normal; font-weight: 700; margin-right: 6px; } .s2logs .s2log .me { color: #c2456c; font-weight: 700; } .s2logs .s2log small { color: #8a6b78; }
+.s2gal { margin-bottom: 14px; } .s2gal .hd { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; } .s2gal .hd img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; object-position: top; }
+.s2gal .rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.s2gal .en { padding: 10px; border-radius: 12px; background: #f4f0f2; color: #998; display: flex; flex-direction: column; gap: 3px; }
+.s2gal .en.on { background: #fff6ea; color: #3d2b33; } .s2gal .en p { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: #6a5058; } .s2gal .en small { color: #8a6b78; }
+.bak .ck { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.5; margin: 6px 0; }
+#screen-title .menu .btn.lockd { opacity: .62; }
+
+/* ── 5월 초여름 빛: 배경·인물 위, 대사창 아래 ── */
+#s2sun { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: .9; transition: opacity 1s; }
+#s2sun.day { background: radial-gradient(ellipse 60% 55% at 88% 0%, rgba(255, 240, 180, .85), transparent 70%), linear-gradient(180deg, rgba(255, 250, 220, .35), transparent 45%); animation: s2sun 9s ease-in-out infinite alternate; }
+#s2sun.eve { background: radial-gradient(ellipse 70% 60% at 10% 100%, rgba(255, 170, 120, .75), transparent 70%), linear-gradient(0deg, rgba(255, 190, 140, .35), transparent 50%); animation: s2sun 11s ease-in-out infinite alternate; }
+#s2sun.night { background: radial-gradient(ellipse 50% 40% at 50% 100%, rgba(255, 220, 150, .35), transparent 70%); opacity: .6; }
+@keyframes s2sun { from { opacity: .7; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) { #s2sun { animation: none; } #s2 .s2bar i b { transition: none; } }
+
+/* 5월 화면이 열려 있으면 4월 상단 메뉴(투명)가 클릭을 가로채지 않도록 */
+#stage:has(#s2:not(.hidden)) #hud { visibility: hidden; }
+#stage:has(#s2:not(.hidden)) #hud * { pointer-events: none !important; }

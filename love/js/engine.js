@@ -60,7 +60,9 @@ const Game = (() => {
   const lightOf = (key, time) => { const k = LIGHT_K[key]; return (k && (k[time] || k.all)) || LIGHT_T[time] || LIGHT_T.day; };
   // 머리 주변에 직접 그리는 감정 연출: 종류 → 조각 개수
   const AURA = { blush: 2, gloom: 1, shine: 4, love: 4, nervous: 3, steam: 3, burst: 1 };
-  const AURA_BY_EXPR = { flustered: 'blush', shy: 'blush', tired: 'gloom', proud: 'shine', joy: 'shine', worry: 'nervous', surprise: 'burst' };
+  const AURA_BY_EXPR = { proud: 'shine', joy: 'shine', worry: 'nervous', surprise: 'burst' };   // v4.9 홍조·그늘은 얼굴 레이어(MOOD_LAYER)가 부드럽게 맡는다
+  // v4.9 CG 표정 레이어: 대사의 표정에 맞춰 볼 홍조·얼굴빛·그늘·빛이 천천히 번지고 자세가 바뀐다(그림 파일은 그대로)
+  const MOOD_LAYER = { flustered: 'shy', shy: 'shy', love: 'shy', happy: 'glad', joy: 'glad', glad: 'glad', proud: 'glad', wink: 'glad', smile: 'warm', surprise: 'surp', worry: 'blue', tired: 'blue', sad: 'blue', think: 'think', focus: 'think' };
   const OL = 'stroke="#2a2440" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
   const WEAR = {
     partyhat: `<svg viewBox="0 0 100 112"><path d="M50 12 L16 100 Q50 110 84 100 Z" fill="#ff6f91" ${OL}/><path d="M39 40 L61 40 M31 62 L69 62 M24 82 L76 82" stroke="#f6c56b" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="50" cy="101" rx="35" ry="7" fill="#fff" ${OL}/><circle cx="50" cy="11" r="10" fill="#f6c56b" ${OL}/><path d="M44 30 L38 52" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>`,
@@ -114,7 +116,7 @@ const Game = (() => {
     if (m && (CHARS[m[1]] || m[1] === 'me')) return { op: 'say', who: m[1], expr: m[2] || 'smile', text: m[3] };
     return { op: 'say', who: null, text: line.replace(/^[:>]\s*/, '') };
   }
-  const fmt = t => t.replace(/\{name\}/g, G ? G.name : '신입');
+  const fmt = t => t.replace(/\{name\}/g, G ? G.name : (s2Name || '신입'));
 
   // ───────── 저장 ─────────
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -187,6 +189,8 @@ const Game = (() => {
     park: { night: 'night', eve: 'night' }, rooftop: { night: 'night' }, river: { all: 'water' }, coast: { all: 'water' }, aquarium: { all: 'water' },
     street: { all: 'street' }, downtown: { all: 'street' }, busstop: { all: 'street' } };
   const PLACE_FX = { aquarium: { all: 'bubbles' }, karaoke: { all: 'notes' }, rooftop: { night: 'stars' }, river: { night: 'stars' }, park: { night: 'stars' }, coast: { night: 'stars' } };
+  // v5.0 5월 여름 배경(spark·sriver)은 원래 공원·강변과 같은 빛·환경음·효과를 쓴다
+  for (const [k2, k1] of [['spark', 'park'], ['sriver', 'river']]) { if (LIGHT_K[k1]) LIGHT_K[k2] = LIGHT_K[k1]; if (PLACE_AMB[k1]) PLACE_AMB[k2] = PLACE_AMB[k1]; if (PLACE_FX[k1]) PLACE_FX[k2] = PLACE_FX[k1]; }
   const wxOf = (d = G ? G.day : 0) => (d < 0 ? 's' : WEATHER_DAYS[d] || 's');
   function fx(a) {
     const [name, arg] = a, st = $('#stage');
@@ -215,6 +219,8 @@ const Game = (() => {
     const have = CHARS[id].faces, chain = FACE_FALLBACK[expr] || [expr];
     return have.includes(expr) ? expr : (chain.find(e => have.includes(e)) || 'smile');
   };
+  // v5.0: 손 모양 등을 바로잡은 그림은 원본을 지우지 않고 새 파일로 바꿔 쓴다(CG_FIX: 이름 → 새 파일 이름)
+  const cgFile = n => (typeof CG_FIX !== 'undefined' && CG_FIX[n]) || n;
   const facePath = (id, expr) => `img/ch/${id}/f_${faceKey(id, expr)}.webp`;
   // 옷차림에 따라 머리 모양이 달라지는 인물(data.js 의 bust)은 그 옷차림용 초상화 묶음 e_<표시>_<표정>.webp 를 쓴다
   const BUST9 = ['smile', 'happy', 'surprise', 'think', 'flustered', 'worry', 'tired', 'proud', 'wink'];
@@ -223,20 +229,37 @@ const Game = (() => {
     if (!tag) return `img/ch/${id}/e_${faceKey(id, expr)}.webp`;
     return `img/ch/${id}/e_${tag}_${BUST9.includes(expr) ? expr : ((FACE_FALLBACK[expr] || []).find(e => BUST9.includes(e)) || 'smile')}.webp`;
   };
+  // v4.9 옷장: 데이트·사복 차림이면 그날·그 장소에 맞는 옷을 고른다(같은 날 같은 분위기의 장소면 같은 옷)
+  function wardrobe(id, base) {
+    const W = typeof WARDROBE !== 'undefined' && WARDROBE[id] && WARDROBE[id][base]; if (!W || !W.length) return base;
+    const [key, time] = String(curBg || '').split('/');
+    const cat = WARDROBE_ACT.includes(key) ? 'act' : (time === 'night' || WARDROBE_NIGHT.includes(key)) ? 'night' : 'day';
+    const pool = [base, ...W.filter(([, t]) => t.split(' ').includes(cat)).map(([k]) => k)];
+    let h = 7; for (const ch of id + base + cat + ((G && G.day) || 0)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return pool[h % pool.length];
+  }
+  // v5.0 5월(정규직) 여름옷: 사무실 차림이면 여름 출근복(sm1), 사복(casual)이면 여름 나들이옷(sm2). 파티복 등 다른 차림은 그대로
+  function summerLook(id) {
+    if (!s2Mode || typeof SUMMER_LOOK === 'undefined' || !SUMMER_LOOK[id]) return undefined;
+    if (!dress) return SUMMER_LOOK[id][0];
+    if (dress === 'casual') return SUMMER_LOOK[id][1];
+    return undefined;
+  }
   function show(id, pos = 'center', alt) {
     const c = CHARS[id]; if (!c) return;
     if (pos && !(pos in POS) && hasLook(c, pos)) { alt = pos; pos = sprites[id] ? null : 'center'; }
     let s = sprites[id];
-    const look = hasLook(c, alt) ? alt : (c.outfits.includes(dress) ? dress : '');
+    const look = hasLook(c, alt) ? alt : (summerLook(id) ?? (c.outfits.includes(dress) ? wardrobe(id, dress) : ''));
     const src = standPath(id, look);
     if (!s) {
       const el = document.createElement('div');
       el.className = 'spr'; el.dataset.id = id;
       // 같은 그림 두 장: 아래(lo)는 고정, 위(hi)는 허리를 축으로 숨쉬고 흔들린다(경계는 hi 의 흐린 아랫단이 덮는다)
-      el.innerHTML = '<div class="in-wrap"><div class="body"><img class="lo" alt=""><img class="hi" alt=""><i class="lit"></i><div class="ovl"></div></div></div>';
+      el.innerHTML = '<div class="in-wrap"><div class="body"><img class="lo" alt=""><img class="hi" alt=""><div class="mood"><b><img class="fx" alt=""><img class="fx" alt=""><i class="fl"></i><i class="ck"></i><i class="ck r"></i><i class="sh"></i><i class="gl"></i></b></div><i class="lit"></i><div class="ovl"></div></div></div>';
       $('#sprites').appendChild(el);
       s = sprites[id] = { el, img: el.querySelector('img.hi'), img2: el.querySelector('img.lo'), lit: el.querySelector('.lit'), ovl: el.querySelector('.ovl') };
-      s.img.style.animationDuration = (3.3 + Math.random() * 1.4).toFixed(2) + 's'; s.img.style.animationDelay = -(Math.random() * 3).toFixed(2) + 's';   // 여러 명이 똑같이 숨 쉬지 않게
+      s.img.style.animationDuration = (3.3 + Math.random() * 1.4).toFixed(2) + 's'; s.img.style.animationDelay = -(Math.random() * 3).toFixed(2) + 's';
+      s.mood = el.querySelector('.mood'); s.mood.style.animationDuration = s.img.style.animationDuration; s.mood.style.animationDelay = s.img.style.animationDelay;   // 얼굴 레이어가 머리와 같이 흔들리게   // 여러 명이 똑같이 숨 쉬지 않게
     }
     if (s.src !== src) {
       const swap = !!s.src; s.src = src; const st = s;
@@ -248,6 +271,7 @@ const Game = (() => {
     const A = OUTFIT_ANCH[id + '/' + look] || ANCH[id];
     ['cx', 'top', 'eye', 'chin', 'hw'].forEach((k, i) => s.el.style.setProperty('--' + k, A[i]));
     s.look = look; s.posed = hasLook(c, alt); s.alt = !!look && !OUTFIT_ANCH[id + '/' + look]; s.el.classList.toggle('alt', s.alt);
+    if (s.expr) { s.fxKey = ''; faceFx(id, s.expr); }
     (worn[id] || []).forEach(it => wear(id, it));
     if (pos) { s.pos = POS[pos] ?? 50; s.el.style.left = s.pos + '%'; }
   }
@@ -258,6 +282,30 @@ const Game = (() => {
   function speaker(id) {
     for (const k in sprites) { sprites[k].el.classList.toggle('speaking', k === id); sprites[k].el.classList.toggle('talk', k === id && !fast()); }
     if (id && sprites[id]) anim(id, 'hop');
+  }
+  // v4.9 표정 얼굴 조각: 같은 인물의 표정 그림에서 얼굴만 오린 조각(x_<표정>.webp)을 그 옷의 얼굴 기준점에 맞춰 겹친다
+  const FACEX_OF = { happy: 'happy', joy: 'happy', glad: 'happy', proud: 'happy', wink: 'happy', flustered: 'flustered', shy: 'flustered', love: 'flustered', surprise: 'surprise', worry: 'worry', sad: 'worry', tired: 'worry', think: 'think', focus: 'think' };
+  function faceFx(id, expr) {
+    const s = sprites[id]; if (!s || !s.mood) return;
+    const reg = typeof FACEX !== 'undefined' && FACEX[id], key = FACEX_OF[expr];
+    // 얼굴 각도가 같은 그림(기본·외출복·옷장 옷)에만 붙인다. 손짓·앉은 자세 등 따로 그린 포즈는 제외
+    const okLook = !s.look || ['casual', 'coat', 'date', 'party', 'sport'].includes(s.look) || (typeof WARDROBE !== 'undefined' && WARDROBE[id] && Object.values(WARDROBE[id]).some(l => l.some(([k]) => k === s.look)));
+    const box = reg && key && okLook && !s.alt && !(typeof FACEX_SKIP !== 'undefined' && FACEX_SKIP.includes(id + '/' + (s.look || 'stand'))) ? reg[key] : null;
+    const [a, b] = s.mood.querySelectorAll('img.fx'), cur = a.classList.contains('on') ? a : b.classList.contains('on') ? b : null;
+    if (!box) { if (cur) cur.classList.remove('on'); s.el.classList.remove('fxon'); s.fxKey = ''; return; }
+    if (s.fxKey === key && cur) return; s.fxKey = key;
+    const nx = cur === a ? b : a, src = `img/ch/${id}/x_${key}.webp`;
+    IMG.get(src, true).then(() => {
+      if (sprites[id] !== s || s.fxKey !== key) return;
+      nx.src = src; nx.style.setProperty('--dx', box[0]); nx.style.setProperty('--dy', box[1]); nx.style.setProperty('--pw', box[2]);
+      nx.classList.add('on'); if (cur) cur.classList.remove('on'); s.el.classList.add('fxon');
+    });
+  }
+  function mood(id, expr) {
+    const s = sprites[id]; if (!s) return; const m = MOOD_LAYER[expr] || '';
+    faceFx(id, expr);
+    if (s.el.dataset.mood === m) return; s.el.dataset.mood = m;
+    if (m === 'shy' && !fast()) SND.sfx('heartbeat');
   }
   function anim(id, cls) { const s = sprites[id]; if (!s) return; s.el.classList.remove('hop', 'nod', 'jolt', 'sink'); void s.el.offsetWidth; s.el.classList.add(cls); }
   function aura(id, type) {
@@ -307,20 +355,20 @@ const Game = (() => {
     d.classList.toggle('narr', !o.who && !o.name);
     d.classList.toggle('face', !!c);
     let name = '';
-    if (c) { name = c.name; d.style.setProperty('--who', c.color); const f = $('#dlg-face'); const im = f.querySelector('img'); const lk = sprites[o.who] ? sprites[o.who].look : dress, p = bustPath(o.who, o.expr, lk); f.classList.toggle('dressed', c.outfits.includes(lk)); if (f.dataset.src !== p) { f.dataset.src = p; IMG.get(p, true).then(() => { if (f.dataset.src !== p) return; im.src = p; f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); }); const md = $('#dlg-mood'); md.textContent = MOOD[o.expr] || ''; md.classList.remove('go'); void md.offsetWidth; if (md.textContent) md.classList.add('go'); } }
-    else if (o.who === 'me') { name = G.name; d.style.setProperty('--who', '#ff6f91'); }
+    if (c) { name = c.name; d.style.setProperty('--who', c.color); const f = $('#dlg-face'); const im = f.querySelector('img'); const lk = sprites[o.who] ? sprites[o.who].look : dress, p = bustPath(o.who, o.expr, lk); f.classList.toggle('dressed', c.outfits.includes(lk)); if (f.dataset.src !== p) { f.dataset.src = p; IMG.get(p, true).then(() => { if (f.dataset.src !== p) return; const same = im.dataset.who === o.who; if (same && im.src && !fast()) { const old = im.cloneNode(); old.className = 'old'; f.appendChild(old); setTimeout(() => old.remove(), 420); } im.src = p; im.dataset.who = o.who; if (!same) { f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); } else { im.classList.remove('xin'); void im.offsetWidth; im.classList.add('xin'); } }); const md = $('#dlg-mood'); md.textContent = MOOD[o.expr] || ''; md.classList.remove('go'); void md.offsetWidth; if (md.textContent) md.classList.add('go'); } }
+    else if (o.who === 'me') { name = G ? G.name : (s2Name || '신입'); d.style.setProperty('--who', '#ff6f91'); }
     else if (o.name) { name = o.name; d.style.setProperty('--who', '#5b6a8f'); }
     // 이름표: 위에 호감도 하트, 아래에 이름과 팀명 · 직급
     const nm = $('#dlg-name'); nm.textContent = '';
     if (name) {
-      if (c && G) { const h = hearts(G.aff[o.who]), i = document.createElement('i'); i.className = 'hp'; i.innerHTML = '<s>♥</s>'.repeat(h) + '<u>♥</u>'.repeat(5 - h); nm.appendChild(i); }
+      if (c && G && !s2Mode) { const h = hearts(G.aff[o.who]), i = document.createElement('i'); i.className = 'hp'; i.innerHTML = '<s>♥</s>'.repeat(h) + '<u>♥</u>'.repeat(5 - h); nm.appendChild(i); }
       const b = document.createElement('b'); b.textContent = name; nm.appendChild(b);
-      const tr = c ? teamOf(c) + ' · ' + rankOf(c) : o.who === 'me' ? '기획전략팀 · 수습사원' : '';
+      const tr = c ? teamOf(c) + ' · ' + rankOf(c) : o.who === 'me' ? (s2Mode ? '기획전략팀 · 사원' : '기획전략팀 · 수습사원') : '';
       if (tr) { const sm = document.createElement('small'); sm.textContent = tr; nm.appendChild(sm); }
     }
     txt.classList.toggle('th', text[0] === '(');
     speaker(c ? o.who : (o.who === 'me' ? null : undefined));
-    if (c && sprites[o.who] && sprites[o.who].expr !== o.expr) { sprites[o.who].expr = o.expr; if (!fast()) { if (MOOD_ACT[o.expr]) anim(o.who, MOOD_ACT[o.expr]); if (AURA_BY_EXPR[o.expr]) aura(o.who, AURA_BY_EXPR[o.expr]); } }
+    if (c && sprites[o.who] && sprites[o.who].expr !== o.expr) { sprites[o.who].expr = o.expr; mood(o.who, o.expr); if (!fast()) { if (MOOD_ACT[o.expr]) anim(o.who, MOOD_ACT[o.expr]); if (AURA_BY_EXPR[o.expr]) aura(o.who, AURA_BY_EXPR[o.expr]); } }
     logs.push({ n: name, t: text }); if (logs.length > 160) logs.shift();
     fitText(d, txt, text);
     typing = true; skipType = false;
@@ -702,9 +750,52 @@ const Game = (() => {
     setTimeout(() => toast(`<span class="ico">📷</span><span>${CHARS[id].name}의 <b>시크릿 사진</b>이 수첩에 열렸어요</span>`), 900);
   }
   const secretView = id => modal(`<h3>📷 ${SECRET[id].t}<small>${CHARS[id].name} · 시크릿 사진</small></h3><div class="secph"><img src="img/cg/sec_${id}.webp" alt=""></div><p class="seccap">${fmt(SECRET[id].c)}</p><div class="row"><button class="btn" data-close>닫기</button></div>`);
+  // ── v5.0 R2 「관계 결재」: 연애감정(G.aff)·우정(fr)·업무신뢰(tr)을 따로 센다.
+  //    관계 방향은 4월 15일부터 수첩에서 정하고(미정·연애 희망·친구·직장관계 / 지피티는 친구·직장관계만),
+  //    연애는 마지막 날 상대가 마음을 받아 주는 장면(<id>_end)에서만 확정된다. 기존 G.aff·G.ev·앨범은 건드리지 않는다.
+  const REL_LABEL = { undecided: '미정', romance: '연애', friendship: '친구', workplace: '직장관계', team: '자기 성장' };
+  const REL_ICON = { undecided: '🧭', romance: '💗', friendship: '🤝', workplace: '💼', team: '🌱' };
+  const REL_WORK_BG = ['office', 'meeting', 'copy', 'server', 'chief', 'studio', 'lobby', 'hall', 'elevator', 'cafeteria', 'pantry'];
+  const REL_NEED = { fr: 20, tr: 20, work: 8 }, REL_DIR_DAY = 14;
+  let relSkip = 0, s2Mode = false, s2Name = null;
+  const relTypesOf = id => id === 'gpt' ? ['friendship', 'workplace'] : ['romance', 'friendship', 'workplace'];
+  function relState() {
+    const r = G.relationshipR2 || (G.relationshipR2 = { type: 'undecided', characterId: null, meters: {}, confirmedBySceneId: null, agreed: false, locked: false, relationshipRevision: 0, log: [] });
+    r.meters = r.meters || {}; r.log = r.log || []; return r;
+  }
+  const relM = id => (G && G.relationshipR2 && G.relationshipR2.meters[id]) || { fr: 0, tr: 0 };
+  // 업무 시간(평일 낮)·회사 안에서 가까워지면 업무신뢰, 퇴근 후·주말·바깥이면 우정. 연애 이야기 장면·데이트는 어느 쪽에도 넣지 않는다
+  function relMeter(id, n) {
+    if (!G || n <= 0 || relSkip || G.phase === 'interview' || dress === 'date' || romcgKey) return;
+    const k = !isWk() && G.slot < 2 && REL_WORK_BG.includes(String(curBg || '').split('/')[0]) ? 'tr' : 'fr';
+    const r = relState(), m = r.meters[id] = r.meters[id] || { fr: 0, tr: 0 }; m[k] += n;
+  }
+  function relRow(id) {
+    if (!G || G.day < REL_DIR_DAY) return G && G.day >= 7 ? '<div class="relrow lk">🧭 관계 방향 — 4월 15일부터 정할 수 있어요</div>' : '';
+    const r = relState(), t = r.characterId === id ? r.type : 'undecided', m = relM(id);
+    return `<button type="button" class="relrow${t !== 'undecided' ? ' set' : ''}" data-rel="${id}"><b>${REL_ICON[t]} 관계 방향: ${t === 'romance' ? '연애 희망' : REL_LABEL[t]}</b><span>${id === 'gpt' ? '' : `💗 연애감정 ${G.aff[id]} · `}🤝 우정 ${m.fr} · 💼 업무신뢰 ${m.tr}</span></button>`;
+  }
+  async function relDirPick(id) {
+    const r = relState(), c = CHARS[id], cur = r.characterId === id ? r.type : 'undecided';
+    if (r.locked) { toast('<span class="ico">🔒</span><span>이번 회차의 관계는 이미 <b>결재</b>됐어요</span>'); return; }
+    const desc = { romance: '연애 감정을 키워 가는 방향이에요. 연애는 마지막 날 상대가 마음을 받아 줄 때만 확정돼요.', friendship: '퇴근 후 취미와 모임을 함께하는 친구로 가까워져요. 연애 성공·실패로 평가하지 않아요.', workplace: '업무 속에서 서로를 믿는 동료·멘토로 가까워져요. 사적인 만남을 강요하지 않아요.' };
+    const val = { romance: `💗 연애감정 ${G.aff[id]}`, friendship: `🤝 우정 ${relM(id).fr}`, workplace: `💼 업무신뢰 ${relM(id).tr}` };
+    const pick = await modal(`<h3>🧭 ${c.name} — 관계 방향<small>한 회차의 메인 관계는 한 사람 · 한 가지예요. 다른 동료와의 업무·친구 교류는 그대로 할 수 있어요</small></h3>
+      <div class="reldir">${relTypesOf(id).map(k => `<button type="button" class="rd-${k}${cur === k ? ' on' : ''}" data-t="${k}"><b>${REL_ICON[k]} ${k === 'romance' ? '연애 희망' : REL_LABEL[k]}</b><small>${desc[k]}</small><em>${val[k]}</em></button>`).join('')}
+      <button type="button" class="rd-undecided${cur === 'undecided' ? ' on' : ''}" data-t="undecided"><b>🧭 아직 정하지 않음</b><small>마지막 날까지 열어 둡니다.</small></button></div>`,
+      (m, done) => m.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => done(b.dataset.t); }));
+    if (!pick || pick === cur) return;
+    if (pick !== 'undecided' && r.characterId && r.characterId !== id && r.type !== 'undecided'
+      && !confirm(`지금 메인 관계는 ${CHARS[r.characterId].name} · ${r.type === 'romance' ? '연애 희망' : REL_LABEL[r.type]}이에요.\n이 방향을 내려놓고 ${c.name} 쪽으로 바꿀까요? (지난 기록과 앨범은 그대로 남아요)`)) return;
+    if (r.characterId && r.type !== 'undecided' && (pick === 'undecided' ? r.characterId === id : true)) r.log.push({ day: G.day, characterId: r.characterId, type: r.type, ev: 'release' });
+    if (pick === 'undecided') { if (r.characterId === id) { r.characterId = null; r.type = 'undecided'; } }
+    else { r.characterId = id; r.type = pick; r.log.push({ day: G.day, characterId: id, type: pick, ev: 'set' }); }
+    r.agreed = false; r.confirmedBySceneId = null; r.relationshipRevision++; save();
+    toast(`<img src="${facePath(id)}"><span>관계 방향 <b>${pick === 'undecided' ? '미정' : pick === 'romance' ? '연애 희망' : REL_LABEL[pick]}</b></span>`);
+  }
   function addAff(id, n) {
     if (!CHARS[id] || !n) return;
-    G.aff[id] = Math.max(0, G.aff[id] + n); G.today[id] = (G.today[id] || 0) + n;
+    G.aff[id] = Math.max(0, G.aff[id] + n); G.today[id] = (G.today[id] || 0) + n; relMeter(id, n);
     addrCheck(id); secretCheck(id); achCheck();
     toast(`<img src="${facePath(id, n > 0 ? 'happy' : 'worry')}"><span>${CHARS[id].name} <b>${n > 0 ? '♥ +' + n : '♡ ' + n}</b></span>`, n < 0 ? 'minus' : '');
     if (n > 0) { SND.sfx('heart'); const s = sprites[id]; FX.burst(s ? 1280 * s.pos / 100 : 640, 260, 'heart', 6 + n * 2); } else SND.sfx('down');
@@ -959,7 +1050,7 @@ const Game = (() => {
       <div class="tg">${hob}</div>
       <div class="bar"><i style="width:${Math.min(100, a / NEED.end * 100)}%"></i></div><div class="st"><span>${nextHint(id)}</span><b>${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))} ${a >= NEED.end ? 'MAX' : a}</b></div>
       ${react(id) ? `<div class="rc">반응 ${react(id)}</div>` : ''}<div class="fc">${FACTS[id].map((f, i) => ((G.facts || {})[id] || []).includes(i) ? `<i>${f}</i>` : memFact(id, i) ? `<i class="mem" title="지난 회차 메모">📝 ${f}</i>` : '<i class="lk">🔒 ???</i>').join('')}</div>
-      ${memo ? `<div class="memo">✏️ ${memo}</div>` : ''}
+      ${memo ? `<div class="memo">✏️ ${memo}</div>` : ''}${relRow(id)}
       ${typeof SECRET !== 'undefined' && SECRET[id] ? (a >= L.secret ? `<button class="sec" data-sec="${id}">📷 시크릿 사진 「${SECRET[id].t}」</button>` : '<div class="seclk">📷 시크릿 사진 🔒 호감도 MAX</div>') : ''}</div></div>`;
   }
   function noteHtml() {
@@ -971,6 +1062,7 @@ const Game = (() => {
   }
   const openNote = () => G && modal(noteHtml().replace('<div class="notetop">', (romanceBridge() ? '<button type="button" class="romance-entry-button" data-romance-panel>♥ 마음 수첩</button>' : '') + '<div class="notetop">'), (m, done) => {
     m.querySelectorAll('[data-sec]').forEach(b => { b.onclick = async () => { done(); await secretView(b.dataset.sec); openNote(); }; });
+    m.querySelectorAll('[data-rel]').forEach(b => { b.onclick = async () => { done(); await relDirPick(b.dataset.rel); openNote(); }; });
     const b = m.querySelector('[data-romance-panel]');
     if (b) b.onclick = async () => { done(); await romanceBridge().openNotes(); openNote(); };
   });
@@ -1036,10 +1128,26 @@ const Game = (() => {
         m.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { if (b.dataset.go === 'fs') { toggleFs(); done(); } else if (b.dataset.go === 'help') { done(); openHelp(); } else if (b.dataset.go === 'bak') { done(); openBackup(); } else if (b.dataset.go === 'slots') { done(); openSlots(true); } else if (b.dataset.go === 'title') { save(); location.reload(); } else if (confirm('저장된 진행과 앨범을 모두 지울까요?')) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(ALBUM_KEY); localStorage.removeItem(READ_KEY); ['eve', 1, 2, 3].forEach(n => localStorage.removeItem(SLOT_KEY(n))); location.reload(); } }; });
       });
   }
+  // v4.7 엔딩 앨범 「또 다른 마무리」: 잠긴 칸은 제목을 숨긴다(스포일러 없음). 기존 엔딩 수(n / 11)에는 넣지 않는다
+  function xendAlbum(al) {
+    const ids = CHAR_IDS.filter(id => SCENES['xend_friend_' + id] && SCENES['xend_wait_' + id]); if (!ids.length) return '';
+    const x = al.xends || {}, keys = ids.flatMap(id => ['friend_' + id, 'wait_' + id]), got = keys.filter(k => x[k]).length;
+    return `<h3 style="margin-top:18px">🌿 또 다른 마무리<small>${got} / ${keys.length} · 「모두의 동료」 뒤, 가장 가까운 사람에게 건네는 말 · 엔딩 수에는 들어가지 않아요</small></h3><div class="reelbtns xends">${keys.map(k => { const id = k.split('_')[1], on = x[k];
+      return on ? `<button type="button" class="xend" disabled><img src="${facePath(id, 'happy')}" alt=""><span><b>${SCENES['xend_' + k].title}</b><small>${CHARS[id].name} · ${k.startsWith('friend') ? '우정' : '천천히'}</small></span></button>` : `<button type="button" class="xend lock" disabled aria-label="잠긴 마무리"><span class="lk">🔒</span><span><b>???</b><small>${k.startsWith('friend') ? '우정' : '천천히'}</small></span></button>`; }).join('')}</div>`;
+  }
+  // v5.0 관계 엔딩(친구·직장관계 19종) — 기존 엔딩 수(ends)와 따로 센다
+  function relAlbum(al) {
+    const keys = CHAR_IDS.flatMap(id => ['friendship', 'workplace'].filter(t => SCENES[`r2end_${id}_${t}`]).map(t => [id, t])); if (!keys.length) return '';
+    const got = al.relationshipEnds || {}, rid = (id, t) => id + '__' + t, n = keys.filter(([id, t]) => got[rid(id, t)]).length;
+    const s2 = typeof LoveS2UI !== 'undefined' ? LoveS2UI.albumInfo() : null;
+    return `<h3 style="margin-top:18px">🤝 관계 엔딩<small>${n} / ${keys.length} · 친구 · 직장관계로 맺은 4월의 결말</small></h3><div class="reelbtns xends">${keys.map(([id, t]) => got[rid(id, t)] ? `<button type="button" class="xend" disabled><img src="${facePath(id, 'happy')}" alt=""><span><b>${SCENES[`r2end_${id}_${t}`].title}</b><small>${CHARS[id].name} · ${REL_ICON[t]} ${REL_LABEL[t]}</small></span></button>` : `<button type="button" class="xend lock" disabled aria-label="잠긴 관계 엔딩"><span class="lk">🔒</span><span><b>???</b><small>${REL_ICON[t]} ${REL_LABEL[t]}</small></span></button>`).join('')}</div>
+      ${s2 ? `<div class="row"><button type="button" class="btn sub" data-s2album>🌿 5월 관계 앨범 · 엔딩 ${s2.got} / ${s2.total}</button></div>` : ''}`;
+  }
   function openAlbum() {
     const al = album(), n = Object.keys(al.ends).length, hk = Object.keys(HIDDEN), hn = hk.filter(k => al.cgs[k]).length;
     const ach = al.ach || {}, an = ACH.filter(a => ach[a.k]).length;
     return modal(`<h3>💌 엔딩 앨범<small>${n} / ${CHAR_IDS.length + 1} 수집 · 🏆 업적 ${an} / ${ACH.length}</small></h3>${romanceBridge() ? '<button type="button" class="romance-entry-button" data-romance-archive>♥ 마음 앨범</button>' : ''}<div class="scroll"><div class="album">${CHAR_IDS.map(id => `<div class="${al.ends[id] ? '' : 'lock'}"><img src="${facePath(id, 'happy')}" alt=""><b>${al.ends[id] ? CHARS[id].name : '???'}</b>${al.ends[id] ? '마음 결재 승인' : '아직 못 본 이야기'}</div>`).join('')}<div class="${al.ends.normal ? '' : 'lock'}"><img src="img/ch/gpt/f_proud.webp" alt=""><b>${al.ends.normal ? '정규직 전환' : '???'}</b>${al.ends.normal ? '모두의 동료 엔딩' : '아직 못 본 이야기'}</div></div>
+      ${xendAlbum(al)}${relAlbum(al)}
       <h3 style="margin-top:18px">🎵 주제가<small>누르면 지금 흐르는 음악이 바뀌어요</small></h3><div class="songs"><button data-song="op">▶ 오프닝 「오늘은 누구와」</button><button data-song="ed"${n ? '' : ' disabled title="엔딩을 한 번 보면 열려요"'}>▶ 엔딩 「사진 한 장만 더」${n ? '' : ' 🔒'}</button></div>
       <h3 style="margin-top:18px">🏆 업적<small>${an} / ${ACH.length} · 회차를 넘어 남아요</small></h3>
       <div class="achs">${ACH.map(a => `<div class="${ach[a.k] ? 'on' : ''}"><i>${a.ic}</i><b>${a.t}</b><span>${a.d}</span>${ach[a.k] ? `<small>${ach[a.k]} 달성</small>` : ''}</div>`).join('')}</div>
@@ -1051,7 +1159,7 @@ const Game = (() => {
       <div class="album-hid ill">${Object.keys(STILLS).map(k => al.ills[k] && illOn(k) ? `<button data-ill="${k}" title="${STILLS[k].t}" style="background-image:url(img/cg/ill_${k}.webp)"><span>${STILLS[k].t}</span></button>` : '<button class="lock" disabled></button>').join('')}</div>
       <h3 style="margin-top:18px">📷 히든 컷<small>${hn} / ${hk.length} · 주말 나들이와 집에서 찾을 수 있어요</small></h3>
       <div class="album-hid">${hk.map(k => { const h = HIDDEN[k], on = al.cgs[k]; return on ? `<button data-hid="${k}" title="${CHARS[k] ? CHARS[k].name : '우리 집'}" style="background-image:url(${CG_IMG.includes(k) ? `img/cg/${k}.webp` : BG.img(h.bg, h.time, true) || ''})">${CHARS[k] && !CG_IMG.includes(k) ? `<img src="${facePath(k, 'happy')}" alt="">` : ''}</button>` : '<button class="lock" disabled></button>'; }).join('')}</div></div>`,
-      (m, done) => { const rb = m.querySelector('[data-romance-archive]'); if(rb) rb.onclick = async () => { done(); await romanceBridge().openArchive(); openAlbum(); }; m.querySelectorAll('[data-song]').forEach(b => { b.onclick = () => { SND.init(); SND.bgm(b.dataset.song); m.querySelectorAll('[data-song]').forEach(x => x.classList.toggle('on', x === b)); }; }); m.querySelectorAll('[data-sec]').forEach(b => { b.onclick = async () => { done(); await secretView(b.dataset.sec); openAlbum(); }; }); m.querySelectorAll('[data-letter]').forEach(b => { b.onclick = async () => { const k = b.dataset.letter; done(); await modal(`<h3>📨 마음 결재 요청의 건</h3><div class="scroll">${docHtml(al.letters[k], k, false)}</div>`); openAlbum(); }; }); m.querySelectorAll('[data-reel]').forEach(b => { b.onclick = async () => { const k = b.dataset.reel, r = al.reels[k]; done(); await fadeOut(); await albumReel(CHARS[k] ? k : null, r.list, r.name); await fadeIn(); }; }); m.querySelectorAll('[data-ill]').forEach(b => { b.onclick = () => { const k = b.dataset.ill; m.querySelector('.sheet').innerHTML = `<button class="x" data-close>✕</button><h3>🎬 ${STILLS[k].t}<small>${STILLS[k].who ? CHARS[STILLS[k].who].name : '지력상사'}</small></h3><div class="album-view"><div class="hidcut full"><div class="pic" style="background-image:url(img/cg/ill_${k}.webp)"></div></div></div>`; }; }); m.querySelectorAll('[data-hid]').forEach(b => { b.onclick = () => { m.querySelector('.sheet').innerHTML = `<button class="x" data-close>✕</button><h3>📷 히든 컷<small>${CHARS[b.dataset.hid] ? CHARS[b.dataset.hid].name : '우리 집'}</small></h3><div class="album-view">${hiddenHtml(b.dataset.hid)}</div>`; }; }); });
+      (m, done) => { const rb = m.querySelector('[data-romance-archive]'); if(rb) rb.onclick = async () => { done(); await romanceBridge().openArchive(); openAlbum(); }; const sb = m.querySelector('[data-s2album]'); if (sb) sb.onclick = async () => { done(); await LoveS2UI.gallery(); openAlbum(); }; m.querySelectorAll('[data-song]').forEach(b => { b.onclick = () => { SND.init(); SND.bgm(b.dataset.song); m.querySelectorAll('[data-song]').forEach(x => x.classList.toggle('on', x === b)); }; }); m.querySelectorAll('[data-sec]').forEach(b => { b.onclick = async () => { done(); await secretView(b.dataset.sec); openAlbum(); }; }); m.querySelectorAll('[data-letter]').forEach(b => { b.onclick = async () => { const k = b.dataset.letter; done(); await modal(`<h3>📨 마음 결재 요청의 건</h3><div class="scroll">${docHtml(al.letters[k], k, false)}</div>`); openAlbum(); }; }); m.querySelectorAll('[data-reel]').forEach(b => { b.onclick = async () => { const k = b.dataset.reel, r = al.reels[k]; done(); await fadeOut(); await albumReel(CHARS[k] ? k : null, r.list, r.name); await fadeIn(); }; }); m.querySelectorAll('[data-ill]').forEach(b => { b.onclick = () => { const k = b.dataset.ill; m.querySelector('.sheet').innerHTML = `<button class="x" data-close>✕</button><h3>🎬 ${STILLS[k].t}<small>${STILLS[k].who ? CHARS[STILLS[k].who].name : '지력상사'}</small></h3><div class="album-view"><div class="hidcut full"><div class="pic" style="background-image:url(img/cg/ill_${k}.webp)"></div></div></div>`; }; }); m.querySelectorAll('[data-hid]').forEach(b => { b.onclick = () => { m.querySelector('.sheet').innerHTML = `<button class="x" data-close>✕</button><h3>📷 히든 컷<small>${CHARS[b.dataset.hid] ? CHARS[b.dataset.hid].name : '우리 집'}</small></h3><div class="album-view">${hiddenHtml(b.dataset.hid)}</div>`; }; }); });
   }
   const hudPrev = {};
   function refreshHud() {
@@ -1438,7 +1546,7 @@ const Game = (() => {
     if (o.kind === 'ev') {
       const n = ++G.ev[id]; await fadeIn();
       await card(`${c.name} · ${['첫 번째', '두 번째', '세 번째'][n - 1]} 이야기`, SCENES[`${id}${n}`] && SCENES[`${id}${n}`].title || c.tag, '', 1500);
-      dress = null; await run(`${id}${n}`); addAff(id, 4);   // 이야기 장면은 대본이 정한 옷차림으로
+      dress = null; relSkip++; try { await run(`${id}${n}`); addAff(id, 4); } finally { relSkip--; }   // 이야기 장면은 대본이 정한 옷차림으로 · v5.0 연애감정에만
     } else if (o.kind === 'wk') {
       G.flags['w_' + id + o.n] = 1; await fadeIn();
       await card(`${DAY_NAMES[WD(G.day)]} · ${placeName(loc)}`, SCENES[`${id}_w${o.n}`] && SCENES[`${id}_w${o.n}`].title || c.name, '', 1400);
@@ -3517,19 +3625,90 @@ const Game = (() => {
     }
     toast('<span class="ico">🎁</span><span>약속을 지킨 사람 <b>' + L.length + '명</b> · ' + L.map(id => CHARS[id].name).join(', ') + '</span>');
   }
+  // v4.7 「마음을 전하는 방법」: 결재 서류를 내밀기 전, 이번 회차에 그 사람과 함께한 장면 2~3개를 떠올린다(읽기 전용 · 점수 변화 없음)
+  function recallOf(id) {
+    const rec = Object.values((G.romanceV1 || {}).receipts || {}).filter(r => r && r.who === id && r.memory).sort((a, b) => (a.day - b.day) || ((a.seq || 0) - (b.seq || 0))).map(r => [r.day, r.memory]);
+    const main = [1, 2, 3].filter(n => (G.ev[id] || 0) >= n && SCENES[id + n] && SCENES[id + n].title).map(n => [null, SCENES[id + n].title]);
+    const all = rec.length >= 2 ? rec : main.concat(rec);
+    if (all.length <= 3) return all;
+    return [all[0], all[Math.floor((all.length - 1) / 2)], all[all.length - 1]];   // 처음 · 가운데 · 마지막
+  }
+  async function recall(id) {
+    const L = recallOf(id); if (L.length < 2) return 0;
+    await narr('(결재 서류를 꺼내기 전, 지난 한 달이 천천히 스쳐 갔다.)');
+    for (const [d, t] of L) await narr(`(${d != null ? `4월 ${d + 1}일 — ` : ''}${t})`);
+    return L.length;
+  }
+  // v4.7 또 다른 마무리: 「모두의 동료」 뒤, 가장 가까운 한 사람에게 우정 또는 「천천히」를 전한다. 기존 엔딩(G.ended·al.ends)은 그대로, 기록은 al.xends 에만.
+  const XEND_HON = { gpt: '지부장님', meru: '메루 선배', byeong: '병살 씨', quokka: '쿼카 씨', mok: '츄리 씨', aryeon: '아련 씨', mona: '모나 씨' };
+  const xendName = id => XEND_HON[id] || CHARS[id].name + ' 씨';
+  const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? a : b; };
+  function xendWho() {
+    return CHAR_IDS.filter(id => SCENES['xend_friend_' + id] && SCENES['xend_wait_' + id] && G.met[id] && (G.ev[id] || 0) >= 2 && G.aff[id] >= NEED.ev3).sort((a, b) => G.aff[b] - G.aff[a])[0] || null;
+  }
+  async function xendOffer() {
+    const id = xendWho(); if (!id) return null;
+    const nm = xendName(id);
+    await narr(`(마지막 불꽃이 지고, ${nm}${josa(nm, '과', '와')} 눈이 마주쳤다. 무언가 한마디 하고 싶어졌다.)`);
+    const k = await ask(`${nm}에게 어떤 말을 남길까?`, ['「앞으로도 좋은 동료로 잘 부탁해요」', '「조금 더 천천히 알아가고 싶어요」', '오늘은 그냥 불꽃만 본다']);
+    if (k !== 0 && k !== 1) return null;
+    const key = (k ? 'wait_' : 'friend_') + id;
+    await fadeOut(); endScene(); await fadeIn(); await run('xend_' + key);
+    G.xend = key; return key;
+  }
+  // v5.0: 마지막 날 고를 수 있는 사람과 관계. 연애(지피티는 멘토)는 기존 조건 그대로, 친구·직장관계는 우정·업무신뢰 계기로 열린다
+  function relCands() {
+    const out = [];
+    for (const id of CHAR_IDS) {
+      const m = relM(id), ts = [], legacy = G.ev[id] >= 3 && G.aff[id] >= NEED.end;
+      if (legacy) ts.push(id === 'gpt' ? 'workplace' : 'romance');
+      if (metOf(id) && m.fr >= REL_NEED.fr && SCENES['r2end_' + id + '_friendship']) ts.push('friendship');
+      if (id !== 'gpt' && metOf(id) && m.tr >= REL_NEED.tr && G.work >= REL_NEED.work && SCENES['r2end_' + id + '_workplace']) ts.push('workplace');
+      if (ts.length) out.push([id, ts]);
+    }
+    const r = G.relationshipR2, want = r && r.characterId;   // 수첩에서 정한 사람을 맨 앞에
+    return out.sort((a, b) => (b[0] === want) - (a[0] === want));
+  }
+  function relPick(cands) {
+    const r = relState(), nm = (id, t) => t === 'romance' ? '마음 결재 · 연애' : id === 'gpt' && t === 'workplace' ? '멘토 결재 · 직장관계' : REL_LABEL[t];
+    return modal(`<h3>불꽃놀이가 시작되기 전에<small>마음을 전할 사람과 관계를 골라 주세요 · 연애는 상대가 받아 줄 때 확정돼요</small></h3><div class="scroll"><div class="relpick">${cands.map(([id, ts]) => `<div class="rp" style="--c:${CHARS[id].color}"><img src="${facePath(id)}" alt=""><b>${CHARS[id].name}<small>${CHARS[id].role}</small></b><span>${ts.map(t => `<button type="button" class="rt-${t}${r.characterId === id && r.type === t ? ' want' : ''}" data-id="${id}" data-t="${t}">${REL_ICON[t]} ${nm(id, t)}</button>`).join('')}</span></div>`).join('')}</div></div><div class="row"><button class="btn sub" data-id="" data-t="">아직은… 모두와 함께 본다</button></div>`,
+      (m, done) => m.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => done(b.dataset.id ? { id: b.dataset.id, t: b.dataset.t } : null); }), false);
+  }
+  // 4월 관계 완료 기록(앨범 relationshipEnds[routeId], 기존 ends 는 그대로) → 시즌 2 독립 저장(jr-love-s2-v2)으로 이관. 실패해도 4월 기록은 남는다
+  function s2Handover() {
+    try {
+      if (typeof LoveSeason2R2 === 'undefined' || G.day !== TOTAL_DAYS - 1) return null;
+      const S2 = LoveSeason2R2, r = relState(), cid = G.ended, type = G.endedRel;
+      const routeId = cid === 'normal' ? 'normal' : S2.routeIdFor(cid, type); if (!routeId) return null;
+      const completionId = G.s2CompletionId || (G.s2CompletionId = S2.makeId());
+      const al = album(), ends = al.relationshipEnds = al.relationshipEnds || {}, old = ends[routeId];
+      ends[routeId] = { completionId, characterId: cid, type, routeId, name: G.name, scene: r.confirmedBySceneId, at: stamp(), first: (old && old.first) || stamp(), n: ((old && old.n) || 0) + 1 };
+      store(ALBUM_KEY, al);
+      const back = (album().relationshipEnds || {})[routeId];
+      if (!back || back.completionId !== completionId) throw new Error('album_write_failed');
+      const snap = Object.assign({}, G, { ended: routeId, s2RelationshipType: type, s2RomanceAgreed: type === 'romance' && r.agreed === true });
+      S2.transferLive(localStorage, snap, { ends: { [routeId]: back } }, completionId);
+      return { ok: true, routeId, completionId };
+    } catch (e) { console.warn('[s2] 이관 실패', e); return { ok: false, err: String((e && e.message) || e) }; }
+  }
   async function finale() {
     $('#dlg').classList.add('hidden');
     await promiseGifts(); $('#dlg').classList.add('hidden');
-    const ok = CHAR_IDS.filter(id => G.ev[id] >= 3 && G.aff[id] >= NEED.end);
-    let id = null;
-    if (ok.length) id = await pickChar(ok, '불꽃놀이가 시작되기 전에', '마음 결재를 올릴 사람을 골라 주세요', '<div class="row"><button class="btn sub" data-id="">아직은… 모두와 함께 본다</button></div>');
+    const cands = relCands(), p = cands.length ? await relPick(cands) : null;
+    const id = p ? p.id : null, legacy = !!p && (p.t === 'romance' || (id === 'gpt' && p.t === 'workplace'));
     hide('all');
-    G.ended = id || 'normal';
-    if (id) await run(id + '_end'); else { await run('end_normal'); if (G.letter) await narr('(안주머니 속 결재 서류는 끝내 꺼내지 못했다. 수신인 칸은 아직 비어 있다. …5월은 길다.)'); }
-    const al = album(); al.ends[G.ended] = 1; romanceBridge()?.mergeArchive(al); store(ALBUM_KEY, al); memSave(); achCheck();
+    G.ended = id || 'normal'; G.endedRel = p ? p.t : 'team';
+    const r = relState();
+    if (legacy) { await recall(id); await run(id + '_end'); Object.assign(r, { characterId: id, type: p.t, agreed: p.t === 'romance', confirmedBySceneId: id + '_end' }); }
+    else if (p) { await run(`r2end_${id}_${p.t}`); Object.assign(r, { characterId: id, type: p.t, agreed: false, confirmedBySceneId: `r2end_${id}_${p.t}` }); }
+    else { await run('end_normal'); if (G.letter) await narr('(안주머니 속 결재 서류는 끝내 꺼내지 못했다. 수신인 칸은 아직 비어 있다. …5월은 길다.)'); await xendOffer(); Object.assign(r, { characterId: null, type: 'team', agreed: false, confirmedBySceneId: 'end_normal' }); }
+    r.locked = true; r.relationshipRevision++;
+    const al = album(); if (!p || legacy) al.ends[G.ended] = 1; if (G.xend) { al.xends = al.xends || {}; al.xends[G.xend] = al.xends[G.xend] || 1; } romanceBridge()?.mergeArchive(al); store(ALBUM_KEY, al); memSave(); achCheck();
+    const s2 = s2Handover();
     await fadeOut(); endScene();
-    if (id && typeof RUMOR_AFTER !== 'undefined' && G.flags.rumor === id) await rumorAfter(id);
-    await albumReel(id); await credits(id || 'normal'); await cookie(id); await endScreen(id);
+    if (legacy && typeof RUMOR_AFTER !== 'undefined' && G.flags.rumor === id) await rumorAfter(id);
+    if (p && !legacy) { await albumReel(null); await card(`${REL_ICON[p.t]} ${CHARS[id].name} · ${REL_LABEL[p.t]} 엔딩`, `「${(SCENES[`r2end_${id}_${p.t}`] || {}).title || ''}」`, '4월의 마지막 결재', 2600); await cookie(null, s2); return endScreen(null, p, s2); }
+    await albumReel(legacy ? id : null); await credits(legacy ? id : 'normal'); await cookie(legacy ? id : null, s2); await endScreen(legacy ? id : null, null, s2);
   }
   // 「4월, 우리들의 앨범」(v2.9): 엔딩 장면이 끝나면 이번 회차에 본 컷이 본 순서대로 폴라로이드 사진이 되어
   // 오른쪽에서 왼쪽으로 흘러간다. 가운데에 온 사진이 떠오르고, 뒤 배경도 그 사진으로 바뀐다. 누르면 빨라진다
@@ -3581,24 +3760,24 @@ const Game = (() => {
   }
   // 엔딩 화보 크레딧: 왼쪽은 그 사람의 화보가 천천히 넘어가고, 오른쪽은 크레딧이 올라간다. 누르면 빨리 넘어간다
   // 크레딧 뒤 쿠키: 다음 이야기를 암시한다. 공통 장면(cookie) 뒤에 함께한 사람의 한마디(cookie_<id>)
-  async function cookie(id) {
+  async function cookie(id, s2) {
     if (!SCENES.cookie) return;
     await card('🍪 쿠키', '크레딧이 끝난 뒤', '', 1500);
     await fadeIn(); await run('cookie');
     if (id && SCENES['cookie_' + id]) await run('cookie_' + id);
     await fadeOut(); endScene();
-    await card('내 마음, 결재 바랍니다 2', '「수습 딱지를 떼고」', '다음 결재 대기 중 · COMING SOON', 2600);
+    await card('내 마음, 결재 바랍니다 2', '「수습 딱지를 떼고」', s2 && s2.ok ? '5월 이야기가 열렸습니다 · 4월의 관계를 이어받아요' : '다음 결재 대기 중 · COMING SOON', 2600);
   }
   async function credits(k) {
     const ec = END_CREDIT[k]; if (!ec) return;
     const c = CHARS[k], mine = n => STILLS[n] && STILLS[n].who === k;
     const pics = [...new Set(['end_' + k, k === 'normal' ? 'ill_fin' : 'ill_' + k + '3', ...Object.keys(STILLS).filter(mine).map(n => 'ill_' + n), ...(k === 'normal' ? ['ill_hands', 'ill_fri1', 'ill_fri2', 'ill_rnd4'] : [])])].filter(n => CG_IMG.includes(n));
     if (!pics.length) return;
-    await Promise.all(pics.slice(0, 2).map(n => IMG.get(`img/cg/${n}.webp`, true)));
+    await Promise.all(pics.slice(0, 2).map(n => IMG.get(`img/cg/${cgFile(n)}.webp`, true)));
     const tr = id => `<dd><b>${CHARS[id].name}</b>${teamOf(CHARS[id])} · ${rankOf(CHARS[id])}</dd>`;
     const cast = (c ? [k] : []).concat(CHAR_IDS.filter(x => x !== k));
     const el = document.createElement('div'); el.id = 'credits';
-    el.innerHTML = `<div class="sl">${pics.map((n, i) => `<div class="ph${i ? '' : ' on'}" style="background-image:url(img/cg/${n}.webp)"></div>`).join('')}<div class="fr"></div></div>
+    el.innerHTML = `<div class="sl">${pics.map((n, i) => `<div class="ph${i ? '' : ' on'}" style="background-image:url(img/cg/${cgFile(n)}.webp)"></div>`).join('')}<div class="fr"></div></div>
       <div class="roll"><div class="in">
         <h1>내 마음, 결재 바랍니다</h1><h2>${c ? c.name + ' 엔딩' : '정규직 엔딩'} · 「${ec[0]}」</h2>
         <dl><dt>출연</dt><dd><b>${G.name}</b>기획전략팀 · 수습사원</dd>${cast.map(tr).join('')}<dd><b>지력상사 임직원 여러분</b></dd>
@@ -3609,7 +3788,7 @@ const Game = (() => {
       <div class="last"><q>${fmt(ec[1])}</q><b>— ${c ? c.name : '지력상사 일동'}</b></div><div class="hint">누르면 빨리 넘어갑니다</div>`;
     $('#stage').appendChild(el); $('#hud').classList.add('off'); SND.bgm('ed');
     const phs = [...el.querySelectorAll('.ph')]; let i = 0;
-    pics.slice(2).forEach(n => IMG.get(`img/cg/${n}.webp`));
+    pics.slice(2).forEach(n => IMG.get(`img/cg/${cgFile(n)}.webp`));
     const tm = setInterval(() => { if (phs.length < 2) return; phs[i].classList.remove('on'); i = (i + 1) % phs.length; phs[i].classList.add('on'); }, 4600);
     await sleep(60); el.classList.add('go');
     const roll = el.querySelector('.in');
@@ -3617,18 +3796,24 @@ const Game = (() => {
     el.classList.add('end'); await sleep(fast() ? 300 : 4200);
     await fadeOut(); clearInterval(tm); el.remove();
   }
-  async function endScreen(id) {
-    const el = $('#screen-end'), al = album(), c = id && CHARS[id];
-    el.innerHTML = `<div class="doc"><h2>${c ? '품 의 서' : '인 사 발 령'}</h2><table>
+  async function endScreen(id, rel, s2) {
+    const el = $('#screen-end'), al = album(), c = id && CHARS[id], rc = rel && CHARS[rel.id];
+    const RT = { friendship: ['동 행 신 청 서', '퇴근 후 동행의 건', '서로의 시간을 존중하며 취미와 모임을 함께하고자 함', '동의'], workplace: ['업 무 협 조 전', '업무 파트너 지정의 건', '서로의 업무를 믿고 다음 일을 함께 맡고자 함', '협조'] }[rel && rel.t];
+    el.innerHTML = (RT ? `<div class="doc"><h2>${RT[0]}</h2><table>
+      <tr><td>제목</td><td>${RT[1]}</td></tr>
+      <tr><td>기안자</td><td>${G.name} (기획전략팀)</td></tr>
+      <tr><td>상대</td><td>${rc.name} (${rc.role})</td></tr>
+      <tr><td>내용</td><td>${RT[2]}</td></tr></table><div class="seal">${RT[3]}</div></div>
+      <div class="row">${s2 && s2.ok ? '<button class="btn" data-go="may">🌿 5월 이야기 시작</button>' : ''}<button class="btn${s2 && s2.ok ? ' sub' : ''}" data-go="title">타이틀로</button><button class="btn sub" data-go="album">엔딩 앨범</button></div>` : `<div class="doc"><h2>${c ? '품 의 서' : '인 사 발 령'}</h2><table>
       <tr><td>제목</td><td>${c ? '마음 결재의 건' : '수습사원 정규직 전환의 건'}</td></tr>
       <tr><td>기안자</td><td>${G.name} (기획전략팀)</td></tr>
       <tr><td>${c ? '결재자' : '발령'}</td><td>${c ? `${c.name} (${c.role})` : '지력상사 정규직 사원'}</td></tr>
       <tr><td>내용</td><td>${c ? '퇴근 후의 시간을 앞으로도 함께하고자 함' : '열 명의 동료와 함께 더 오래 걸어가고자 함'}</td></tr></table><div class="seal">${c ? '승인' : '합격'}</div></div>
-      <div class="row"><button class="btn" data-go="title">타이틀로</button><button class="btn sub" data-go="album">엔딩 앨범</button></div>
+      <div class="row">${s2 && s2.ok ? '<button class="btn" data-go="may">🌿 5월 이야기 시작</button>' : ''}<button class="btn${s2 && s2.ok ? ' sub' : ''}" data-go="title">타이틀로</button><button class="btn sub" data-go="album">엔딩 앨범</button></div>`) + `${s2 && !s2.ok ? '<div class="count">5월 이야기로 옮기지 못했어요. 4월 엔딩 기록은 그대로 남아 있어요 — 타이틀의 「5월 이야기」에서 다시 시도할 수 있어요</div>' : ''}
       <div class="count">엔딩 ${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 새 게임에서 다른 사람의 이야기도 만나 보세요</div>`;
     el.classList.remove('hidden'); $('#hud').classList.add('off'); SND.bgm('ed'); FX.on('sakura'); await fadeIn(); setTimeout(() => SND.sfx('stamp'), 1000);
     localStorage.removeItem(SAVE_KEY);
-    await new Promise(() => { el.onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'album') openAlbum(); else location.reload(); }; });
+    await new Promise(() => { el.onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'album') openAlbum(); else { if (b.dataset.go === 'may') try { sessionStorage.setItem('jr-s2-open', '1'); } catch (e) { /* */ } location.reload(); } }; });
   }
   // ───────── 집 ─────────
   // 방 그림 위 물건 자리(그림 가로·세로의 %). 누르면 homeAct 가 받는다
@@ -3660,7 +3845,7 @@ const Game = (() => {
     for (const [id, l] of Object.entries(G.facts || {})) m.facts[id] = [...new Set([...(m.facts[id] || []), ...l])];
     Object.assign(m.hob, G.hob || {}); for (const d of Object.keys(G.calKnown || {})) m.cal[d] = 1;
     for (let d = 0; d <= G.day; d++) m.cal[d] = 1;
-    al.reels = al.reels || {}; if ((G.reel || []).length) al.reels[G.ended] = { name: G.name, list: G.reel };
+    al.reels = al.reels || {}; if ((G.reel || []).length && (!['friendship', 'workplace'].includes(G.endedRel) || (G.ended === 'gpt' && G.endedRel === 'workplace'))) al.reels[G.ended] = { name: G.name, list: G.reel };
     store(ALBUM_KEY, al);
   }
   // ── 저장 슬롯(v2.9): 마지막 자동 저장(장면이 바뀐 시점)을 슬롯 1~3에 복사해 둔다. 창립기념일 아침에는 자동 슬롯이 따로 생긴다
@@ -3826,12 +4011,13 @@ const Game = (() => {
       <div class="logo"><div class="co">JIRYEOK TRADING CO. · 지력상사</div><h1><span>내 마음,</span><span><i>결재</i> 바랍니다</span></h1><div class="tagline">직장인 연애 시뮬레이션<em>수습 한 달, 오늘은 누구와 퇴근하시겠습니까?</em></div><div class="stamp">결재<br>대기</div></div>
       <div class="menu">
         <button class="btn" data-go="${sv ? 'cont' : 'new'}"><span>${sv ? '📂' : '💌'}</span>${sv ? `이어하기<small>${week}</small>` : '새 게임<small>입사 첫날부터</small>'}</button>
-        ${sv ? '<button class="btn sub" data-go="new"><span>💌</span>새 게임</button>' : ''}
+        ${sv ? '<button class="btn sub" data-go="new"><span>💌</span>4월 새 이야기</button>' : ''}
+        ${typeof LoveS2UI !== 'undefined' ? (() => { const i = LoveS2UI.titleInfo(); return `<button class="btn sub${i.locked ? ' lockd' : ''}" data-go="may"><span>🌿</span>5월 이야기<small>${i.sub}</small></button>`; })() : ''}
         ${anySlot() ? '<button class="btn sub" data-go="slots"><span>💾</span>불러오기</button>' : ''}
-        <button class="btn sub" data-go="album"><span>📖</span>엔딩 앨범<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
+        <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v4.5 · 4월 한 달 · 직원 10명 · 데이트 10종 + 로맨스 이야기 118편 · 엔딩 11종 · 엔딩 컷 20장</div>`;
+      <div class="ver">v5.0 · 4월 수습 + 5월 정규직 · 직원 10명 · 4월 엔딩 11종 + 관계 엔딩 19종 · 5월 관계 엔딩 52종</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -3856,6 +4042,8 @@ const Game = (() => {
     $('#stage').classList.add('on-title');
     let ac = null; try { ac = sessionStorage.getItem('jr-autocont'); sessionStorage.removeItem('jr-autocont'); } catch (e) { /* */ }
     if (ac && sv) setTimeout(() => { const b = el.querySelector('[data-go=cont]'); if (b) b.click(); }, 300);
+    let s2o = null; try { s2o = sessionStorage.getItem('jr-s2-open'); sessionStorage.removeItem('jr-s2-open'); } catch (e) { /* */ }
+    if (s2o && !ac) setTimeout(() => { const b = el.querySelector('[data-go=may]'); if (b) b.click(); }, 300);
     el.classList.remove('hidden'); FX.on('sakura'); SND.bgm('title'); SND.amb(null); refreshHud();
     el.onclick = async e => {
       SND.init();
@@ -3866,6 +4054,12 @@ const Game = (() => {
       if (go === 'album') return openAlbum().then(() => { if (!G) SND.bgm('title'); });
       if (go === 'set') return openSettings(false);
       if (go === 'slots') return openSlots(false);
+      if (go === 'may') {
+        const i = LoveS2UI.titleInfo();
+        if (i.locked) { toast('<span class="ico">🔒</span><span>' + i.why + '</span>'); return; }
+        el.onclick = null; clearInterval(titleTimer); await fadeOut(); el.classList.add('hidden'); el.innerHTML = ''; $('#stage').classList.remove('on-title'); FX.clear(true); logs = [];
+        return LoveS2UI.open(S2API);
+      }
       if (go === 'new') {
         if (sv && !confirm('저장된 진행이 있습니다. 처음부터 다시 시작할까요?')) return;
         const name = await modal(`<h3>신규 입사자 등록<small>지력상사 인사팀 · 사원증에 들어갈 이름을 알려 주세요</small></h3><div class="row"><input type="text" maxlength="6" value="김신입" id="nm"></div><div class="row"><button class="btn" id="ok">입사하기</button></div>`,
@@ -4053,7 +4247,7 @@ const Game = (() => {
       $('#dlg-name').textContent = c.name; $('#dlg-text').textContent = sample[st.expr] || sample.smile;
       f.dataset.src = p; IMG.get(p, true).then(() => { if (f.dataset.src === p) f.querySelector('img').src = p; });
       const md = $('#dlg-mood'); md.textContent = MOOD[st.expr] || ''; md.classList.remove('go'); void md.offsetWidth; if (md.textContent) md.classList.add('go');
-      speaker(st.a); if (AURA_BY_EXPR[st.expr]) aura(st.a, AURA_BY_EXPR[st.expr]);
+      speaker(st.a); mood(st.a, st.expr); if (AURA_BY_EXPR[st.expr]) aura(st.a, AURA_BY_EXPR[st.expr]);
     };
     el.onchange = e => { const k = e.target.dataset.k; if (!k) return; st[k] = e.target.value; paint(); };
     const fxOn = new Set();
@@ -4066,6 +4260,12 @@ const Game = (() => {
     };
     paint();
   }
-  return { boot, story, _dbg: { msg45, romcg, arcRun, arcDue, arcEndKey, styleApp, choiceLog, ctxLine, ctxSay, metMark, addTr, topStyle, styleTitle, styleKey, cond, grade, meet, teamCards, slotPhase, amWork, night, idApp, guideApp, idCardGet, mailView, cafLunch, outLunch, pmTask, tripDay, tripGift, momCall, lunchActs, cafMenu, idcOf, ring, dailyApp, dailyNew, fortuneGet, fortHit, questState, questProg, questGoal, stampN, festOn, festsOf, festMeet, festSolo, chance, outside, dayPanel, planPick, memoEdit, apptAsk, planRun, planOk, calIcons, talkRoom, tkLive, tkTopic, hudTalk, messenger, contactCard, clubMeet, clubOk, outsideSlot, promiseGifts, finale, gramMe, newPost, notifs, myNew, noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote, romanceBridge, romanceTranscript, romanceAllows, openFridge, fridgeHtml, buyLog, homeAct } };
+  const S2API = {
+    get G() { return G; }, setBg, show, hide, say, ask, card, modal, toast, fadeIn, fadeOut, endScene, run, emote, mood, facePath, placeName, refreshHud,
+    album, load, store, ALBUM_KEY, SAVE_KEY, sleep, openSettings, fmt, relLabel: REL_LABEL, relIcon: REL_ICON, fast: () => fast(),
+    setDress: v => { dress = v || null; }, setMode: (v, nm) => { s2Mode = !!v; s2Name = v ? (nm || null) : null; }, fx: a => fx(a), log: (who, t) => logs.push({ n: who, t }), clearLog: () => { logs = []; }, openLog: () => openLog(),
+    bgHas: (k, tm) => !!(BG.img(k, tm) || (typeof BG.has === 'function' && BG.has(k))), title: () => location.reload()
+  };
+  return { boot, story, s2: S2API, _dbg: { relState, relCands, relPick, relDirPick, s2Handover, relM, msg45, romcg, recall, recallOf, xendOffer, xendWho, xendAlbum, finale, arcRun, arcDue, arcEndKey, styleApp, choiceLog, ctxLine, ctxSay, metMark, addTr, topStyle, styleTitle, styleKey, cond, grade, meet, teamCards, slotPhase, amWork, night, idApp, guideApp, idCardGet, mailView, cafLunch, outLunch, pmTask, tripDay, tripGift, momCall, lunchActs, cafMenu, idcOf, ring, dailyApp, dailyNew, fortuneGet, fortHit, questState, questProg, questGoal, stampN, festOn, festsOf, festMeet, festSolo, chance, outside, dayPanel, planPick, memoEdit, apptAsk, planRun, planOk, calIcons, talkRoom, tkLive, tkTopic, hudTalk, messenger, contactCard, clubMeet, clubOk, outsideSlot, promiseGifts, finale, gramMe, newPost, notifs, myNew, noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, mood, wardrobe, faceFx, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote, romanceBridge, romanceTranscript, romanceAllows, openFridge, fridgeHtml, buyLog, homeAct } };
 })();
 const STORY = Game.story;

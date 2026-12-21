@@ -1741,3 +1741,63 @@ button.idc.sm:hover { transform: translateY(-4px) rotate(-1.5deg); }
 .fr-log li span { color: #8a7a6b; font-size: 13px; } .fr-log li em { font-style: normal; color: #b0623a; font-weight: 700; }
 @keyframes frpop { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fr-slot { animation: none; } }
+
+/* v4.7 엔딩 앨범 「또 다른 마무리」 */
+.reelbtns.xends button { cursor: default; }
+.reelbtns.xends button:hover { transform: none; box-shadow: 0 3px 10px #0001; }
+.reelbtns.xends button small { display: block; font-size: 12px; color: #6b7280; margin-top: 2px; }
+.reelbtns.xends .lock { background: #f3f4f6; opacity: .75; }
+.reelbtns.xends .lk { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #e5e7eb; font-size: 20px; }
+.rom-runs { margin-top: -4px; }
+
+/* ══════════ v4.9 CG 표정 레이어: 대사 표정에 따라 얼굴빛이 번지듯 바뀐다(만화식 빗금 홍조 대신) ══════════ */
+.spr .mood { position: absolute; inset: 0; pointer-events: none; transform-origin: 50% 56%; animation: upper 4.2s ease-in-out infinite; }
+.spr.talk .mood { animation: upper 4.2s ease-in-out infinite, talk .34s ease-in-out infinite alternate; }
+.spr.alt .mood { display: none; }
+.spr .mood b { position: absolute; left: calc(50% + var(--cx) * var(--u)); top: 0; width: 0; height: 0; --w: calc(var(--hw) * var(--u)); --fh: calc((var(--chin) - var(--eye)) * var(--u)); }
+.spr .mood i { position: absolute; display: block; opacity: 0; transition: opacity .9s ease; }
+/* 볼: 가장자리가 녹는 분홍빛, 곱하기 혼합이라 그림의 선과 색이 그대로 비친다 */
+.spr .mood .ck { width: calc(var(--w) * .25); height: calc(var(--w) * .15); left: calc(var(--w) * -.33); top: calc(var(--eye) * var(--u) + var(--fh) * .32);
+  background: radial-gradient(closest-side, #ff6f8ae6, #ff8fa266 55%, #ff8fa200); mix-blend-mode: multiply; filter: blur(calc(var(--w) * .022)); }
+.spr .mood .ck.r { left: calc(var(--w) * .08); }
+/* 얼굴 전체가 살짝 달아오르는 빛 */
+.spr .mood .fl { width: calc(var(--w) * .7); height: calc(var(--fh) * 1.9); left: calc(var(--w) * -.35); top: calc(var(--eye) * var(--u) - var(--fh) * .5);
+  background: radial-gradient(closest-side, #ff9aa866, #ff9aa800); mix-blend-mode: multiply; filter: blur(calc(var(--w) * .03)); }
+/* 걱정·지침: 이마에 내려앉는 차가운 그늘(빗금 없이) */
+.spr .mood .sh { width: calc(var(--w) * .8); height: calc((var(--eye) - var(--top)) * var(--u) * 1.25); left: calc(var(--w) * -.4); top: calc(var(--top) * var(--u));
+  background: radial-gradient(ellipse 60% 100% at 50% 0, #4a5a9a88, #4a5a9a00); mix-blend-mode: multiply; filter: blur(calc(var(--w) * .03)); }
+/* 기쁨: 머리 둘레가 환해지는 부드러운 빛 */
+.spr .mood .gl { width: calc(var(--w) * 1.5); height: calc(var(--w) * 1.5); left: calc(var(--w) * -.75); top: calc((var(--top) + var(--chin)) / 2 * var(--u) - var(--w) * .75);
+  background: radial-gradient(closest-side, #fff4d655, #fff4d600); mix-blend-mode: screen; }
+.spr[data-mood="shy"] .mood .ck { opacity: .62; animation: cheekbeat 2.6s ease-in-out 1s infinite; }
+.spr[data-mood="shy"] .mood .fl { opacity: .75; }
+.spr[data-mood="glad"] .mood .ck { opacity: .3; }
+.spr[data-mood="glad"] .mood .gl { opacity: 1; }
+.spr[data-mood="warm"] .mood .ck { opacity: .16; }
+.spr[data-mood="blue"] .mood .sh { opacity: .8; }
+.spr[data-mood="surp"] .mood .gl { opacity: .6; transition-duration: .15s; }
+@keyframes cheekbeat { 0%, 100% { opacity: .62; } 50% { opacity: .78; } }
+/* 자세: 부끄러우면 고개를 살짝 숙이고 몸을 틀고, 기쁘면 가볍게 들리고, 걱정하면 어깨가 처진다 */
+.spr .body { transition: translate .9s cubic-bezier(.3, .8, .3, 1), rotate .9s cubic-bezier(.3, .8, .3, 1), scale .9s cubic-bezier(.3, .8, .3, 1); }
+.spr[data-mood="shy"] .body { rotate: -.9deg; translate: 0 3px; scale: .992; }
+.spr[data-mood="glad"] .body { translate: 0 -3px; }
+.spr[data-mood="blue"] .body { translate: 0 5px; scale: .994; }
+.spr[data-mood="think"] .body { rotate: .8deg; }
+.spr[data-mood="shy"] .body img.hi { transform-origin: 50% 56%; }
+/* 예전 효과도 부드럽게: @emote blush 는 볼이 달아올랐다 가라앉는 빛, gloom 은 빗금 없는 그늘, 땀방울은 얇게 */
+.a-blush i { background: radial-gradient(closest-side, #ff6f8ae6, #ff8fa266 55%, #ff8fa200); mix-blend-mode: multiply; filter: blur(calc(var(--w) * .022)); width: calc(var(--w) * .25); height: calc(var(--w) * .15); left: calc(var(--w) * -.33); }
+.a-blush i + i { left: calc(var(--w) * .08); }
+.a-gloom i { background: radial-gradient(ellipse 60% 100% at 50% 0, #4a5a9a99, #4a5a9a00); mix-blend-mode: multiply; filter: blur(calc(var(--w) * .03)); -webkit-mask-image: none; mask-image: none; }
+.a-nervous i { border: 0; background: radial-gradient(circle at 35% 30%, #fff, #bfe9ff 30%, #7cc8f0cc 70%, #4d9bd099); box-shadow: 0 1px 3px #1d4f8a55; }
+/* 대화창 초상화 표정 교차 전환 */
+#dlg-face img.old { z-index: 1; animation: faceout .4s ease forwards; pointer-events: none; }
+#dlg-face img.xin { animation: facein .4s ease; }
+@keyframes faceout { to { opacity: 0; } }
+@keyframes facein { from { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .spr .mood, .spr .mood i, .spr .body { animation: none !important; transition: none; } #dlg-face img.old { display: none; } }
+/* v4.9 표정 얼굴 조각: 기준점(얼굴 중심·눈높이)에 맞춰 겹치고, 바뀔 때는 살짝 녹아들며 넘어간다 */
+.spr .mood img.fx { position: absolute; display: block; left: calc(var(--dx) * var(--fh)); top: calc(var(--eye) * var(--u) + var(--dy) * var(--fh)); width: calc(var(--pw) * var(--fh)); height: auto; max-width: none; opacity: 0; transition: opacity .32s ease; }
+.spr .mood img.fx.on { opacity: 1; }
+.spr .mood img.fx:not([src]) { display: none; }
+.spr.fxon[data-mood="shy"] .mood .ck { opacity: .22; animation: none; }
+.spr.fxon[data-mood="shy"] .mood .fl { opacity: .35; }

@@ -142,7 +142,7 @@
     }
     function wire(m,done){
       for(const b of m.querySelectorAll('[data-rom-close]'))b.onclick=()=>done(null);
-      for(const [attr,type] of [['who','who'],['filter','filter'],['entry','entry'],['reply','reply'],['move','move'],['cancel','cancel'],['pick','pick']]){
+      for(const [attr,type] of [['who','who'],['filter','filter'],['run','run'],['entry','entry'],['reply','reply'],['move','move'],['cancel','cancel'],['pick','pick']]){
         for(const b of m.querySelectorAll('[data-rom-'+attr+']'))b.onclick=()=>done({type,value:b.getAttribute('data-rom-'+attr)});
       }
       for(const img of m.querySelectorAll('.rom-face,.rom-cg'))img.addEventListener('error',()=>{img.hidden=true;},{once:true});
@@ -202,25 +202,26 @@
       for(const {runId,run,rec} of runs){
         const e=eventOf(rec.eventId);if(!e||!e.choices[rec.choice])continue;
         out.push({key:'run:'+runId+':'+e.id,event:e,who:rec.who,receipt:rec,unlocked:true,exact:true,
-          runLabel:(runNo[runId]||'?')+'회차 · '+(rec.playerName||run.playerName||'신입'),playerName:rec.playerName||run.playerName||'신입',flagOn:X.flagFromReceipt(rec)});
+          runKey:runId,runLabel:(runNo[runId]||'?')+'회차 · '+(rec.playerName||run.playerName||'신입'),playerName:rec.playerName||run.playerName||'신입',flagOn:X.flagFromReceipt(rec)});
       }
       for(const x of base){
         if(x.receipt){
           if(runs.some(r=>r.rec.eventId===x.event.id&&r.rec.who===x.who&&r.rec.choice===x.receipt.choice))continue;
-          out.push({...x,legacy:true,runLabel:'이전 기록 · 맥락 미확인',playerName:'',flagOn:X?X.none:()=>false});
+          out.push({...x,legacy:true,runKey:'legacy',runLabel:'이전 기록 · 맥락 미확인',playerName:'',flagOn:X?X.none:()=>false});
         }else{
           const a=al?.romanceV2, rid=a?.endRun?.[x.who], run=rid&&a.runs?.[rid];
-          out.push({...x,runLabel:run?(run.at||'')+'회차 엔딩 · '+(run.playerName||'신입'):'',playerName:run?run.playerName:'',flagOn:run&&X?X.flagFromRun(run):()=>false});
+          out.push({...x,runKey:run?rid:'',runLabel:run?(run.at||'')+'회차 엔딩 · '+(run.playerName||'신입'):'',playerName:run?run.playerName:'',flagOn:run&&X?X.flagFromRun(run):()=>false});
         }
       }
       return out;
     }
     async function openArchive(){
-      let filter='all';
+      let filter='all', run='all';
       while(true){
-        const al=api.getAlbum(), list=archiveList(al), action=await api.modal(U.archive(al,roster(),api.faceFor,filter,list),wire);
+        const al=api.getAlbum(), list=archiveList(al), action=await api.modal(U.archive(al,roster(),api.faceFor,filter,list,run),wire);
         if(!action)return;
         if(action.type==='filter'&&(action.value==='all'||C.ids.includes(action.value))){filter=action.value;continue;}
+        if(action.type==='run'&&(action.value==='all'||list.some(x=>x.runKey===action.value))){run=action.value;continue;}   // v4.7 회차 필터
         if(action.type!=='entry')continue;
         const entry=list.find(x=>x.key===action.value&&x.unlocked);if(!entry)continue;
         let selection=null;
