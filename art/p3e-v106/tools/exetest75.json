@@ -1,0 +1,55 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "triage",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.4,\"p95\":22}",
+   "st": "won",
+   "why": null
+  },
+  {
+   "how": "triage wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "“모레 마감” 업무까지 떠안았습니다.\n“오늘 마감”만 처리하면 됩니다."
+  },
+  {
+   "how": "card",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.6,\"p95\":19.3}",
+   "st": "won",
+   "why": null,
+   "drags": 3
+  },
+  {
+   "how": "card wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "집어 든 카드: 모나양 사원의 사원증\n남의 사원증으로는 퇴근 기록이 찍히지 않습니다.",
+   "drags": 2
+  }
+ ],
+ "state": "{\"ver\":\"ver 10.6 \",\"games\":101}",
+ "isolated": {
+  "stored": 1,
+  "clears": 0,
+  "profFiles": 13
+ },
+ "errs": "[]",
+ "realProfileTouched": false
+}
