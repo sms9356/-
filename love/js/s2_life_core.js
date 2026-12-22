@@ -53,5 +53,6 @@
     return { threads, notes: c.notes.map(n => ({ ...n, open: open(run, n.day) })), hobby: act('hobby'), plan: act('plan'), unread: threads.filter(t => t.open && !t.read).length };
   }
   const unlockedOn = (route, day) => { const c = L.get(route); if (!c) return []; return [c.threads.some(t => t.day === day) && 'chat', c.notes.some(n => n.day === day) && 'note', day === L.HOBBY_DAY && 'hobby', day === L.PLAN_DAY && 'plan'].filter(Boolean); };
-  return Object.freeze({ KEY, read, view, markRead, choose, unlockedOn });
+  // patch: 6월(s2_june_core.js)이 같은 회차 칸에 june 을 적을 때 쓴다 — 검사 · 손상 보존 · 쓰기 확인을 똑같이 거친다
+  return Object.freeze({ KEY, read, view, markRead, choose, unlockedOn, check, patch: change });
 });

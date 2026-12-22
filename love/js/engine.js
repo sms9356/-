@@ -191,7 +191,7 @@ const Game = (() => {
     street: { all: 'street' }, downtown: { all: 'street' }, busstop: { all: 'street' } };
   const PLACE_FX = { aquarium: { all: 'bubbles' }, karaoke: { all: 'notes' }, rooftop: { night: 'stars' }, river: { night: 'stars' }, park: { night: 'stars' }, coast: { night: 'stars' } };
   // v5.0 5월 여름 배경(spark·sriver)은 원래 공원·강변과 같은 빛·환경음·효과를 쓴다
-  for (const [k2, k1] of [['spark', 'park'], ['sriver', 'river']]) { if (LIGHT_K[k1]) LIGHT_K[k2] = LIGHT_K[k1]; if (PLACE_AMB[k1]) PLACE_AMB[k2] = PLACE_AMB[k1]; if (PLACE_FX[k1]) PLACE_FX[k2] = PLACE_FX[k1]; }
+  for (const [k2, k1] of [['spark', 'park'], ['sriver', 'river'], ['samuse', 'amuse'], ['smarket', 'market'], ['srain', 'street'], ['greenhouse', 'flower'], ['hydrangea', 'coast']]) { if (LIGHT_K[k1]) LIGHT_K[k2] = LIGHT_K[k1]; if (PLACE_AMB[k1]) PLACE_AMB[k2] = PLACE_AMB[k1]; if (PLACE_FX[k1]) PLACE_FX[k2] = PLACE_FX[k1]; }
   const wxOf = (d = G ? G.day : 0) => (d < 0 ? 's' : WEATHER_DAYS[d] || 's');
   function fx(a) {
     const [name, arg] = a, st = $('#stage');
@@ -890,16 +890,17 @@ const Game = (() => {
   };
   async function s2cg(id) {
     if (!id) return romcg(['off']);
-    const c = S2_CG[id]; if (!c) return false;
+    const c = S2_CG[id] || (typeof LoveSummer !== 'undefined' && LoveSummer.cg(id)); if (!c) return false;
     const box = $('#cg'), st = $('#stage'), src = 'img/cg/' + c[0] + '.webp', gen = sceneGen;
     if (!await IMG.get(src, true) || gen !== sceneGen) return false;
     const al = album(); al.s2cg = al.s2cg || {}; const first = !al.s2cg[id]; al.s2cg[id] = 1; store(ALBUM_KEY, al);
     reelAdd(src, c[1]); romcgKey = 's2:' + id;
     $('#dlg').classList.add('hidden');
     box.className = 'ill romcg mv-breathe'; box.innerHTML = `<div class="pic" style="background-image:url(${src})"></div><div class="shine"></div><div class="vig"></div><div class="bar t"></div><div class="bar b"></div><div class="ttl">📷 ${fmt(c[1])}</div>`;
-    illFxOff(); void box.offsetWidth; box.classList.add('on'); st.classList.add('cine'); SND.sfx('whoosh');
+    illFxOff(); if (c[2] && !calmMotion()) { if (!FX.has(c[2])) { illFx = c[2]; FX.on(c[2]); } st.classList.add('illfx'); }   // LOVE_V55 비 · 반딧불이 등이 그림 위에서 움직인다
+    void box.offsetWidth; box.classList.add('on'); st.classList.add('cine'); SND.sfx('whoosh');
     await sleep(fast() ? 50 : 1500);
-    if (first) toast('<span class="ico">📷</span><span>5월 CG <b>앨범</b>에 보관</span>');
+    if (first) toast(`<span class="ico">📷</span><span>${id.startsWith('s3_') ? 6 : 5}월 CG <b>앨범</b>에 보관</span>`);
     return true;
   }
   async function romcg(a) {
@@ -1017,7 +1018,7 @@ const Game = (() => {
     }
   }
   function endScene() {
-    romcgKey = null; sceneGen++;
+    romcgKey = null; sceneGen++; if (typeof LoveSummer !== 'undefined') LoveSummer.clear();
     dress = null; wxAmb = null; hide('all'); cut(['off']); $('#cg').classList.remove('on'); $('#cg').innerHTML = ''; $('#cg').className = ''; $('#stage').classList.remove('cine', 'hideui');
     FX.clear(true); ambient = null; $('#world').classList.remove('zoom'); $('#dim').className = ''; $('#dlg').classList.add('hidden');
     if (phoneOpen) phone(['close']);
@@ -4046,7 +4047,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v5.4 · 4월 수습 + 5월 정규직 · 직원 10명 · 4월 엔딩 11종 + 관계 엔딩 20종 · 5월 관계 엔딩 52종 + 후일담 · 휴대폰 대화 270편 · 번외 특별편 2편</div>`;
+      <div class="ver">v5.5 · 4월 수습 + 5월 정규직 + 6월 장마와 반년 · 직원 10명 · 4월 엔딩 11종 + 관계 엔딩 20종 · 5월 관계 엔딩 52종 + 후일담 · 휴대폰 대화 270편 · 번외 특별편 2편</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -4396,7 +4397,7 @@ const Game = (() => {
     paint();
   }
   const S2API = {
-    get G() { return G; }, standReady, s2cg, s2cgInfo: () => Object.entries(S2_CG).map(([id, c]) => ({ id, src: 'img/cg/' + c[0] + '.webp', title: c[1], on: !!(album().s2cg || {})[id] })), setBg, show, hide, say, ask, card, modal, toast, fadeIn, fadeOut, endScene, run, emote, mood, facePath, placeName, refreshHud,
+    get G() { return G; }, standReady, s2cg, s2cgInfo: () => [...Object.entries(S2_CG), ...(typeof LoveSummer !== 'undefined' ? LoveSummer.cgIds().map(i => [i, LoveSummer.cg(i)]) : [])].map(([id, c]) => ({ id, src: 'img/cg/' + c[0] + '.webp', title: c[1], on: !!(album().s2cg || {})[id] })), setBg, show, hide, say, ask, card, modal, toast, fadeIn, fadeOut, endScene, run, emote, mood, facePath, placeName, refreshHud,
     album, load, store, ALBUM_KEY, SAVE_KEY, sleep, openSettings, fmt, relLabel: REL_LABEL, relIcon: REL_ICON, fast: () => fast(),
     setDress: v => { dress = v || null; }, setMode: (v, nm) => { s2Mode = !!v; s2Name = v ? (nm || null) : null; }, fx: a => fx(a), log: (who, t) => logs.push({ n: who, t }), clearLog: () => { logs = []; }, openLog: () => openLog(),
     bgHas: (k, tm) => !!(BG.img(k, tm) || (typeof BG.has === 'function' && BG.has(k))), title: () => location.reload()

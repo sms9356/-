@@ -17,6 +17,12 @@ const LoveS2UI = (() => {
   const faceOf = (id, e = 'smile') => id === 'normal' || !CHARS[id] ? 'img/ch/gpt/f_proud.webp' : A().facePath(id, e);
   const routeOf = id => C().routes.find(r => r.id === id);
   let el = null, busy = false, view = null, outside = false;
+  // LOVE_V55 6월 시즌(js/s2_june_ui.js). 5월을 완주한 회차에서만 열린다
+  let juneUI = null;
+  const june = () => juneUI || (juneUI = typeof LoveJuneUI !== 'undefined' && typeof LoveJuneCore !== 'undefined' ? LoveJuneUI.create({ A, X, esc, faceOf, nameOf, routeOf, REL, ICON, bar, lifeBtn, pick, showHubAfter, download }) : null);
+  const SM = () => (typeof LoveSummer !== 'undefined' ? LoveSummer : null);   // LOVE_V55 여름 날씨 · 놀이 · 새 배경
+  const hubBg = () => (SM() ? SM().hubBg(view === 'june' ? 6 : 5) : ['rooftop', 'eve']);
+  const juneView = r => june() && june().inProgress(r) ? 'june' : null;
 
   function albumRaw() { try { return JSON.parse(localStorage.getItem(ALBUM_KEY)) || { ends: {} }; } catch (e) { return { ends: {} }; } }
   function readS() { try { return { s: S2().read(localStorage) }; } catch (e) { return { err: String(e.message || e) }; } }
@@ -33,7 +39,7 @@ const LoveS2UI = (() => {
     const { s, err } = readS();
     if (err) return { locked: false, sub: '⚠ 저장 확인 필요' };
     const act = s.active && s.runs[s.active];
-    if (act) return { locked: false, sub: `${nameOf(act.characterId)} · ${REL[act.relationshipType]} · ${act.phase === 'finished' ? '완주' : `5월 ${act.day}일`}` };
+    if (act) return { locked: false, sub: `${nameOf(act.characterId)} · ${REL[act.relationshipType]} · ${act.phase === 'finished' ? (june() && june().label(act)) || '완주' : `5월 ${act.day}일`}` };
     if (Object.keys(s.transfers).length || sources(s).length || localStorage.getItem(R1_KEY)) return { locked: false, sub: '정규직의 한 달 · 시작하기' };
     return { locked: true, sub: '🔒 4월 엔딩 후 열려요', why: '4월 30일 창립기념일 엔딩을 한 번 보면 <b>5월 이야기</b>가 열려요' };
   }
@@ -47,8 +53,9 @@ const LoveS2UI = (() => {
     el = document.getElementById('s2');
     if (!el) { el = document.createElement('div'); el.id = 's2'; el.className = 'screen s2'; document.getElementById('stage').appendChild(el); }
     el.onclick = onClick; addEventListener('storage', onStorage);
-    sun(true); await A().setBg('rooftop', 'eve', 'cut'); SND.bgm('calm');
-    view = null; render(); el.classList.remove('hidden'); await A().fadeIn();
+    { const { s } = readS(), r = s && s.active && s.runs[s.active]; view = r ? juneView(r) : null; }
+    sun(true); await A().setBg(...hubBg(), 'cut'); SND.bgm('calm');
+    render(); el.classList.remove('hidden'); await A().fadeIn();
   }
   function sun(on, tm) {
     const w = document.getElementById('world'); let s = document.getElementById('s2sun');
@@ -57,9 +64,9 @@ const LoveS2UI = (() => {
     s.className = tm || 'day';
   }
   function onStorage(e) {
-    if (e.key !== (S2() && S2().KEY)) return;
+    if (e.key !== (S2() && S2().KEY) && !(lifeOn() && e.key === LoveLifeCore.KEY)) return;
     outside = true;
-    if (!busy && el && !el.classList.contains('hidden')) { A().toast('<span class="ico">🔄</span><span>다른 창에서 5월 기록이 바뀌어 <b>다시 불러왔어요</b></span>'); outside = false; render(); }
+    if (!busy && el && !el.classList.contains('hidden')) { A().toast('<span class="ico">🔄</span><span>다른 창에서 기록이 바뀌어 <b>다시 불러왔어요</b></span>'); outside = false; render(); }
   }
   function bar(lb, v, cls) { return `<div class="s2bar ${cls || ''}"><span>${lb}</span><i><b style="width:${Math.max(0, Math.min(100, v))}%"></b></i><em>${v}</em></div>`; }
 
@@ -68,7 +75,7 @@ const LoveS2UI = (() => {
     const { s, err } = readS();
     if (err) { el.innerHTML = errView(err); return; }
     const r = s.active && s.runs[s.active];
-    el.innerHTML = view === 'list' || !r ? listView(s) : runView(s, r);
+    el.innerHTML = view === 'list' || !r ? listView(s) : view === 'june' && r.phase === 'finished' && june() ? june().hub(r) : runView(s, r);
   }
   function errView(err) {
     return `<div class="s2wrap"><div class="s2head"><h2>🌿 5월 이야기</h2></div><div class="s2box warn"><h3>⚠ 5월 저장을 읽을 수 없어요</h3><p>${esc(err)}</p><p>원본은 지우지 않고 그대로 두었어요. 아래 단추로 원본을 받아 둔 뒤, 백업 파일로 복원할 수 있어요.</p>
@@ -83,7 +90,7 @@ const LoveS2UI = (() => {
         <button data-act="begin" data-t="${esc(t.id)}">${play ? '▶ 이어하기' : fin ? '↻ 새 회차' : '▶ 시작'}</button></div>`;
     };
     return `<div class="s2wrap"><div class="s2head"><h2>🌿 5월 이야기 <small>수습 딱지를 떼고 · 정규직의 한 달</small></h2><div class="s2btns sm"><button data-act="album">🗂 5월 앨범</button><button data-act="backup">💾 백업</button><button data-act="set">⚙️</button><button data-act="title">🏠 타이틀</button></div></div>
-      <div class="s2cols"><div class="s2box"><h3>이어받은 관계 <small>4월에 맺은 관계로 5월을 시작해요</small></h3>${ts.length ? ts.map(card).join('') : '<p class="em">아직 이어받은 관계가 없어요. 오른쪽에서 4월 기록을 골라 주세요.</p>'}</div>
+      <div class="s2cols"><div class="s2box"><h3>이어받은 관계 <small>4월에 맺은 관계로 5월을 시작해요</small></h3>${ts.length ? ts.map(card).join('') : '<p class="em">아직 이어받은 관계가 없어요. 오른쪽에서 4월 기록을 골라 주세요.</p>'}${june() ? june().list(Object.values(s.runs)) : ''}</div>
       <div class="s2box"><h3>4월 기록에서 이어받기 <small>엔딩을 본 관계만 열려요</small></h3>${src.length ? src.map(({ route: rt, rec }) => `<div class="s2card" style="--c:${CHARS[rt.characterId] ? CHARS[rt.characterId].color : '#7bb07b'}"><img src="${faceOf(rt.characterId)}" alt=""><div><b>${esc(nameOf(rt.characterId))} <span class="rb rb-${rt.relationship}">${ICON[rt.relationship]} ${REL[rt.relationship]}</span></b><small>「${esc(rt.title)}」${rec ? ` · 4월 엔딩 ${esc(rec.at || '')}` : ' · 지난 엔딩 기록'}</small></div><button data-act="legacy" data-route="${esc(rt.id)}">이어받기</button></div>`).join('') : '<p class="em">새로 이어받을 4월 기록이 없어요. 4월 30일 창립기념일에 다른 사람·다른 관계로 엔딩을 보면 여기에 생겨요.</p>'}
       ${r1 ? `<div class="s2note">📁 이전 시즌 2(R1) 기록이 있어요. <button data-act="r1">옮기기 안내</button></div>` : ''}</div></div></div>`;
   }
@@ -109,7 +116,7 @@ const LoveS2UI = (() => {
     let today;
     if (r.phase === 'finished') {
       const end = S2().ending(r);
-      today = `<div class="s2today end"><small>5월 완주 · ${X().CAT_NAME[r.category]}</small><h3>${ICON[rel]} ${esc(end.title)}</h3><p>${esc(end.text)}</p><div class="s2btns"><button data-act="replay">🎬 엔딩 다시 보기</button><button data-act="again" data-t="${esc(r.transferId)}">↻ 새 회차</button></div></div>`;
+      today = `<div class="s2today end"><small>5월 완주 · ${X().CAT_NAME[r.category]}</small><h3>${ICON[rel]} ${esc(end.title)}</h3><p>${esc(end.text)}</p><div class="s2btns">${june() ? june().entry(r) : ''}<button data-act="replay">🎬 엔딩 다시 보기</button><button data-act="again" data-t="${esc(r.transferId)}">↻ 새 회차</button></div></div>`;
     } else {
       const e = S2().dayScene(r.route, r.day), ev = e.kind === 'free' ? X().eventOf(r.day) : null;
       today = `<div class="s2today"><small>5월 ${r.day}일 ${WD(r.day)}요일 · ${e.kind === 'common' ? '공통 이야기' : e.kind === 'route' ? `${REL[rel]} 이야기` : ev ? '초여름 이벤트 + 자유 일정' : '자유 일정'}</small><h3>${esc(e.kind === 'free' ? (ev ? '☀ ' + ev.t : '퇴근 후, 나의 선택') : e.title)}</h3><p>${esc(e.kind === 'free' ? '업무 · 교류 · 휴식 중 하나를 고르는 날이에요.' : e.intro)}</p><button class="go" data-act="play">▶ 5월 ${r.day}일 진행</button></div>`;
@@ -134,6 +141,12 @@ const LoveS2UI = (() => {
       if (act === 'backup') return backupModal();
       if (act === 'log') return recallModal();
       if (act === 'life') return lifeModal();
+      if (act[0] === 'j' && june()) {
+        const { s } = readS(), id = b.dataset.r, r = id ? s.runs[id] : s.runs[s.active];
+        if (act === 'jback') { view = 'may'; A().setBg(...hubBg(), 'dip'); return render(); }
+        if (act === 'june') { if (id && s.active !== id) S2().selectRun(localStorage, id, s.revision); june().begin(r); view = 'june'; A().setBg(...hubBg(), 'dip'); return render(); }
+        return june().act(act, r);
+      }
       if (act === 'raw') return download('jiryeok-love-may-raw.json', localStorage.getItem(S2().KEY) || '');
       if (act === 'r1') return backupModal();
       if (act === 'play') return playDay();
@@ -158,7 +171,7 @@ const LoveS2UI = (() => {
   }
   async function failModal(ex) {
     const m = String((ex && ex.message) || ex);
-    const why = /stale/.test(m) ? '다른 창이나 탭에서 5월 기록이 먼저 바뀌었어요. 최신 기록을 다시 불러왔어요. 이번 선택은 저장되지 않았어요.' : /quota|write/.test(m) ? '브라우저 저장 공간에 쓰지 못했어요. 이번 선택은 저장되지 않았고, 이전 기록은 그대로예요.' : '요청을 처리하지 못했어요. 기록은 바뀌지 않았어요.';
+    const why = /june_unreadable|life_unreadable/.test(m) ? '6월 · 휴대폰 기록을 읽을 수 없어요. 원본은 지우지 않고 그대로 두었어요. 💾 백업에서 원본을 받아 둘 수 있어요.' : /stale/.test(m) ? '다른 창이나 탭에서 기록이 먼저 바뀌었어요. 최신 기록을 다시 불러왔어요. 이번 선택은 저장되지 않았어요.' : /quota|write/.test(m) ? '브라우저 저장 공간에 쓰지 못했어요. 이번 선택은 저장되지 않았고, 이전 기록은 그대로예요.' : '요청을 처리하지 못했어요. 기록은 바뀌지 않았어요.';
     await A().modal(`<h3>⚠ 저장하지 못했어요</h3><p style="line-height:1.7">${why}</p><p><small>${esc(m)}</small></p>`);
   }
 
@@ -182,14 +195,16 @@ const LoveS2UI = (() => {
   // LOVE_V51_DEPTH_END
   const pick = (list, n) => list[n % list.length];
   async function playEvent(ev, r) {
-    const fx = ev.fx || [];
+    const fx = (ev.fx || []).filter(f => !(SM() && f === 'rain'));   // 소나기는 LoveSummer 의 날씨가 맡는다
     for (const f of fx) A().fx([f]);
-    await lines(ev.lines);
     const me = r.characterId === 'normal' ? CHAR_IDS[r.day % CHAR_IDS.length] : r.characterId;
-    const [nid, nx, nt] = ev.npc;
-    if (nid !== me) { A().show(nid, 'left'); await A().say({ who: nid, expr: nx, text: nt }); }
+    const [nid, nx, nt] = ev.npc, evCg = 's2ev_' + ev.k, cgOn = SM() && SM().cg(evCg) ? await A().s2cg(evCg) : false;   // LOVE_V55 이벤트 CG
+    await lines(ev.lines);
+    if (nid !== me) { if (!cgOn) A().show(nid, 'left'); await A().say({ who: nid, expr: nx, text: nt }); if (cgOn) await A().s2cg(null); }
     const sy = (X().SAY[me] || {})[ev.k];
-    if (sy) { A().show(me, nid !== me ? 'right' : 'center'); await A().say({ who: me, expr: sy[0], text: sy[1] }); }
+    if (sy) { if (!cgOn || nid !== me) A().show(me, nid !== me && !cgOn ? 'right' : 'center'); await A().say({ who: me, expr: sy[0], text: sy[1] }); }
+    if (cgOn && nid === me) await A().s2cg(null);
+    if (SM()) { if (SM().has(5, r.day)) A().hide('all'); await SM().play(5, r.day, r.characterId, A()); }   // LOVE_V55 짧은 놀이(건너뛰기 가능)
     await A().say({ who: null, text: pick(X().REL_NOTE[r.relationshipType] || X().REL_NOTE.team, r.day) });
     for (const f of fx) if (['sakura', 'rain', 'bokeh', 'firefly', 'confetti', 'leaves', 'steam'].includes(f)) A().fx([f, 'off']);
     A().hide('all');
@@ -204,7 +219,7 @@ const LoveS2UI = (() => {
     try { await fn(); }
     catch (ex) { console.warn('[s2]', ex); await failModal(ex); }
     finally {
-      A().setMode(false); await A().fadeOut(); A().endScene(); sun(true); await A().setBg('rooftop', 'eve', 'cut');
+      A().setMode(false); await A().fadeOut(); A().endScene(); sun(true); if (SM()) SM().clear(); await A().setBg(...hubBg(), 'cut');
       if (outside) { outside = false; A().toast('<span class="ico">🔄</span><span>다른 창의 변경을 <b>다시 불러왔어요</b></span>'); }
       busy = false; render(); el.classList.remove('hidden'); document.getElementById('hud').classList.add('off'); SND.bgm('calm'); await A().fadeIn();
     }
@@ -216,9 +231,9 @@ const LoveS2UI = (() => {
       const rel = r.relationshipType, day = r.day, e = S2().dayScene(r.route, day), ev = e.kind === 'free' ? X().eventOf(day) : null;
       A().setMode(true, r.name); A().clearLog();
       await A().fadeOut();
-      const [bk, tm] = ev ? ev.bg : (X().PLACE[e.place] || ['office', 'day']);
+      const [bk, tm] = SM() ? SM().bgFor(5, r.route, day, ev ? ev.bg : (X().PLACE[e.place] || ['office', 'day'])) : ev ? ev.bg : (X().PLACE[e.place] || ['office', 'day']);
       A().setDress(ev ? ev.dress : (X().OUTSIDE.includes(e.place) ? 'casual' : null));
-      sun(true, tm); await A().setBg(bk, tm, 'cut');
+      sun(true, tm); await A().setBg(bk, tm, 'cut'); if (SM()) SM().weather(5, day, [bk, tm], { route: r.route, wet: ev && ev.k === 'shower' ? undefined : false });
       SND.bgm(ev ? X().BGM.event : e.kind === 'common' ? X().BGM.common : e.kind === 'free' ? X().BGM.free : (X().BGM[rel] || 'calm'));
       const sp0 = e.speaker !== 'me' && CHARS[e.speaker] ? e.speaker : null, ready = sp0 && A().standReady ? A().standReady(sp0) : null;   // LOVE_V52 그림 미리 받기
       await A().fadeIn();
@@ -280,7 +295,7 @@ const LoveS2UI = (() => {
     A().fx(['fireworks', 'off']); A().hide('all');
     await epilogue(run, id);   // LOVE_V53 후일담
     await A().say({ who: null, text: '(6월의 달력을 넘겼다. 다음 결재는 아직 비어 있다.)' });
-    await A().card('6월 — 다음 결재 대기 중', '「수습 딱지를 떼고」 그 다음 이야기', '6월 이야기는 준비 중이에요', 2000);
+    await A().card('6월 — 다음 결재 대기 중', '「수습 딱지를 떼고」 그 다음 이야기', june() ? '이제 6월 이야기를 시작할 수 있어요' : '6월 이야기는 준비 중이에요', 2000);
   }
 
   // ───────── 대사 회상 · 앨범 · 백업 ─────────
@@ -295,7 +310,7 @@ const LoveS2UI = (() => {
     return A().modal(`<h3>📜 대사 회상<small>${esc(nameOf(r.characterId))} · ${REL[r.relationshipType]} · 지나간 ${r.receipts.length}일 (최근 순)</small></h3><div class="scroll"><div class="s2logs">${rows || '<p>아직 지나간 날이 없어요</p>'}</div></div>`);
   }
   function gallery() {
-    const { s } = readS(), got = s ? gotEnds(s) : {}, by = {};
+    const { s } = readS(), got = s ? gotEnds(s) : {}, by = {}, smr = SM() ? SM().album(A().album()) : '';
     for (const r of C().routes) (by[r.characterId] = by[r.characterId] || []).push(r);
     const order = ['gpt', ...C().femaleIds, 'normal'];
     const n = Object.keys(got).length;
@@ -305,8 +320,8 @@ const LoveS2UI = (() => {
     }).join('')).join('')}</div></div>`).join('');
     // LOVE_V53 5월 CG 칸: 본 그림만 열리고, 누르면 크게 본다
     const cgs = A().s2cgInfo ? A().s2cgInfo() : [], cn = cgs.filter(c => c.on).length;
-    const cgHtml = cgs.length ? `<div class="s2gal"><div class="hd"><b>📷 5월 CG ${cn} / ${cgs.length}</b></div><div class="rows s2cgs">${cgs.map((c, i) => c.on ? `<button data-cg="${i}"><img src="${c.src}" alt="" loading="lazy"><b>${esc(c.title)}</b></button>` : '<div class="lk"><i>🔒</i><b>???</b></div>').join('')}</div></div>` : '';
-    return A().modal(`<h3>🖼 5월 관계 앨범<small>엔딩 ${n} / 52 · 사람 → 관계 → 엔딩 · 완주한 결말만 열려요</small></h3><div class="scroll">${cgHtml}${html}</div>`, m => {
+    const cgHtml = cgs.length ? `<div class="s2gal"><div class="hd"><b>📷 ${cgs.some(c => c.id.startsWith('s3_')) ? '5월 · 6월' : '5월'} CG ${cn} / ${cgs.length}</b></div><div class="rows s2cgs">${cgs.map((c, i) => c.on ? `<button data-cg="${i}"><img src="${c.src}" alt="" loading="lazy"><b>${esc(c.title)}</b></button>` : '<div class="lk"><i>🔒</i><b>???</b></div>').join('')}</div></div>` : '';
+    return A().modal(`<h3>🖼 5월 관계 앨범<small>엔딩 ${n} / 52 · 사람 → 관계 → 엔딩 · 완주한 결말만 열려요</small></h3><div class="scroll">${cgHtml}${smr}${html}${june() ? june().album(s ? Object.values(s.runs) : []) : ''}</div>`, m => {
       m.querySelectorAll('[data-cg]').forEach(b => { b.onclick = () => {
         const c = cgs[+b.dataset.cg], v = document.createElement('div'); v.className = 's2cgv'; v.innerHTML = `<img src="${c.src}" alt="${esc(c.title)}"><span>${esc(c.title)} · 누르면 닫혀요</span>`;
         v.onclick = e => { e.stopPropagation(); v.remove(); }; m.appendChild(v);
@@ -317,13 +332,13 @@ const LoveS2UI = (() => {
     const u = URL.createObjectURL(new Blob([text], { type: 'application/json' })), a = document.createElement('a');
     a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);
   }
-  const ymd = () => new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const ymd = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
   function backupModal() {
     const r1 = localStorage.getItem(R1_KEY), { s } = readS(), empty = s && !Object.keys(s.transfers).length && !Object.keys(s.runs).length;
-    return A().modal(`<h3>💾 5월 기록 백업 · 복원<small>5월 기록은 4월 저장과 따로 보관돼요 · 4월 저장과 앨범은 건드리지 않아요</small></h3>
-      <div class="bak"><div class="row"><button class="btn" data-b="exp">💾 5월 백업 파일 받기</button></div>
-      <label>백업 파일 내용 붙여넣기</label><textarea id="s2in" placeholder="5월 백업 파일(JSON) 내용을 붙여 넣으세요"></textarea>
-      <label class="ck"><input type="checkbox" id="s2ok"> 지금의 5월 기록을 바꾸는 데 동의해요 (바꾸기 전에 지금 기록을 파일로 먼저 받아 둡니다)</label>
+    return A().modal(`<h3>💾 ${june() ? '5월 · 6월' : '5월'} 기록 백업 · 복원<small>이 기록은 4월 저장과 따로 보관돼요 · 4월 저장과 앨범은 건드리지 않아요</small></h3>
+      <div class="bak"><div class="row"><button class="btn" data-b="exp">💾 5월 백업 파일 받기</button>${june() ? '<button class="btn" data-b="sexp">📱 휴대폰 · 6월 백업 파일 받기</button>' : ''}</div>
+      <label>백업 파일 내용 붙여넣기</label><textarea id="s2in" placeholder="백업 파일(JSON) 내용을 붙여 넣으세요 — 5월 파일과 휴대폰 · 6월 파일을 알아서 구분해요"></textarea>
+      <label class="ck"><input type="checkbox" id="s2ok"> 지금의 기록을 바꾸는 데 동의해요 (바꾸기 전에 지금 기록을 파일로 먼저 받아 둡니다)</label>
       <div class="row"><button class="btn sub" data-b="imp">↩ 복원하기</button></div>
       ${r1 ? `<label>이전 시즌 2(R1) 기록</label><p class="msg">R1 원본은 지우지 않아요. ${empty ? '원본을 파일로 받은 뒤 5월(R2)로 옮길 수 있어요.' : '5월(R2) 기록이 이미 있어 자동으로 옮기지 않아요. 원본만 받아 둘 수 있어요.'}</p><div class="row"><button class="btn sub" data-b="r1raw">📁 R1 원본 받기</button>${empty ? '<button class="btn sub" data-b="r1mig">➜ R2로 옮기기</button>' : ''}</div>` : ''}
       <p class="msg" id="s2msg"></p></div>`, (m, done) => {
@@ -335,10 +350,12 @@ const LoveS2UI = (() => {
           if (k === 'imp') {
             if (!m.querySelector('#s2ok').checked) return msg('바꾸기 동의에 체크해 주세요.');
             const raw = m.querySelector('#s2in').value.trim(); if (!raw) return msg('백업 내용을 붙여 넣어 주세요.');
+            if (june() && june().isBackup(raw)) { june().restore(raw, ymd()); msg('휴대폰 · 6월 기록을 복원했어요. 이전 기록은 파일로 받아 두었어요.'); return render(); }
             const cur = S2().read(localStorage);
             download(`jiryeok-love-may-before-restore-${ymd()}.json`, JSON.stringify(cur, null, 2));
             S2().importBackup(localStorage, raw, true, cur.revision); msg('복원했어요. 이전 기록은 파일로 받아 두었어요.'); render();
           }
+          if (k === 'sexp') { june().backup(ymd()); msg('휴대폰 · 6월 기록 파일을 받았어요.'); }
           if (k === 'r1raw') { download(`jiryeok-love-s2-r1-${ymd()}.json`, localStorage.getItem(R1_KEY) || ''); msg('R1 원본을 받았어요.'); }
           if (k === 'r1mig') {
             if (!confirm('R1 기록을 5월(R2)로 옮길까요? R1 원본은 그대로 남아요.')) return;

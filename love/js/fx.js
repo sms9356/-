@@ -26,9 +26,14 @@ const FX = (() => {
     // v3.2: 수족관 물방울 · 노래방 음표 · 밤하늘 별 반짝임
     bubbles: () => ({ t: 'bub', x: R() * W, y: H + 20, vx: 0, vy: -40 - R() * 60, r: 3 + R() * 9, sw: R() * 6.28, life: 14 }),
     notes: () => ({ t: 'note', x: 80 + R() * (W - 160), y: H - 60 - R() * 160, vx: -20 + R() * 40, vy: -50 - R() * 40, r: 16 + R() * 12, sw: R() * 6.28, life: 4, max: 4, ch: R() < .5 ? '♪' : '♫', col: ['#ff8fb1', '#8ec5ff', '#ffe27a', '#b9f3c6'][Math.floor(R() * 4)] }),
+    // v5.5 여름 날씨: 이슬비 · 천둥비 · 바닥 물결 · 바람에 날리는 초록 잎
+    drizzle: () => ({ t: 'rain', x: R() * (W + 100), y: -20, vx: -40, vy: 520 + R() * 160, len: 7 + R() * 7, life: 3, al: .55, lw: 1.3 }),
+    storm: () => ({ t: 'rain', x: R() * (W + 520), y: -40, vx: -360, vy: 1150 + R() * 350, len: 22 + R() * 24, life: 2, al: .7, lw: 2.2 }),
+    ripple: () => { const y = 505 + R() * 205; return { t: 'rip', x: R() * W, y, vx: 0, vy: 0, r: 5 + (y - 500) * .085 + R() * 6, life: .75, max: .75 }; },
+    gust: () => ({ t: 'leaf', x: W + 40 + R() * 200, y: R() * H * .8 - 60, vx: -190 - R() * 170, vy: 24 + R() * 46, r: 5 + R() * 6, a: R() * 6.28, va: -4 + R() * 8, sw: R() * 6.28, life: 9, col: ['#7fbf5a', '#a6d46e', '#5fa04a', '#c9e38a'][Math.floor(R() * 4)] }),
     stars: () => ({ t: 'twk', x: R() * W, y: R() * H * .45, vx: 0, vy: 0, r: 1 + R() * 2.2, life: 3 + R() * 3, max: 6 }),
   };
-  const rate = { bubbles: 4, notes: 2.4, stars: 5, sakura: 9, rain: 170, bokeh: 2.2, dust: 2.2, firefly: 3, confetti: 24, leaves: 7, snow: 14, steam: 3.2 };
+  const rate = { bubbles: 4, notes: 2.4, stars: 5, sakura: 9, rain: 170, bokeh: 2.2, dust: 2.2, firefly: 3, confetti: 24, leaves: 7, snow: 14, steam: 3.2, drizzle: 150, storm: 300, ripple: 26, gust: 4.5 };
 
   function burst(x, y, kind = 'heart', n = 14) {
     if (reduce) n = Math.ceil(n / 3);
@@ -67,7 +72,7 @@ const FX = (() => {
       p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.g) p.vy += p.g * dt;
       const k = p.max ? Math.max(0, Math.min(1, p.life / p.max)) : 1;
       if (p.t === 'petal') { p.sw += dt * 2; p.a += p.va * dt; p.x += Math.sin(p.sw) * 30 * dt; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.col; ctx.globalAlpha = .9; ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * .55, 0, 0, 6.28); ctx.fill(); ctx.restore(); if (p.y > H + 20) p.life = 0; }
-      else if (p.t === 'rain') { ctx.strokeStyle = 'rgba(200,225,255,.55)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.vx * .016 * (p.len / 14), p.y + p.len); ctx.stroke(); if (p.y > H) p.life = 0; }
+      else if (p.t === 'rain') { ctx.strokeStyle = `rgba(200,225,255,${p.al || .55})`; ctx.lineWidth = p.lw || 1.6; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.vx * .016 * (p.len / 14), p.y + p.len); ctx.stroke(); if (p.y > H) p.life = 0; }
       else if (p.t === 'bokeh') { const al = Math.sin(k * Math.PI) * .5; const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); g.addColorStop(0, `rgba(${p.col},${al})`); g.addColorStop(1, `rgba(${p.col},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fill(); }
       else if (p.t === 'dust') { ctx.fillStyle = `rgba(255,255,255,${Math.sin(k * Math.PI) * .4})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fill(); }
       else if (p.t === 'conf') { p.sw += dt * 6; p.a += p.va * dt; p.x += Math.sin(p.sw * .4) * 40 * dt; const f = Math.cos(p.sw); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.col; ctx.globalAlpha = .95; ctx.fillRect(-p.w / 2, -p.h * f / 2, p.w, p.h * f); ctx.restore(); if (p.y > H + 20) p.life = 0; }
@@ -76,6 +81,7 @@ const FX = (() => {
       else if (p.t === 'steam') { p.sw += dt * .8; p.x += Math.sin(p.sw) * 10 * dt; const rr = p.r * (1 + (1 - k) * 1.2), al = Math.sin(k * Math.PI) * .3; ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, 1.6); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rr); g.addColorStop(0, `rgba(255,255,255,${al})`); g.addColorStop(.5, `rgba(255,255,255,${al * .4})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 6.28); ctx.fill(); ctx.restore(); }
       else if (p.t === 'bub') { p.sw += dt * 2; p.x += Math.sin(p.sw) * 14 * dt; ctx.strokeStyle = 'rgba(210,240,255,.55)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(p.x - p.r * .35, p.y - p.r * .35, p.r * .25, 0, 6.28); ctx.fill(); if (p.y < -20) p.life = 0; }
       else if (p.t === 'note') { p.sw += dt * 3; p.x += Math.sin(p.sw) * 20 * dt; ctx.globalAlpha = Math.sin(k * Math.PI) * .85; ctx.fillStyle = p.col; ctx.font = `bold ${p.r}px sans-serif`; ctx.fillText(p.ch, p.x, p.y); ctx.globalAlpha = 1; }
+      else if (p.t === 'rip') { ctx.strokeStyle = `rgba(215,235,255,${k * .5})`; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * (1.25 - k), p.r * (1.25 - k) * .32, 0, 0, 6.28); ctx.stroke(); }
       else if (p.t === 'twk') { ctx.fillStyle = `rgba(255,250,225,${Math.sin(k * Math.PI) * .85})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fill(); }
       else if (p.t === 'heart') { ctx.globalAlpha = k; ctx.fillStyle = p.col; heartPath(ctx, p.x, p.y, p.r * (.6 + k * .6)); ctx.globalAlpha = 1; }
       else if (p.t === 'star') { ctx.globalAlpha = k; ctx.fillStyle = p.col; p.a += dt * 4; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.beginPath(); for (let i = 0; i < 8; i++) { const rr = i % 2 ? p.r * .4 : p.r; ctx.lineTo(Math.cos(i * .785) * rr, Math.sin(i * .785) * rr); } ctx.fill(); ctx.restore(); ctx.globalAlpha = 1; }
@@ -160,6 +166,7 @@ const SND = (() => {
     gulp: t => { tone(sfxGain, 300, t, .12, 'sine', .2, .45); tone(sfxGain, 260, t + .2, .1, 'sine', .14, .5); },
     knock: t => [0, .18].forEach(d => { tone(sfxGain, 180, t + d, .08, 'sine', .35, .6); noise(t + d, .04, .15, 700); }),
     sigh: t => noise(t, .9, .07, 600),
+    thunder: t => { noise(t, .5, .2, 260); noise(t + .18, 1.5, .26, 110); noise(t + .7, 1.9, .16, 75); tone(sfxGain, 58, t, 1.6, 'sine', .16, .6); },   // v5.5
   };
   function sfx(name) { if (!ac || !st.on) return; (SFX[name] || SFX.click)(ac.currentTime); }
 
