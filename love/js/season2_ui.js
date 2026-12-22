@@ -99,6 +99,10 @@ const LoveS2UI = (() => {
     }
     return `<div class="s2cal"><div class="wd">${['월', '화', '수', '목', '금', '토', '일'].map(w => `<u>${w}</u>`).join('')}</div><div class="gd">${cells.join('')}</div><div class="lg">🏢 공통 · ${ICON[r.relationshipType]} 관계 장면 · ☀ 초여름 이벤트</div></div>`;
   }
+  // LOVE_V54 내 휴대폰(메신저 · 수첩 · 취미 · 일정)
+  const lifeOn = () => typeof LoveLifeUI !== 'undefined' && typeof LoveLifeCore !== 'undefined';
+  const lifeBtn = r => { if (!lifeOn()) return ''; const n = LoveLifeUI.badge(r); return `<button data-act="life" aria-label="휴대폰${n ? ` 새 메시지 ${n}개` : ''}">📱 휴대폰${n ? `<i class="lfn">${n}</i>` : ''}</button>`; };
+  async function lifeModal() { const { s } = readS(), r = s && s.runs[s.active]; if (!r || !lifeOn()) return; await LoveLifeUI.open({ A: A(), run: r, faceOf, download }); render(); }
   function runView(s, r) {
     const rt = routeOf(r.route), rel = r.relationshipType, k = X().REL_STAT[rel], st = r.stats;
     const others = Object.values(s.runs).filter(x => x.id !== r.id && x.phase === 'playing');
@@ -111,7 +115,7 @@ const LoveS2UI = (() => {
       today = `<div class="s2today"><small>5월 ${r.day}일 ${WD(r.day)}요일 · ${e.kind === 'common' ? '공통 이야기' : e.kind === 'route' ? `${REL[rel]} 이야기` : ev ? '초여름 이벤트 + 자유 일정' : '자유 일정'}</small><h3>${esc(e.kind === 'free' ? (ev ? '☀ ' + ev.t : '퇴근 후, 나의 선택') : e.title)}</h3><p>${esc(e.kind === 'free' ? '업무 · 교류 · 휴식 중 하나를 고르는 날이에요.' : e.intro)}</p><button class="go" data-act="play">▶ 5월 ${r.day}일 진행</button></div>`;
     }
     const goal = rt.legacy ? `<p class="hint">최고의 결말 기준: 업무 55 · ${X().REL_STAT_NAME[rel]} 65 · 균형 55</p>` : '<p class="hint">31일을 완주하면 이 관계의 엔딩을 봐요. 점수로 성공·실패를 가르지 않아요.</p>';
-    return `<div class="s2wrap"><div class="s2head"><h2>🌿 5월 ${Math.min(r.day, 31)}일 <small>${esc(r.name)} 사원 · 정규직 ${Math.min(r.day, 31)}일째</small></h2><div class="s2btns sm"><button data-act="log">📜 대사 회상</button><button data-act="list">🗂 관계 목록${others.length ? ` (${others.length})` : ''}</button><button data-act="album">🖼 앨범</button><button data-act="backup">💾</button><button data-act="set">⚙️</button><button data-act="title">🏠</button></div></div>
+    return `<div class="s2wrap"><div class="s2head"><h2>🌿 5월 ${Math.min(r.day, 31)}일 <small>${esc(r.name)} 사원 · 정규직 ${Math.min(r.day, 31)}일째</small></h2><div class="s2btns sm">${lifeBtn(r)}<button data-act="log">📜 대사 회상</button><button data-act="list">🗂 관계 목록${others.length ? ` (${others.length})` : ''}</button><button data-act="album">🖼 앨범</button><button data-act="backup">💾</button><button data-act="set">⚙️</button><button data-act="title">🏠</button></div></div>
       <div class="s2cols run"><div class="s2box who" style="--c:${CHARS[r.characterId] ? CHARS[r.characterId].color : '#7bb07b'}"><img class="bust" src="${faceOf(r.characterId, 'happy')}" alt=""><b>${esc(nameOf(r.characterId))}</b><span class="rb rb-${rel}">${ICON[rel]} ${REL[rel]}</span><small>「${esc(rt.title)}」</small>
         ${bar('📈 업무', st.work, 'w')}${bar(`${ICON[rel]} ${X().REL_STAT_NAME[rel]}`, st[k], 'r')}${bar('🌿 균형', st.balance, 'b')}${goal}<p class="hint auto">💾 하루가 끝날 때마다 자동 저장돼요</p></div>
       <div class="s2box">${today}${calHtml(r)}</div></div></div>`;
@@ -129,6 +133,7 @@ const LoveS2UI = (() => {
       if (act === 'album') return gallery();
       if (act === 'backup') return backupModal();
       if (act === 'log') return recallModal();
+      if (act === 'life') return lifeModal();
       if (act === 'raw') return download('jiryeok-love-may-raw.json', localStorage.getItem(S2().KEY) || '');
       if (act === 'r1') return backupModal();
       if (act === 'play') return playDay();
@@ -241,6 +246,7 @@ const LoveS2UI = (() => {
       const dh = deltaHtml(before, r2.stats, rel); if (dh) A().toast(dh);
       A().toast(`<span class="ico">📒</span><span>추억 <b>${esc(ch.memory)}</b></span>`);
       if (e.kind === 'route') await A().say({ who: null, text: pick(X().AFTER[rel] || X().AFTER.team, day) });
+      if (lifeOn()) { const got = LoveLifeUI.arrived(r.route, day); if (got.length) A().toast(`<span class="ico">📱</span><span>${got.join(' · ')} <b>도착</b></span>`); }   // LOVE_V54
       A().hide('all');
       if (r2.phase === 'finished') { await A().fadeOut(); A().endScene(); await playEnding(r2, false); }
     });

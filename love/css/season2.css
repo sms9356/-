@@ -149,3 +149,46 @@
 .s2cgs .lk i { display: grid; place-items: center; aspect-ratio: 16 / 9; font-style: normal; font-size: 24px; } .s2cgs .lk { color: #998; }
 .s2cgv { position: fixed; inset: 0; z-index: 5; background: #000d; display: grid; place-items: center; cursor: pointer; }
 .s2cgv img { max-width: 100%; max-height: 100%; object-fit: contain; } .s2cgv span { position: absolute; bottom: 16px; color: #fff; font-size: 16px; text-shadow: 0 1px 6px #000; }
+
+/* v5.4 5월 「내 휴대폰」: 메신저 · 수첩 · 취미 · 일정 */
+#s2 .s2btns button .lfn, .lftabs .lfn { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 10px; background: #e8486f; color: #fff; font-style: normal; font-size: 13px; line-height: 20px; font-weight: 700; }
+.sheet.lifesheet { width: 960px; height: 640px; max-width: calc(100% - 16px); max-height: calc(100% - 12px); padding: 18px 22px; background: #fffaf5; }
+.lifesheet h3 { margin-bottom: 8px; font-size: 26px; }
+.life { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; color: #3d2b33; }
+.life button { font: inherit; cursor: pointer; } .life button:focus-visible { outline: 3px solid #ff9ab5; outline-offset: 1px; }
+.life p { text-align: left; margin: 0; color: inherit; font-size: 16px; line-height: 1.55; }
+.lftabs { display: flex; gap: 6px; } .lftabs button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: #f3e8e4; color: #6a4a56; font-weight: 700; font-size: 16px; }
+.lftabs button[aria-selected=true] { background: #5a3646; color: #fff; }
+.lfmsg { padding: 8px 12px; border-radius: 8px; background: #fff0d6; color: #7a4a00; font-size: 15px; }
+.lfchat { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px 1fr; gap: 12px; }
+.lflist { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 3px; }
+.lfth { position: relative; flex: none; display: block; text-align: left; padding: 10px 12px; border: 0; border-radius: 10px; background: #fff; color: #3d2b33; }
+.lfth.on { background: #ffe6ee; } .lfth small { color: #8a6b78; font-size: 13px; } .lfth b { display: block; font-size: 16px; }
+.lfth span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; color: #806570; }
+.lfdot { position: absolute; right: 12px; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: #e8486f; }
+.lflock { flex: none; padding: 12px; border-radius: 10px; background: #f1ebe7; color: #8a7a78; font-size: 14.5px; text-align: center; }
+.lfphone { min-height: 0; display: flex; flex-direction: column; border: 5px solid #3a2a33; border-radius: 22px; overflow: hidden; background: #cfdcea; }
+.lftop { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: #fff; font-size: 17px; }
+.lftop img, .lftop .grp { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: top; background: #f3e9e2; display: grid; place-items: center; }
+.lftalk { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.lfday { align-self: center; padding: 3px 12px; border-radius: 12px; background: #0002; font-size: 13px; }
+.lfm { display: flex; align-items: flex-end; gap: 7px; } .lfm.me { flex-direction: row-reverse; }
+.lfm .av { flex: none; width: 38px; align-self: flex-start; } .lfm .av img { width: 38px; height: 38px; border-radius: 12px; object-fit: cover; object-position: top; background: #f3e9e2; display: block; }
+.lfm div { max-width: 72%; } .lfm em { display: block; font-style: normal; font-size: 13.5px; margin-bottom: 3px; color: #44525f; }
+.lfm p { padding: 8px 12px; border-radius: 14px; background: #fff; word-break: keep-all; overflow-wrap: anywhere; } .lfm.me p { background: #ffe07a; }
+.lfm time { flex: none; font-size: 12px; color: #55636f; }
+.lfend { flex: none; min-height: 28px; padding: 4px; text-align: center; font-size: 13px; color: #6a7683; background: #f4f6f8; }
+.lfempty { margin: auto; color: #55636f; font-size: 16px; }
+.lfnotes { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-content: start; }
+.lfnotes article { padding: 18px 16px; border-radius: 6px; background: #fffef2 repeating-linear-gradient(#0000 0 27px, #d9e4ee 27px 28px); box-shadow: 0 2px 8px #0002; }
+.lfnotes article.lk { background: #f1ebe7; box-shadow: none; display: grid; place-items: center; min-height: 120px; }
+.lfnotes small { color: #8a6b78; font-size: 13.5px; } .lfnotes b { display: block; margin: 2px 0 6px; font-size: 18px; } .lfnotes p { line-height: 28px; }
+.lfact { flex: 1; min-height: 0; overflow-y: auto; width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.lfact > b { font-size: 24px; } .lfact > p { font-size: 17px; } .lfact .ops { display: flex; flex-direction: column; gap: 10px; }
+.lfact .ops button { min-height: 52px; padding: 10px 16px; border: 2px solid #ffb3c7; border-radius: 12px; background: #fff; color: #5a3646; font-size: 17px; font-weight: 700; }
+.lfact .res { padding: 14px 16px; border-radius: 12px; background: #fff; } .lfact .res small { color: #b03c64; font-weight: 700; font-size: 14.5px; } .lfact .tip { color: #8a6b78; font-size: 14px; }
+#stage.bigui .lifesheet { height: calc(100% - 12px); width: calc(100% - 16px); } #stage.bigui .lifesheet .lfchat { grid-template-columns: 200px 1fr; gap: 8px; }
+#stage.bigui .lifesheet .life { gap: 6px; } #stage.bigui .lftabs button { min-height: 40px; } #stage.bigui .lftop { padding: 4px 10px; } #stage.bigui .lftalk { padding: 8px 10px; gap: 7px; } #stage.bigui .lfend { min-height: 0; }
+#stage.bigui:has(#s2:not(.hidden)) #modal .lifesheet { padding: 8px 14px 10px; } #stage.bigui:has(#s2:not(.hidden)) #modal .lifesheet h3 { font-size: 19px; margin: 2px 0 5px; }
+#stage.bigui .lifesheet .lfend { display: none; } #stage.bigui .lifesheet .lftop img, #stage.bigui .lifesheet .lftop .grp { width: 26px; height: 26px; } #stage.bigui .lifesheet .lfday { padding: 0 10px; }
+#stage.bigui .lifesheet .lfm p { padding: 6px 11px; line-height: 1.45; } #stage.bigui .lifesheet .lfm em { margin-bottom: 1px; }
