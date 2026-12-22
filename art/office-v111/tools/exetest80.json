@@ -1,0 +1,611 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "snake",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":17.5}",
+   "st": "won",
+   "why": null,
+   "last": {
+    "st": "won",
+    "got": 7,
+    "need": 7,
+    "why": null,
+    "map": "day",
+    "relax": false,
+    "t": 12.96
+   },
+   "input": [
+    [
+     "pointerdown",
+     "450,339",
+     "real",
+     14860
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     15893
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     16698
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     17036
+    ],
+    [
+     "keydown",
+     "ArrowDown",
+     "bot",
+     17866
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     18034
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     18201
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     18532
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     20198
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     20367
+    ],
+    [
+     "keydown",
+     "ArrowDown",
+     "bot",
+     21364
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     21535
+    ],
+    [
+     "keydown",
+     "ArrowDown",
+     "bot",
+     22032
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     22533
+    ],
+    [
+     "keydown",
+     "ArrowDown",
+     "bot",
+     22698
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     23033
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     24031
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     24201
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     24366
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     24865
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     25032
+    ]
+   ],
+   "map": "day",
+   "realInput": true
+  },
+  {
+   "how": "snake wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "파티션에 부딪혔습니다.\n모은 서류 0 / 7",
+   "last": {
+    "st": "fail",
+    "got": 0,
+    "need": 7,
+    "why": "파티션에 부딪혔습니다.\n모은 서류 0 / 7",
+    "map": "dusk",
+    "relax": false,
+    "t": 4.62
+   },
+   "input": [],
+   "map": "dusk",
+   "realInput": null
+  },
+  {
+   "how": "vacuum",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":17.8}",
+   "st": "won",
+   "last": {
+    "st": "won",
+    "got": 12,
+    "need": 12,
+    "map": "night",
+    "relax": false,
+    "t": 10.83
+   },
+   "input": [
+    [
+     "keydown",
+     "ArrowRight",
+     "real",
+     37175
+    ],
+    [
+     "pointerdown",
+     "350,459",
+     "real",
+     37484
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     37560
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     38016
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     38383
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     39381
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     39500
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     39817
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     41165
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     41481
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     41631
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     41731
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     42282
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     42614
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     44064
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     44214
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     44314
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     44747
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     45265
+    ]
+   ],
+   "map": "night",
+   "realInput": true
+  },
+  {
+   "how": "vacuum wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "play",
+   "last": {
+    "st": "play",
+    "got": 2,
+    "need": 12,
+    "map": "dusk",
+    "relax": false,
+    "t": 22.95
+   },
+   "input": [],
+   "map": "dusk",
+   "realInput": null
+  },
+  {
+   "how": "boxes",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.6,\"p95\":17.8}",
+   "st": "won",
+   "last": {
+    "st": "won",
+    "left": 0,
+    "moves": 17,
+    "pushes": 5,
+    "undoN": 1,
+    "resetN": 0,
+    "lv": 10,
+    "map": "rain",
+    "relax": false,
+    "t": 6.91
+   },
+   "input": [
+    [
+     "keydown",
+     "ArrowRight",
+     "real",
+     75524
+    ],
+    [
+     "pointerdown",
+     "835,533",
+     "real",
+     75571
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     75930
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     76245
+    ],
+    [
+     "keydown",
+     "ArrowDown",
+     "bot",
+     76564
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     76879
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     77195
+    ],
+    [
+     "keydown",
+     "ArrowDown",
+     "bot",
+     77496
+    ],
+    [
+     "keydown",
+     "ArrowRight",
+     "bot",
+     77812
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     78112
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     78413
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     78729
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     79045
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     79345
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     79662
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "bot",
+     79963
+    ],
+    [
+     "keydown",
+     "ArrowDown",
+     "bot",
+     80278
+    ],
+    [
+     "keydown",
+     "ArrowDown",
+     "bot",
+     80596
+    ]
+   ],
+   "map": "rain",
+   "realInput": true
+  },
+  {
+   "how": "boxes wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "play",
+   "last": {
+    "st": "play",
+    "left": 3,
+    "moves": 0,
+    "pushes": 0,
+    "undoN": 0,
+    "resetN": 0,
+    "lv": 0,
+    "map": "dusk",
+    "relax": false,
+    "t": 28.86
+   },
+   "input": [],
+   "map": "dusk",
+   "realInput": null
+  },
+  {
+   "how": "cross",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":17.4}",
+   "st": "won",
+   "why": null,
+   "last": {
+    "st": "won",
+    "row": 8,
+    "near": 0,
+    "steps": 10,
+    "why": null,
+    "map": "snow",
+    "relax": false,
+    "t": 6.16
+   },
+   "input": [
+    [
+     "keydown",
+     "ArrowLeft",
+     "real",
+     112776
+    ],
+    [
+     "pointerdown",
+     "650,669",
+     "real",
+     112958
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     113827
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     114394
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     114793
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     114944
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     115111
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     115277
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     115910
+    ],
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     116077
+    ]
+   ],
+   "map": "snow",
+   "realInput": true
+  },
+  {
+   "how": "cross wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "수레에 치였습니다.\n“복도에서는 좌우를 살피게.”",
+   "last": {
+    "st": "fail",
+    "row": 1,
+    "near": 1,
+    "steps": 1,
+    "why": "수레에 치였습니다.\n“복도에서는 좌우를 살피게.”",
+    "map": "dusk",
+    "relax": false,
+    "t": 1.66
+   },
+   "input": [
+    [
+     "keydown",
+     "ArrowUp",
+     "bot",
+     120992
+    ]
+   ],
+   "map": "dusk",
+   "realInput": null
+  }
+ ],
+ "state": "{\"ver\":\"ver 11.1 \",\"games\":101}",
+ "isolated": {
+  "stored": 1,
+  "clears": 0,
+  "profFiles": 13
+ },
+ "floorsFrames": "{\"p50\":16.6,\"p95\":17.5}",
+ "errs": "[]",
+ "realProfileTouched": false
+}
