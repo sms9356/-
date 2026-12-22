@@ -1,0 +1,110 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "brick",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":17,\"p95\":25.1}",
+   "st": "won",
+   "why": null,
+   "map": "day",
+   "realMouse": true
+  },
+  {
+   "how": "brick wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "공을 세 번 놓쳤습니다.\n깬 서류철 3 / 12",
+   "map": "dusk",
+   "realMouse": null
+  },
+  {
+   "how": "pong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.8,\"p95\":21.8}",
+   "st": "won",
+   "why": null,
+   "map": "night",
+   "realMouse": true
+  },
+  {
+   "how": "pong wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "업무를 두 건 떠맡았습니다.\n나 0 : 2 지부장",
+   "map": "dusk",
+   "realMouse": null
+  },
+  {
+   "how": "invade",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":17.1,\"p95\":30.8}",
+   "st": "won",
+   "why": null,
+   "map": "rain",
+   "realMouse": false
+  },
+  {
+   "how": "invade wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "스팸 메일이 책상까지 내려왔습니다.\n삭제한 메일 9 / 16",
+   "map": "dusk",
+   "realMouse": null
+  },
+  {
+   "how": "plane",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":17.2,\"p95\":35.2}",
+   "st": "won",
+   "why": null,
+   "map": "snow",
+   "realMouse": true
+  },
+  {
+   "how": "plane wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "신청서가 바닥에 떨어졌습니다.",
+   "map": "dusk",
+   "realMouse": null
+  }
+ ],
+ "state": "{\"ver\":\"ver 11.0 \",\"games\":101}",
+ "isolated": {
+  "stored": 1,
+  "clears": 0,
+  "profFiles": 13
+ },
+ "floorsFrames": "{\"p50\":17.4,\"p95\":27.9}",
+ "errs": "[]",
+ "realProfileTouched": false
+}

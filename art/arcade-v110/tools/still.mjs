@@ -1,0 +1,5 @@
+// 스팸 격추: 한자리에서 누르고만 있어도 이기는지(자리 5곳 × 판)
+export default async page => { await page.setViewportSize({ width: 1280, height: 860 }); await page.waitForFunction(() => window.__toegun && window.__toegun.play, null, { timeout: 900000 }); const out = [];
+  for (const x of [220, 330, 426, 520, 640]) for (let i = 0; i < 3; i++) { await page.evaluate(i => { const T = window.__toegun; T.end && T.end(); window.__invadeLast = null; window.__invadeTest = { seed: 1400 + i * 9 }; T.play('invade'); T.state.practice = true; }, i); await page.waitForFunction(() => window.__toegun.invade && window.__toegun.state.ctx && window.__toegun.state.ctx.started, null, { timeout: 60000 });
+    await page.evaluate(x => { const cv = document.querySelector('.ivb-cv'), b = cv.getBoundingClientRect(); cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: b.left + x * b.width / 852, clientY: b.top + 480 * b.height / 548 })); }, x); await page.waitForFunction(() => window.__invadeLast, null, { timeout: 60000 }); const l = await page.evaluate(() => window.__invadeLast); out.push([x, l.st, l.got, l.binN, l.t].join(' ')); }
+  return out; };
