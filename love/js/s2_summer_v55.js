@@ -35,8 +35,8 @@ const LoveSummer = (() => {
   const WET = ['drizzle', 'rain', 'shower', 'storm'];
   const DAY5 = 'sun cloud sun wind sun heat sun sun sun cloud sun heat wind cloud sun sun cloud wind storm sun heat sun clear heat cloud heat sun clear wind heat sun'.split(' ');
   const TMP5 = [21, 20, 22, 21, 23, 26, 23, 22, 24, 22, 23, 27, 22, 22, 24, 25, 23, 22, 20, 23, 27, 25, 24, 28, 24, 28, 26, 25, 24, 28, 26];
-  const DAY6 = 'sun sun wind cloud sun sun cloud heat clear cloud wind sun sun drizzle heat shower cloud clear sun heat sun rain rain storm rain drizzle storm cloud drizzle rainbow'.split(' ');
-  const TMP6 = [25, 27, 25, 24, 26, 26, 25, 31, 27, 26, 25, 28, 29, 23, 31, 24, 27, 28, 28, 32, 29, 23, 22, 21, 22, 23, 21, 26, 23, 27];
+  const DAY6 = 'sun sun wind cloud sun sun cloud heat clear cloud wind sun sun drizzle heat shower cloud clear sun heat sun rain rain storm rain sun storm cloud drizzle rainbow'.split(' ');
+  const TMP6 = [25, 27, 25, 24, 26, 26, 25, 31, 27, 26, 25, 28, 29, 23, 31, 24, 27, 28, 28, 32, 29, 23, 22, 21, 22, 29, 21, 26, 23, 27];
   const ONLY = { '6:byeong:19': 'drizzle' };
   const table = (month, day) => month === 6 ? DAY6[day - 1] : DAY5[day - 1];
   function info(month, day) { const k = table(month, day) || 'sun', t = (month === 6 ? TMP6 : TMP5)[day - 1]; return { kind: k, icon: KIND[k][0], name: KIND[k][1], temp: t, text: `${KIND[k][0]} ${KIND[k][1]} ${t}°` }; }
@@ -176,6 +176,6 @@ const LoveSummer = (() => {
     const s = (al && al.summer) || {}, n = ORDER.filter(k => s[PLAY[k].id]).length;
     return `<div class="s2gal"><div class="hd"><b>🌻 여름 수집품 ${n} / ${ORDER.length}</b></div><div class="rows smr">${ORDER.map(k => { const p = PLAY[k], v = s[p.id], [mo, d] = k.split(':'); return `<div class="en${v ? ' on' : ''}"><i>${v ? p.ic : '🔒'}</i><b>${v ? p.name : '???'}</b><small>${v ? stars(v) : `${mo}월 ${d}일 자유 일정`}</small></div>`; }).join('')}</div></div>`;
   }
-  return { ART, bgFor, hubBg, cg, cgIds, juneCg, info, table, weather, clear, now: () => cur, has, play, album, _t: { PLAY, REACT, CG, SWAP, NEWBG, KIND, WET, OUT, gradeGauge, gradeTap } };
+  return { ART, bgFor, hubBg, cg, cgIds, juneCg, info, table, weather, clear, now: () => cur, has, play, board, album, _t: { PLAY, REACT, CG, SWAP, NEWBG, KIND, WET, OUT, gradeGauge, gradeTap } };
 })();
 if (typeof module === 'object' && module.exports) module.exports = LoveSummer;

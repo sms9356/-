@@ -276,3 +276,21 @@
 #stage.bigui #s2 .cmhd { margin-bottom: 5px; } #stage.bigui #s2 .cmhd small { display: none; }
 #stage.bigui #s2 .cm .s2bar span { white-space: nowrap; }
 #stage.bigui #s2 .cmpick small { font-size: 12px; letter-spacing: -.8px; word-spacing: -2px; margin-left: -2px; }
+/* v5.7 야유회 · 여름 여행: 만날 사람 고르기, 앨범 칸, 놀이판 바탕 */
+.trpick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 12px; }
+.trpick button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px 10px; border: 0; border-top: 6px solid var(--c, #c98); border-radius: 16px; background: #fffaf6; color: #3d2b33; box-shadow: 0 2px 8px rgba(80, 40, 50, .16); cursor: pointer; transition: transform .15s; }
+.trpick button:hover:not(:disabled) { transform: translateY(-3px); background: #fff; } .trpick button:focus-visible { outline: 4px solid #ffb35c; outline-offset: 2px; } .trpick button:disabled { opacity: .5; cursor: default; }
+.trpick img { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; object-position: top; background: #f3e9e2; } .trpick b { font-size: 20px; } .trpick small { font-size: 15px; line-height: 1.35; color: #7a5a66; text-align: center; margin: 0; }
+.s2gal .hd [data-trip] { margin-left: auto; min-height: 0; padding: 8px 16px; font-size: 16px; }
+.mg .tf.desk { background: linear-gradient(180deg, #fff8e6, #f3dfbd); } .mg .tf.grass { background: linear-gradient(180deg, #a9dcff 0 38%, #b9e39a 42%, #7fbf6a); }
+#stage:not(.bigui) #modal .sheet:has(.s2gal) { width: min(1040px, 94%); max-width: 1040px; }
+/* 휴대폰: 여행 장면에서는 창이 확대되지 않으므로 글씨를 직접 키운다 */
+#stage.bigui #modal .sheet:has(.trpick) { width: 1180px; max-width: 97%; }
+#stage.bigui .trpick button { padding: 14px 6px 12px; } #stage.bigui .trpick img { width: 112px; height: 112px; } #stage.bigui .trpick b { font-size: 29px; } #stage.bigui .trpick small { font-size: 22px; line-height: 1.25; } #stage.bigui .trp h3 { font-size: 34px; } #stage.bigui .trp h3 small { font-size: 23px; }
+/* v5.7 컷신: 위쪽 띠에 머리가 가리지 않게 띠 아래부터 그리고, 위를 고정한 채 천천히 다가간다. 제목은 잠시 뒤 사라진다 */
+#cg.ill.hd .pic { top: 42px; background-position: 50% 0; transform-origin: 50% 0; animation: illhd 16s ease-out forwards; }
+@keyframes illhd { from { transform: scale(1); } to { transform: scale(1.035); } }
+#cg.ill.hd .shine { display: none; }
+#cg.ill.hd.on .ttl { animation: hdttl 4.6s forwards; }
+@keyframes hdttl { 0% { opacity: 0; transform: translateX(-24px); } 12%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #cg.ill.hd .pic { transform: none; } }

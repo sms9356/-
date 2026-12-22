@@ -585,7 +585,7 @@ const Game = (() => {
     return `<div class="pnote${N.g ? ' green' : ''}">${N.t.split('\n').map(l => `<p>${l}</p>`).join('')}</div><ul class="clue">${N.c.map(c => `<li>🔎 ${c}</li>`).join('')}</ul>`;
   }
   async function postit() {
-    if (typeof NOTE === 'undefined' || G.today._ev || G.day < NOTE_DAYS[0] || G.day > NOTE_DAYS[1] || WD(G.day) < 1 || WD(G.day) > 4 || (CAL[G.day] && CAL[G.day].am)) return;
+    if (typeof NOTE === 'undefined' || G.today._ev || G.day < NOTE_DAYS[0] || G.day > NOTE_DAYS[1] || WD(G.day) < 1 || WD(G.day) > 4 || (CAL[G.day] && CAL[G.day].am && !/^int/.test(CAL[G.day].am))) return;
     const done = G.notes || []; if (done.length >= NOTE_MAX || (done.length && G.day - done[done.length - 1].day < 4) || Math.random() > NOTE_P) return;
     const pool = CHAR_IDS.filter(i => NOTE[i] && G.aff[i] >= NOTE_NEED && !away(i) && !done.some(n => n.id === i)); if (!pool.length) return;
     const w = pool[Math.floor(Math.random() * pool.length)], N = NOTE[w];
@@ -870,7 +870,7 @@ const Game = (() => {
     reelAdd(`img/cg/ill_${name}.webp`, STILLS[name].t); achCheck();
     $('#dlg').classList.add('hidden');
     const mv = ILL_MOVE.includes(a[1]) ? a[1] : '', fx = ILL_FX[a[2]] || ILL_FX[a[1]] || null;
-    box.className = 'ill' + (mv ? ' mv-' + mv : ''); box.innerHTML = `<div class="pic" style="background-image:url(${src})"></div>${mv ? '<div class="shine"></div>' : ''}<div class="vig"></div><div class="bar t"></div><div class="bar b"></div><div class="ttl">🎬 ${fmt(STILLS[name].t)}</div>`;
+    box.className = 'ill' + (STILLS[name].hd ? ' hd' : mv ? ' mv-' + mv : ''); box.innerHTML = `<div class="pic" style="background-image:url(${src})"></div>${mv ? '<div class="shine"></div>' : ''}<div class="vig"></div><div class="bar t"></div><div class="bar b"></div><div class="ttl">🎬 ${fmt(STILLS[name].t)}</div>`;
     illFxOff();
     if (fx && !calmMotion() && !FX.has(fx)) { illFx = fx; FX.on(fx); st.classList.add('illfx'); }
     void box.offsetWidth; box.classList.add('on'); st.classList.add('cine'); SND.sfx('whoosh');
@@ -888,6 +888,17 @@ const Game = (() => {
     s2_mok_29: ['cg_s2_mok_29', '다음 큐는 우리 둘'], s2_mok__friendship_29: ['cg_s2_mok_friendship_29', '가벼운 약속'],
     s2_mok__workplace_29: ['cg_s2_mok_workplace_29', '최종 회고']
   };
+  // v5.7 수습 놀이(@mini): 여름 놀이판을 같이 쓴다. 결과는 별 수만큼 업무 점수와 앨범 intern 칸에
+  async function internPlay(key) {
+    const p = typeof INTERN_PLAY !== 'undefined' && INTERN_PLAY[key]; if (!p || typeof LoveSummer === 'undefined' || !LoveSummer.board) return;
+    $('#dlg').classList.add('hidden');
+    const r = await LoveSummer.board(p, { modal }); if (!r) return;
+    const al = album(); al.intern = al.intern || {}; const first = !al.intern[key]; al.intern[key] = Math.max(al.intern[key] || 0, r.star); store(ALBUM_KEY, al);
+    if (r.star >= 3) fx(['sparkle']);
+    await narr(r.text); addWork(r.star);
+    toast(`<span class="ico">${p.ic}</span><span>수습 배지 <b>${p.name}</b> ${'★'.repeat(r.star)}${'☆'.repeat(3 - r.star)}${first ? '' : ' · 이미 있어요'}</span>`);
+  }
+  const internAlbum = al => typeof INTERN_PLAY === 'undefined' ? '' : `<h3 style="margin-top:18px">🎖 수습 배지<small>${Object.keys(INTERN_PLAY).filter(k => (al.intern || {})[k]).length} / ${Object.keys(INTERN_PLAY).length} · 4월의 짧은 놀이에서 모아요</small></h3><div class="achs">${Object.entries(INTERN_PLAY).map(([k, p]) => { const v = (al.intern || {})[k]; return `<div class="${v ? 'on' : ''}"><i>${v ? p.ic : '🔒'}</i><b>${v ? p.name : '???'}</b><span>${v ? '★'.repeat(v) + '☆'.repeat(3 - v) : '아직 못 해 본 놀이'}</span></div>`; }).join('')}</div>`;
   async function s2cg(id) {
     if (!id) return romcg(['off']);
     const c = S2_CG[id] || (typeof LoveSummer !== 'undefined' && LoveSummer.cg(id)); if (!c) return false;
@@ -896,11 +907,11 @@ const Game = (() => {
     const al = album(); al.s2cg = al.s2cg || {}; const first = !al.s2cg[id]; al.s2cg[id] = 1; store(ALBUM_KEY, al);
     reelAdd(src, c[1]); romcgKey = 's2:' + id;
     $('#dlg').classList.add('hidden');
-    box.className = 'ill romcg mv-breathe'; box.innerHTML = `<div class="pic" style="background-image:url(${src})"></div><div class="shine"></div><div class="vig"></div><div class="bar t"></div><div class="bar b"></div><div class="ttl">📷 ${fmt(c[1])}</div>`;
+    box.className = 'ill romcg ' + (c[3] ? 'hd' : 'mv-breathe'); box.innerHTML = `<div class="pic" style="background-image:url(${src})"></div><div class="shine"></div><div class="vig"></div><div class="bar t"></div><div class="bar b"></div><div class="ttl">📷 ${fmt(c[1])}</div>`;
     illFxOff(); if (c[2] && !calmMotion()) { if (!FX.has(c[2])) { illFx = c[2]; FX.on(c[2]); } st.classList.add('illfx'); }   // LOVE_V55 비 · 반딧불이 등이 그림 위에서 움직인다
     void box.offsetWidth; box.classList.add('on'); st.classList.add('cine'); SND.sfx('whoosh');
     await sleep(fast() ? 50 : 1500);
-    if (first) toast(`<span class="ico">📷</span><span>${id.startsWith('s3_') ? 6 : 5}월 CG <b>앨범</b>에 보관</span>`);
+    if (first) toast(`<span class="ico">📷</span><span>${/^s3/.test(id) ? 6 : 5}월 CG <b>앨범</b>에 보관</span>`);
     return true;
   }
   async function romcg(a) {
@@ -1008,6 +1019,7 @@ const Game = (() => {
       case 'mid': return midReview();
       case 'letter': return letterGive(a[0]);
       case 'weekly': return weekly();
+      case 'mini': return internPlay(a[0]);
       case 'ring': ring(a); return sleep(fast() ? 0 : 320);
       case 'mailview': return mailView(a[0]);
       case 'idcard': return idCardGet();
@@ -1175,6 +1187,7 @@ const Game = (() => {
     return modal(`<h3>💌 엔딩 앨범<small>${n} / ${CHAR_IDS.length + 1} 수집 · 🏆 업적 ${an} / ${ACH.length}</small></h3>${romanceBridge() ? '<button type="button" class="romance-entry-button" data-romance-archive>♥ 마음 앨범</button>' : ''}<div class="scroll"><div class="album">${CHAR_IDS.map(id => `<div class="${al.ends[id] ? '' : 'lock'}"><img src="${facePath(id, 'happy')}" alt=""><b>${al.ends[id] ? CHARS[id].name : '???'}</b>${al.ends[id] ? '마음 결재 승인' : '아직 못 본 이야기'}</div>`).join('')}<div class="${al.ends.normal ? '' : 'lock'}"><img src="img/ch/gpt/f_proud.webp" alt=""><b>${al.ends.normal ? '정규직 전환' : '???'}</b>${al.ends.normal ? '모두의 동료 엔딩' : '아직 못 본 이야기'}</div></div>
       ${xendAlbum(al)}${relAlbum(al)}
       <h3 style="margin-top:18px">🎵 주제가<small>누르면 지금 흐르는 음악이 바뀌어요</small></h3><div class="songs"><button data-song="op">▶ 오프닝 「오늘은 누구와」</button><button data-song="ed"${n ? '' : ' disabled title="엔딩을 한 번 보면 열려요"'}>▶ 엔딩 「사진 한 장만 더」${n ? '' : ' 🔒'}</button></div>
+      ${internAlbum(al)}
       <h3 style="margin-top:18px">🏆 업적<small>${an} / ${ACH.length} · 회차를 넘어 남아요</small></h3>
       <div class="achs">${ACH.map(a => `<div class="${ach[a.k] ? 'on' : ''}"><i>${a.ic}</i><b>${a.t}</b><span>${a.d}</span>${ach[a.k] ? `<small>${ach[a.k]} 달성</small>` : ''}</div>`).join('')}</div>
       ${Object.keys(al.reels || {}).length ? `<h3 style="margin-top:18px">🎞 4월의 앨범 다시 보기<small>엔딩마다 그 회차에 본 장면이 흘러갑니다</small></h3><div class="reelbtns">${Object.entries(al.reels).map(([k, r]) => `<button data-reel="${k}"><img src="${CHARS[k] ? facePath(k, 'happy') : 'img/ch/gpt/f_proud.webp'}" alt=""><b>${CHARS[k] ? CHARS[k].name + ' 엔딩' : '정규직 엔딩'}</b><small>${r.name} 사원 · 사진 ${r.list.length}장</small></button>`).join('')}</div>` : ''}
@@ -1949,9 +1962,9 @@ const Game = (() => {
   }
 
   // ── 돌발 상황: 평일 점심·퇴근 전에 가끔 끼어든다(하루 한 번, 같은 일은 한 번만) ──
-  const SUDDEN = ['sud1', 'sud2', 'sud3', 'sud4', 'sud5', 'sud6', 'sud7', 'sud8', 'sud9', 'sud10', 'sud11', 'sud12', 'sud13', 'sud14', 'sud15', 'sud16', 'sud17', 'sud18', 'sud19', 'sud20', 'sud21', 'sud22', 'sud23', 'sud24'];
+  const SUDDEN = ['sud1', 'sud2', 'sud3', 'sud4', 'sud5', 'sud6', 'sud7', 'sud8', 'sud9', 'sud10', 'sud11', 'sud12', 'sud13', 'sud14', 'sud15', 'sud16', 'sud17', 'sud18', 'sud19', 'sud20', 'sud21', 'sud22', 'sud23', 'sud24', 'sud25', 'sud26', 'sud27', 'sud28'];
   async function sudden() {
-    if (G.today._sud || G.day < 2 || (CAL[G.day] && CAL[G.day].am) || Math.random() > .4) return;
+    if (G.today._sud || G.day < 2 || (CAL[G.day] && CAL[G.day].am && !/^int/.test(CAL[G.day].am)) || Math.random() > .4) return;
     const left = SUDDEN.filter(k => !G.flags[k] && SCENES[k] && (k !== 'sud9' || wxOf() === 'r')); if (!left.length) return;
     const k = any(left); G.flags[k] = 1; G.today._sud = 1;
     await fadeIn(); await run(k); await fadeOut(); endScene();
@@ -4047,7 +4060,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v5.6.1 · 4월 수습 + 5월 정규직 + 6월 장마와 반년 · 직원 10명 · 4월 엔딩 11종 + 관계 엔딩 20종 · 5월 관계 엔딩 52종 + 후일담 · 휴대폰 대화 270편 · 번외 특별편 3편(지부장의 한 달 30일)</div>`;
+      <div class="ver">v5.7 · 4월 수습 + 5월 정규직과 야유회 + 6월 장마와 여름 여행 · 직원 10명 · 4월 엔딩 11종 + 관계 엔딩 20종 · 5월 관계 엔딩 52종 + 후일담 · 휴대폰 대화 270편 · 번외 특별편 3편(지부장의 한 달 30일)</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');

@@ -87,11 +87,13 @@ const LoveJuneUI = (() => {
       const v = K().view(localStorage, r); if (!v || v.finished) return;
       const day = v.day, rel = r.relationshipType, s0 = J().scene(r.route, day), s = SM() ? Object.assign({}, s0, { bg: SM().bgFor(6, r.route, day, s0.bg) }) : s0, B = X().BGM;
       A().setMode(true, r.name); A().clearLog(); await A().fadeOut();
+      const tr = typeof LoveTrip !== 'undefined' ? LoveTrip.on(6, day) : null;   // LOVE_V57 여름 여행
+      if (tr) { await LoveTrip.play(tr, { who: r.characterId, rel, route: r.route }, A()); await A().fadeOut(); }
       const sun = document.getElementById('s2sun'); if (sun) { if (s.bg[2]) sun.remove(); else sun.className = s.bg[1]; }
       await setScene(s.bg, WORK.includes(s.bg[0]) && day !== 19 ? null : 'casual', s.kind === 'common' ? B.common : s.kind === 'free' ? B.free : (B[rel] || 'calm'), day, r.route);
       const f0 = s.bg[3] ? null : firstFace(s.pre, r), ready = f0 && A().standReady ? A().standReady(f0) : null;
       await A().fadeIn();
-      await A().card(`6월 ${day}일 ${WD(day)}요일`, s.title, s.kind === 'route' ? `${ICON[rel]} ${kindName(s, r)}` : kindName(s, r), 1500);
+      if (!tr) await A().card(`6월 ${day}일 ${WD(day)}요일`, s.title, s.kind === 'route' ? `${ICON[rel]} ${kindName(s, r)}` : kindName(s, r), 1500);
       if (ready) await Promise.race([ready, new Promise(ok => setTimeout(ok, 1500))]);
       const act = stage(r, s.bg[3]);
       const cid = SM() && SM().juneCg(r.route, day), cgOn = cid ? await A().s2cg(cid) : false;   // 새 CG 는 선택지 전에 닫는다
