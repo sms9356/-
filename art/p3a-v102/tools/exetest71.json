@@ -1,0 +1,57 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "match",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":17.2}",
+   "st": "won",
+   "flips": 12,
+   "swaps": 1,
+   "t": 5.7
+  },
+  {
+   "how": "rps",
+   "size": [
+    852,
+    548
+   ],
+   "st": "won",
+   "r": 5,
+   "t": 3.59
+  },
+  {
+   "how": "rps wrong",
+   "frames": "{\"p50\":16.7,\"p95\":17.4}",
+   "st": "fail",
+   "why": "지부장: 바위 · 나: 가위\n“비겨라!”라고 했는데 져 버렸습니다."
+  },
+  {
+   "how": "simon",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":17.5}",
+   "st": "won",
+   "i": 5,
+   "t": 4.59
+  },
+  {
+   "how": "simon wrong",
+   "st": "fail",
+   "why": "1번째 지시는 “회의”였습니다.\n“보고”를 눌렀습니다."
+  }
+ ],
+ "state": "{\"ver\":\"ver 10.2 \",\"games\":101}",
+ "isolated": {
+  "stored": 1,
+  "clears": 0,
+  "profFiles": 11
+ },
+ "errs": "[]",
+ "realProfileTouched": false
+}
