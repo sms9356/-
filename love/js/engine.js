@@ -4116,7 +4116,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v5.8 · 4월 수습 · 5월 정규직과 야유회 · 6월 장마와 여름 여행 · 번외 특별편 3편</div>`;
+      <div class="ver">v5.9 · 4월 수습 · 5월 정규직과 야유회 · 6월 장마와 여름 여행 · 번외 특별편 3편</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');

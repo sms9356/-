@@ -26,6 +26,20 @@ const LoveSummer = (() => {
     s3_byeong_25: ['cg_s3_byeong_25', '농담 금지 십 분', 'rain'], s3_itwo_19: ['cg_s3_itwo_19', '적당히의 크기', 'steam'], s3_quokka_25: ['cg_s3_quokka_25', '끊긴 전화 다음', null],
     s3_ramu_25: ['cg_s3_ramu_25', '별이 하나 더', 'drizzle'], s3_mok_19: ['cg_s3_mok_19', '말로 찍은 사진', null], s3_aryeon_19: ['cg_s3_aryeon_19', '모델은 가만히', 'gust'],
     s3_mona_19: ['cg_s3_mona_19', '온실의 온도', 'dust'], s3_all_12: ['cg_s3_sea_12', '바다까지 두 시간', null], s3_all_30: ['cg_s3_end_30', '반년의 결재', null] };
+  // v5.9 6월 우정 · 업무 · 팀 경로 전용 컷신 20장. 사용자 승인 뒤에만 켠다. 네 번째 값 1 = 위쪽 메뉴 줄 아래부터 보이기
+  const ART59 = true;
+  const CG59 = {
+    s3_byeong__friendship_19: ['cg_s3_byeong_f19', '여섯 명의 야구표', null, 1], s3_singyu__friendship_19: ['cg_s3_singyu_f19', '중고 악보의 메모', 'dust', 1],
+    s3_mok__friendship_19: ['cg_s3_mok_f19', '심사 위원 없는 노래 대회', 'bokeh', 1], s3_ramu__friendship_19: ['cg_s3_ramu_f19', '김치전 사십 장', 'steam', 1],
+    s3_meru__friendship_19: ['cg_s3_meru_f19', '길 잃기 미션', null, 1], s3_quokka__friendship_19: ['cg_s3_quokka_f19', '현실 공방 체험', null, 1],
+    s3_aryeon__friendship_19: ['cg_s3_aryeon_f19', '물건 한 개의 전시회', 'dust', 1], s3_itwo__friendship_25: ['cg_s3_itwo_f25', '부탁이라는 말', 'rain', 1],
+    s3_mona__friendship_25: ['cg_s3_mona_f25', '큰 소리로 싫다고 한 날', null, 1], s3_gpt__friendship_19: ['cg_s3_gpt_f19', '길을 잃은 계획표', null, 1],
+    s3_byeong__workplace_19: ['cg_s3_byeong_w19', '골목 간판 봉사', null, 1], s3_singyu__workplace_25: ['cg_s3_singyu_w25', '결산 전날의 역할', null, 1],
+    s3_mok__workplace_19: ['cg_s3_mok_w19', '해 지는 시각', null, 1], s3_ramu__workplace_19: ['cg_s3_ramu_w19', '식품 박람회의 발바닥', null, 1],
+    s3_meru__workplace_25: ['cg_s3_meru_w25', '자리를 비우는 연습', null, 1], s3_quokka__workplace_19: ['cg_s3_quokka_w19', '서버 옮기는 토요일', null, 1],
+    s3_aryeon__workplace_19: ['cg_s3_aryeon_w19', '인쇄기 앞의 색', null, 1], s3_itwo__workplace_19: ['cg_s3_itwo_w19', '채용 박람회의 반대편', null, 1],
+    s3_mona__workplace_25: ['cg_s3_mona_w25', '물이 새는 창고', null, 1], s3_normal_19: ['cg_s3_normal_19', '혼자 노는 토요일', null, 1] };
+  if (ART59) Object.assign(CG, CG59);
   const cg = id => (ART && CG[id]) || null;
   const cgIds = () => ART ? Object.keys(CG) : [];
   const juneCg = (route, day) => cg(`s3_${route}_${day}`) ? `s3_${route}_${day}` : cg(`s3_all_${day}`) ? `s3_all_${day}` : null;
@@ -176,6 +190,6 @@ const LoveSummer = (() => {
     const s = (al && al.summer) || {}, n = ORDER.filter(k => s[PLAY[k].id]).length;
     return `<div class="s2gal"><div class="hd"><b>🌻 여름 수집품 ${n} / ${ORDER.length}</b></div><div class="rows smr">${ORDER.map(k => { const p = PLAY[k], v = s[p.id], [mo, d] = k.split(':'); return `<div class="en${v ? ' on' : ''}"><i>${v ? p.ic : '🔒'}</i><b>${v ? p.name : '???'}</b><small>${v ? stars(v) : `${mo}월 ${d}일 자유 일정`}</small></div>`; }).join('')}</div></div>`;
   }
-  return { ART, bgFor, hubBg, cg, cgIds, juneCg, info, table, weather, clear, now: () => cur, has, play, board, album, _t: { PLAY, REACT, CG, SWAP, NEWBG, KIND, WET, OUT, gradeGauge, gradeTap } };
+  return { ART, bgFor, hubBg, cg, cgIds, juneCg, info, table, weather, clear, now: () => cur, has, play, board, album, _t: { PLAY, REACT, CG, CG59, ART59, SWAP, NEWBG, KIND, WET, OUT, gradeGauge, gradeTap } };
 })();
 if (typeof module === 'object' && module.exports) module.exports = LoveSummer;

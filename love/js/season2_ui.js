@@ -317,7 +317,7 @@ const LoveS2UI = (() => {
     let m = c.id.match(/^s(2out|3pool)_(\w+)$/); if (m) return `${m[1] === '2out' ? '5월 21일' : '6월 26일'} · ${CHARS[m[2]] ? nameOf(m[2]) : '단체사진'}`;
     if (c.id.startsWith('s2ev_')) return `5월 ${+c.src.match(/_(\d+)\.webp$/)[1]}일`;
     m = c.id.match(/^s([23])_(.+)_(\d+)$/); if (!m) return '???';
-    const rt = m[2] === 'common' || m[2] === 'all' ? null : routeOf(m[2]); return `${m[1] === '2' ? 5 : 6}월 ${+m[3]}일${rt ? ` · ${nameOf(rt.characterId)} ${REL[rt.relationship]}` : ''}`;
+    const rt = m[2] === 'common' || m[2] === 'all' ? null : routeOf(m[2]); return `${m[1] === '2' ? 5 : 6}월 ${+m[3]}일${rt ? ` · ${m[2] === 'normal' ? '자기 성장' : `${nameOf(rt.characterId)} ${REL[rt.relationship]}`}` : ''}`;
   }
   function gallery() {
     const { s } = readS(), got = s ? gotEnds(s) : {}, by = {}, smr = (SM() ? SM().album(A().album()) : '') + (TR() ? TR().album(A().album()) : '');
