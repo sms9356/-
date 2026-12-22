@@ -120,7 +120,8 @@ const Game = (() => {
 
   // ───────── 저장 ─────────
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 환경 */ } };
+  let storeWarned = false;
+  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { if (!storeWarned) { storeWarned = true; try { toast('<span class="ico">⚠</span><span>저장하지 못했어요. 브라우저 저장 공간이나 시크릿 모드를 확인하고, <b>설정 → 백업</b>을 받아 두세요</span>', 'minus'); } catch (x) { /* 화면이 아직 없음 */ } } return false; } };
   let SPECIAL = null;   // LOVE_V511_SP: 특별편 재생 중에는 본편 저장을 건드리지 않는다
   const save = () => { readFlush(); return G && !SPECIAL && store(SAVE_KEY, G); };
   function newState(name) {
@@ -147,7 +148,7 @@ const Game = (() => {
   const fast = () => skip || ctrl;
   async function advance(len = 20) {
     if (fast()) { await sleep(40); return; }
-    if (auto) { await Promise.race([waitInput(), sleep((1100 + len * 62) * (AUTO_X[opt.autoS] || 1))]); waiter = null; return; }
+    if (auto) { await Promise.race([waitInput(), sleep((1100 + len * 62) * (AUTO_X[opt.autoS] || 1))]); waiter = null; while (busyModal || uiHidden()) await sleep(200); return; }
     await waitInput();
   }
 
@@ -1044,6 +1045,7 @@ const Game = (() => {
       busyModal++;
       const m = $('#modal'); m.classList.remove('hidden');
       m.innerHTML = `<div class="sheet">${closable ? '<button class="x" data-close>✕</button>' : ''}${html}</div>`;
+      m.classList.toggle('zoomable', !!m.querySelector('.set, .help, .bak, .slots, .album, .note, .log, .rom-box'));   // v5.8 휴대폰에서 글씨를 키울 창
       const done = v => { busyModal = Math.max(0, busyModal - 1); m.classList.add('hidden'); m.innerHTML = ''; m.onclick = null; modalClose = null; SND.sfx('click'); res(v); };
       modalClose = closable ? () => done(null) : null;
       m.onclick = e => { if (e.target.closest('[data-close]') || (closable && e.target === m)) done(null); };
@@ -1106,45 +1108,77 @@ const Game = (() => {
   });
   const openLog = () => modal(`<h3>📜 대화 기록</h3><div class="scroll"><div class="log">${logs.map(l => `<div>${l.n ? `<b>${l.n}</b>` : ''}${l.t}</div>`).join('') || '<div>아직 기록이 없어요</div>'}</div></div>`, m => { const s = m.querySelector('.scroll'); s.scrollTop = s.scrollHeight; });
   // 전체 화면(v2.9.4): 설정 단추 · F 키
-  function toggleFs() { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { /* 지원 안 함 */ } }
+  function toggleFs() { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { if (matchMedia('(pointer: coarse)').matches && screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape'); }).catch(() => {}); } catch (e) { /* 지원 안 함 */ } }
   // 백업 · 복원(v2.9.4): 저장·슬롯·앨범·업적·읽은 대사를 글자 코드 하나로 묶어 옮긴다(브라우저 저장소가 지워져도 되살릴 수 있게)
   const BAK_KEYS = () => [SAVE_KEY, ALBUM_KEY, READ_KEY, OPT_KEY, ...['eve', 1, 2, 3].map(SLOT_KEY)];
   const b64e = t => { const u = new TextEncoder().encode(t); let r = ''; for (let i = 0; i < u.length; i += 8192) r += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(r); };
   const b64d = t => new TextDecoder().decode(Uint8Array.from(atob(t), ch => ch.charCodeAt(0)));
+  // v5.8: 5월 · 6월 · 휴대폰 · 번외 기록도 같은 코드에 담는다. 옛 코드에는 그 칸이 없으므로, 코드에 없는 5월 · 6월 · 번외 기록은 지우지 않고 그대로 둔다
+  const BAK_EXTRA = { 'jr-love-s2-v2': '5월', 'jr-love-s2-v1': '이전 시즌 2', 'jr-love-v55-sidecar-v1': '휴대폰 · 6월', 'jr-love-chief-month-v1': '지부장의 한 달', 'jr-love-gpt-special-v1': '지부장님도 퇴근하겠습니다' };
+  function bakWhat(d) {
+    const out = [], sv = d[SAVE_KEY] && JSON.parse(d[SAVE_KEY]); if (sv) out.push('4월 진행(' + dayLabel(sv) + ')');
+    const n = ['eve', 1, 2, 3].filter(k => d[SLOT_KEY(k)]).length; if (n) out.push('저장 슬롯 ' + n + '개');
+    const al = d[ALBUM_KEY] && JSON.parse(d[ALBUM_KEY]); if (al) out.push('앨범(엔딩 ' + Object.keys(al.ends || {}).length + ')');
+    for (const k in BAK_EXTRA) if (d[k]) out.push(BAK_EXTRA[k]);
+    return out;
+  }
+  // 코드 → 저장 값. 읽을 수 없거나 모르는 내용이면 아무것도 바꾸지 않도록 먼저 모두 검사한다
+  function bakParse(code) {
+    const t = String(code).trim().replace(/\s+/g, ''); if (!t.startsWith('JRLOVE1:')) throw new Error('prefix');
+    const d = JSON.parse(b64d(t.slice(8))), ok = [...BAK_KEYS(), ...Object.keys(BAK_EXTRA)], out = {};
+    if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('shape');
+    for (const [k, v] of Object.entries(d)) if (ok.includes(k)) { if (typeof v !== 'string') throw new Error('value'); JSON.parse(v); out[k] = v; }
+    if (!Object.keys(out).length) throw new Error('empty');
+    const fake = k => ({ getItem: x => (x === k ? out[k] : null) });
+    if (out['jr-love-s2-v2'] && typeof LoveSeason2R2 !== 'undefined') LoveSeason2R2.read(fake('jr-love-s2-v2'));
+    if (out['jr-love-v55-sidecar-v1'] && typeof LoveLifeCore !== 'undefined') LoveLifeCore.read(fake('jr-love-v55-sidecar-v1'));
+    if (out['jr-love-chief-month-v1'] && typeof LoveChiefCore !== 'undefined') LoveChiefCore.check(JSON.parse(out['jr-love-chief-month-v1']));
+    return out;
+  }
+  function bakRestore(out) {   // 도중에 실패하면 원래대로 되돌린다
+    const keys = [...BAK_KEYS(), ...Object.keys(BAK_EXTRA)], old = keys.map(k => [k, localStorage.getItem(k)]);
+    try { for (const k of BAK_KEYS()) if (!(k in out)) localStorage.removeItem(k); for (const k in out) localStorage.setItem(k, out[k]); }
+    catch (e) { for (const [k] of old) localStorage.removeItem(k); for (const [k, v] of old) if (v !== null) localStorage.setItem(k, v); throw e; }
+  }
+  function bakCode() { const data = {}; for (const k of [...BAK_KEYS(), ...Object.keys(BAK_EXTRA)]) { const v = localStorage.getItem(k); if (v) data[k] = v; } return { data, code: 'JRLOVE1:' + b64e(JSON.stringify(data)) }; }
   function openBackup() {
     readFlush(); if (G) save();
-    const data = {}; for (const k of BAK_KEYS()) { const v = localStorage.getItem(k); if (v) data[k] = v; }
-    let code = ''; try { code = 'JRLOVE1:' + b64e(JSON.stringify(data)); } catch (e) { code = ''; }
-    return modal(`<h3>📦 백업 · 복원<small>진행 · 저장 슬롯 · 엔딩 앨범 · 업적을 코드 하나로 옮겨요</small></h3>
-      <div class="bak"><label>내 백업 코드 <small>(${Math.round(code.length / 1024)}KB)</small></label><textarea readonly id="bk-out">${code}</textarea>
-      <div class="row"><button class="btn" data-bk="copy">📋 복사하기</button><button class="btn sub" data-bk="file">💾 파일로 받기</button></div>
-      <label>백업 코드 붙여넣기</label><textarea id="bk-in" placeholder="JRLOVE1: 로 시작하는 코드를 붙여 넣으세요"></textarea>
-      <div class="row"><button class="btn sub" data-bk="load">↩ 복원하기</button></div><p class="msg" id="bk-msg"></p></div>`, (m) => {
+    let code = '', what = []; try { const c = bakCode(); code = c.code; what = bakWhat(c.data); } catch (e) { /* 아래 안내 */ }
+    const file = (name, text) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+    const day = new Date().toISOString().slice(0, 10);
+    return modal(`<h3>📦 백업 · 복원<small>4월 · 5월 · 6월 · 앨범 · 번외 기록을 코드 하나로 옮겨요</small></h3>
+      <div class="scroll"><div class="bak"><p class="bk-what">${what.length ? '담긴 기록: ' + what.join(' · ') : '아직 담을 기록이 없어요'}</p><label>내 백업 코드 <small>(${Math.ceil(code.length / 1024)}KB)</small></label><textarea readonly id="bk-out">${code}</textarea>
+      <div class="row"><button class="btn" data-bk="file">💾 파일로 받기</button><button class="btn sub" data-bk="copy">📋 복사하기</button></div>
+      <label>백업 되살리기 <small>(파일을 고르거나 코드를 붙여 넣으세요)</small></label><textarea id="bk-in" placeholder="JRLOVE1: 로 시작하는 코드를 붙여 넣으세요"></textarea>
+      <div class="row"><label class="btn sub bk-file">📂 파일 고르기<input type="file" accept=".txt,text/plain" hidden></label><button class="btn sub" data-bk="load">↩ 복원하기</button></div><p class="msg" id="bk-msg"></p></div></div>`, (m) => {
       const msg = t => { m.querySelector('#bk-msg').textContent = t; };
       m.querySelector('[data-bk=copy]').onclick = async () => { const ta = m.querySelector('#bk-out'); try { await navigator.clipboard.writeText(code); msg('복사했어요. 메모장 등에 붙여 넣어 보관하세요.'); } catch (e) { ta.select(); document.execCommand('copy'); msg('복사했어요.'); } };
-      m.querySelector('[data-bk=file]').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' })); a.download = `jiryeok-love-backup-${new Date().toISOString().slice(0, 10)}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); msg('파일로 받았어요.'); };
+      m.querySelector('[data-bk=file]').onclick = () => { file(`jiryeok-love-backup-${day}.txt`, code); msg('파일로 받았어요.'); };
+      m.querySelector('.bk-file input').onchange = async e => { const f = e.target.files[0]; if (!f) return; m.querySelector('#bk-in').value = (await f.text()).trim(); msg('파일을 읽었어요. 「복원하기」를 누르면 확인한 뒤 바꿔요.'); };
       m.querySelector('[data-bk=load]').onclick = () => {
-        const t = m.querySelector('#bk-in').value.trim();
+        const t = m.querySelector('#bk-in').value.trim(); let d;
         if (!t.startsWith('JRLOVE1:')) { msg('코드가 올바르지 않아요. JRLOVE1: 로 시작해야 해요.'); return; }
-        let d; try { d = JSON.parse(b64d(t.slice(8))); } catch (e) { msg('코드를 읽지 못했어요. 끝까지 다 붙여 넣었는지 확인해 주세요.'); return; }
-        if (!confirm('지금 기기의 진행과 앨범이 백업 내용으로 바뀝니다. 복원할까요?')) return;
-        for (const k of BAK_KEYS()) localStorage.removeItem(k);
-        for (const [k, v] of Object.entries(d)) if (BAK_KEYS().includes(k)) localStorage.setItem(k, v);
-        location.reload();
+        try { d = bakParse(t); } catch (e) { msg('코드를 읽지 못했어요. 끝까지 다 붙여 넣었는지 확인해 주세요. 바뀐 것은 없어요.'); return; }
+        const keep = Object.keys(BAK_EXTRA).filter(k => !d[k] && localStorage.getItem(k)).map(k => BAK_EXTRA[k]);
+        if (!confirm('이 백업으로 바꿀까요?\n담긴 기록: ' + bakWhat(d).join(' · ') + (keep.length ? '\n백업에 없어서 그대로 두는 기록: ' + keep.join(' · ') : '') + '\n지금 기록은 파일로 먼저 받아 둘게요.')) return;
+        file(`jiryeok-love-before-restore-${day}.txt`, code);
+        try { bakRestore(d); } catch (e) { msg('저장 공간이 부족해 복원하지 못했어요. 원래 기록으로 되돌렸어요.'); return; }
+        setTimeout(() => location.reload(), 900);
       };
     });
   }
   // 수습 안내서(v2.9.9): 늘어난 규칙을 한 화면에 정리
   function openHelp() {
     const sec = (ic, t, list) => `<section><h4>${ic} ${t}</h4><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul></section>`;
-    return modal(`<h3>📖 수습 안내서<small>지력상사 인사팀 발행 · 4월 한 달을 잘 보내는 법</small></h3><div class="scroll"><div class="help">
+    return modal(`<h3>📖 수습 안내서<small>지력상사 인사팀 발행 · 4월 수습부터 6월 장마까지</small></h3><div class="scroll"><div class="help">
       ${sec('🗓️', '하루의 흐름', ['평일: 출근 전 30분 → 오전 업무 → 점심 → 퇴근 전 → 퇴근 후 → 밤(집)', '주말: 오전 · 오후 · 저녁 세 번 나들이', '4월 30일 창립기념일 밤에 엔딩을 맞아요'])}
       ${sec('💗', '호감도와 엔딩', [`하트 1개 = 호감도 ${NEED.end / 5}`, `인물마다 이야기 3편: 호감도 ${NEED.ev2} 이상(4월 ${EV_DAY[1] + 1}일부터), ${NEED.ev3} 이상(4월 ${EV_DAY[2] + 1}일부터)에 다음 편이 열려요. 지도에 <b>!</b> 표시`, `이야기 3편을 다 보고 호감도 ${NEED.end}(하트 5개)가 되면 창립기념일 밤에 마음을 전할 수 있어요`, `호감도 ${DATE_NEED} 이상이면 주말에 데이트 신청이 와요`, '📒 수첩에는 만난 동료만 적혀요. 가까워질수록 소개 · 좋아하는 것 · 생일 · 최애 · 취미가 하나씩 열리고, 호감도 MAX면 📷 시크릿 사진이 열려요', '💬 수다 떨기는 호감도에 따라 대화 내용과 말투가 달라져요'])}
       ${sec('🤝', '약속 · 메시지 · 선물', [`휴대폰 메시지로 점심·퇴근 후·주말 약속을 잡아요 (하루 최대 ${APPT_MAX}개). 어기면 호감도가 내려가요`, '수첩에 적힌 좋아하는 것을 선물하면 크게 올라요. 생일엔 두 배', '퇴근 후 동료의 취미 장소에서 마주치면 취미를 알게 돼요'])}
       ${sec('♥', '마음 수첩 · 마음 앨범 (v4.5)', ['호감도가 쌓이면 만난 뒤 「조금 더 이야기한다」로 인물마다 감정 이야기 3편이 이어져요. 고른 답은 다음 이야기에서 기억돼요', '「다음 만남을 약속한다」로 인물마다 데이트 2편을 미리 잡을 수 있어요 (저녁 6시, 6일 안의 비어 있는 날). 📒 수첩 → ♥ 마음 수첩에서 날짜를 바꾸거나 취소해도 호감도는 줄지 않아요', '약속 전날 밤에는 그 사람이 개인톡으로 「내일 6시, ○○」 확인 메시지를 보내요. 약속한 날 저녁에는 「약속 장소로 간다 · 다른 날짜로 변경한다 · 오늘은 만나지 않는다」를 고를 수 있어요', '비 오는 날 · 퇴근길 · 마지막 주 같은 순간에는 공통 이야기 8편이 인물마다 다른 말투로 열려요', '엔딩을 본 인물은 🖼️ 앨범 → ♥ 마음 앨범에서 그 인물 시점 이야기 2편과 후일담 2편을 볼 수 있어요. 다시 보기는 호감도와 일정을 바꾸지 않아요', '감정 이야기 두 편을 함께한 뒤에는 그 사람의 성격이나 일 때문에 마음이 엇갈리는 날(갈등)이 오고, 다음 날 이후 화해 이야기가 이어져요. 어떤 답도 호감도를 깎지 않아요. 화해한 날 밤에는 톡이 한 통 와요', '♥ 마음 수첩의 「함께 쌓아 온 것」은 점수가 아니라 지금까지 고른 방식(들어 주기 · 거리 존중 · 솔직한 대화 …)의 기록이에요', '집에서 🧊 냉장고를 누르면 가진 간식 · 물건, 배송 중인 택배, 최근에 산 것을 볼 수 있어요'])}
       ${sec('📈', '수습 평가', [`평가 점수 = 업무 점수 + 알게 된 취미 × 2 (S ${GRADE.S} · A ${GRADE.A} 이상)`, '아침 일찍 출근 · 내 자리 업무 · 야근으로 업무 점수가 올라요', '4월 15일 중간 면담에서 정한 목표는 평가 날 지부장님이 확인해요'])}
-      ${sec('🎋', '사내 생활', ['🎵 장소와 시간마다 배경음과 주변 소리(사무실 · 카페 · 빗소리 · 밤 풀벌레 · 물결 · 거리)가 달라요. ⚙ 설정에서 배경음과 효과음 크기를 따로 맞출 수 있어요', '⚡ 평일 점심·퇴근 전에는 돌발 상황(24가지)이 가끔 끼어들어요', '누군가와 이야기할 때, 나를 좋아하는 다른 동료가 질투할 때가 있어요', '꽤 가까워지면 사내 익명 게시판에 소문이 날 수도…', '가까운 동료가 몸살로 쉬는 날엔, 퇴근길에 챙겨 줄 수 있어요', '아침 책상에 이름 없는 포스트잇이 붙어 있으면, 단서를 보고 주인을 맞혀 보세요', '💬 밤마다 「지력상사 수다방」 단톡방에 새 대화가 올라와요. 대화가 실시간으로 이어지고, 가끔 약속 제안도 와요', '💻 집 책상 위 노트북으로 지력그램(스토리) · 오늘 일정 · 이메일 · 단톡방을 볼 수 있어요', '🏋️ 새 장소: 헬스장 · 미술관 · 꽃집', '💌 가까워지면 동료가 밤에 먼저 개인톡을 보내요. 사진이 올 때도, 약속을 잡자고 할 때도 있어요', '🛍️ 노트북 「지력몰」에서 선물을 주문하면 다음 날 아침 도착 · 🃏 「짝 맞추기」는 하루 한 번 기분 전환', '📢 메신저 맨 위 「사내 공지」방: 공지 확인 · 가끔 퀴즈 이벤트(상품권)', '📱 휴대폰 홈 화면과 💻 노트북은 같은 앱 · 같은 기록이에요. 메신저 「연락처」 탭에서 상태 메시지와 프로필을 볼 수 있어요', '📸 지력그램 「👤 내 계정」에서 사진첩 사진으로 하루 한 번 글을 올려요. 다음 날 아침 동료 댓글 · ♥ 답글로 호감 +1', '🪪 점심 지도 아래의 「구내식당」(식권) · 「밖에서 먹기」, 오후 3시의 업무 고르기, 4월 13일 당일 출장이 생겼어요. 휴대폰 「사원증」 앱에서 식단표와 사내 안내도를 볼 수 있어요', '🔀 고른 선택지는 「나의 스타일」(성실 · 다정 · 재치)로 쌓이고, 점수가 높으면 그 스타일만 고를 수 있는 선택지가 생겨요. 오후 3시에 가끔 이어지는 「견적서 사건」은 앞에서 고른 대로 장면이 달라지고, 동료들은 날씨 · 요일 · 어제 있었던 일에 맞춰 다른 인사를 해요. 「사원증」 앱 → 나의 스타일', '🍀 휴대폰 · 노트북의 「데일리」 앱: 오늘의 운세(행운의 동료를 만나면 ♥+1) · 주간 미션(보상) · 동네 스탬프 북(가 본 곳 수만큼 보상)', '🎉 동네 축제 기간엔 그 장소에 동료가 자주 나와요. 만나면 「함께 즐기기」로 호감이 더 올라요 (달력 · 지도에 표시)', '⛰️ 새 야외 장소: 뒷산 둘레길 · 도심 캠핑장(주말) · 강변 자전거길 · 야시장', '📅 달력에서 날짜를 누르면 그날의 일정이 모두 보여요. 평일 퇴근 후 「내 일정」(공부 · 헬스 · 부업 · 안부 전화)을 등록하고, 메모를 남기고, 약속도 바로 신청할 수 있어요', '💬 화면 위 톡 버튼으로 언제든 메신저를 열고, 동료에게 먼저 톡을 보낼 수 있어요(직접 입력 · 빠른 답장 · 이모티콘). 낮에 먼저 온 톡에 바로 답하면 더 좋아해요', '🎽 4월 15일 사내 공지에서 동호회(러닝 · 보드게임 · 사진 · 그림)에 가입할 수 있어요. 매주 정해진 요일, 퇴근 지도에서 「동호회 모임」', '🔔 휴대폰 홈과 노트북에 같은 알림이 모여요 · 아주 가까워지면 세 번째 개인톡이 와요', '💰 돈 버는 법: 💼 부업(하루 한 번 오탈자 찾기) · 🏷️ 중고 장터(물건 팔기) · 🏅 업무 ' + BONUS_STEP + '점마다 성과급 · 🃏 짝 맞추기 상금 · 📢 퀴즈 상품권', '4월 23일은 첫 월급날 · 4월 26일엔 내가 만든 「지력 위클리」 창간호', '창립기념일 전날 밤, 마음 결재 서류를 써 둘 수 있어요'])}
-      ${sec('⌨️', '조작', ['Space · Enter · 클릭: 다음 대사 / 숫자 1~9: 선택지', 'Ctrl 누르고 있기: 빨리 넘기기 / H 또는 우클릭: 대화창 숨기기 / F: 전체 화면', '진행은 장면마다 자동 저장 · 설정에서 저장 슬롯과 백업 코드를 쓸 수 있어요'])}
+      ${sec('🎋', '사내 생활', ['🎵 장소와 시간마다 배경음과 주변 소리(사무실 · 카페 · 빗소리 · 밤 풀벌레 · 물결 · 거리)가 달라요. ⚙ 설정에서 배경음과 효과음 크기를 따로 맞출 수 있어요', '⚡ 평일 점심·퇴근 전에는 돌발 상황(${SUDDEN.length}가지)이 가끔 끼어들어요', '누군가와 이야기할 때, 나를 좋아하는 다른 동료가 질투할 때가 있어요', '꽤 가까워지면 사내 익명 게시판에 소문이 날 수도…', '가까운 동료가 몸살로 쉬는 날엔, 퇴근길에 챙겨 줄 수 있어요', '아침 책상에 이름 없는 포스트잇이 붙어 있으면, 단서를 보고 주인을 맞혀 보세요', '💬 밤마다 「지력상사 수다방」 단톡방에 새 대화가 올라와요. 대화가 실시간으로 이어지고, 가끔 약속 제안도 와요', '💻 집 책상 위 노트북으로 지력그램(스토리) · 오늘 일정 · 이메일 · 단톡방을 볼 수 있어요', '🏋️ 새 장소: 헬스장 · 미술관 · 꽃집', '💌 가까워지면 동료가 밤에 먼저 개인톡을 보내요. 사진이 올 때도, 약속을 잡자고 할 때도 있어요', '🛍️ 노트북 「지력몰」에서 선물을 주문하면 다음 날 아침 도착 · 🃏 「짝 맞추기」는 하루 한 번 기분 전환', '📢 메신저 맨 위 「사내 공지」방: 공지 확인 · 가끔 퀴즈 이벤트(상품권)', '📱 휴대폰 홈 화면과 💻 노트북은 같은 앱 · 같은 기록이에요. 메신저 「연락처」 탭에서 상태 메시지와 프로필을 볼 수 있어요', '📸 지력그램 「👤 내 계정」에서 사진첩 사진으로 하루 한 번 글을 올려요. 다음 날 아침 동료 댓글 · ♥ 답글로 호감 +1', '🪪 점심 지도 아래의 「구내식당」(식권) · 「밖에서 먹기」, 오후 3시의 업무 고르기, 4월 13일 당일 출장이 생겼어요. 휴대폰 「사원증」 앱에서 식단표와 사내 안내도를 볼 수 있어요', '🔀 고른 선택지는 「나의 스타일」(성실 · 다정 · 재치)로 쌓이고, 점수가 높으면 그 스타일만 고를 수 있는 선택지가 생겨요. 오후 3시에 가끔 이어지는 「견적서 사건」은 앞에서 고른 대로 장면이 달라지고, 동료들은 날씨 · 요일 · 어제 있었던 일에 맞춰 다른 인사를 해요. 「사원증」 앱 → 나의 스타일', '🍀 휴대폰 · 노트북의 「데일리」 앱: 오늘의 운세(행운의 동료를 만나면 ♥+1) · 주간 미션(보상) · 동네 스탬프 북(가 본 곳 수만큼 보상)', '🎉 동네 축제 기간엔 그 장소에 동료가 자주 나와요. 만나면 「함께 즐기기」로 호감이 더 올라요 (달력 · 지도에 표시)', '⛰️ 새 야외 장소: 뒷산 둘레길 · 도심 캠핑장(주말) · 강변 자전거길 · 야시장', '📅 달력에서 날짜를 누르면 그날의 일정이 모두 보여요. 평일 퇴근 후 「내 일정」(공부 · 헬스 · 부업 · 안부 전화)을 등록하고, 메모를 남기고, 약속도 바로 신청할 수 있어요', '💬 화면 위 톡 버튼으로 언제든 메신저를 열고, 동료에게 먼저 톡을 보낼 수 있어요(직접 입력 · 빠른 답장 · 이모티콘). 낮에 먼저 온 톡에 바로 답하면 더 좋아해요', '🎽 4월 15일 사내 공지에서 동호회(러닝 · 보드게임 · 사진 · 그림)에 가입할 수 있어요. 매주 정해진 요일, 퇴근 지도에서 「동호회 모임」', '🔔 휴대폰 홈과 노트북에 같은 알림이 모여요 · 아주 가까워지면 세 번째 개인톡이 와요', '💰 돈 버는 법: 💼 부업(하루 한 번 오탈자 찾기) · 🏷️ 중고 장터(물건 팔기) · 🏅 업무 ' + BONUS_STEP + '점마다 성과급 · 🃏 짝 맞추기 상금 · 📢 퀴즈 상품권', '4월 23일은 첫 월급날 · 4월 26일엔 내가 만든 「지력 위클리」 창간호', '창립기념일 전날 밤, 마음 결재 서류를 써 둘 수 있어요'])}
+      ${sec('🌿', '4월이 끝난 뒤', ['4월 엔딩을 본 사람과의 관계로 타이틀의 「5월 이야기」가 열려요. 하루에 한 장면씩, 고르는 즉시 저장돼요', '5월을 완주한 회차에서 6월 이야기가 이어져요', '🏕️ 5월 21일은 단체 야유회, 🏊 6월 26일은 여름 여행이에요. 한 번에 세 사람을 만나고, 못 만난 사람은 앨범의 「다시 가기」로 만날 수 있어요', '🖼 5월 · 6월 앨범의 잠긴 그림에는 언제 볼 수 있는지 적혀 있어요', '🎬 「번외 특별편」은 지부장의 눈으로 보는 이야기예요. 언제든 시작할 수 있고 본편에 영향이 없어요'])}
+      ${sec('⌨️', '조작', ['Space · Enter · 클릭: 다음 대사 / 숫자 1~9: 선택지', 'Ctrl 누르고 있기: 빨리 넘기기 / H 또는 우클릭: 대화창 숨기기 / F: 전체 화면', '휴대폰: 화면 위 단추로 자동 · 스킵 · 기록 · 숨기기 (5월 · 6월 · 번외에서도 똑같이 쓸 수 있어요)', '진행은 장면마다 자동 저장 · 설정의 「백업 · 복원」 하나로 4월부터 6월, 번외 기록까지 모두 옮길 수 있어요'])}
       </div></div><div class="row"><button class="btn" data-close>닫기</button></div>`);
   }
   function openSettings(inGame) {
@@ -1156,14 +1190,14 @@ const Game = (() => {
       <label>대사창 불투명도 <input type="range" min="40" max="100" value="${opt.dlgA}" data-o="dlgA"></label>
       <label>자동 진행 속도 <input type="range" min="1" max="5" step="1" value="${opt.autoS}" data-o="autoS"></label>
       <label class="ck wide">빨리 넘기기 <select data-k="skipAll"><option value="0"${opt.skipAll ? '' : ' selected'}>읽은 대사만 (처음 보는 대사에서 멈춤)</option><option value="1"${opt.skipAll ? ' selected' : ''}>전부</option></select></label>
-      </div><div class="row">${inGame ? '<button class="btn sub" data-go="slots">💾 저장 · 불러오기</button><button class="btn sub" data-go="title">타이틀로</button>' : '<button class="btn sub" data-go="wipe">저장 지우기</button>'}<button class="btn" data-close>닫기</button></div>
+      </div><div class="row">${inGame === 'play' ? '<button class="btn sub" data-go="leave">🏠 타이틀로</button>' : inGame ? '<button class="btn sub" data-go="slots">💾 저장 · 불러오기</button><button class="btn sub" data-go="title">타이틀로</button>' : '<button class="btn sub" data-go="wipe">저장 지우기</button>'}<button class="btn" data-close>닫기</button></div>
       <div class="row"><button class="btn sub" data-go="fs">⛶ 전체 화면${document.fullscreenElement ? ' 끄기' : ''}</button><button class="btn sub" data-go="bak">📦 백업 · 복원</button><button class="btn sub" data-go="help">📖 수습 안내서</button></div>
       <p style="font-size:14px;opacity:.7">진행은 장면이 바뀔 때마다 자동으로 저장됩니다 · Space/Enter 다음 · Ctrl 누르고 있으면 빨리 넘기기 · F 전체 화면</p>`,
       (m, done) => {
         m.querySelectorAll('[data-o]').forEach(i => { i[i.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => { opt[i.dataset.o] = +i.value; applyOpt(); store(OPT_KEY, opt); }; });
         m.querySelectorAll('input[data-k]').forEach(i => { i.oninput = () => { const k = i.dataset.k; opt[k] = k === 'cps' ? +i.value : i.value / 100; if (k !== 'cps') SND.set(k, opt[k]); store(OPT_KEY, opt); }; });
         m.querySelectorAll('select[data-k]').forEach(i => { i.onchange = () => { opt[i.dataset.k] = i.value === '1'; store(OPT_KEY, opt); }; });
-        m.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { if (b.dataset.go === 'fs') { toggleFs(); done(); } else if (b.dataset.go === 'help') { done(); openHelp(); } else if (b.dataset.go === 'bak') { done(); openBackup(); } else if (b.dataset.go === 'slots') { done(); openSlots(true); } else if (b.dataset.go === 'title') { save(); location.reload(); } else if (confirm('저장된 진행과 앨범을 모두 지울까요?')) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(ALBUM_KEY); localStorage.removeItem(READ_KEY); ['eve', 1, 2, 3].forEach(n => localStorage.removeItem(SLOT_KEY(n))); location.reload(); } }; });
+        m.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { if (b.dataset.go === 'fs') { toggleFs(); done(); } else if (b.dataset.go === 'help') { done(); openHelp(); } else if (b.dataset.go === 'bak') { done(); openBackup(); } else if (b.dataset.go === 'slots') { done(); openSlots(true); } else if (b.dataset.go === 'leave') { if (confirm('타이틀로 나갈까요? 지금 보던 장면은 다음에 처음부터 다시 나와요. 이미 끝낸 날은 저장돼 있어요.')) { readFlush(); location.reload(); } } else if (b.dataset.go === 'title') { save(); location.reload(); } else if (confirm('4월 진행 · 저장 슬롯 · 앨범(엔딩 · 그림 · 여행 기록) · 읽은 대사를 모두 지울까요?\n5월 · 6월 진행과 번외 특별편 기록은 지우지 않아요. 되돌릴 수 없으니 먼저 「백업 · 복원」에서 백업해 두세요.')) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(ALBUM_KEY); localStorage.removeItem(READ_KEY); ['eve', 1, 2, 3].forEach(n => localStorage.removeItem(SLOT_KEY(n))); location.reload(); } }; });
       });
   }
   // v4.7 엔딩 앨범 「또 다른 마무리」: 잠긴 칸은 제목을 숨긴다(스포일러 없음). 기존 엔딩 수(n / 11)에는 넣지 않는다
@@ -1179,12 +1213,31 @@ const Game = (() => {
     const got = al.relationshipEnds || {}, rid = (id, t) => id + '__' + t, n = keys.filter(([id, t]) => got[rid(id, t)]).length;
     const s2 = typeof LoveS2UI !== 'undefined' ? LoveS2UI.albumInfo() : null;
     return `<h3 style="margin-top:18px">🤝 관계 엔딩<small>${n} / ${keys.length} · 친구 · 직장관계로 맺은 4월의 결말</small></h3><div class="reelbtns xends">${keys.map(([id, t]) => got[rid(id, t)] ? `<button type="button" class="xend" disabled><img src="${facePath(id, 'happy')}" alt=""><span><b>${SCENES[`r2end_${id}_${t}`].title}</b><small>${CHARS[id].name} · ${REL_ICON[t]} ${REL_LABEL[t]}</small></span></button>` : `<button type="button" class="xend lock" disabled aria-label="잠긴 관계 엔딩"><span class="lk">🔒</span><span><b>???</b><small>${REL_ICON[t]} ${REL_LABEL[t]}</small></span></button>`).join('')}</div>
-      ${s2 ? `<div class="row"><button type="button" class="btn sub" data-s2album>🌿 5월 관계 앨범 · 엔딩 ${s2.got} / ${s2.total}</button></div>` : ''}`;
+      ${s2 ? `<div class="row"><button type="button" class="btn sub" data-s2album>🖼 5월 · 6월 앨범 · 5월 엔딩 ${s2.got} / ${s2.total}</button></div>` : ''}`;
+  }
+  // v5.8 수집 현황: 흩어져 있는 모으기를 한눈에. 읽기만 한다
+  function collectRows(al) {
+    const cnt = o => Object.keys(o || {}).length, rows = [];
+    rows.push(['💌', '4월 엔딩', cnt(al.ends), CHAR_IDS.length + 1, '이야기 3편을 다 보고 호감도 100이면 창립기념일 밤에']);
+    const rel = CHAR_IDS.flatMap(id => ['friendship', 'workplace'].filter(t => SCENES[`r2end_${id}_${t}`]).map(t => id + '__' + t));
+    if (rel.length) rows.push(['🤝', '관계 엔딩', rel.filter(k => (al.relationshipEnds || {})[k]).length, rel.length, '수첩의 「관계 방향」을 우정이나 업무로 정하고 4월 30일까지']);
+    const st = Object.keys(STILLS); rows.push(['🎬', '4월 컷신', st.filter(k => al.ills[k]).length, st.length, '인물 이야기 · 행사 · 돌발 상황 속에서']);
+    const hk = Object.keys(HIDDEN); rows.push(['📷', '히든 컷', hk.filter(k => al.cgs[k]).length, hk.length, '주말 나들이와 집에서']);
+    const s2 = typeof LoveS2UI !== 'undefined' ? LoveS2UI.albumInfo() : null; if (s2) rows.push(['🌿', '5월 엔딩', s2.got, s2.total, '같은 사람도 관계와 고른 답에 따라 결말이 달라요']);
+    const cg = S2API.s2cgInfo(); if (cg.length) rows.push(['🖼', '5월 · 6월 그림', cg.filter(c => c.on).length, cg.length, '5월 · 6월 앨범의 잠긴 칸에 날짜가 적혀 있어요']);
+    const tr = al.trip || {}, tn = ['outing', 'pool'].reduce((n, k) => n + cnt((tr[k] || {}).who), 0); if (typeof LoveTrip !== 'undefined') rows.push(['🏕️', '야유회 · 여름 여행', tn, CHAR_IDS.length * 2, '한 번 다녀온 뒤 「다시 가기」로 못 만난 사람에게']);
+    const ch = typeof LoveChief !== 'undefined' ? LoveChief.info() : null; if (ch) rows.push(['📋', '지부장의 한 달', ch.s ? cnt(ch.s.ends) : 0, 12, '한 사람과 7번, 모두와 고르게, 또는 혼자 쉬기']);
+    rows.push(['🏆', '업적', ACH.filter(a => (al.ach || {})[a.k]).length, ACH.length, '아래 업적 칸에 조건이 있어요']);
+    return rows;
+  }
+  function collectHtml(al) {
+    const rows = collectRows(al), g = rows.reduce((n, r) => n + r[2], 0), t = rows.reduce((n, r) => n + r[3], 0);
+    return `<h3 class="clt">📊 수집 현황<small>전체 ${g} / ${t} · ${Math.floor(g / t * 100)}%</small></h3><div class="collect">${rows.map(([ic, n, a, b, h]) => `<section class="${a >= b ? 'full' : ''}"><b>${ic} ${n}<em>${a} / ${b}</em></b><i><u style="width:${Math.min(100, a / b * 100)}%"></u></i><small>${a >= b ? '모두 모았어요!' : h}</small></section>`).join('')}</div>`;
   }
   function openAlbum() {
     const al = album(), n = Object.keys(al.ends).length, hk = Object.keys(HIDDEN), hn = hk.filter(k => al.cgs[k]).length;
     const ach = al.ach || {}, an = ACH.filter(a => ach[a.k]).length;
-    return modal(`<h3>💌 엔딩 앨범<small>${n} / ${CHAR_IDS.length + 1} 수집 · 🏆 업적 ${an} / ${ACH.length}</small></h3>${romanceBridge() ? '<button type="button" class="romance-entry-button" data-romance-archive>♥ 마음 앨범</button>' : ''}<div class="scroll"><div class="album">${CHAR_IDS.map(id => `<div class="${al.ends[id] ? '' : 'lock'}"><img src="${facePath(id, 'happy')}" alt=""><b>${al.ends[id] ? CHARS[id].name : '???'}</b>${al.ends[id] ? '마음 결재 승인' : '아직 못 본 이야기'}</div>`).join('')}<div class="${al.ends.normal ? '' : 'lock'}"><img src="img/ch/gpt/f_proud.webp" alt=""><b>${al.ends.normal ? '정규직 전환' : '???'}</b>${al.ends.normal ? '모두의 동료 엔딩' : '아직 못 본 이야기'}</div></div>
+    return modal(`<h3>💌 엔딩 앨범<small>${n} / ${CHAR_IDS.length + 1} 수집 · 🏆 업적 ${an} / ${ACH.length}</small></h3>${romanceBridge() ? '<button type="button" class="romance-entry-button" data-romance-archive>♥ 마음 앨범</button>' : ''}<div class="scroll">${collectHtml(al)}<div class="album">${CHAR_IDS.map(id => `<div class="${al.ends[id] ? '' : 'lock'}"><img src="${facePath(id, 'happy')}" alt=""><b>${al.ends[id] ? CHARS[id].name : '???'}</b>${al.ends[id] ? '마음 결재 승인' : '아직 못 본 이야기'}</div>`).join('')}<div class="${al.ends.normal ? '' : 'lock'}"><img src="img/ch/gpt/f_proud.webp" alt=""><b>${al.ends.normal ? '정규직 전환' : '???'}</b>${al.ends.normal ? '모두의 동료 엔딩' : '아직 못 본 이야기'}</div></div>
       ${xendAlbum(al)}${relAlbum(al)}
       <h3 style="margin-top:18px">🎵 주제가<small>누르면 지금 흐르는 음악이 바뀌어요</small></h3><div class="songs"><button data-song="op">▶ 오프닝 「오늘은 누구와」</button><button data-song="ed"${n ? '' : ' disabled title="엔딩을 한 번 보면 열려요"'}>▶ 엔딩 「사진 한 장만 더」${n ? '' : ' 🔒'}</button></div>
       ${internAlbum(al)}
@@ -1201,6 +1254,9 @@ const Game = (() => {
       (m, done) => { const rb = m.querySelector('[data-romance-archive]'); if(rb) rb.onclick = async () => { done(); await romanceBridge().openArchive(); openAlbum(); }; const sb = m.querySelector('[data-s2album]'); if (sb) sb.onclick = async () => { done(); await LoveS2UI.gallery(); openAlbum(); }; m.querySelectorAll('[data-song]').forEach(b => { b.onclick = () => { SND.init(); SND.bgm(b.dataset.song); m.querySelectorAll('[data-song]').forEach(x => x.classList.toggle('on', x === b)); }; }); m.querySelectorAll('[data-sec]').forEach(b => { b.onclick = async () => { done(); await secretView(b.dataset.sec); openAlbum(); }; }); m.querySelectorAll('[data-letter]').forEach(b => { b.onclick = async () => { const k = b.dataset.letter; done(); await modal(`<h3>📨 마음 결재 요청의 건</h3><div class="scroll">${docHtml(al.letters[k], k, false)}</div>`); openAlbum(); }; }); m.querySelectorAll('[data-reel]').forEach(b => { b.onclick = async () => { const k = b.dataset.reel, r = al.reels[k]; done(); await fadeOut(); await albumReel(CHARS[k] ? k : null, r.list, r.name); await fadeIn(); }; }); m.querySelectorAll('[data-ill]').forEach(b => { b.onclick = () => { const k = b.dataset.ill; m.querySelector('.sheet').innerHTML = `<button class="x" data-close>✕</button><h3>🎬 ${STILLS[k].t}<small>${STILLS[k].who ? CHARS[STILLS[k].who].name : '지력상사'}</small></h3><div class="album-view"><div class="hidcut full"><div class="pic" style="background-image:url(img/cg/ill_${k}.webp)"></div></div></div>`; }; }); m.querySelectorAll('[data-hid]').forEach(b => { b.onclick = () => { m.querySelector('.sheet').innerHTML = `<button class="x" data-close>✕</button><h3>📷 히든 컷<small>${CHARS[b.dataset.hid] ? CHARS[b.dataset.hid].name : '우리 집'}</small></h3><div class="album-view">${hiddenHtml(b.dataset.hid)}</div>`; }; }); });
   }
   const hudPrev = {};
+  // v5.8 조작줄: 5월 · 6월 · 번외에서는 4월 전용 칸(날짜 · 돈 · 달력 · 수첩 · 사진 · 톡)을 빼고 기록 · 자동 · 스킵 · 숨기기 · 소리 · 메뉴만 보인다
+  const onPlaybar = () => s2Mode || !!SPECIAL;
+  function playbar() { const on = onPlaybar(); $('#stage').classList.toggle('playbar', on); $('#hud').classList.toggle('off', !on && (!G || G.phase === 'interview')); }
   function refreshHud() {
     const hb = $('#hud-btns');
     hb.querySelector('[data-act=auto]').classList.toggle('on', auto);
@@ -1217,7 +1273,7 @@ const Game = (() => {
       const top = CHAR_IDS.filter(id => G.met && G.met[id]).sort((a, b) => G.aff[b] - G.aff[a]).slice(0, 3), nt = lapNew();
       $('#hud-bond').innerHTML = top.length ? `${top.map(id => { const p = Math.max(0, Math.min(100, G.aff[id] / NEED.end * 100)); return `<span class="bf${bump('a' + id, G.aff[id])}" title="${CHARS[id].name} · 호감도 ${G.aff[id]}" style="--p:${p}%"><img src="${facePath(id)}" alt=""><i>${hearts(G.aff[id]) || ''}</i></span>`; }).join('')}${nt ? `<span class="nt" title="읽지 않은 알림 (지력그램 · 단톡방 · 메일)">🔔<b>${cap99(nt)}</b></span>` : ''}<em class="pg" style="--g:${Math.round(G.day / (TOTAL_DAYS - 1) * 100)}%"><small>수습 ${G.day + 1}/${TOTAL_DAYS}일</small></em>` : '';
     }
-    $('#hud').classList.toggle('off', !G || G.phase === 'interview');
+    playbar();
   }
 
   // ───────── 하루의 흐름 (4월 한 달) ─────────
@@ -4060,7 +4116,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v5.7 · 4월 수습 + 5월 정규직과 야유회 + 6월 장마와 여름 여행 · 직원 10명 · 4월 엔딩 11종 + 관계 엔딩 20종 · 5월 관계 엔딩 52종 + 후일담 · 휴대폰 대화 270편 · 번외 특별편 3편(지부장의 한 달 30일)</div>`;
+      <div class="ver">v5.8 · 4월 수습 · 5월 정규직과 야유회 · 6월 장마와 여름 여행 · 번외 특별편 3편</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -4208,7 +4264,7 @@ const Game = (() => {
   }
   function spEnter() {
     for (const k of CHAR_IDS) G.met[k] = 1;            // 수첩 추가 알림 없이
-    const h = $('#hud'); if (h) h.style.display = 'none';
+    refreshHud();
   }
   async function exGpt(sv, fresh) {
     SPECIAL = 'ex';
@@ -4347,6 +4403,8 @@ const Game = (() => {
     SND.set('on', opt.on); SND.set('bgm', opt.bgm); SND.set('sfx', opt.sfx);
     FX.init($('#fx')); fit(); addEventListener('resize', fit);
     addEventListener('pagehide', readFlush);
+    // v5.8 세로 화면: 되는 기기(안드로이드)에서는 한 번 눌러 가로 전체 화면으로, 아이폰은 안내만
+    { const rh = $('#rotate-hint'); if (rh && screen.orientation && screen.orientation.lock && document.documentElement.requestFullscreen) { rh.innerHTML = '<button type="button">📱 가로 전체 화면으로 보기</button>'; rh.querySelector('button').onclick = toggleFs; } }
     $('#stage').addEventListener('scroll', e => { e.target.scrollTop = 0; e.target.scrollLeft = 0; });
     IMG.all(['img/group.webp', ...CHAR_IDS.flatMap(id => [facePath(id), standPath(id), bustPath(id)])]).then(() => {
       for (const id of CHAR_IDS) { const c = CHARS[id]; IMG.all([...c.faces.flatMap(k => [`img/ch/${id}/e_${k}.webp`, `img/ch/${id}/f_${k}.webp`]), ...c.alts.map(k => standPath(id, k)), ...c.cuts.map(k => cutPath(id, k))]); }
@@ -4359,7 +4417,7 @@ const Game = (() => {
     $('#hud-btns').onclick = e => {
       const b = e.target.closest('button'); if (!b) return; SND.init(); SND.sfx('click');
       const act = b.dataset.act;
-      if (act === 'note') openNote(); else if (act === 'cal') openCal(); else if (act === 'photo') openGallery(); else if (act === 'log') openLog(); else if (act === 'talk') hudTalk(); else if (act === 'menu') openSettings(true); else if (act === 'hide') hideUi(true);
+      if (act === 'note') openNote(); else if (act === 'cal') openCal(); else if (act === 'photo') openGallery(); else if (act === 'log') openLog(); else if (act === 'talk') hudTalk(); else if (act === 'menu') openSettings(onPlaybar() ? 'play' : true); else if (act === 'hide') hideUi(true);
       else if (act === 'auto') { auto = !auto; skip = false; if (auto) input(); }
       else if (act === 'skip') { skip = !skip; auto = false; if (skip) input(); }
       else if (act === 'sound') { opt.on = !opt.on; SND.set('on', opt.on); store(OPT_KEY, opt); }
@@ -4369,12 +4427,12 @@ const Game = (() => {
       if (e.key === 'Control') { ctrl = true; input(); return; }
       if ((e.key === 'f' || e.key === 'F' || e.key === 'ㄹ') && !e.ctrlKey && !busyModal && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') { toggleFs(); return; }
       if (e.key === 'Escape' && modalClose) { modalClose(); return; }
-      if ((e.key === 'h' || e.key === 'H' || e.key === 'ㅗ') && G && !busyModal && !e.ctrlKey && e.target.tagName !== 'INPUT') { hideUi(!uiHidden()); return; }
+      if ((e.key === 'h' || e.key === 'H' || e.key === 'ㅗ') && (G || s2Mode) && !busyModal && !e.ctrlKey && e.target.tagName !== 'INPUT') { hideUi(!uiHidden()); return; }
       if (choiceKey && /^[1-9]$/.test(e.key)) { const b = document.querySelectorAll('#choices button')[+e.key - 1]; if (b) b.click(); return; }
       if (e.key === ' ' || e.key === 'Enter') { if (document.activeElement && document.activeElement.tagName === 'BUTTON') return; e.preventDefault(); input(); }
     });
     addEventListener('keyup', e => { if (e.key === 'Control') ctrl = false; });
-    $('#stage').addEventListener('contextmenu', e => { if (!G || busyModal || e.target.closest('.screen, #modal')) return; e.preventDefault(); hideUi(!uiHidden()); });
+    $('#stage').addEventListener('contextmenu', e => { if ((!G && !s2Mode) || busyModal || e.target.closest('.screen, #modal')) return; e.preventDefault(); hideUi(!uiHidden()); });
     const q = new URLSearchParams(location.search), sc = q.get('scene');
     if (sc && SCENES[sc]) { G = load(SAVE_KEY) || newState(q.get('name') || '김신입'); refreshHud(); run(sc).then(() => { $('#dlg').classList.add('hidden'); }); return; }
     if (q.has('lab')) { G = newState('김신입'); refreshHud(); lab(); return; }
@@ -4425,9 +4483,9 @@ const Game = (() => {
   const S2API = {
     get G() { return G; }, standReady, s2cg, s2cgInfo: () => [...Object.entries(S2_CG), ...(typeof LoveSummer !== 'undefined' ? LoveSummer.cgIds().map(i => [i, LoveSummer.cg(i)]) : [])].map(([id, c]) => ({ id, src: 'img/cg/' + c[0] + '.webp', title: c[1], on: !!(album().s2cg || {})[id] })), setBg, show, hide, say, ask, card, modal, toast, fadeIn, fadeOut, endScene, run, emote, mood, facePath, placeName, refreshHud,
     album, load, store, ALBUM_KEY, SAVE_KEY, sleep, openSettings, fmt, relLabel: REL_LABEL, relIcon: REL_ICON, fast: () => fast(),
-    setDress: v => { dress = v || null; }, setMode: (v, nm) => { s2Mode = !!v; s2Name = v ? (nm || null) : null; }, fx: a => fx(a), log: (who, t) => logs.push({ n: who, t }), clearLog: () => { logs = []; }, openLog: () => openLog(),
+    setDress: v => { dress = v || null; }, setMode: (v, nm) => { s2Mode = !!v; s2Name = v ? (nm || null) : null; if (!v) skip = false; refreshHud(); if (!v && !SPECIAL) $('#hud').classList.add('off'); }, fx: a => fx(a), log: (who, t) => logs.push({ n: who, t }), clearLog: () => { logs = []; }, openLog: () => openLog(),
     bgHas: (k, tm) => !!(BG.img(k, tm) || (typeof BG.has === 'function' && BG.has(k))), title: () => location.reload()
   };
-  return { boot, story, s2: S2API, _dbg: { chiefMonth, specialGpt, exGpt, specialMenu, exgStats, exgEnding, EXG_KEY, EXG, get SPECIAL() { return SPECIAL; }, relState, relCands, relPick, relDirPick, s2Handover, relM, msg45, romcg, recall, recallOf, xendOffer, xendWho, xendAlbum, finale, arcRun, arcDue, arcEndKey, styleApp, choiceLog, ctxLine, ctxSay, metMark, addTr, topStyle, styleTitle, styleKey, cond, grade, meet, teamCards, slotPhase, amWork, night, idApp, guideApp, idCardGet, mailView, cafLunch, outLunch, pmTask, tripDay, tripGift, momCall, lunchActs, cafMenu, idcOf, ring, dailyApp, dailyNew, fortuneGet, fortHit, questState, questProg, questGoal, stampN, festOn, festsOf, festMeet, festSolo, chance, outside, dayPanel, planPick, memoEdit, apptAsk, planRun, planOk, calIcons, talkRoom, tkLive, tkTopic, hudTalk, messenger, contactCard, clubMeet, clubOk, outsideSlot, promiseGifts, finale, gramMe, newPost, notifs, myNew, noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, mood, wardrobe, faceFx, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote, romanceBridge, romanceTranscript, romanceAllows, openFridge, fridgeHtml, buyLog, homeAct } };
+  return { boot, story, s2: S2API, _dbg: { bakCode, bakParse, bakRestore, openBackup, collectRows, chiefMonth, specialGpt, exGpt, specialMenu, exgStats, exgEnding, EXG_KEY, EXG, get SPECIAL() { return SPECIAL; }, relState, relCands, relPick, relDirPick, s2Handover, relM, msg45, romcg, recall, recallOf, xendOffer, xendWho, xendAlbum, finale, arcRun, arcDue, arcEndKey, styleApp, choiceLog, ctxLine, ctxSay, metMark, addTr, topStyle, styleTitle, styleKey, cond, grade, meet, teamCards, slotPhase, amWork, night, idApp, guideApp, idCardGet, mailView, cafLunch, outLunch, pmTask, tripDay, tripGift, momCall, lunchActs, cafMenu, idcOf, ring, dailyApp, dailyNew, fortuneGet, fortHit, questState, questProg, questGoal, stampN, festOn, festsOf, festMeet, festSolo, chance, outside, dayPanel, planPick, memoEdit, apptAsk, planRun, planOk, calIcons, talkRoom, tkLive, tkTopic, hudTalk, messenger, contactCard, clubMeet, clubOk, outsideSlot, promiseGifts, finale, gramMe, newPost, notifs, myNew, noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, mood, wardrobe, faceFx, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote, romanceBridge, romanceTranscript, romanceAllows, openFridge, fridgeHtml, buyLog, homeAct } };
 })();
 const STORY = Game.story;

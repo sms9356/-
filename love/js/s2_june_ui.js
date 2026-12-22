@@ -36,10 +36,10 @@ const LoveJuneUI = (() => {
       const done = {}; for (const a of v.log) done[a.day] = a;
       const cells = ['<i class="pad"></i>'];   // 6월 1일이 화요일
       for (let d = 1; d <= K().DAYS; d++) {
-        const s = J().scene(r.route, d), a = done[d], ic = s.kind === 'common' ? '🏢' : s.kind === 'route' ? ICON[r.relationshipType] : s.bg[2] ? '☔' : '';
+        const s = J().scene(r.route, d), a = done[d], ic = s.kind === 'common' ? '🏢' : s.kind === 'route' ? ICON[r.relationshipType] : typeof LoveTrip !== 'undefined' && LoveTrip.on(6, d) ? '🏊' : s.bg[2] ? '☔' : '';
         cells.push(`<i class="${d === v.day ? 'now' : ''}${a ? ' ok' : ''} k-${s.kind}" title="${esc(`6월 ${d}일 · ${a || d === v.day ? s.title : kindName(s, r)}${a ? ' — ' + a.memory : ''}`)}"><b>${d}</b><span>${a ? '✓' : ic}</span></i>`);
       }
-      return `<div class="s2cal"><div class="wd">${['월', '화', '수', '목', '금', '토', '일'].map(w => `<u>${w}</u>`).join('')}</div><div class="gd">${cells.join('')}</div><div class="lg">🏢 공통 · ${ICON[r.relationshipType]} 관계 장면 · ☔ 비 오는 날</div></div>`;
+      return `<div class="s2cal"><div class="wd">${['월', '화', '수', '목', '금', '토', '일'].map(w => `<u>${w}</u>`).join('')}</div><div class="gd">${cells.join('')}</div><div class="lg">🏢 공통 · ${ICON[r.relationshipType]} 관계 장면 · ☔ 비 오는 날${typeof LoveTrip !== 'undefined' ? ' · 🏊 여름 여행' : ''}</div></div>`;
     }
     function hub(r) {
       const { v, err } = state(r), rel = r.relationshipType, rt = routeOf(r.route), C0 = CHARS[r.characterId];
@@ -50,8 +50,8 @@ const LoveJuneUI = (() => {
         const e = J().ending(r.route);
         today = `<div class="s2today end"><small>6월 완주 · 6월의 마무리</small><h3>${ICON[rel]} ${esc(e.title)}</h3><p>서른 날의 기록이 모두 남았어요. 7월 이야기는 아직 준비 중이에요.</p><div class="s2btns"><button data-act="jend">🎬 마무리 다시 보기</button></div></div>`;
       } else {
-        const s = J().scene(r.route, v.day), first = s.pre[0];
-        today = `<div class="s2today"><small>6월 ${v.day}일 ${WD(v.day)}요일 · ${kindName(s, r)}${SM() ? ' · ' + SM().info(6, v.day).text : s.bg[2] ? ' · ☔' : ''}</small><h3>${esc(s.title)}</h3><p>${name(first[2].replace(/^\(|\)$/g, ''), r)}</p><button class="go" data-act="jplay">▶ 6월 ${v.day}일 진행</button></div>`;
+        const s = J().scene(r.route, v.day), first = s.pre[0], trip = typeof LoveTrip !== 'undefined' && LoveTrip.on(6, v.day);
+        today = `<div class="s2today"><small>6월 ${v.day}일 ${WD(v.day)}요일 · ${trip ? LoveTrip.label(trip) + ' + ' : ''}${kindName(s, r)}${SM() ? ' · ' + SM().info(6, v.day).text : s.bg[2] ? ' · ☔' : ''}</small><h3>${esc(s.title)}</h3><p>${trip ? '짐은 가볍게, 수건은 넉넉히. 세 사람을 골라 만날 수 있어요.' : name(first[2].replace(/^\(|\)$/g, ''), r)}</p><button class="go" data-act="jplay">▶ 6월 ${v.day}일 진행</button></div>`;
       }
       const d = Math.min(v.day, K().DAYS);
       return `<div class="s2wrap june"><div class="s2head"><h2>🌧 6월 ${d}일 <small>${esc(r.name)} 사원 · 장마와 반년</small></h2>${btns(`${lifeBtn(r)}<button data-act="jlog">📜 대사 회상</button>`)}</div>

@@ -5,7 +5,7 @@ const LoveTrip = (() => {
   // 새 그림(배경 4 · CG 26)은 2026-12-22 사용자 승인으로 켰다. 꺼져 있으면 비슷한 배경과 전신 그림으로 진행한다
   const ART = true;
   const T = () => LoveTripV57.trips, SM = () => (typeof LoveSummer !== 'undefined' ? LoveSummer : null), PICKS = 3;
-  const ON = { '5:21': 'outing', '6:26': 'pool' }, IC = { outing: '🏕', pool: '🏊' }, NAME = { outing: '단체 야유회', pool: '여름 여행' };
+  const ON = { '5:21': 'outing', '6:26': 'pool' }, IC = { outing: '🏕️', pool: '🏊' }, NAME = { outing: '단체 야유회', pool: '여름 여행' };
   const NEWBG = { lawn: ['day', 'eve'], pool: ['day'], poolnight: ['night'] };
   const OLD = { 'lawn/day': 'spark/day', 'lawn/eve': 'spark/eve', 'pool/day': 'coast/day', 'poolnight/night': 'camp/night' };   // 그림을 켜기 전에 대신 쓰는 배경
   const CG = {

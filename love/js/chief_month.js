@@ -99,7 +99,6 @@ const LoveChief = (() => {
     A = api; const r = K.read(localStorage);
     if (fresh || !r.ok || !r.s) { s = K.restart(localStorage, name); } else s = r.s;
     A.G.name = s.name;
-    document.getElementById('hud').classList.add('off');
     el = document.getElementById('s2'); if (!el) { el = document.createElement('div'); el.id = 's2'; document.getElementById('stage').appendChild(el); }
     el.className = 'screen s2 hidden'; el.onclick = onClick;
     if (!s.log.length) { await A.fadeIn(); await A.card('🎬 지부장의 한 달', '4월 1일부터 30일까지', '이번에는 지피티 지부장의 하루하루 · 매일 누구와 이야기할지 고르세요', 3200); await A.fadeOut(); }
