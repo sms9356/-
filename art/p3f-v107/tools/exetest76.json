@@ -1,0 +1,95 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "printer",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":18.1,\"p95\":27.9}",
+   "st": "won",
+   "why": null
+  },
+  {
+   "how": "printer wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "1번째에 “전원”을 눌렀습니다.\n정답 순서: 덮개 → 전원 → 덮개 → 토너 → 덮개"
+  },
+  {
+   "how": "elevator",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.5,\"p95\":25.4}",
+   "st": "won",
+   "why": null
+  },
+  {
+   "how": "elevator wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "버튼을 누른 순간 엘리베이터는 1층이었습니다.\n내 층은 6층입니다."
+  },
+  {
+   "how": "revolve",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":17.7,\"p95\":29.8}",
+   "st": "won",
+   "why": null,
+   "clicks": 3
+  },
+  {
+   "how": "revolve wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "회전문 날개에 정면으로 부딪혔습니다.\n날개가 지나간 직후에 들어가야 합니다.",
+   "clicks": 1
+  },
+  {
+   "how": "roulette",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":17.2,\"p95\":38.3}",
+   "st": "won",
+   "why": null
+  },
+  {
+   "how": "roulette wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "룰렛이 금색 칸을 벗어났습니다.\n오늘 점심은 지부장이 싫어하는 샐러드입니다."
+  }
+ ],
+ "state": "{\"ver\":\"ver 10.7 \",\"games\":101}",
+ "isolated": {
+  "stored": 1,
+  "clears": 0,
+  "profFiles": 13
+ },
+ "errs": "[]",
+ "realProfileTouched": false
+}
