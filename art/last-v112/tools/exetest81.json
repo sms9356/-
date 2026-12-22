@@ -1,0 +1,221 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "shell",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":18.3}",
+   "st": "won",
+   "last": {
+    "st": "won",
+    "n": 8,
+    "plan": "swap swap spin swap swap fake swap swap",
+    "prize": 1,
+    "slot": 2,
+    "sel": 1,
+    "map": "day",
+    "relax": false,
+    "t": 7.51
+   },
+   "input": [
+    [
+     "pointerdown",
+     "652,559",
+     "real",
+     19419
+    ]
+   ],
+   "map": "day",
+   "realInput": true
+  },
+  {
+   "how": "shell wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "last": {
+    "st": "fail",
+    "n": 8,
+    "plan": "swap swap swap fake swap swap spin swap",
+    "prize": 2,
+    "slot": 0,
+    "sel": 0,
+    "map": "dusk",
+    "relax": false,
+    "t": 7.96
+   },
+   "input": [
+    [
+     "keydown",
+     "Digit2",
+     "real",
+     28871
+    ]
+   ],
+   "map": "dusk",
+   "realInput": true
+  },
+  {
+   "how": "seal",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.6,\"p95\":18.9}",
+   "st": "won",
+   "why": null,
+   "last": {
+    "st": "won",
+    "n": 6,
+    "need": 6,
+    "perf": 6,
+    "press": 6,
+    "why": null,
+    "map": "night",
+    "relax": false,
+    "t": 15.4
+   },
+   "input": [
+    [
+     "keydown",
+     "Space",
+     "bot",
+     36797
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     39630
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     41964
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     44216
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     45898
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     47729
+    ]
+   ],
+   "map": "night",
+   "realInput": null
+  },
+  {
+   "how": "seal wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "맨 벨트에 도장을 찍었습니다.\n서류가 오기 전에 눌렀습니다.",
+   "last": {
+    "st": "fail",
+    "n": 0,
+    "need": 6,
+    "perf": 0,
+    "press": 1,
+    "why": "맨 벨트에 도장을 찍었습니다.\n서류가 오기 전에 눌렀습니다.",
+    "map": "dusk",
+    "relax": false,
+    "t": 2.53
+   },
+   "input": [
+    [
+     "keydown",
+     "Space",
+     "real",
+     52966
+    ]
+   ],
+   "map": "dusk",
+   "realInput": true
+  },
+  {
+   "how": "catch",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.6,\"p95\":19.7}",
+   "st": "won",
+   "why": null,
+   "last": {
+    "st": "won",
+    "got": 16,
+    "need": 16,
+    "miss": 2,
+    "best": 12,
+    "why": null,
+    "map": "rain",
+    "relax": false,
+    "t": 12.2
+   },
+   "input": [
+    [
+     "keydown",
+     "ArrowLeft",
+     "real",
+     58484
+    ]
+   ],
+   "map": "rain",
+   "realInput": false
+  },
+  {
+   "how": "catch wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "엉뚱한 서류를 3장째 받았습니다. 마지막은 야근 서류.\n받은 서류 2 / 16 · 결재함이 야근 일정으로 엉망입니다.",
+   "last": {
+    "st": "fail",
+    "got": 2,
+    "need": 16,
+    "miss": 3,
+    "best": 1,
+    "why": "엉뚱한 서류를 3장째 받았습니다. 마지막은 야근 서류.\n받은 서류 2 / 16 · 결재함이 야근 일정으로 엉망입니다.",
+    "map": "dusk",
+    "relax": false,
+    "t": 5.27
+   },
+   "input": [],
+   "map": "dusk",
+   "realInput": null
+  }
+ ],
+ "state": "{\"ver\":\"ver 11.2 \",\"games\":101}",
+ "isolated": {
+  "stored": 1,
+  "clears": 0,
+  "profFiles": 13
+ },
+ "floorsFrames": "{\"p50\":16.6,\"p95\":18.6}",
+ "errs": "[]",
+ "realProfileTouched": false
+}

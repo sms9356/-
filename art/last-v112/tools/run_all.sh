@@ -1,0 +1,2 @@
+# 업무마다 브라우저를 새로 띄워 차례로 시험(메모리가 적은 PC용): bash run_all.sh <기록 폴더> [봇 판 수]
+D=$1; for g in ${3:-shell seal catch}; do ONLY=$g N=${2:-10} node C:/Users/sms93/.claude/skills/browser-automation/browser.mjs http://localhost:8765/index.html --script C:/Users/sms93/bujang-toegun/art/last-v112/tools/last.mjs --timeout 1500000 > $D/la_$g.log 2>&1; sed -n '/^script/,/^console/p' $D/la_$g.log | tr -d '\n' | sed 's/  */ /g' | cut -c1-2600; echo; done; echo FIN
