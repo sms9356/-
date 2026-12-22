@@ -1,0 +1,132 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "claw",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.5,\"p95\":19.2}",
+   "st": "won",
+   "why": null,
+   "picks": 1
+  },
+  {
+   "how": "claw wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "세 번 안에 “퇴근”을 뽑지 못했습니다.\n퇴근은 보라색 · 주황색 · 파란색 · 하늘색 캡슐이었습니다.",
+   "picks": 3
+  },
+  {
+   "how": "dash",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.6,\"p95\":19.3}",
+   "st": "won",
+   "why": null,
+   "map": "day",
+   "keys": 7
+  },
+  {
+   "how": "dash wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "택배 상자에 걸려 넘어졌습니다.",
+   "map": "rain",
+   "keys": 0
+  },
+  {
+   "how": "dash",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":19.2}",
+   "st": "won",
+   "why": null,
+   "map": "night",
+   "keys": 7
+  },
+  {
+   "how": "dash",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":19.8}",
+   "st": "won",
+   "why": null,
+   "map": "rain",
+   "keys": 7
+  },
+  {
+   "how": "dash",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.6,\"p95\":19.9}",
+   "st": "won",
+   "why": null,
+   "map": "snow",
+   "keys": 7
+  },
+  {
+   "how": "dash",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":18.6}",
+   "st": "won",
+   "why": null,
+   "map": "dusk",
+   "keys": 7
+  },
+  {
+   "how": "dash",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":17.8}",
+   "st": "won",
+   "why": null,
+   "map": "day",
+   "keys": 7
+  },
+  {
+   "how": "dash",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.6,\"p95\":18.4}",
+   "st": "won",
+   "why": null,
+   "map": "day",
+   "keys": 7
+  }
+ ],
+ "state": "{\"ver\":\"ver 10.9 \",\"games\":101}",
+ "isolated": {
+  "stored": 1,
+  "clears": 0,
+  "profFiles": 13
+ },
+ "floorsFrames": "{\"p50\":16.7,\"p95\":17.6}",
+ "errs": "[]",
+ "realProfileTouched": false
+}
