@@ -1,0 +1,15 @@
+// v10.1 고친 곳 재확인: 금고(판정 글자 · 손잡이 · 금빛 줄기), 창고(어둠 화소 · 프레임)
+import fs from 'fs';
+const OUT = 'C:/Users/sms93/AppData/Local/Temp/claude/s/910877069862/scratchpad/v61/shots/';
+export default async function run(page) {
+  const errs = []; page.on('pageerror', e => errs.push(String(e))); await page.setViewportSize({ width: 1280, height: 860 });
+  await page.waitForFunction(() => window.__toegun && window.__toegun.secret, null, { timeout: 900000 }); const r = {};
+  const start = async (g, o) => { await page.evaluate(([g, o]) => { const T = window.__toegun; T.end && T.end(); window['__' + g + 'Last'] = null; window['__' + g + 'Test'] = o; T.secret(g); T.state.practice = true; }, [g, o]); await page.waitForFunction(g => window.__toegun[g] && window.__toegun[g].st && window.__toegun.state.ctx && window.__toegun.state.ctx.started, g, { timeout: 30000 }); };
+  const grab = (g, sel, cond, n) => page.evaluate(([g, sel, cond]) => new Promise(res => { const f = () => { const K = window.__toegun[g]; if (!K) return res(null); const s = K.st(); if (new Function('s', 'return ' + cond)(s)) return res(document.querySelector(sel).toDataURL('image/png')); requestAnimationFrame(f); }; f(); }), [g, sel, cond]).then(a => { if (a) fs.writeFileSync(OUT + n + '.png', Buffer.from(a.split(',')[1], 'base64')); return !!a; });
+  await start('safe', { map: 'sky', code: [4, 0, 7] }); for (const d of [4, 7, 1, 'ok']) await page.click(`.sfb-k[data-k="${d}"]`); await page.waitForTimeout(150); r.a = await grab('safe', '.sfb-cv', 'true', 'x_pop'); for (const d of [4, 0, 7, 'ok']) await page.click(`.sfb-k[data-k="${d}"]`); r.b = await grab('safe', '.sfb-cv', "s.st === 'won' && s.endT > 1.4", 'x_won'); await page.waitForFunction(() => window.__safeLast, null, { timeout: 20000 }); r.safe = await page.evaluate(() => window.__safeLast.st);
+  const FR = () => page.evaluate(() => new Promise(res => { const a = []; let l = performance.now(), k = 0; (function f() { const t = performance.now(); a.push(t - l); l = t; if (++k < 200) requestAnimationFrame(f); else { const s = a.slice(5).sort((p, q) => p - q); res([+s[s.length >> 1].toFixed(1), +s[Math.floor(s.length * .95)].toFixed(1)]); } })(); }));
+  r.frames = {}; for (const m of ['server', 'attic', 'stock']) { await start('dark', { map: m }); r.frames[m] = await FR(); }
+  const s = await page.evaluate(() => window.__toegun.dark.st()), far = s.stamps.slice().sort((a, b) => b[0] - a[0])[0]; const b = await page.evaluate(() => { const q = document.querySelector('.dkb-cv').getBoundingClientRect(); return [q.left, q.top]; }); await page.mouse.move(b[0] + (far[0] > 490 ? 190 : 800), b[1] + (far[1] > 270 ? 100 : 480), { steps: 4 }); await page.waitForTimeout(700); await grab('dark', '.dkb-cv', 'true', 'x_dark');
+  r.darkPix = await page.evaluate(([x, y]) => { const d = document.querySelector('.dkb-cv').getContext('2d').getImageData((x - 12) * 2, (y - 4) * 2, 48, 40).data; let m = 0; for (let i = 0; i < d.length; i += 4) m = Math.max(m, d[i], d[i + 1], d[i + 2]); return m; }, far);
+  await page.evaluate(() => window.__toegun.end()); r.errs = errs; return r;
+}

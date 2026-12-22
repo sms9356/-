@@ -1,0 +1,72 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "safe open",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":18.9}",
+   "st": "won",
+   "n": 2,
+   "log": [
+    [
+     "123",
+     0,
+     0
+    ],
+    [
+     "407",
+     3,
+     0
+    ]
+   ]
+  },
+  {
+   "how": "safe lose",
+   "st": "fail",
+   "n": 7,
+   "hint": "3번째 자리는 9",
+   "why": "비밀번호는 509였습니다.\n기회를 모두 썼습니다."
+  },
+  {
+   "how": "lotto",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.6,\"p95\":18.5}",
+   "st": "won",
+   "prizeN": 800,
+   "clear": 0.726,
+   "t": 5.45
+  },
+  {
+   "how": "dark",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.8,\"p95\":21.9}",
+   "st": "won",
+   "found": 3,
+   "bad": 1,
+   "t": 5.1
+  },
+  {
+   "how": "dark idle",
+   "st": "play",
+   "found": 0,
+   "t": 23.98
+  }
+ ],
+ "state": "{\"ver\":\"ver 10.1 \",\"games\":101}",
+ "isolated": {
+  "stored": 1,
+  "clears": 0,
+  "profFiles": 13
+ },
+ "errs": "[]",
+ "realProfileTouched": false
+}
