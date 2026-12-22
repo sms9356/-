@@ -165,6 +165,8 @@ const LoveS2UI = (() => {
       else await A().say({ who: id === 'me' ? 'me' : null, text: t });
     }
   }
+  // LOVE_V52 장면 보강 원고: v5.1(67편)과 v5.2(90편)는 서로 겹치지 않는다
+  const depthOf = id => (typeof LoveS2DepthV51 !== 'undefined' && LoveS2DepthV51.get(id)) || (typeof LoveS2DepthV52 !== 'undefined' && LoveS2DepthV52.get(id)) || null;
   // LOVE_V51_DEPTH_START
   async function depthV51(list, sp) {
     for (const [who, expr, text] of list || []) {
@@ -213,16 +215,18 @@ const LoveS2UI = (() => {
       A().setDress(ev ? ev.dress : (X().OUTSIDE.includes(e.place) ? 'casual' : null));
       sun(true, tm); await A().setBg(bk, tm, 'cut');
       SND.bgm(ev ? X().BGM.event : e.kind === 'common' ? X().BGM.common : e.kind === 'free' ? X().BGM.free : (X().BGM[rel] || 'calm'));
+      const sp0 = e.speaker !== 'me' && CHARS[e.speaker] ? e.speaker : null, ready = sp0 && A().standReady ? A().standReady(sp0) : null;   // LOVE_V52 그림 미리 받기
       await A().fadeIn();
       await A().card(`5월 ${day}일 ${WD(day)}요일`, e.kind === 'free' ? (ev ? '☀ ' + ev.t : '퇴근 후, 나의 선택') : e.title, e.kind === 'common' ? '공통 이야기' : e.kind === 'route' ? `${ICON[rel]} ${REL[rel]} 이야기` : '자유 일정', 1500);
       if (ev) await playEvent(ev, r);
       const cx = X().COMMON[e.id]; if (cx) { for (const f of cx.fx || []) A().fx([f]); await lines(cx.pre); }
-      await A().say({ who: null, text: e.kind === 'free' ? `(${e.intro})` : `(${e.intro})` });
+      await A().say({ who: null, text: `(${e.intro.replace(/목추리/g, '목츄리')})` });
       const sp = e.speaker !== 'me' && CHARS[e.speaker] ? e.speaker : null;
       const cgOn = A().s2cg ? await A().s2cg(e.id) : false;   // LOVE_V511_S2CG 대표 대사 동안 CG
+      if (ready) await Promise.race([ready, new Promise(r => setTimeout(r, 1500))]);
       if (sp) { A().show(sp, 'center'); await A().say({ who: sp, expr: e.expression || 'smile', text: e.line }); }
       else await A().say({ who: null, text: e.line });
-      const depth = typeof LoveS2DepthV51 !== 'undefined' ? LoveS2DepthV51.get(e.id) : null;
+      const depth = depthOf(e.id);
       await depthV51(depth?.pre, sp);
       if (cgOn) { A().hide('all'); await A().s2cg(null); }   // 선택지 전에 CG를 닫는다
       const before = Object.assign({}, r.stats);
@@ -278,7 +282,7 @@ const LoveS2UI = (() => {
     const { s } = readS(), r = s && s.runs[s.active]; if (!r) return;
     const rows = r.receipts.slice().reverse().map(a => {
       const e = S2().dayScene(r.route, a.day), ch = e.choices[a.choice], ev = e.kind === 'free' ? X().eventOf(a.day) : null;
-      const deep = typeof LoveS2DepthV51 !== 'undefined' ? LoveS2DepthV51.get(e.id) : null;
+      const deep = depthOf(e.id);
       const renderDeep = list => (list || []).map(([w,x,t]) => `<p><em>${esc(w === '@' ? nameOf(e.speaker) : w === 'me' ? r.name : '내레이션')}</em> ${esc(String(t).replace(/\{name\}/g, r.name))}</p>`).join('');
       return `<div class="s2log"><b>5월 ${a.day}일 · ${esc(e.kind === 'free' ? (ev ? '☀ ' + ev.t : '자유 일정') : e.title)}</b>${e.kind !== 'free' ? `<p><em>${esc(nameOf(e.speaker))}</em> ${esc(e.line)}</p>` : ''}${renderDeep(deep?.pre)}<p class="me">▶ ${esc(ch.label)}</p><p>${esc(ch.reply)}</p>${renderDeep(deep?.branches[a.choice])}${renderDeep(deep?.after)}<small>📒 ${esc(ch.memory)}</small></div>`;
     }).join('');
