@@ -366,7 +366,7 @@ const Game = (() => {
     if (name) {
       if (c && G && !s2Mode && !SPECIAL) { const h = hearts(G.aff[o.who]), i = document.createElement('i'); i.className = 'hp'; i.innerHTML = '<s>♥</s>'.repeat(h) + '<u>♥</u>'.repeat(5 - h); nm.appendChild(i); }
       const b = document.createElement('b'); b.textContent = name; nm.appendChild(b);
-      const tr = c ? teamOf(c) + ' · ' + rankOf(c) : o.who === 'me' ? (s2Mode || SPECIAL === 'ex' ? '기획전략팀 · 사원' : '기획전략팀 · 수습사원') : '';
+      const tr = c ? teamOf(c) + ' · ' + rankOf(c) : o.who === 'me' ? (s2Mode || SPECIAL === 'ex' || (SPECIAL === 'month' && G.regular) ? '기획전략팀 · 사원' : '기획전략팀 · 수습사원') : '';
       if (tr) { const sm = document.createElement('small'); sm.textContent = tr; nm.appendChild(sm); }
     }
     txt.classList.toggle('th', text[0] === '(');
@@ -4047,7 +4047,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v5.6 · 4월 수습 + 5월 정규직 + 6월 장마와 반년 · 직원 10명 · 4월 엔딩 11종 + 관계 엔딩 20종 · 5월 관계 엔딩 52종 + 후일담 · 휴대폰 대화 270편 · 번외 특별편 3편(지부장의 한 달 30일)</div>`;
+      <div class="ver">v5.6.1 · 4월 수습 + 5월 정규직 + 6월 장마와 반년 · 직원 10명 · 4월 엔딩 11종 + 관계 엔딩 20종 · 5월 관계 엔딩 52종 + 후일담 · 휴대폰 대화 270편 · 번외 특별편 3편(지부장의 한 달 30일)</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');

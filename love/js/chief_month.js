@@ -199,7 +199,7 @@ const LoveChief = (() => {
     const e = D().end[s.last], k = s.last;
     A.clearLog(); A.G.day = 29; A.setDress('party'); await A.setBg(e.bg[0], e.bg[1], 'cut'); SND.bgm('ed'); A.fx(['fireworks']);
     await A.fadeIn(); await A.card('🎆 4월 30일 밤', e.title, k === 'team' ? '모두와 함께한 마무리' : k === 'rest' ? '혼자 쉴 줄 알게 된 마무리' : `${nm(k)} · 신뢰의 마무리`, 2400);
-    await stage(e.pre)(e.pre); A.hide('all'); A.fx(['boom']);
+    A.G.regular = true; await stage(e.pre)(e.pre); A.G.regular = false; A.hide('all'); A.fx(['boom']);   // 정규직이 된 밤이라 이름표도 「사원」
     const r = K.stats(s); await A.card('🎬 지부장의 한 달', '「' + e.title + '」', `대화 ${r.talks}편 · 지부 운영 ${r.lead} · 쉬는 시간 ${r.rest} · 본 마무리 ${Object.keys(s.ends).length} / 12`, 3000);
   }
 
