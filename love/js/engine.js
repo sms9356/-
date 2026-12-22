@@ -4047,7 +4047,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v5.5 · 4월 수습 + 5월 정규직 + 6월 장마와 반년 · 직원 10명 · 4월 엔딩 11종 + 관계 엔딩 20종 · 5월 관계 엔딩 52종 + 후일담 · 휴대폰 대화 270편 · 번외 특별편 2편</div>`;
+      <div class="ver">v5.6 · 4월 수습 + 5월 정규직 + 6월 장마와 반년 · 직원 10명 · 4월 엔딩 11종 + 관계 엔딩 20종 · 5월 관계 엔딩 52종 + 후일담 · 휴대폰 대화 270편 · 번외 특별편 3편(지부장의 한 달 30일)</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -4087,7 +4087,7 @@ const Game = (() => {
       if (go === 'spmenu') {
         const pick = await specialMenu(); if (!pick) return;
         el.onclick = null; clearInterval(titleTimer); await fadeOut(); el.classList.add('hidden'); el.innerHTML = ''; $('#stage').classList.remove('on-title'); FX.clear(true); logs = [];
-        return pick === 'day' ? specialGpt(sv) : exGpt(sv, pick === 'new');
+        return pick === 'month' || pick === 'monthnew' ? chiefMonth(sv, pick === 'monthnew') : pick === 'day' ? specialGpt(sv) : exGpt(sv, pick === 'new');
       }
       if (go === 'may') {
         const i = LoveS2UI.titleInfo();
@@ -4163,11 +4163,22 @@ const Game = (() => {
     return rows ? `<ul class="rom-timeline">${rows}</ul>` : '<p class="rom-muted">아직 고른 선택이 없어요.</p>';
   }
   function exgStatHtml(picks) { const r = exgStats(picks); return Object.entries(EXG_STAT).map(([k, n]) => `<span class="rom-tag">${n} ${r[k]}</span>`).join(' '); }
+  // LOVE_V56 「지부장의 한 달」: 30일 · 매일 누구와 이야기할지 고르기(js/chief_month.js, 저장 jr-love-chief-month-v1)
+  function chiefBox() {
+    if (typeof LoveChief === 'undefined') return '';
+    const i = LoveChief.info();
+    return `<div class="rom-box"><h4>지부장의 한 달</h4><p class="rom-muted">4월 1일부터 30일까지, 지피티 지부장이 되어 매일 직원들과 이야기해요. 하루 장면 30 · 대화 70 · 마무리 12종 · ${i.txt}</p><div class="row">${i.s ? `<button class="btn" data-v="month">▶ ${i.going ? '이어하기' : '들어가기'}</button>` : ''}<button class="btn${i.s ? ' sub' : ''}" data-v="monthnew">${i.s ? '처음부터' : '시작하기'}</button></div></div>`;
+  }
+  async function chiefMonth(sv, fresh) {
+    SPECIAL = 'month'; G = newState((sv && sv.name) || '김신입'); G.phase = 'special'; G.day = 0; spEnter();
+    return LoveChief.open(S2API, G.name, fresh);
+  }
   async function specialMenu() {
     for (;;) {
       const rd = exgRead(), st = rd.st, endN = st ? Object.keys(st.endings || {}).length : 0;
       const going = st && !st.done && st.idx > 0;
       const v = await modal(`<h3>🎬 번외 특별편<small>지피티 지부장의 시점 · 본편 저장 · 호감도 · 엔딩과는 따로 기록돼요</small></h3><div class="scroll">
+        ${chiefBox()}
         <div class="rom-box"><h4>지부장님도 퇴근하겠습니다</h4><p class="rom-muted">정규직 전환 뒤 어느 프로젝트 마감일. 12장면 · 엔딩 4종(본 엔딩 ${endN} / 4)${st ? ' · ' + exgStatHtml(st.picks) : ''}</p>
         ${rd.ok ? '' : '<p class="rom-muted">⚠ 특별편 기록을 읽을 수 없어요. 기록은 지우지 않았어요. 「처음부터」를 누르면 확인 후 새로 시작해요.</p>'}
         <div class="row">${going ? `<button class="btn" data-v="cont">▶ 이어하기 · ${st.idx} / 12</button>` : ''}<button class="btn${going ? ' sub' : ''}" data-v="new">${st ? '처음부터' : '시작하기'}</button>${st && Object.keys(st.picks).length ? '<button class="btn sub" data-v="hist">📒 선택 회상</button>' : ''}${st || !rd.ok ? '<button class="btn sub" data-v="reset">🗑 특별편 기록 지우기</button>' : ''}</div></div>
@@ -4176,6 +4187,8 @@ const Game = (() => {
       if (!v) return null;
       if (v === 'hist') { await modal(`<h3>📒 선택 회상<small>「지부장님도 퇴근하겠습니다」 · 고른 분기만 보여요</small></h3><div class="scroll">${exgStatHtml(st.picks)}${exgHistory(st)}${Object.keys(st.endings || {}).length ? '<p>본 엔딩: ' + Object.keys(st.endings).map(k => '「' + EXG_END[k] + '」').join(' ') + '</p>' : ''}</div><div class="row"><button class="btn" data-close>닫기</button></div>`); continue; }
       if (v === 'reset') { if (confirm('특별편 「지부장님도 퇴근하겠습니다」의 진행·선택·엔딩 기록만 지울까요? 본편 저장과 앨범은 그대로예요.')) { localStorage.removeItem(EXG_KEY); toast('<span class="ico">🗑</span><span>특별편 기록만 지웠어요</span>'); } continue; }
+      if (v === 'monthnew' && LoveChief.info().err && !confirm('읽을 수 없는 「지부장의 한 달」 기록을 새 기록으로 바꿀까요? 본편 저장은 그대로예요.')) continue;
+      if (v === 'monthnew' && LoveChief.info().going && !confirm('진행 중인 「지부장의 한 달」을 지우고 4월 1일부터 다시 시작할까요? 본 마무리 기록은 남아요.')) continue;
       if (v === 'new' && (!rd.ok || going) && !confirm(rd.ok ? '진행 중인 특별편 선택을 지우고 처음부터 시작할까요? (본 엔딩 기록은 남아요)' : '읽을 수 없는 특별편 기록을 새 기록으로 바꿀까요? 본편 저장은 그대로예요.')) continue;
       return v;
     }
@@ -4402,6 +4415,6 @@ const Game = (() => {
     setDress: v => { dress = v || null; }, setMode: (v, nm) => { s2Mode = !!v; s2Name = v ? (nm || null) : null; }, fx: a => fx(a), log: (who, t) => logs.push({ n: who, t }), clearLog: () => { logs = []; }, openLog: () => openLog(),
     bgHas: (k, tm) => !!(BG.img(k, tm) || (typeof BG.has === 'function' && BG.has(k))), title: () => location.reload()
   };
-  return { boot, story, s2: S2API, _dbg: { specialGpt, exGpt, specialMenu, exgStats, exgEnding, EXG_KEY, EXG, get SPECIAL() { return SPECIAL; }, relState, relCands, relPick, relDirPick, s2Handover, relM, msg45, romcg, recall, recallOf, xendOffer, xendWho, xendAlbum, finale, arcRun, arcDue, arcEndKey, styleApp, choiceLog, ctxLine, ctxSay, metMark, addTr, topStyle, styleTitle, styleKey, cond, grade, meet, teamCards, slotPhase, amWork, night, idApp, guideApp, idCardGet, mailView, cafLunch, outLunch, pmTask, tripDay, tripGift, momCall, lunchActs, cafMenu, idcOf, ring, dailyApp, dailyNew, fortuneGet, fortHit, questState, questProg, questGoal, stampN, festOn, festsOf, festMeet, festSolo, chance, outside, dayPanel, planPick, memoEdit, apptAsk, planRun, planOk, calIcons, talkRoom, tkLive, tkTopic, hudTalk, messenger, contactCard, clubMeet, clubOk, outsideSlot, promiseGifts, finale, gramMe, newPost, notifs, myNew, noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, mood, wardrobe, faceFx, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote, romanceBridge, romanceTranscript, romanceAllows, openFridge, fridgeHtml, buyLog, homeAct } };
+  return { boot, story, s2: S2API, _dbg: { chiefMonth, specialGpt, exGpt, specialMenu, exgStats, exgEnding, EXG_KEY, EXG, get SPECIAL() { return SPECIAL; }, relState, relCands, relPick, relDirPick, s2Handover, relM, msg45, romcg, recall, recallOf, xendOffer, xendWho, xendAlbum, finale, arcRun, arcDue, arcEndKey, styleApp, choiceLog, ctxLine, ctxSay, metMark, addTr, topStyle, styleTitle, styleKey, cond, grade, meet, teamCards, slotPhase, amWork, night, idApp, guideApp, idCardGet, mailView, cafLunch, outLunch, pmTask, tripDay, tripGift, momCall, lunchActs, cafMenu, idcOf, ring, dailyApp, dailyNew, fortuneGet, fortHit, questState, questProg, questGoal, stampN, festOn, festsOf, festMeet, festSolo, chance, outside, dayPanel, planPick, memoEdit, apptAsk, planRun, planOk, calIcons, talkRoom, tkLive, tkTopic, hudTalk, messenger, contactCard, clubMeet, clubOk, outsideSlot, promiseGifts, finale, gramMe, newPost, notifs, myNew, noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, mood, wardrobe, faceFx, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote, romanceBridge, romanceTranscript, romanceAllows, openFridge, fridgeHtml, buyLog, homeAct } };
 })();
 const STORY = Game.story;

@@ -248,3 +248,31 @@
 .mg .kn { min-height: 48px; border: 0; border-radius: 12px; background: #eef3fb; color: #3d4f78; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; } .mg .hit .pc span { animation: mghit .3s; } @keyframes mghit { 30% { transform: rotate(-8deg) scale(1.08); } 60% { transform: rotate(7deg); } }
 .smr .en i { display: block; font-style: normal; font-size: 30px; line-height: 1.3; }
 @media (prefers-reduced-motion: reduce) { .mg .th, .mg .fall .th { animation: none; } .mg .fall .th { top: 34% !important; } }
+
+/* v5.6 지부장의 한 달: 누구와 이야기할까 */
+#s2 .cm h2 small { color: #4a2e3b; font-weight: 700; text-shadow: 0 0 5px #fff, 0 0 9px #fff, 0 1px 0 #fff; }
+#s2 .cmhd { margin: 0 0 10px; } #s2 .cmhd small { display: block; margin: 2px 0 0; }
+#s2 .cmpick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#s2 .cmpick button { display: grid; grid-template-columns: 54px 1fr; grid-template-rows: auto auto 1fr; column-gap: 10px; align-items: start; padding: 10px; min-height: 104px; border: none; border-left: 6px solid var(--c, #7bb07b); border-radius: 14px; background: #fffaf6; text-align: left; color: #3d2b33; box-shadow: 0 2px 6px rgba(80, 40, 50, .12); transition: transform .15s; }
+#s2 .cmpick button:hover { transform: translateY(-2px); background: #fff; } #s2 .cmpick button:focus-visible { outline: 3px solid #ffb35c; }
+#s2 .cmpick img, #s2 .cmme { grid-row: 1 / 3; width: 54px; height: 54px; border-radius: 50%; object-fit: cover; object-position: top; background: #f3e9e2; }
+#s2 .cmme { display: grid; place-items: center; font-size: 28px; background: #e3ebf8; }
+#s2 .cmpick b { font-size: 17px; display: flex; justify-content: space-between; gap: 6px; } #s2 .cmpick b em { font-style: normal; font-weight: 400; font-size: 12.5px; color: #8a6b78; }
+#s2 .cmpick small { font-size: 13px; color: #8a5a3c; } #s2 .cmpick span:not(.cmme) { grid-column: 1 / -1; margin-top: 6px; font-size: 14px; line-height: 1.4; color: #6a5058; }
+#s2 .cmpick .alone { background: #f1f8ee; } #s2 .cmpick .alone i { grid-row: 1 / 3; font-style: normal; font-size: 32px; width: 54px; height: 54px; display: grid; place-items: center; }
+#s2 .cmtop { width: 100%; margin-top: 6px; } #s2 .cmtop u { display: block; text-align: left; text-decoration: none; font-size: 14px; font-weight: 700; color: #6a4a56; }
+#s2 .cmtop p { display: flex; align-items: center; gap: 8px; margin: 5px 0 0; font-size: 15px; } #s2 .cmtop p span:not(.cmme) { flex: 1; text-align: left; } #s2 .cmtop em { font-style: normal; font-weight: 800; }
+#s2 .cmtop img, #s2 .cmtop .cmme { width: 30px; height: 30px; font-size: 16px; border-radius: 50%; object-fit: cover; object-position: top; background: #f3e9e2; }
+#stage.bigui #s2 .cmpick { gap: 6px; } #stage.bigui #s2 .cmpick button { grid-template-columns: 42px 1fr; min-height: 84px; padding: 7px 8px; }
+#stage.bigui #s2 .cmpick img, #stage.bigui #s2 .cmpick .cmme, #stage.bigui #s2 .cmpick .alone i { width: 42px; height: 42px; }
+#stage.bigui #s2 .cmpick b { font-size: 16px; } #stage.bigui #s2 .cmpick span:not(.cmme) { font-size: 13.5px; margin-top: 3px; }
+#stage.bigui #s2 .cmtop p { margin-top: 3px; font-size: 14px; } #stage.bigui #s2 .cmtop img, #stage.bigui #s2 .cmtop .cmme { width: 24px; height: 24px; }
+/* v5.6 휴대폰: 이야기 상대 카드를 4칸으로 놓아 스크롤 없이 모두 보이게 한다 */
+#stage.bigui #s2 .cmpick { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+#stage.bigui #s2 .cmpick button { position: relative; min-height: 0; padding: 6px 6px 5px; border-left-width: 5px; column-gap: 6px; }
+#stage.bigui #s2 .cmpick b, #stage.bigui #s2 .cmpick small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#stage.bigui #s2 .cmpick b em { position: absolute; left: 6px; top: 38px; width: 42px; text-align: center; font-size: 11px; line-height: 14px; border-radius: 7px; background: rgba(255, 250, 246, .92); }
+#stage.bigui #s2 .cmpick span:not(.cmme) { font-size: 13px; line-height: 1.3; margin-top: 4px; }
+#stage.bigui #s2 .cmhd { margin-bottom: 5px; } #stage.bigui #s2 .cmhd small { display: none; }
+#stage.bigui #s2 .cm .s2bar span { white-space: nowrap; }
+#stage.bigui #s2 .cmpick small { font-size: 12px; letter-spacing: -.8px; word-spacing: -2px; margin-left: -2px; }
