@@ -1,0 +1,93 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "stroop",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.4,\"p95\":27.5}",
+   "st": "won",
+   "why": null
+  },
+  {
+   "how": "stroop wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "글자는 빨강색으로 칠해져 있었습니다."
+  },
+  {
+   "how": "call",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":19.3,\"p95\":35.1}",
+   "st": "won",
+   "why": null
+  },
+  {
+   "how": "call wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "김쿼카 님 자리로 돌렸습니다.\n전화는 메루 님을 찾고 있었습니다."
+  },
+  {
+   "how": "lunch",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.5,\"p95\":21.9}",
+   "st": "won",
+   "why": null
+  },
+  {
+   "how": "lunch wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "김병살 님은 군만두을(를) 시켰습니다.\n울면이(가) 배달돼 점심시간이 싸늘해졌습니다."
+  },
+  {
+   "how": "math",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":18.6}",
+   "st": "won",
+   "why": null
+  },
+  {
+   "how": "math wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "합계는 23,500원이었습니다.\n1,000원이 틀렸습니다."
+  }
+ ],
+ "state": "{\"ver\":\"ver 10.4 \",\"games\":101}",
+ "isolated": {
+  "stored": 1,
+  "clears": 0,
+  "profFiles": 12
+ },
+ "errs": "[]",
+ "realProfileTouched": false
+}
