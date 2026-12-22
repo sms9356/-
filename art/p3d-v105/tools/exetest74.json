@@ -1,0 +1,97 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "cell",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":20,\"p95\":30.1}",
+   "st": "won",
+   "why": null
+  },
+  {
+   "how": "cell wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "G2 셀을 눌렀습니다.\n지부장이 부른 셀은 E2였습니다."
+  },
+  {
+   "how": "typo",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":19.7,\"p95\":48.8}",
+   "st": "won",
+   "why": null
+  },
+  {
+   "how": "typo wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "멀쩡한 “육개장”를 고쳤습니다.\n오타는 “육계장”였습니다."
+  },
+  {
+   "how": "bridge",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":24.1,\"p95\":81.2}",
+   "st": "won",
+   "why": null
+  },
+  {
+   "how": "bridge wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "13일에 연차를 냈습니다.\n10일에 냈다면 나흘을 내리 쉴 수 있었습니다."
+  },
+  {
+   "how": "wifi",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":78,\"p95\":485.3}",
+   "st": "won",
+   "why": null
+  },
+  {
+   "how": "wifi wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "비밀번호가 틀렸습니다.\nJG9019 를 JG9010 로 입력했습니다."
+  }
+ ],
+ "state": "{\"ver\":\"ver 10.5 \",\"games\":101}",
+ "isolated": {
+  "stored": 1,
+  "clears": 0,
+  "profFiles": 13
+ },
+ "paused": {
+  "typo": "{\"clock\":50,\"real\":700}",
+  "bridge": "{\"clock\":50,\"real\":1410}"
+ },
+ "errs": "[]",
+ "realProfileTouched": false
+}
