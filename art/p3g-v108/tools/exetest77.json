@@ -1,0 +1,97 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "bowling",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.6,\"p95\":20.3}",
+   "st": "won",
+   "why": null
+  },
+  {
+   "how": "bowling wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "핀 1개로 끝났습니다.\n5개는 쓰러뜨려야 했습니다."
+  },
+  {
+   "how": "claw",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.5,\"p95\":18.1}",
+   "st": "won",
+   "why": null
+  },
+  {
+   "how": "claw wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "회색 “야근” 캡슐을 뽑았습니다.\n금색 캡슐의 그림자를 보고 맞춰야 합니다."
+  },
+  {
+   "how": "golf",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":17,\"p95\":27.7}",
+   "st": "won",
+   "why": null,
+   "putts": 1
+  },
+  {
+   "how": "golf wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "공이 홀을 외면했습니다.\n기울기 반대쪽을 겨냥해야 합니다.",
+   "putts": 3
+  },
+  {
+   "how": "rubber",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":20.2,\"p95\":32.9}",
+   "st": "won",
+   "why": null,
+   "shots": 5
+  },
+  {
+   "how": "rubber wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "고무줄이 다 떨어졌습니다.\n종이컵이 5개 남았습니다.",
+   "shots": 8
+  }
+ ],
+ "state": "{\"ver\":\"ver 10.8 \",\"games\":101}",
+ "isolated": {
+  "stored": 1,
+  "clears": 0,
+  "profFiles": 11
+ },
+ "errs": "[]",
+ "realProfileTouched": false
+}
