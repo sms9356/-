@@ -54,7 +54,7 @@ const LoveSummer = (() => {
   const ONLY = { '6:byeong:19': 'drizzle' };
   const table = (month, day) => month === 6 ? DAY6[day - 1] : DAY5[day - 1];
   function info(month, day) { const k = table(month, day) || 'sun', t = (month === 6 ? TMP6 : TMP5)[day - 1]; return { kind: k, icon: KIND[k][0], name: KIND[k][1], temp: t, text: `${KIND[k][0]} ${KIND[k][1]} ${t}°` }; }
-  const OUT = ['park', 'spark', 'river', 'sriver', 'street', 'srain', 'downtown', 'market', 'smarket', 'amuse', 'samuse', 'coast', 'hydrangea', 'busstop', 'rooftop', 'store', 'batting', 'camp', 'nightmkt', 'bike', 'hike'];
+  const OUT = ['park', 'spark', 'river', 'sriver', 'street', 'srain', 'downtown', 'market', 'smarket', 'amuse', 'samuse', 'coast', 'hydrangea', 'busstop', 'rooftop', 'store', 'batting', 'camp', 'nightmkt', 'bike', 'hike', 'rose', 'flea', 'ball', 'barley', 'ferry', 'star'];
   const SHUT = ['server', 'bar', 'karaoke', 'pcbang', 'cinema', 'aquarium', 'pocha', 'pub', 'copy', 'boardcafe'];   // 창이 없거나 안 보이는 곳: 소리만
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let timer = 0, on = [], cur = null;

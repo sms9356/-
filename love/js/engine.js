@@ -192,7 +192,7 @@ const Game = (() => {
     street: { all: 'street' }, downtown: { all: 'street' }, busstop: { all: 'street' } };
   const PLACE_FX = { aquarium: { all: 'bubbles' }, karaoke: { all: 'notes' }, rooftop: { night: 'stars' }, river: { night: 'stars' }, park: { night: 'stars' }, coast: { night: 'stars' } };
   // v5.0 5월 여름 배경(spark·sriver)은 원래 공원·강변과 같은 빛·환경음·효과를 쓴다
-  for (const [k2, k1] of [['spark', 'park'], ['sriver', 'river'], ['samuse', 'amuse'], ['smarket', 'market'], ['srain', 'street'], ['greenhouse', 'flower'], ['hydrangea', 'coast']]) { if (LIGHT_K[k1]) LIGHT_K[k2] = LIGHT_K[k1]; if (PLACE_AMB[k1]) PLACE_AMB[k2] = PLACE_AMB[k1]; if (PLACE_FX[k1]) PLACE_FX[k2] = PLACE_FX[k1]; }
+  for (const [k2, k1] of [['spark', 'park'], ['sriver', 'river'], ['samuse', 'amuse'], ['smarket', 'market'], ['srain', 'street'], ['greenhouse', 'flower'], ['hydrangea', 'coast'], ['rose', 'park'], ['barley', 'park'], ['star', 'park'], ['flea', 'market'], ['ferry', 'river'], ['hanok', 'bookstore'], ['record', 'bookstore'], ['pottery', 'studio']]) { if (LIGHT_K[k1]) LIGHT_K[k2] = LIGHT_K[k1]; if (PLACE_AMB[k1]) PLACE_AMB[k2] = PLACE_AMB[k1]; if (PLACE_FX[k1]) PLACE_FX[k2] = PLACE_FX[k1]; }
   const wxOf = (d = G ? G.day : 0) => (d < 0 ? 's' : WEATHER_DAYS[d] || 's');
   function fx(a) {
     const [name, arg] = a, st = $('#stage');
@@ -1162,7 +1162,7 @@ const Game = (() => {
   const b64e = t => { const u = new TextEncoder().encode(t); let r = ''; for (let i = 0; i < u.length; i += 8192) r += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(r); };
   const b64d = t => new TextDecoder().decode(Uint8Array.from(atob(t), ch => ch.charCodeAt(0)));
   // v5.8: 5월 · 6월 · 휴대폰 · 번외 기록도 같은 코드에 담는다. 옛 코드에는 그 칸이 없으므로, 코드에 없는 5월 · 6월 · 번외 기록은 지우지 않고 그대로 둔다
-  const BAK_EXTRA = { 'jr-love-s2-v2': '5월', 'jr-love-s2-v1': '이전 시즌 2', 'jr-love-v55-sidecar-v1': '휴대폰 · 6월', 'jr-love-chief-month-v1': '지부장의 한 달', 'jr-love-gpt-special-v1': '지부장님도 퇴근하겠습니다', 'jr-love-dept-v1': '5월 부서' };
+  const BAK_EXTRA = { 'jr-love-s2-v2': '5월', 'jr-love-s2-v1': '이전 시즌 2', 'jr-love-v55-sidecar-v1': '휴대폰 · 6월', 'jr-love-chief-month-v1': '지부장의 한 달', 'jr-love-gpt-special-v1': '지부장님도 퇴근하겠습니다', 'jr-love-dept-v1': '5월 부서', 'jr-love-walk-v1': '5월 산책' };
   function bakWhat(d) {
     const out = [], sv = d[SAVE_KEY] && JSON.parse(d[SAVE_KEY]); if (sv) out.push('4월 진행(' + dayLabel(sv) + ')');
     const n = ['eve', 'mid', 1, 2, 3].filter(k => d[SLOT_KEY(k)]).length; if (n) out.push('저장 슬롯 ' + n + '개');
@@ -1181,6 +1181,7 @@ const Game = (() => {
     if (out['jr-love-s2-v2'] && typeof LoveSeason2R2 !== 'undefined') LoveSeason2R2.read(fake('jr-love-s2-v2'));
     if (out['jr-love-v55-sidecar-v1'] && typeof LoveLifeCore !== 'undefined') LoveLifeCore.read(fake('jr-love-v55-sidecar-v1'));
     if (out['jr-love-dept-v1'] && typeof LoveDept !== 'undefined') LoveDept.check(JSON.parse(out['jr-love-dept-v1']));
+    if (out['jr-love-walk-v1'] && typeof LoveWalk !== 'undefined') LoveWalk.check(JSON.parse(out['jr-love-walk-v1']));
     if (out['jr-love-chief-month-v1'] && typeof LoveChiefCore !== 'undefined') LoveChiefCore.check(JSON.parse(out['jr-love-chief-month-v1']));
     return out;
   }
@@ -1279,6 +1280,7 @@ const Game = (() => {
     const cg = S2API.s2cgInfo(); if (cg.length) rows.push(['🖼', '5월 · 6월 그림', cg.filter(c => c.on).length, cg.length, '5월 · 6월 앨범의 잠긴 칸에 날짜가 적혀 있어요']);
     const tr = al.trip || {}, tn = ['outing', 'pool'].reduce((n, k) => n + cnt((tr[k] || {}).who), 0); if (typeof LoveTrip !== 'undefined') rows.push(['🏕️', '야유회 · 여름 여행', tn, CHAR_IDS.length * 2, '한 번 다녀온 뒤 「다시 가기」로 못 만난 사람에게']);
     if (typeof LoveDept !== 'undefined') rows.push(['🏢', '5월 부서 결말', LoveDept.got(al), LoveDept.total(), '아홉 부서마다 꼼꼼 · 과감 · 함께, 세 가지 결말이 있어요']);
+    if (typeof LoveWalk !== 'undefined') rows.push(['🗺️', '5월 산책 지도', LoveWalk.got(al), LoveWalk.total(), '퇴근길에 하루 한 곳 · 장소마다 네 사람을 만날 수 있어요']);
     const ch = typeof LoveChief !== 'undefined' ? LoveChief.info() : null; if (ch) rows.push(['📋', '지부장의 한 달', ch.s ? cnt(ch.s.ends) : 0, 12, '한 사람과 7번, 모두와 고르게, 또는 혼자 쉬기']);
     rows.push(['🏆', '업적', ACH.filter(a => (al.ach || {})[a.k]).length, ACH.length, '아래 업적 칸에 조건이 있어요']);
     return rows;
@@ -4263,7 +4265,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v6.1.1 · 4월 수습과 파티 뒤 히든 장면 · 5월 부서 선택과 출장 · 6월 장마와 여름 여행 · 번외 특별편 3편</div>`;
+      <div class="ver">v6.2 · 4월 수습과 파티 뒤 히든 장면 · 5월 부서 선택 · 출장 · 산책 지도 · 6월 장마와 여름 여행 · 번외 특별편 3편</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
