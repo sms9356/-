@@ -65,6 +65,7 @@ const LoveWalk = typeof LoveWalkV62 === 'undefined' ? undefined : (() => {
   }
 
   // ── 장면 ──
+  const cam = (n, on) => { if (typeof LoveLive !== 'undefined') LoveLive.camera(n, on); };   // v6.3 카메라(점수·기록과 무관)
   function cast(A) {
     let cur = []; const off = () => { A.hide('all'); cur = []; };
     return { off, async lines(L) {
@@ -81,10 +82,11 @@ const LoveWalk = typeof LoveWalkV62 === 'undefined' ? undefined : (() => {
     const s0 = again ? null : state(st, run); if (s0 && !s0.ok) return false;
     const eve = s0 && !s0.free ? s0.eve : null, bg = bgOf(sel.place), before = seenOf(A.album())[sel.place + ':' + sel.who], full0 = fullAt(A.album(), sel.place), f = FXS[sel.place];
     A.setDress(sel.who === 'gpt' ? null : 'casual'); const sun = document.getElementById('s2sun'); if (sun) sun.className = bg[1];
-    await A.setBg(bg[0], bg[1], 'cut'); SND.bgm(BGM[sel.place] || 'walk'); if (f) A.fx([f]); await A.fadeIn();
+    await A.setBg(bg[0], bg[1], 'cut'); SND.bgm(BGM[sel.place] || 'walk'); if (f) A.fx([f]); cam('lvcome'); await A.fadeIn();
     await A.card(eve ? `5월 ${eve}일 퇴근길` : '5월의 어느 저녁', `${ICON[sel.place]} ${p.name}`, `「${sc.t}」 · ${CHARS[sel.who].name}`, 1700);
     const { i, c } = await scene(sc, A);
-    await c.lines(sc.love && run.relationshipType === 'romance' && run.characterId === sel.who ? sc.love : sc.pal);   // 연인의 말은 연인에게만
+    const love = !!sc.love && run.relationshipType === 'romance' && run.characterId === sel.who;   // 연인의 말은 연인에게만
+    if (love) cam('lvnear'); await c.lines(love ? sc.love : sc.pal); cam('lvnear', false); cam('lvcome', false);
     c.off(); if (mark(A, sel.place + ':' + sel.who, i) === false) fail('walk_write'); if (eve) went(st, run, eve);   // 앨범에 남은 뒤에만 하루를 쓴다
     if (!full0 && fullAt(A.album(), sel.place)) { A.fx(['confetti']); await A.card(`${ICON[sel.place]} ${p.name}`, '네 사람을 모두 만났다', '', 1800); await A.say({ who: null, text: `(${p.done})` }); A.fx(['confetti', 'off']); }
     if (f && f !== 'sparkle') A.fx([f, 'off']);

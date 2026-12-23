@@ -81,9 +81,9 @@ const Game = (() => {
   const hasLook = (c, k) => !!k && (c.alts.includes(k) || c.outfits.includes(k));
   const MOOD_ACT = { surprise: 'jolt', flustered: 'jolt', worry: 'sink', tired: 'sink', think: 'nod', focus: 'nod' };
   const EMO = { heart: '♥', sweat: '💦', '!': '!', '?': '?', music: '♪', anger: '💢', sparkle: '✨', zzz: 'Zz', dots: '…', idea: '💡', flower: '🌸', shock: '⚡', tear: '💧', fire: '🔥' };
-  let G = null, opt = { cps: 42, on: true, bgm: .5, sfx: .7, skipAll: false, fz: 0, dlgA: 100, autoS: 3 };
+  let G = null, opt = { cps: 42, on: true, bgm: .5, sfx: .7, skipAll: false, fz: 0, dlgA: 100, autoS: 3, live: 1 };
   const AUTO_X = [0, 1.8, 1.35, 1, .75, .55];   // 자동 진행 속도 1~5단계 → 기다리는 시간 배수
-  function applyOpt() { const st = $('#stage'); if (!st) return; st.style.setProperty('--dlg-a', Math.max(.4, Math.min(1, opt.dlgA / 100))); st.classList.toggle('fz1', +opt.fz === 1); st.classList.toggle('fz2', +opt.fz === 2); }
+  function applyOpt() { const st = $('#stage'); if (!st) return; st.style.setProperty('--dlg-a', Math.max(.4, Math.min(1, opt.dlgA / 100))); st.classList.toggle('fz1', +opt.fz === 1); st.classList.toggle('fz2', +opt.fz === 2); st.classList.toggle('lvoff', +opt.live === 0); }
   let waiter = null, typing = false, skipType = false, auto = false, skip = false, ctrl = false;
   let phoneGroup = false, sprites = {}, bgTop = 'A', ambient = null, curBg = null, logs = [], phoneOpen = false, busyModal = 0;
 
@@ -160,7 +160,7 @@ const Game = (() => {
       const pic = BG.img(key, time); if (pic) await IMG.get(pic, true);
       const next = bgTop === 'A' ? 'B' : 'A', a = $('#bg' + bgTop), b = $('#bg' + next);
       if (mode === 'dip') { $('#fade').classList.add('on'); await sleep(fast() ? 60 : 480); }
-      b.innerHTML = BG.render(key, time);
+      b.innerHTML = typeof LoveLive !== 'undefined' ? LoveLive.wrap(BG.render(key, time), key) : BG.render(key, time);   // v6.3 살아 있는 배경
       const w = $('#world'), L = lightOf(key, time); w.dataset.time = time; w.dataset.bg = key;
       for (const id in worn) { worn[id] = worn[id].filter(wearOk); const sp = sprites[id]; if (sp) sp.ovl.querySelectorAll('.wear').forEach(e => { if (!worn[id].includes(e.className.split('w-')[1])) e.remove(); }); }
       w.style.setProperty('--lk', L[0]); w.style.setProperty('--ls', L[1]); w.style.setProperty('--la', L[2]);
@@ -1240,6 +1240,7 @@ const Game = (() => {
       <label class="ck">글자 크기 <select data-o="fz">${['보통', '크게', '아주 크게'].map((t, i) => `<option value="${i}"${+opt.fz === i ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label>대사창 불투명도 <input type="range" min="40" max="100" value="${opt.dlgA}" data-o="dlgA"></label>
       <label>자동 진행 속도 <input type="range" min="1" max="5" step="1" value="${opt.autoS}" data-o="autoS"></label>
+      <label class="ck">배경 움직임 <select data-o="live">${[[1, '켜기'], [0, '끄기 (느린 PC)']].map(([v, t]) => `<option value="${v}"${+opt.live === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label class="ck wide">빨리 넘기기 <select data-k="skipAll"><option value="0"${opt.skipAll ? '' : ' selected'}>읽은 대사만 (처음 보는 대사에서 멈춤)</option><option value="1"${opt.skipAll ? ' selected' : ''}>전부</option></select></label>
       </div><div class="row">${inGame === 'play' ? '<button class="btn sub" data-go="leave">🏠 타이틀로</button>' : inGame ? '<button class="btn sub" data-go="slots">💾 저장 · 불러오기</button><button class="btn sub" data-go="title">타이틀로</button>' : '<button class="btn sub" data-go="wipe">저장 지우기</button>'}<button class="btn" data-close>닫기</button></div>
       <div class="row"><button class="btn sub" data-go="fs">⛶ 전체 화면${document.fullscreenElement ? ' 끄기' : ''}</button><button class="btn sub" data-go="bak">📦 백업 · 복원</button><button class="btn sub" data-go="help">📖 수습 안내서</button></div>
@@ -4265,7 +4266,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v6.2.1 · 4월 수습과 파티 뒤 히든 장면 · 5월 부서 선택 · 출장 · 산책 지도 · 6월 장마와 여름 여행 · 번외 특별편 3편</div>`;
+      <div class="ver">v6.3 · 4월 수습과 파티 뒤 히든 장면 · 5월 부서 선택 · 출장 · 움직이는 산책 지도 · 6월 장마와 여름 여행 · 번외 특별편 3편</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
