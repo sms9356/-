@@ -1,0 +1,189 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "mole",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":18}",
+   "st": "won",
+   "why": null,
+   "last": {
+    "st": "won",
+    "got": 10,
+    "need": 10,
+    "t": 9.52,
+    "map": "friday",
+    "bad": null,
+    "why": null,
+    "relax": false
+   },
+   "input": [
+    [
+     "pointerdown",
+     "752,455",
+     "real",
+     12518
+    ],
+    [
+     "keydown",
+     "Digit7",
+     "real",
+     12991
+    ]
+   ],
+   "realInput": [
+    [
+     "mouse",
+     true
+    ],
+    [
+     "key",
+     true
+    ]
+   ]
+  },
+  {
+   "how": "mole wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "김쿼카를 눌렀습니다.\n“김사원… 저한테 왜 그러세요…”",
+   "last": {
+    "st": "fail",
+    "got": 0,
+    "need": 10,
+    "t": 3.28,
+    "map": "friday",
+    "bad": "김쿼카",
+    "why": "김쿼카를 눌렀습니다.\n“김사원… 저한테 왜 그러세요…”",
+    "relax": false
+   },
+   "input": []
+  },
+  {
+   "how": "stroke",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.7,\"p95\":18.1}",
+   "st": "won",
+   "last": {
+    "st": "won",
+    "len": 22,
+    "N": 22,
+    "resets": 0,
+    "map": "design",
+    "staff": "09",
+    "t": 3.22,
+    "relax": false
+   },
+   "input": [
+    [
+     "pointerdown",
+     "572,325",
+     "real",
+     33554
+    ],
+    [
+     "keydown",
+     "ArrowLeft",
+     "real",
+     33559
+    ]
+   ],
+   "realInput": [
+    [
+     "mouse",
+     true
+    ],
+    [
+     "key",
+     true
+    ]
+   ]
+  },
+  {
+   "how": "key",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":18.3,\"p95\":21.6}",
+   "st": "won",
+   "why": null,
+   "last": {
+    "n": 3,
+    "need": 3,
+    "st": "won",
+    "round": 3,
+    "map": "guard",
+    "staff": "10",
+    "why": null,
+    "t": 3.23,
+    "relax": false
+   },
+   "input": [
+    [
+     "pointerdown",
+     "733,399",
+     "real",
+     41842
+    ],
+    [
+     "keydown",
+     "Digit2",
+     "real",
+     43053
+    ]
+   ],
+   "realInput": [
+    [
+     "mouse",
+     true
+    ],
+    [
+     "key",
+     true
+    ]
+   ]
+  },
+  {
+   "how": "key wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "열쇠가 구멍에서 돌아가지 않습니다.\n톱니 1개가 견본과 달랐습니다. 맞는 열쇠는 4번이었습니다.",
+   "last": {
+    "n": 0,
+    "need": 3,
+    "st": "fail",
+    "round": 1,
+    "map": "guard",
+    "staff": "04",
+    "why": "열쇠가 구멍에서 돌아가지 않습니다.\n톱니 1개가 견본과 달랐습니다. 맞는 열쇠는 4번이었습니다.",
+    "t": 1.63,
+    "relax": false
+   },
+   "input": []
+  }
+ ],
+ "state": "{\"ver\":\"ver 11.5 \",\"games\":101}",
+ "isolated": {
+  "stored": 1,
+  "clears": 0,
+  "profFiles": 10
+ },
+ "floorsFrames": "{\"p50\":16.7,\"p95\":18.1}",
+ "errs": "[]",
+ "realProfileTouched": false
+}
