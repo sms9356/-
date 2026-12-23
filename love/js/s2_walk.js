@@ -76,18 +76,23 @@ const LoveWalk = typeof LoveWalkV62 === 'undefined' ? undefined : (() => {
       }
     } };
   }
-  async function scene(sc, A) { const c = cast(A); await c.lines(sc.pre); const i = await A.ask(sc.q, sc.o.map(o => o.t)); await c.lines(sc.o[i].r); await c.lines(sc.post); return { i, c }; }
+  async function scene(sc, A, extra) { const c = cast(A); await c.lines(sc.pre); const i = await A.ask(sc.q, sc.o.map(o => o.t)); await c.lines(sc.o[i].r); if (extra) await c.lines(extra); await c.lines(sc.post); return { i, c }; }
+  // v6.4 산책 날의 새 머리: 처음 본 날 한마디(점수 · 기록과 무관, 본 표시만 따로 남긴다)
+  const HKEY = 'jr-love-hair-v1';
+  const hairSeen = st => { try { const o = JSON.parse(st.getItem(HKEY) || '{}'); return obj(o) ? o : {}; } catch (e) { return {}; } };
+  function hairOn(sel, A) { const on = !!A.setHair && typeof HAIR !== 'undefined' && !HAIR.skip.includes(sel.place + ':' + sel.who); const r = A.setHair ? A.setHair(on) : false; if (r) A.hairReady([sel.who]); return r; }
   async function play(run, sel, A, st = localStorage, again = false) {
     const p = T().places[sel.place], sc = p && p.sc[sel.who]; if (!sc) return false;
     const s0 = again ? null : state(st, run); if (s0 && !s0.ok) return false;
     const eve = s0 && !s0.free ? s0.eve : null, bg = bgOf(sel.place), before = seenOf(A.album())[sel.place + ':' + sel.who], full0 = fullAt(A.album(), sel.place), f = FXS[sel.place];
-    A.setDress(sel.who === 'gpt' ? null : 'casual'); const sun = document.getElementById('s2sun'); if (sun) sun.className = bg[1];
+    A.setDress(sel.who === 'gpt' ? null : 'casual'); const hair = hairOn(sel, A), hs = hair ? hairSeen(st) : null, hl = hair && !again && !hs[sel.who] && !HAIR.hold.includes(sel.place + ':' + sel.who) ? HAIR.first[sel.who] : null; const sun = document.getElementById('s2sun'); if (sun) sun.className = bg[1];
     await A.setBg(bg[0], bg[1], 'cut'); SND.bgm(BGM[sel.place] || 'walk'); if (f) A.fx([f]); cam('lvcome'); await A.fadeIn();
     await A.card(eve ? `5월 ${eve}일 퇴근길` : '5월의 어느 저녁', `${ICON[sel.place]} ${p.name}`, `「${sc.t}」 · ${CHARS[sel.who].name}`, 1700);
-    const { i, c } = await scene(sc, A);
+    const { i, c } = await scene(sc, A, hl);
     const love = !!sc.love && run.relationshipType === 'romance' && run.characterId === sel.who;   // 연인의 말은 연인에게만
     if (love) cam('lvnear'); await c.lines(love ? sc.love : sc.pal); cam('lvnear', false); cam('lvcome', false);
-    c.off(); if (mark(A, sel.place + ':' + sel.who, i) === false) fail('walk_write'); if (eve) went(st, run, eve);   // 앨범에 남은 뒤에만 하루를 쓴다
+    c.off(); if (A.setHair) A.setHair(false); if (hl) { try { hs[sel.who] = 1; st.setItem(HKEY, JSON.stringify(hs)); } catch (e) { /* 다음에 한 번 더 나올 뿐이다 */ } }
+    if (mark(A, sel.place + ':' + sel.who, i) === false) fail('walk_write'); if (eve) went(st, run, eve);   // 앨범에 남은 뒤에만 하루를 쓴다
     if (!full0 && fullAt(A.album(), sel.place)) { A.fx(['confetti']); await A.card(`${ICON[sel.place]} ${p.name}`, '네 사람을 모두 만났다', '', 1800); await A.say({ who: null, text: `(${p.done})` }); A.fx(['confetti', 'off']); }
     if (f && f !== 'sparkle') A.fx([f, 'off']);
     A.toast(`<span class="ico">🗺️</span><span>${before ? '다시 걸은 길' : '새 산책'} <b>${sc.t}</b> · ${got(A.album())}/${total()}</span>`); A.setDress(null); return true;

@@ -241,8 +241,10 @@ const Game = (() => {
     return pool[h % pool.length];
   }
   // v5.0 5월(정규직) 여름옷: 사무실 차림이면 여름 출근복(sm1), 사복(casual)이면 여름 나들이옷(sm2). 파티복 등 다른 차림은 그대로
+  let s2Hair = false;
   function summerLook(id) {
     if (!s2Mode || typeof SUMMER_LOOK === 'undefined' || !SUMMER_LOOK[id]) return undefined;
+    if (s2Hair && HAIR.ids.includes(id)) return HAIR.look;   // v6.4 산책 날의 새 머리
     if (!dress) return SUMMER_LOOK[id][0];
     if (dress === 'casual') return SUMMER_LOOK[id][1];
     return undefined;
@@ -291,14 +293,15 @@ const Game = (() => {
   const FACEX_OF = { happy: 'happy', joy: 'happy', glad: 'happy', proud: 'happy', wink: 'happy', flustered: 'flustered', shy: 'flustered', love: 'flustered', surprise: 'surprise', worry: 'worry', sad: 'worry', tired: 'worry', think: 'think', focus: 'think' };
   function faceFx(id, expr) {
     const s = sprites[id]; if (!s || !s.mood) return;
-    const reg = typeof FACEX !== 'undefined' && FACEX[id], key = FACEX_OF[expr];
+    const hr = typeof HAIR !== 'undefined' && s.look === HAIR.look;   // v6.4 새 머리는 앞머리가 달라 전용 조각(x_hr1_<표정>.webp)만 쓴다
+    const reg = hr ? HAIR.facex && HAIR.facex[id] : typeof FACEX !== 'undefined' && FACEX[id], key = FACEX_OF[expr];
     // 얼굴 각도가 같은 그림(기본·외출복·옷장 옷)에만 붙인다. 손짓·앉은 자세 등 따로 그린 포즈는 제외
-    const okLook = !s.look || ['casual', 'coat', 'date', 'party', 'sport', 'sm1', 'sm2'].includes(s.look) || (typeof WARDROBE !== 'undefined' && WARDROBE[id] && Object.values(WARDROBE[id]).some(l => l.some(([k]) => k === s.look)));
+    const okLook = hr || !s.look || ['casual', 'coat', 'date', 'party', 'sport', 'sm1', 'sm2'].includes(s.look) || (typeof WARDROBE !== 'undefined' && WARDROBE[id] && Object.values(WARDROBE[id]).some(l => l.some(([k]) => k === s.look)));
     const box = reg && key && okLook && !s.alt && !(typeof FACEX_SKIP !== 'undefined' && FACEX_SKIP.includes(id + '/' + (s.look || 'stand'))) ? reg[key] : null;
     const [a, b] = s.mood.querySelectorAll('img.fx'), cur = a.classList.contains('on') ? a : b.classList.contains('on') ? b : null;
     if (!box) { if (cur) cur.classList.remove('on'); s.el.classList.remove('fxon'); s.fxKey = ''; return; }
     if (s.fxKey === key && cur) return; s.fxKey = key;
-    const nx = cur === a ? b : a, src = `img/ch/${id}/x_${key}.webp`;
+    const nx = cur === a ? b : a, src = `img/ch/${id}/x_${hr ? HAIR.look + '_' : ''}${key}.webp`;
     IMG.get(src, true).then(() => {
       if (sprites[id] !== s || s.fxKey !== key) return;
       nx.src = src; nx.style.setProperty('--dx', box[0]); nx.style.setProperty('--dy', box[1]); nx.style.setProperty('--pw', box[2]);
@@ -1162,7 +1165,7 @@ const Game = (() => {
   const b64e = t => { const u = new TextEncoder().encode(t); let r = ''; for (let i = 0; i < u.length; i += 8192) r += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(r); };
   const b64d = t => new TextDecoder().decode(Uint8Array.from(atob(t), ch => ch.charCodeAt(0)));
   // v5.8: 5월 · 6월 · 휴대폰 · 번외 기록도 같은 코드에 담는다. 옛 코드에는 그 칸이 없으므로, 코드에 없는 5월 · 6월 · 번외 기록은 지우지 않고 그대로 둔다
-  const BAK_EXTRA = { 'jr-love-s2-v2': '5월', 'jr-love-s2-v1': '이전 시즌 2', 'jr-love-v55-sidecar-v1': '휴대폰 · 6월', 'jr-love-chief-month-v1': '지부장의 한 달', 'jr-love-gpt-special-v1': '지부장님도 퇴근하겠습니다', 'jr-love-dept-v1': '5월 부서', 'jr-love-walk-v1': '5월 산책' };
+  const BAK_EXTRA = { 'jr-love-s2-v2': '5월', 'jr-love-s2-v1': '이전 시즌 2', 'jr-love-v55-sidecar-v1': '휴대폰 · 6월', 'jr-love-chief-month-v1': '지부장의 한 달', 'jr-love-gpt-special-v1': '지부장님도 퇴근하겠습니다', 'jr-love-dept-v1': '5월 부서', 'jr-love-walk-v1': '5월 산책', 'jr-love-hair-v1': '산책 새 머리' };
   function bakWhat(d) {
     const out = [], sv = d[SAVE_KEY] && JSON.parse(d[SAVE_KEY]); if (sv) out.push('4월 진행(' + dayLabel(sv) + ')');
     const n = ['eve', 'mid', 1, 2, 3].filter(k => d[SLOT_KEY(k)]).length; if (n) out.push('저장 슬롯 ' + n + '개');
@@ -4266,7 +4269,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v6.3 · 4월 수습과 파티 뒤 히든 장면 · 5월 부서 선택 · 출장 · 움직이는 산책 지도 · 6월 장마와 여름 여행 · 번외 특별편 3편</div>`;
+      <div class="ver">v6.4 · 4월 수습과 파티 뒤 히든 장면 · 5월 부서 선택 · 출장 · 움직이는 산책 지도와 새 머리 · 6월 장마와 여름 여행 · 번외 특별편 3편</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -4633,7 +4636,9 @@ const Game = (() => {
   const S2API = {
     get G() { return G; }, standReady, s2cg, s2cgInfo: () => [...Object.entries(S2_CG), ...(typeof LoveSummer !== 'undefined' ? LoveSummer.cgIds().map(i => [i, LoveSummer.cg(i)]) : [])].map(([id, c]) => ({ id, src: 'img/cg/' + c[0] + '.webp', title: c[1], on: !!(album().s2cg || {})[id] })), setBg, show, hide, say, ask, card, modal, toast, fadeIn, fadeOut, endScene, run, emote, mood, facePath, placeName, refreshHud,
     album, load, store, ALBUM_KEY, SAVE_KEY, sleep, openSettings, fmt, relLabel: REL_LABEL, relIcon: REL_ICON, fast: () => fast(),
-    setDress: v => { dress = v || null; }, setMode: (v, nm, team) => { s2Mode = !!v; s2Name = v ? (nm || null) : null; s2Team = v ? (team || null) : null; if (!v) skip = false; refreshHud(); if (!v && !SPECIAL) $('#hud').classList.add('off'); }, fx: a => fx(a), log: (who, t) => logs.push({ n: who, t }), clearLog: () => { logs = []; }, openLog: () => openLog(),
+    setDress: v => { dress = v || null; s2Hair = false; },
+    setHair: v => { s2Hair = !!v && typeof HAIR !== 'undefined' && HAIR.on; return s2Hair; }, hairReady: ids => IMG.all(ids.flatMap(id => [standPath(id, HAIR.look), ...BUST9.map(e => bustPath(id, e, HAIR.look))])),
+    setMode: (v, nm, team) => { s2Hair = false; s2Mode = !!v; s2Name = v ? (nm || null) : null; s2Team = v ? (team || null) : null; if (!v) skip = false; refreshHud(); if (!v && !SPECIAL) $('#hud').classList.add('off'); }, fx: a => fx(a), log: (who, t) => logs.push({ n: who, t }), clearLog: () => { logs = []; }, openLog: () => openLog(),
     bgHas: (k, tm) => !!(BG.img(k, tm) || (typeof BG.has === 'function' && BG.has(k))), title: () => location.reload()
   };
   return { boot, story, s2: S2API, _dbg: { afterOn, romEnd, afterView, kiss, badEnd, badMonth, badIdle, badEarly, badNight, badMark, badOtStop, badOtWarn, midBack, badAlbum, bakCode, bakParse, bakRestore, openBackup, collectRows, chiefMonth, specialGpt, exGpt, specialMenu, exgStats, exgEnding, EXG_KEY, EXG, get SPECIAL() { return SPECIAL; }, relState, relCands, relPick, relDirPick, s2Handover, relM, msg45, romcg, recall, recallOf, xendOffer, xendWho, xendAlbum, finale, arcRun, arcDue, arcEndKey, styleApp, choiceLog, ctxLine, ctxSay, metMark, addTr, topStyle, styleTitle, styleKey, cond, grade, meet, teamCards, slotPhase, amWork, night, idApp, guideApp, idCardGet, mailView, cafLunch, outLunch, pmTask, tripDay, tripGift, momCall, lunchActs, cafMenu, idcOf, ring, dailyApp, dailyNew, fortuneGet, fortHit, questState, questProg, questGoal, stampN, festOn, festsOf, festMeet, festSolo, chance, outside, dayPanel, planPick, memoEdit, apptAsk, planRun, planOk, calIcons, talkRoom, tkLive, tkTopic, hudTalk, messenger, contactCard, clubMeet, clubOk, outsideSlot, promiseGifts, finale, gramMe, newPost, notifs, myNew, noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, mood, wardrobe, faceFx, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote, romanceBridge, romanceTranscript, romanceAllows, openFridge, fridgeHtml, buyLog, homeAct } };
