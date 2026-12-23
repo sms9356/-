@@ -2,7 +2,7 @@
 'use strict';
 const AFTER_ART = true;
 const AFTER_KISS = true;   // ③ 주인공과 둘이 함께 나오는 키스 그림(af_<id>_c)도 승인 뒤 켠다
-const AFTER_NO_B = ['mok'];   // 눈 감은 그림이 아직 없는 사람: 마주 보는 그림에서 바로 두 사람 그림으로. 그림이 오면 비운다
+const AFTER_NO_B = [];   // 눈 감은 그림이 아직 없는 사람: 마주 보는 그림에서 바로 두 사람 그림으로. 그림이 오면 비운다
 const AFTER = {
   meru: { t: '관람차에 빈 소원', at: '막차가 떠난 정류장' }, singyu: { t: '관객은 한 명', at: '불 꺼진 재즈 바' }, byeong: { t: '연장전', at: '한강 둔치의 가로등 아래' },
   itwo: { t: '마지막 장부터 읽지 않는 사람', at: '밤 공원의 벤치' }, quokka: { t: '서버실 18도', at: '파란 불빛의 전산실' }, ramu: { t: '별점 여섯 개', at: '편의점 앞 파라솔' },
