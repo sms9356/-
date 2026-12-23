@@ -14,7 +14,7 @@ const LoveS2UI = (() => {
   const REL = { romance: '연애', friendship: '친구', workplace: '직장관계', team: '자기 성장' };
   const ICON = { romance: '💗', friendship: '🤝', workplace: '💼', team: '🌱' };
   const nameOf = id => (C() && C().names[id]) || (typeof CHARS !== 'undefined' && CHARS[id] && CHARS[id].name) || id;
-  const faceOf = (id, e = 'smile') => id === 'normal' || !CHARS[id] ? 'img/ch/gpt/f_proud.webp' : A().facePath(id, e);
+  const faceOf = (id, e = 'smile') => id === 'normal' || !CHARS[id] ? A().facePath('gpt', 'proud') : A().facePath(id, e);
   const routeOf = id => C().routes.find(r => r.id === id);
   let el = null, busy = false, view = null, outside = false;
   // LOVE_V55 6월 시즌(js/s2_june_ui.js). 5월을 완주한 회차에서만 열린다

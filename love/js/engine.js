@@ -223,12 +223,19 @@ const Game = (() => {
   };
   // v5.0: 손 모양 등을 바로잡은 그림은 원본을 지우지 않고 새 파일로 바꿔 쓴다(CG_FIX: 이름 → 새 파일 이름)
   const cgFile = n => (typeof CG_FIX !== 'undefined' && CG_FIX[n]) || n;
-  const facePath = (id, expr) => `img/ch/${id}/f_${faceKey(id, expr)}.webp`;
+  // v6.5: 새로 그린 기본 얼굴이 있으면 v2_<표정> 을 쓴다(data_v65.js 의 FACE2). 원래 파일은 그대로 남아 있다
+  const faceFile = (id, expr = 'smile') => {
+    const F = typeof FACE2 !== 'undefined' && FACE2.on ? FACE2 : null;
+    if (F && F.ids.includes(id)) return 'v2_' + ((FACE_FALLBACK[expr] || [expr]).find(e => F.faces.includes(e)) || 'smile');
+    const k = faceKey(id, expr);
+    return F && F.only[id] && F.only[id].includes(k) ? 'v2_' + k : k;
+  };
+  const facePath = (id, expr) => `img/ch/${id}/f_${faceFile(id, expr)}.webp`;
   // 옷차림에 따라 머리 모양이 달라지는 인물(data.js 의 bust)은 그 옷차림용 초상화 묶음 e_<표시>_<표정>.webp 를 쓴다
   const BUST9 = ['smile', 'happy', 'surprise', 'think', 'flustered', 'worry', 'tired', 'proud', 'wink'];
   const bustPath = (id, expr = 'smile', look) => {
     const tag = look && CHARS[id].bust && CHARS[id].bust[look];
-    if (!tag) return `img/ch/${id}/e_${faceKey(id, expr)}.webp`;
+    if (!tag) return `img/ch/${id}/e_${faceFile(id, expr)}.webp`;
     return `img/ch/${id}/e_${tag}_${BUST9.includes(expr) ? expr : ((FACE_FALLBACK[expr] || []).find(e => BUST9.includes(e)) || 'smile')}.webp`;
   };
   // v4.9 옷장: 데이트·사복 차림이면 그날·그 장소에 맞는 옷을 고른다(같은 날 같은 분위기의 장소면 같은 옷)
@@ -4269,7 +4276,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v6.4 · 4월 수습과 파티 뒤 히든 장면 · 5월 부서 선택 · 출장 · 움직이는 산책 지도와 새 머리 · 6월 장마와 여름 여행 · 번외 특별편 3편</div>`;
+      <div class="ver">v6.5 · 4월 수습과 파티 뒤 히든 장면 · 5월 부서 선택 · 출장 · 움직이는 산책 지도와 새 머리 · 6월 장마와 여름 여행 · 번외 특별편 3편</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -4560,7 +4567,7 @@ const Game = (() => {
     { const rh = $('#rotate-hint'); if (rh && screen.orientation && screen.orientation.lock && document.documentElement.requestFullscreen) { rh.innerHTML = '<button type="button">📱 가로 전체 화면으로 보기</button>'; rh.querySelector('button').onclick = toggleFs; } }
     $('#stage').addEventListener('scroll', e => { e.target.scrollTop = 0; e.target.scrollLeft = 0; });
     IMG.all(['img/group.webp', ...CHAR_IDS.flatMap(id => [facePath(id), standPath(id), bustPath(id)])]).then(() => {
-      for (const id of CHAR_IDS) { const c = CHARS[id]; IMG.all([...c.faces.flatMap(k => [`img/ch/${id}/e_${k}.webp`, `img/ch/${id}/f_${k}.webp`]), ...c.alts.map(k => standPath(id, k)), ...c.cuts.map(k => cutPath(id, k))]); }
+      for (const id of CHAR_IDS) { const c = CHARS[id]; IMG.all([...new Set((typeof FACE2 !== 'undefined' && FACE2.on && FACE2.ids.includes(id) ? FACE2.faces : c.faces).flatMap(k => [bustPath(id, k), facePath(id, k)])), ...c.alts.map(k => standPath(id, k)), ...c.cuts.map(k => cutPath(id, k))]); }
     });
     // 시차: 마우스(손가락)를 따라 배경은 반대로, 인물은 같은 쪽으로 조금 움직여 깊이가 생긴다
     { const st = $('#stage'), w = $('#world'); let raf = 0, px = 0, py = 0;
