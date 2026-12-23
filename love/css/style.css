@@ -1035,8 +1035,11 @@ ul.clue li { margin: 4px 0; }
 #world[data-time="night"] { --bloom: .4; }
 /* 3) 인물 조명: 저녁·밤에는 주변 빛이 가장자리를 감싼다(림 라이트), 밤에는 전체를 더 어둡고 차갑게 */
 #world[data-time="eve"] .spr .in-wrap { filter: saturate(1.05) brightness(.96) drop-shadow(-3px -1px 2px rgba(255, 176, 112, .55)) drop-shadow(3px 0 3px rgba(200, 120, 160, .3)); }
-#world[data-time="night"] .spr .in-wrap { filter: brightness(.76) saturate(.84) contrast(1.06) drop-shadow(-3px -2px 2px rgba(255, 214, 150, .45)) drop-shadow(3px 0 4px rgba(120, 165, 255, .35)); }
-#world[data-time="night"] .spr .lit { opacity: .42; }
+#world[data-time="night"] .spr .in-wrap { filter: brightness(var(--nb, .88)) saturate(.92) contrast(1.03) drop-shadow(-3px -2px 2px rgba(255, 214, 150, .45)) drop-shadow(3px 0 4px rgba(120, 165, 255, .35)); }
+#world[data-time="night"] .spr .lit { opacity: .34; }
+/* v6.2.1: 밤에는 이미 어두우니 말하지 않을 때 덜 낮춘다(전에는 .8 × .76 = .61 이라 얼굴이 안 보였다). 불 켜진 빨래방은 더 밝게 */
+#world[data-time="night"] .spr:not(.speaking) { filter: brightness(.9) saturate(.95); }
+#world[data-time="night"][data-bg="wash"] { --nb: .97; }
 #world[data-time="day"] .spr .in-wrap { filter: drop-shadow(0 0 1.5px rgba(255, 252, 240, .7)); }
 /* 4) 낮 실내 햇살 줄기 */
 #grade::before { content: ''; position: absolute; inset: -10%; pointer-events: none; opacity: 0; transition: opacity 1.2s;

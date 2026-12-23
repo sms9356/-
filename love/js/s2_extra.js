@@ -55,7 +55,7 @@ const S2X = (() => {
       lines: [[null, '', '(퇴근 직전, 하늘이 갑자기 어두워지더니 굵은 빗방울이 로비 유리문을 두드렸다.)']] },
     { day: 23, k: 'nightmkt', t: '한강 야시장 개장', bg: ['nightmkt', 'night'], fx: ['bokeh'], dress: 'casual', npc: ['mok', 'joy', '야시장 개장 첫날이에요! 줄 서는 것도 축제의 일부라고요!'],
       lines: [[null, '', '(강변을 따라 노란 전구가 줄지어 켜졌다. 꼬치 굽는 냄새와 버스킹 노래가 섞여 흐른다.)']] },
-    { day: 26, k: 'watermelon', t: '탕비실 수박 파티', bg: ['pantry', 'day'], fx: ['confetti'], npc: ['byeong', 'joy', '수박 반 통 들고 왔다! 씨 멀리 뱉기 내기, 진 사람이 설거지!'],
+    { day: 26, k: 'watermelon', t: '탕비실 수박 파티', bg: ['pantry', 'day'], fx: ['confetti'], npc: ['byeong', 'joy', '수박 한 통 들고 왔다! 씨 멀리 뱉기 내기, 진 사람이 설거지!'],
       lines: [[null, '', '(탕비실 테이블에 수박 한 통이 통째로 올라왔다. 누군가 칼을 들자 박수가 터졌다.)']] },
     { day: 28, k: 'firefly', t: '반딧불이 산책로', bg: ['camp', 'night'], fx: ['firefly'], dress: 'casual', npc: ['itwo', 'smile', '강변 캠핑장 풀숲에 반딧불이가 나왔대요. 조용히 걸으면 보인대요.'],
       lines: [[null, '', '(해가 지고 한참 뒤. 강변 풀숲에서 작은 빛 몇 개가 천천히 떠올랐다.)']] },
