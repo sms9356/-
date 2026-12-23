@@ -1,0 +1,2 @@
+# 원고 → 조립 → index.html 교체: bash art/weak-v119/tools/apply.sh [업무…] (저장소 맨 위 폴더에서)
+S=art/weak-v119/src; declare -A P=([joke]=jkk [lights]=ltk [merge]=mek [captcha]=cpk [chase]=chk); export PYTHONIOENCODING=utf-8; for g in ${@:-joke lights merge captcha chase}; do python build/tools/kit_block.py $g ${P[$g]} $S/$g.main.js $S/$g.js && python build/tools/swap_block.py $g $S/$g.js || echo "FAIL $g"; done
