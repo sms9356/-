@@ -1,0 +1,580 @@
+{
+ "launched": true,
+ "runs": [
+  {
+   "how": "stack",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":16.8,\"p95\":23.2}",
+   "st": "won",
+   "why": null,
+   "last": {
+    "st": "won",
+    "n": 20,
+    "perf": 20,
+    "w": 220,
+    "why": null,
+    "map": "day",
+    "relax": false,
+    "t": 12.3
+   },
+   "input": [
+    [
+     "pointerdown",
+     "450,459",
+     "real",
+     16009
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     19399
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     20002
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     20601
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     21201
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     21802
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     22312
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     22804
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     23302
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     23803
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     24307
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     24729
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     25143
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     25553
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     25970
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     26387
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     26748
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     27105
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     27438
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     27790
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     28154
+    ]
+   ],
+   "map": "day",
+   "realInput": [
+    true
+   ]
+  },
+  {
+   "how": "stack wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "서류가 더미를 벗어나 바닥에 흩어졌습니다.\n쌓은 서류 7 / 20 · 속도 2단계에서 손이 미끄러졌습니다.",
+   "last": {
+    "st": "fail",
+    "n": 7,
+    "perf": 6,
+    "w": 50,
+    "why": "서류가 더미를 벗어나 바닥에 흩어졌습니다.\n쌓은 서류 7 / 20 · 속도 2단계에서 손이 미끄러졌습니다.",
+    "map": "dusk",
+    "relax": false,
+    "t": 5.95
+   },
+   "input": [
+    [
+     "keydown",
+     "Space",
+     "bot",
+     33967
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     34601
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     35234
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     35870
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     36519
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     37059
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     37076
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     37103
+    ]
+   ],
+   "map": "dusk",
+   "realInput": null
+  },
+  {
+   "how": "hanoi",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":20.1,\"p95\":35.8}",
+   "st": "won",
+   "last": {
+    "st": "won",
+    "moves": 7,
+    "min": 7,
+    "nd": 4,
+    "map": "night",
+    "relax": false,
+    "t": 6.92
+   },
+   "input": [
+    [
+     "pointerdown",
+     "301,489",
+     "real",
+     43226
+    ],
+    [
+     "keydown",
+     "Digit1",
+     "real",
+     43258
+    ],
+    [
+     "keydown",
+     "Digit2",
+     "bot",
+     46541
+    ],
+    [
+     "keydown",
+     "Digit3",
+     "bot",
+     46848
+    ],
+    [
+     "keydown",
+     "Digit1",
+     "bot",
+     47155
+    ],
+    [
+     "keydown",
+     "Digit2",
+     "bot",
+     47458
+    ],
+    [
+     "keydown",
+     "Digit3",
+     "bot",
+     47778
+    ],
+    [
+     "keydown",
+     "Digit2",
+     "bot",
+     48090
+    ],
+    [
+     "keydown",
+     "Digit1",
+     "bot",
+     48423
+    ],
+    [
+     "keydown",
+     "Digit3",
+     "bot",
+     48727
+    ],
+    [
+     "keydown",
+     "Digit2",
+     "bot",
+     49045
+    ],
+    [
+     "keydown",
+     "Digit1",
+     "bot",
+     49364
+    ],
+    [
+     "keydown",
+     "Digit2",
+     "bot",
+     49681
+    ],
+    [
+     "keydown",
+     "Digit3",
+     "bot",
+     49982
+    ],
+    [
+     "keydown",
+     "Digit1",
+     "bot",
+     50314
+    ],
+    [
+     "keydown",
+     "Digit3",
+     "bot",
+     50629
+    ]
+   ],
+   "map": "night",
+   "realInput": [
+    true,
+    true
+   ]
+  },
+  {
+   "how": "hanoi wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "play",
+   "last": {
+    "st": "play",
+    "moves": 0,
+    "min": 8,
+    "nd": 4,
+    "map": "dusk",
+    "relax": false,
+    "t": 38.26
+   },
+   "input": [],
+   "map": "dusk",
+   "realInput": null
+  },
+  {
+   "how": "wire",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":19.7,\"p95\":35.6}",
+   "st": "won",
+   "why": null,
+   "last": {
+    "st": "won",
+    "n": 5,
+    "N": 8,
+    "why": null,
+    "map": "rain",
+    "relax": false,
+    "t": 10.53
+   },
+   "input": [
+    [
+     "pointerdown",
+     "476,279",
+     "real",
+     99981
+    ],
+    [
+     "keydown",
+     "Digit3",
+     "real",
+     101693
+    ],
+    [
+     "keydown",
+     "Digit4",
+     "bot",
+     105560
+    ],
+    [
+     "keydown",
+     "Digit1",
+     "bot",
+     107628
+    ],
+    [
+     "keydown",
+     "Digit6",
+     "bot",
+     109774
+    ],
+    [
+     "keydown",
+     "Digit7",
+     "bot",
+     111996
+    ],
+    [
+     "keydown",
+     "Digit3",
+     "bot",
+     114292
+    ]
+   ],
+   "map": "rain",
+   "realInput": [
+    true,
+    true
+   ]
+  },
+  {
+   "how": "wire wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "6번 포트를 뽑았더니 한아련 자리 인터넷이 끊겼습니다.\n한아련: “누구야, 내 선 뽑은 사람!”",
+   "last": {
+    "st": "fail",
+    "n": 1,
+    "N": 6,
+    "why": "6번 포트를 뽑았더니 한아련 자리 인터넷이 끊겼습니다.\n한아련: “누구야, 내 선 뽑은 사람!”",
+    "map": "dusk",
+    "relax": false,
+    "t": 5.21
+   },
+   "input": [
+    [
+     "keydown",
+     "Digit3",
+     "bot",
+     120959
+    ],
+    [
+     "keydown",
+     "Digit6",
+     "bot",
+     123123
+    ]
+   ],
+   "map": "dusk",
+   "realInput": null
+  },
+  {
+   "how": "runner",
+   "size": [
+    852,
+    548
+   ],
+   "frames": "{\"p50\":17.6,\"p95\":49.6}",
+   "st": "won",
+   "why": null,
+   "last": {
+    "st": "won",
+    "near": 0,
+    "jumps": 7,
+    "why": null,
+    "n": 9,
+    "map": "snow",
+    "relax": false,
+    "t": 12.84
+   },
+   "input": [
+    [
+     "pointerdown",
+     "450,459",
+     "real",
+     130092
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     133427
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     134479
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     140795
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     141828
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     142859
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     144930
+    ],
+    [
+     "keydown",
+     "Space",
+     "bot",
+     145794
+    ]
+   ],
+   "map": "snow",
+   "realInput": [
+    false
+   ]
+  },
+  {
+   "how": "runner wrong",
+   "size": [
+    852,
+    548
+   ],
+   "frames": null,
+   "st": "fail",
+   "why": "택배 상자에 부딪혔습니다.",
+   "last": {
+    "st": "fail",
+    "near": 0,
+    "jumps": 0,
+    "why": "택배 상자에 부딪혔습니다.",
+    "n": 0,
+    "map": "dusk",
+    "relax": false,
+    "t": 3.25
+   },
+   "input": [],
+   "map": "dusk",
+   "realInput": null
+  }
+ ],
+ "state": "{\"ver\":\"ver 11.3 \",\"games\":101}",
+ "isolated": {
+  "stored": 1,
+  "clears": 0,
+  "profFiles": 13
+ },
+ "floorsFrames": "{\"p50\":17.1,\"p95\":29.1}",
+ "errs": "[]",
+ "realProfileTouched": false
+}

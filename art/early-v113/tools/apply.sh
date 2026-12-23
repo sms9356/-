@@ -1,0 +1,2 @@
+# 원고 → 조립 → index.html 교체: bash art/early-v113/tools/apply.sh [업무…]
+S=art/early-v113/src; declare -A P=([stack]=skb [hanoi]=hnb [wire]=wrb [runner]=rnb); for g in ${@:-stack hanoi wire runner}; do { [ $g = runner ] || python art/early-v113/tools/expand.py $g; } && python build/tools/kit_block.py $g ${P[$g]} $S/$g.src.js $S/$g.js && python build/tools/swap_block.py $g $S/$g.js || echo "FAIL $g"; done

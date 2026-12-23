@@ -1,0 +1,2 @@
+# 업무마다 브라우저를 새로 띄워 차례로 시험: bash run_all.sh <기록 폴더> [봇 판 수] ["업무…"]   (QUICK=1 이면 그림만)
+D=$1; for g in ${3:-stack hanoi wire runner}; do ONLY=$g N=${2:-10} node C:/Users/sms93/.claude/skills/browser-automation/browser.mjs http://localhost:8765/index.html --script C:/Users/sms93/bujang-toegun/art/early-v113/tools/early.mjs --timeout 1500000 > $D/ea_$g.log 2>&1; sed -n '/^script/,/^console/p' $D/ea_$g.log | tr -d '\n' | sed 's/  */ /g' | cut -c1-2600; echo; done; echo FIN
