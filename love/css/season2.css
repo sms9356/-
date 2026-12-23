@@ -294,3 +294,16 @@
 #cg.ill.hd.on .ttl { animation: hdttl 4.6s forwards; }
 @keyframes hdttl { 0% { opacity: 0; transform: translateX(-24px); } 12%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #cg.ill.hd .pic { transform: none; } }
+
+/* v6.1 부서 이야기 한 줄 · 희망 부서 고르기 */
+#s2 .s2dept { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 8px 12px; border-left: 6px solid var(--c, #8fb39a); border-radius: 12px; background: #f1f7f2; color: #3d4b42; font-size: 16px; line-height: 1.35; }
+#s2 .s2dept b { white-space: nowrap; } #s2 .s2dept em { font-style: normal; white-space: nowrap; font-size: 15px; } #s2 .s2dept span { flex: 1; min-width: 0; }
+#s2 .s2dept button { min-height: 44px; padding: 6px 16px; border: 0; border-radius: 12px; background: #4f8a68; color: #fff; font-weight: 700; font-size: 16px; white-space: nowrap; cursor: pointer; }
+.dpp .trpick button { padding-top: 9px; } .dpp .trpick img { width: 84px; height: 84px; }
+#stage.bigui #s2 .s2dept { margin-bottom: 6px; padding: 4px 10px; gap: 8px; font-size: 14px; } #stage.bigui #s2 .s2dept em { font-size: 13px; } #stage.bigui #s2 .s2dept button { min-height: 38px; padding: 4px 12px; font-size: 14px; }
+#stage.bigui .dpp .trpick img { width: 92px; height: 92px; } #stage.bigui .dpp .trpick b { font-size: 26px; }
+.dpc { display: flex; gap: 22px; align-items: center; margin: 6px 0 16px; padding: 16px 20px; border-left: 8px solid var(--c, #c98); border-radius: 16px; background: #fffaf6; } .dpc img { width: 168px; height: 168px; border-radius: 50%; object-fit: cover; object-position: top; background: #f3e9e2; flex: none; }
+.dpc h3 { margin: 0 0 6px; } .dpc p { margin: 8px 0 0; font-size: 18px; line-height: 1.5; color: #5a4650; } .dpc p.q { font-size: 20px; color: #3d2b33; } .dpc p span { display: inline-block; margin: 0 6px 4px 0; padding: 3px 12px; border-radius: 12px; background: #eee6e2; font-size: 16px; } .dpc p span.on { background: #dff0e4; }
+#stage.bigui .dpc p { font-size: 25px; } #stage.bigui .dpc p.q { font-size: 28px; } #stage.bigui .dpc p span { font-size: 22px; } #stage.bigui .dpp .row .btn { font-size: 27px; min-height: 76px; }
+#s2 .s2box:has(.s2dept) .s2cal .gd i { height: 43px; } #stage.bigui #s2 .s2box:has(.s2dept) .s2cal .gd i { height: 27px; }
+#modal [data-pane=dept] .s2gal .rows { grid-template-columns: repeat(3, 1fr); }

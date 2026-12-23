@@ -86,7 +86,7 @@ const LoveJuneUI = (() => {
     const play = r => showHubAfter(async () => {
       const v = K().view(localStorage, r); if (!v || v.finished) return;
       const day = v.day, rel = r.relationshipType, s0 = J().scene(r.route, day), s = SM() ? Object.assign({}, s0, { bg: SM().bgFor(6, r.route, day, s0.bg) }) : s0, B = X().BGM;
-      A().setMode(true, r.name); A().clearLog(); await A().fadeOut();
+      A().setMode(true, r.name, typeof LoveDept !== 'undefined' ? LoveDept.team(localStorage, r) : null); A().clearLog(); await A().fadeOut();
       const tr = typeof LoveTrip !== 'undefined' ? LoveTrip.on(6, day) : null;   // LOVE_V57 여름 여행
       if (tr) { await LoveTrip.play(tr, { who: r.characterId, rel, route: r.route }, A()); await A().fadeOut(); }
       const sun = document.getElementById('s2sun'); if (sun) { if (s.bg[2]) sun.remove(); else sun.className = s.bg[1]; }
@@ -113,7 +113,7 @@ const LoveJuneUI = (() => {
     async function ending(r, replay) {
       const v = K().view(localStorage, r); if (!v || !v.finished) return;
       const e = J().ending(r.route), rel = r.relationshipType, f0 = firstFace(e.lines, r);
-      A().setMode(true, r.name); const sun = document.getElementById('s2sun'); if (sun) sun.className = e.bg[1];
+      A().setMode(true, r.name, typeof LoveDept !== 'undefined' ? LoveDept.team(localStorage, r) : null); const sun = document.getElementById('s2sun'); if (sun) sun.className = e.bg[1];
       await setScene(e.bg, WORK.includes(e.bg[0]) ? null : 'casual', 'ed', 30, r.route, e.bg[1] === 'eve' ? 'rainbow' : e.bg[1] === 'night' ? 'clear' : 'sun');
       if (f0 && A().standReady) await Promise.race([A().standReady(f0), new Promise(ok => setTimeout(ok, 1500))]);
       await A().fadeIn();
