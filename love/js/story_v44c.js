@@ -253,7 +253,7 @@ mona.happy: 같이 보내는 시간이 좋아요. …그게 다예요. 다 말�
 - 저도 좋아해요. | flag:rc_rom_mona_3_0
 @emo mona heart
 mona.surprise: …정말요?
-mona.happy: 고맙습니다. 말하길 잘했어요. 포스트잇이었으면 이 대답 못 들었겠죠.
+mona.tear: 고맙습니다. 말하길 잘했어요. 포스트잇이었으면 이 대답 못 들었겠죠.
 - 편한 속도로 알아가요. | flag:rc_rom_mona_3_1
 mona.smile: 네. 천천히라도, 솔직하게 말하고 싶어요. 이제는 메모 말고 말로.
 ?end

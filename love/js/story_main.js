@@ -240,7 +240,7 @@ itwo.smile: 어머, {name} 씨. 우산 예쁘네요. 부럽다.
 - 이투 씨에게 씌워 준다 | itwo+3
 @emo itwo shine
 itwo.happy: 고마워요. 면담 기록에 '배려심 우수'라고 적어 둘게요. 진짜로요.
-aryeon.proud: 흥. 난 뛰면 돼.
+aryeon.pout: 흥. 난 뛰면 돼.
 - 아련 씨에게 씌워 준다 | aryeon+3
 @emo aryeon blush
 aryeon.flustered: 뭐, 뭐야. 타블렛 때문에 받는 거야. 타블렛 때문에.
@@ -324,7 +324,7 @@ mok.surprise: 풍선이 200개 모자라요! 누가 좀 불어 줘요!
 mona.worry: 며, 명패 순서가 섞였어요…
 quokka.tired: 마이크에서 제 목소리가 헬륨 버전으로 나와요…
 @emo aryeon steam
-aryeon.think: 현수막 자간. 누가 건드렸어. 자수해.
+aryeon.angry: 현수막 자간. 누가 건드렸어. 자수해.
 @ill rnd7b
 (풍선 더미 속에서 츄리 씨와 모나 씨가 풍선 끈 묶음을 들고 웃음을 터뜨렸다. 풍선에 파묻혀 얼굴만 보인다.)
 @ill off

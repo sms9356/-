@@ -6,3 +6,6 @@ const FACE2 = {
   faces: ['smile', 'happy', 'surprise', 'think', 'flustered', 'worry', 'tired', 'proud', 'wink', 'focus', 'joy', 'warm', 'calm'],
   only: { mona: ['surprise'] }   // 정수리가 비쳐 보이던 한 장만 바꾼다
 };
+
+// v6.5.1 다시 그린 인물 컷인: img/ch/<id>/c_v2_<이름>.webp. petition 은 고백 장면(gpt_end)용으로 새로 그린 그림
+const CUT2 = { gpt: ['meeting', 'doc', 'laptop', 'petition'], quokka: ['laptop', 'cheer'], byeong: ['cg'] };

@@ -276,7 +276,7 @@ quokka.wink: 그리고 닉네임 알려 준 사람한테 어울리는 것도 하
 ? 어떻게 답할까?
 - 이 캐릭터 표정이 닮았어요. | flag:rc_date_quokka_a_0
 (눈을 반쯤 감고 키보드를 두드리는 고양이 인형을 들어 보였다.)
-quokka.surprise: 에엣, 맞나? 저 이렇게 졸린 눈 아닌데!
+quokka.pout: 에엣, 맞나? 저 이렇게 졸린 눈 아닌데!
 quokka.happy: 그럼 이건 당신 닮았어요! 길 잃은 표정으로 지도 보는 펭귄!
 - 사진으로만 기억해도 돼요. | flag:rc_date_quokka_a_1
 quokka.smile: 좋아요! 안 사도 추억은 남으니까요. 저장 공간은 마음에!

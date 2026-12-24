@@ -76,7 +76,7 @@ aryeon.proud: 신입. 네가 정해. 편집장이잖아.
 - 아련 씨의 여백 있는 표지 | aryeon+3, mok-1
 @emo aryeon shine
 aryeon.smile: …역시 눈이 있어. 여백은 비어 있는 게 아니라 숨 쉴 자리야.
-mok.worry: 으으… 그럼 뒤표지는 제 거로 해 주세요… 풍선 하나만…
+mok.pout: 으으… 그럼 뒤표지는 제 거로 해 주세요… 풍선 하나만…
 - 츄리 씨의 축제 표지 | mok+3, aryeon-1
 @fx confetti
 mok.joy: 꺄! 편집장님 최고! 풍선 200개 그려 넣을게요!
@@ -243,7 +243,7 @@ itwo.happy: 고마워요. 마흔둘, 마흔셋… 다 나왔네요. 이 일은 �
 byeong.smile: 계단 내려가면서 카피 하나 떠올랐어. 「비상구는 늘 가까이에」. 연애 광고로 쓸까.
 - 몰래 엘리베이터를 탄다 | itwo-2, byeong+1
 @emo itwo anger
-itwo.worry: {name} 씨…! 화재 때 엘리베이터는 절대 안 돼요. 훈련도 실전처럼요.
+itwo.angry: {name} 씨…! 화재 때 엘리베이터는 절대 안 돼요. 훈련도 실전처럼요.
 byeong.smile: 크크, 걸렸네.
 ?end
 @bg lobby day wipe
@@ -285,11 +285,11 @@ byeong.focus: 친분 투표는 반칙이야. 내용 보고 찍어.
 ? 누구에게 투표할까?
 - 메루 선배의 기획안 | meru+3, byeong-1
 meru.joy: 역시 내 후배! 오늘 점심은 내가 쏜다!
-byeong.think: …흥. 다음 공모전에서 보자.
+byeong.pout: …흥. 다음 공모전에서 보자.
 - 병살 씨의 캠페인 | byeong+3, meru-1
 byeong.proud: 보는 눈 있네. 직구가 통했어.
 @emo meru gloom
-meru.worry: 배, 배신이야… 사수의 마음에 금이 갔어…
+meru.pout: 배, 배신이야… 사수의 마음에 금이 갔어…
 - 「둘을 합치면 최고일 것 같아요」라고 쪽지를 남긴다 | meru+1, byeong+1
 meru.think: 합치자고? …어, 그거 괜찮은데?
 byeong.smile: 기획은 메루, 카피는 나. 나쁘지 않네.

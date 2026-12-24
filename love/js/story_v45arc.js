@@ -7,7 +7,7 @@
 STORY(`
 # love2_meru_conflict | 사수와 동료 사이
 (회의가 끝나고 메루 씨가 아이디어 노트를 조용히 덮었다.)
-meru.think: 후배님이 혼자 발표한 거, 멋있었어요. 그런데 좀 이상해요. 제가 없어도 되는 것 같아서.
+meru.pout: 후배님이 혼자 발표한 거, 멋있었어요. 그런데 좀 이상해요. 제가 없어도 되는 것 같아서.
 meru.flustered: 아, 이상한 말이죠. 사수가 할 소리는 아닌데.
 ? 어떻게 말할까?
 - 배운 걸 바탕으로 혼자 해 보고 싶었어요. | flag:rc_love2_meru_conflict_0
@@ -219,7 +219,7 @@ ramu.happy: 괜찮아요! 계약은 다음에 하면 되죠. 괜찮아요, 진�
 ramu.think: …오늘 「괜찮아요」를 몇 번 했는지 모르겠어요. 거래처에서 한 번, 팀장님께 한 번, 지금 또.
 ? 어떻게 할까?
 - 괜찮지 않아도 괜찮아요. | flag:rc_love2_ramu_conflict_0
-ramu.surprise: …그 말은 반칙이에요.
+ramu.tear: …그 말은 반칙이에요.
 ramu.think: 사실 오늘 좀 속상했어요. 준비 많이 했거든요.
 - 전화 끝나면 밥부터 먹어요. 기다릴게요. | flag:rc_love2_ramu_conflict_1
 ramu.surprise: 아, 점심. 까먹었어요.

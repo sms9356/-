@@ -168,7 +168,7 @@ meru.think: 노트에 별 두 개 그린 날 이후로 기획안이 세 번 반�
 ? 어떻게 답할까?
 - 오늘은 웃지 않아도 괜찮아요. | flag:rc_rom_meru_2_0
 meru.surprise: …….
-meru.flustered: 그 말, 듣고 싶었나 봐요. 이상하다, 왜 눈이 따갑지.
+meru.tear: 그 말, 듣고 싶었나 봐요. 이상하다, 왜 눈이 따갑지.
 meru.smile: 고마워요. 오늘은 사수 말고, 그냥 피곤한 메루 할게요.
 - 혼자 쉬고 싶으면 먼저 가요. | flag:rc_rom_meru_2_1
 meru.think: 먼저 가라고요? 사수를?

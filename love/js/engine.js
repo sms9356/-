@@ -38,10 +38,12 @@ const Game = (() => {
   const teamOf = c => c.team || (/팀/.test(c.role) ? c.role.split(' ')[0] : '지력상사');
   const rankOf = c => c.rank || (/팀/.test(c.role) ? c.role.split(' ')[1] : c.role.split(' ')[0]);
   const standPath = (id, alt) => `img/ch/${id}/${alt ? 'a_' + alt : 'stand'}.webp`;
-  const cutPath = (id, key) => (key && key.startsWith('f_') ? `img/ch/${id}/${key}.webp` : `img/ch/${id}/c_${key || 'cg'}.webp`);
-  const cgPath = a => (a[0] === 'group' ? 'img/group.webp' : `img/ch/${a[0]}/c_${a[1] || 'cg'}.webp`);
+  // v6.5.1: 다시 그린 컷인은 새 파일(c_v2_<이름>)을 쓴다. 목록은 data_v65.js 의 CUT2, 원래 파일은 그대로 남아 있다
+  const cutFile = (id, key) => (typeof CUT2 !== 'undefined' && CUT2[id] && CUT2[id].includes(key) ? 'v2_' + key : key);
+  const cutPath = (id, key) => (key && key.startsWith('f_') ? `img/ch/${id}/${key}.webp` : `img/ch/${id}/c_${cutFile(id, key || 'cg')}.webp`);
+  const cgPath = a => (a[0] === 'group' ? 'img/group.webp' : `img/ch/${a[0]}/c_${cutFile(a[0], a[1] || 'cg')}.webp`);
   // 표정별 분위기: 큰 표정 컷 옆에 뜨는 표시와, 서 있는 그림의 몸짓
-  const MOOD = { happy: '✨', joy: '✨', glad: '✨', proud: '⭐', wink: '⭐', surprise: '❗', flustered: '💦', shy: '💗', worry: '💧', tired: '💤', think: '💭' };
+  const MOOD = { happy: '✨', joy: '✨', glad: '✨', proud: '⭐', wink: '⭐', surprise: '❗', flustered: '💦', shy: '💗', cry: '💧', tear: '💧', angry: '💢', pout: '💢', worry: '💧', tired: '💤', think: '💭' };
   // ───────── 블렌딩·감정·소품 ─────────
   // 머리 위치(전신 그림 높이의 %): [얼굴 중심 x, 머리 꼭대기, 눈높이, 턱, 머리 너비]
   const ANCH = { gpt: [-2.7, .4, 7.8, 11.6, 11], meru: [-.4, .6, 10, 13.8, 13.8], singyu: [-.6, .6, 10.4, 14.2, 13.8], byeong: [0, .5, 9.2, 13.6, 15.1], itwo: [1.2, .5, 10.5, 14.5, 14], quokka: [0, 3.4, 11.7, 16.1, 15.9], ramu: [-.9, 2.5, 12, 16.2, 15.6], mok: [.1, 1.4, 9, 13.9, 15.8], aryeon: [-.4, 1.3, 12.2, 15.9, 13], mona: [-1.2, .5, 10.8, 15.2, 16.5] };
@@ -59,10 +61,10 @@ const Game = (() => {
   };
   const lightOf = (key, time) => { const k = LIGHT_K[key]; return (k && (k[time] || k.all)) || LIGHT_T[time] || LIGHT_T.day; };
   // 머리 주변에 직접 그리는 감정 연출: 종류 → 조각 개수
-  const AURA = { blush: 2, gloom: 1, shine: 4, love: 4, nervous: 3, steam: 3, burst: 1 };
-  const AURA_BY_EXPR = { proud: 'shine', joy: 'shine', worry: 'nervous', surprise: 'burst' };   // v4.9 홍조·그늘은 얼굴 레이어(MOOD_LAYER)가 부드럽게 맡는다
+  const AURA = { blush: 2, gloom: 1, shine: 4, love: 4, nervous: 3, steam: 3, burst: 1, tears: 4, rage: 1 };
+  const AURA_BY_EXPR = { proud: 'shine', joy: 'shine', worry: 'nervous', surprise: 'burst', cry: 'tears', angry: 'rage' };   // v4.9 홍조·그늘은 얼굴 레이어(MOOD_LAYER)가 부드럽게 맡는다
   // v4.9 CG 표정 레이어: 대사의 표정에 맞춰 볼 홍조·얼굴빛·그늘·빛이 천천히 번지고 자세가 바뀐다(그림 파일은 그대로)
-  const MOOD_LAYER = { flustered: 'shy', shy: 'shy', love: 'shy', happy: 'glad', joy: 'glad', glad: 'glad', proud: 'glad', wink: 'glad', smile: 'warm', surprise: 'surp', worry: 'blue', tired: 'blue', sad: 'blue', think: 'think', focus: 'think' };
+  const MOOD_LAYER = { cry: 'blue', tear: 'shy', angry: 'mad', pout: 'mad', flustered: 'shy', shy: 'shy', love: 'shy', happy: 'glad', joy: 'glad', glad: 'glad', proud: 'glad', wink: 'glad', smile: 'warm', surprise: 'surp', worry: 'blue', tired: 'blue', sad: 'blue', think: 'think', focus: 'think' };
   const OL = 'stroke="#2a2440" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
   const WEAR = {
     partyhat: `<svg viewBox="0 0 100 112"><path d="M50 12 L16 100 Q50 110 84 100 Z" fill="#ff6f91" ${OL}/><path d="M39 40 L61 40 M31 62 L69 62 M24 82 L76 82" stroke="#f6c56b" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="50" cy="101" rx="35" ry="7" fill="#fff" ${OL}/><circle cx="50" cy="11" r="10" fill="#f6c56b" ${OL}/><path d="M44 30 L38 52" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>`,
@@ -79,7 +81,7 @@ const Game = (() => {
   const worn = {};
   let dress = null;   // 장면 전체 옷차림(@dress sport|party|casual). 그 옷 그림이 있는 인물만 갈아입는다
   const hasLook = (c, k) => !!k && (c.alts.includes(k) || c.outfits.includes(k));
-  const MOOD_ACT = { surprise: 'jolt', flustered: 'jolt', worry: 'sink', tired: 'sink', think: 'nod', focus: 'nod' };
+  const MOOD_ACT = { cry: 'sink', angry: 'jolt', pout: 'nod', surprise: 'jolt', flustered: 'jolt', worry: 'sink', tired: 'sink', think: 'nod', focus: 'nod' };
   const EMO = { heart: '♥', sweat: '💦', '!': '!', '?': '?', music: '♪', anger: '💢', sparkle: '✨', zzz: 'Zz', dots: '…', idea: '💡', flower: '🌸', shock: '⚡', tear: '💧', fire: '🔥' };
   let G = null, opt = { cps: 42, on: true, bgm: .5, sfx: .7, skipAll: false, fz: 0, dlgA: 100, autoS: 3, live: 1 };
   const AUTO_X = [0, 1.8, 1.35, 1, .75, .55];   // 자동 진행 속도 1~5단계 → 기다리는 시간 배수
@@ -226,17 +228,18 @@ const Game = (() => {
   // v6.5: 새로 그린 기본 얼굴이 있으면 v2_<표정> 을 쓴다(data_v65.js 의 FACE2). 원래 파일은 그대로 남아 있다
   const faceFile = (id, expr = 'smile') => {
     const F = typeof FACE2 !== 'undefined' && FACE2.on ? FACE2 : null;
-    if (F && F.ids.includes(id)) return 'v2_' + ((FACE_FALLBACK[expr] || [expr]).find(e => F.faces.includes(e)) || 'smile');
+    if (F && F.ids.includes(id)) return 'v2_' + ((FACE_FALLBACK[expr] || [expr]).find(e => F.faces.includes(e) && !(F.not && F.not[id] || []).includes(e)) || 'smile');
     const k = faceKey(id, expr);
     return F && F.only[id] && F.only[id].includes(k) ? 'v2_' + k : k;
   };
   const facePath = (id, expr) => `img/ch/${id}/f_${faceFile(id, expr)}.webp`;
   // 옷차림에 따라 머리 모양이 달라지는 인물(data.js 의 bust)은 그 옷차림용 초상화 묶음 e_<표시>_<표정>.webp 를 쓴다
+  const bustMore = (id, tag, expr) => typeof BUST_MORE !== 'undefined' && !!(BUST_MORE[id + '/' + tag] || []).includes(expr);   // v6.6 옷차림 묶음에 나중에 더한 표정
   const BUST9 = ['smile', 'happy', 'surprise', 'think', 'flustered', 'worry', 'tired', 'proud', 'wink'];
   const bustPath = (id, expr = 'smile', look) => {
     const tag = look && CHARS[id].bust && CHARS[id].bust[look];
     if (!tag) return `img/ch/${id}/e_${faceFile(id, expr)}.webp`;
-    return `img/ch/${id}/e_${tag}_${BUST9.includes(expr) ? expr : ((FACE_FALLBACK[expr] || []).find(e => BUST9.includes(e)) || 'smile')}.webp`;
+    return `img/ch/${id}/e_${tag}_${BUST9.includes(expr) || bustMore(id, tag, expr) ? expr : ((FACE_FALLBACK[expr] || []).find(e => BUST9.includes(e)) || 'smile')}.webp`;
   };
   // v4.9 옷장: 데이트·사복 차림이면 그날·그 장소에 맞는 옷을 고른다(같은 날 같은 분위기의 장소면 같은 옷)
   function wardrobe(id, base) {
@@ -297,7 +300,7 @@ const Game = (() => {
     if (id && sprites[id]) anim(id, 'hop');
   }
   // v4.9 표정 얼굴 조각: 같은 인물의 표정 그림에서 얼굴만 오린 조각(x_<표정>.webp)을 그 옷의 얼굴 기준점에 맞춰 겹친다
-  const FACEX_OF = { happy: 'happy', joy: 'happy', glad: 'happy', proud: 'happy', wink: 'happy', flustered: 'flustered', shy: 'flustered', love: 'flustered', surprise: 'surprise', worry: 'worry', sad: 'worry', tired: 'worry', think: 'think', focus: 'think' };
+  const FACEX_OF = { cry: 'worry', tear: 'happy', angry: 'think', pout: 'think', happy: 'happy', joy: 'happy', glad: 'happy', proud: 'happy', wink: 'happy', flustered: 'flustered', shy: 'flustered', love: 'flustered', surprise: 'surprise', worry: 'worry', sad: 'worry', tired: 'worry', think: 'think', focus: 'think' };
   function faceFx(id, expr) {
     const s = sprites[id]; if (!s || !s.mood) return;
     const hr = typeof HAIR !== 'undefined' && s.look === HAIR.look;   // v6.4 새 머리는 앞머리가 달라 전용 조각(x_hr1_<표정>.webp)만 쓴다
@@ -325,9 +328,9 @@ const Game = (() => {
   function aura(id, type) {
     const s = sprites[id]; if (!s || s.alt || s.ovl.querySelector('.a-' + type)) return;
     const e = document.createElement('div'); e.className = 'aura a-' + type; e.innerHTML = '<i></i>'.repeat(AURA[type]);
-    s.ovl.appendChild(e); setTimeout(() => e.remove(), type === 'burst' ? 950 : 2700);
+    s.ovl.appendChild(e); setTimeout(() => e.remove(), type === 'burst' ? 950 : type === 'tears' ? 3850 : 2700);
     SND.sfx(type === 'love' ? 'heart' : 'pop');
-    if (type === 'burst') anim(id, 'jolt'); else if (type === 'gloom' || type === 'nervous') anim(id, 'sink');
+    if (type === 'burst' || type === 'rage') anim(id, 'jolt'); else if (type === 'gloom' || type === 'nervous' || type === 'tears') anim(id, 'sink');
   }
   function wear(id, item) {
     const s = sprites[id];
@@ -1423,6 +1426,7 @@ const Game = (() => {
     if (lev && SCENES[lev] && !G.flags['lev' + G.day]) { G.flags['lev' + G.day] = 1; await fadeIn(); await run(lev); await fadeOut(); endScene(); save(); return; }
     if (typeof CAF_MENU !== 'undefined') LOCS.cafeteria.desc = '오늘의 메뉴는 ' + cafMenu(G.day);
     if (G.slot === 1 && G.day > 0 && !G.today._pt) { G.today._pt = 1; if (arcDue()) await arcRun(); else await pmTask(); save(); }
+    await moodScene('day');   // v6.6 처음 보는 얼굴(낮)
     await sudden();
     if (!G.today._sud) await approach(G.slot ? 'office' : 'pantry');
     if (G.slot === 0) await apptClash('lunch', '점심 약속이 겹쳤다! 누구와 점심을 먹을까?');
@@ -2093,6 +2097,22 @@ const Game = (() => {
     await fadeIn(); await run(k); await fadeOut(); endScene();
   }
 
+  // ── v6.6 처음 보는 얼굴: 조금 가까워진 사람의 우는 · 화난 순간(한 사람에 한 편, 이틀에 한 번까지). 나온 날에는 돌발 상황이 겹치지 않는다 ──
+  function moodPick(when) {
+    if (typeof MOOD66 === 'undefined' || !G || s2Mode || isWk() || G.today._sud || G.today._mood) return null;
+    const R = MOOD_RULE, d = G.day, c = CAL[d] || {}, noon = when === 'day' && G.slot === 0;
+    if (d < R.from || d > R.to || (Number.isInteger(G.moodDay) && d - G.moodDay < R.gap) || c.eve || (noon && c.am && !/^int/.test(c.am)) || (when === 'day' && G.arc && G.arc.day === d) || (G.sick && G.sick.day === d)) return null;
+    // 가장 가까운 사람의 장면이 먼저다. 그 사람이 저녁 장면이면 낮에는 다른 사람으로 때우지 않고 저녁을 기다린다
+    const id = CHAR_IDS.filter(id => MOOD66[id] && SCENES['mood_' + id] && !G.flags['mood_' + id] && !away(id) && G.aff[id] >= R.aff && !(MOOD66[id].dry && 'rc'.includes(wxOf())) && (when === 'day' || MOOD66[id].when === when)).sort((a, b) => G.aff[b] - G.aff[a])[0];
+    return id && MOOD66[id].when === when ? id : null;
+  }
+  async function moodScene(when) {
+    const id = moodPick(when); if (!id) return false;
+    dress = null; await fadeIn(); await run('mood_' + id);
+    G.flags['mood_' + id] = 1; G.moodDay = G.day; G.today._mood = 1; if (when === 'day') G.today._sud = 1;   // 끝까지 본 뒤에 적는다(중간에 저장해도 다시 볼 수 있게)
+    await fadeOut(); endScene(); if (when === 'day') SND.bgm(G.slot ? 'night' : 'office'); save(); return true;
+  }
+
   // ── 퇴근 후 ──
   async function evening() {
     refreshHud();
@@ -2101,6 +2121,7 @@ const Game = (() => {
     if (ev === 'fin' && badIdle()) return badEnd('fail');   // v6.0 수습 연장
     if (ev && SCENES[ev]) { await fadeIn(); await run(ev); await fadeOut(); endScene(); return; }
     if (isFri() && await bulgeum()) return;
+    await moodScene('eve');   // v6.6 처음 보는 얼굴(퇴근 직후)
     if (wxOf() === 'r' && !G.flags['rain' + G.day] && illOn('rain')) {   // 비 오는 날 퇴근길(그날 처음 한 번)
       G.flags['rain' + G.day] = 1; SND.bgm('rain'); await fadeIn(); await ill(['rain']);
       await narr(any(['(오후 6시. 회사 문을 나서자 빗소리가 먼저 인사한다. 우산을 펴는 소리가 여기저기서 들린다.)', '(퇴근길에 비가 온다. 젖은 아스팔트에 간판 불빛이 번진다. 오늘은 어디로 갈까.)']));
@@ -4029,7 +4050,7 @@ const Game = (() => {
   }
   async function credits(k) {
     const ec = END_CREDIT[k]; if (!ec) return;
-    const c = CHARS[k], mine = n => STILLS[n] && STILLS[n].who === k;
+    const c = CHARS[k], mine = n => STILLS[n] && STILLS[n].who === k && (!n.startsWith('mood_') || !!G.flags[n]);
     const pics = [...new Set(['end_' + k, k === 'normal' ? 'ill_fin' : 'ill_' + k + '3', ...Object.keys(STILLS).filter(mine).map(n => 'ill_' + n), ...(k === 'normal' ? ['ill_hands', 'ill_fri1', 'ill_fri2', 'ill_rnd4'] : [])])].filter(n => CG_IMG.includes(n));
     if (!pics.length) return;
     await Promise.all(pics.slice(0, 2).map(n => IMG.get(`img/cg/${cgFile(n)}.webp`, true)));
@@ -4276,7 +4297,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v6.5 · 4월 수습과 파티 뒤 히든 장면 · 5월 부서 선택 · 출장 · 움직이는 산책 지도와 새 머리 · 6월 장마와 여름 여행 · 번외 특별편 3편</div>`;
+      <div class="ver">v6.6 · 4월 수습과 파티 뒤 히든 장면 · 처음 보는 얼굴 10편 · 5월 부서 선택 · 출장 · 움직이는 산책 지도와 새 머리 · 6월 장마와 여름 여행 · 번외 특별편 3편</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -4567,7 +4588,7 @@ const Game = (() => {
     { const rh = $('#rotate-hint'); if (rh && screen.orientation && screen.orientation.lock && document.documentElement.requestFullscreen) { rh.innerHTML = '<button type="button">📱 가로 전체 화면으로 보기</button>'; rh.querySelector('button').onclick = toggleFs; } }
     $('#stage').addEventListener('scroll', e => { e.target.scrollTop = 0; e.target.scrollLeft = 0; });
     IMG.all(['img/group.webp', ...CHAR_IDS.flatMap(id => [facePath(id), standPath(id), bustPath(id)])]).then(() => {
-      for (const id of CHAR_IDS) { const c = CHARS[id]; IMG.all([...new Set((typeof FACE2 !== 'undefined' && FACE2.on && FACE2.ids.includes(id) ? FACE2.faces : c.faces).flatMap(k => [bustPath(id, k), facePath(id, k)])), ...c.alts.map(k => standPath(id, k)), ...c.cuts.map(k => cutPath(id, k))]); }
+      for (const id of CHAR_IDS) { const c = CHARS[id]; IMG.all([...new Set((typeof FACE2 !== 'undefined' && FACE2.on && FACE2.ids.includes(id) ? FACE2.faces.filter(k => !(FACE2.not && FACE2.not[id] || []).includes(k)) : c.faces).flatMap(k => [bustPath(id, k), facePath(id, k)])), ...c.alts.map(k => standPath(id, k)), ...c.cuts.map(k => cutPath(id, k))]); }
     });
     // 시차: 마우스(손가락)를 따라 배경은 반대로, 인물은 같은 쪽으로 조금 움직여 깊이가 생긴다
     { const st = $('#stage'), w = $('#world'); let raf = 0, px = 0, py = 0;
@@ -4648,6 +4669,6 @@ const Game = (() => {
     setMode: (v, nm, team) => { s2Hair = false; s2Mode = !!v; s2Name = v ? (nm || null) : null; s2Team = v ? (team || null) : null; if (!v) skip = false; refreshHud(); if (!v && !SPECIAL) $('#hud').classList.add('off'); }, fx: a => fx(a), log: (who, t) => logs.push({ n: who, t }), clearLog: () => { logs = []; }, openLog: () => openLog(),
     bgHas: (k, tm) => !!(BG.img(k, tm) || (typeof BG.has === 'function' && BG.has(k))), title: () => location.reload()
   };
-  return { boot, story, s2: S2API, _dbg: { afterOn, romEnd, afterView, kiss, badEnd, badMonth, badIdle, badEarly, badNight, badMark, badOtStop, badOtWarn, midBack, badAlbum, bakCode, bakParse, bakRestore, openBackup, collectRows, chiefMonth, specialGpt, exGpt, specialMenu, exgStats, exgEnding, EXG_KEY, EXG, get SPECIAL() { return SPECIAL; }, relState, relCands, relPick, relDirPick, s2Handover, relM, msg45, romcg, recall, recallOf, xendOffer, xendWho, xendAlbum, finale, arcRun, arcDue, arcEndKey, styleApp, choiceLog, ctxLine, ctxSay, metMark, addTr, topStyle, styleTitle, styleKey, cond, grade, meet, teamCards, slotPhase, amWork, night, idApp, guideApp, idCardGet, mailView, cafLunch, outLunch, pmTask, tripDay, tripGift, momCall, lunchActs, cafMenu, idcOf, ring, dailyApp, dailyNew, fortuneGet, fortHit, questState, questProg, questGoal, stampN, festOn, festsOf, festMeet, festSolo, chance, outside, dayPanel, planPick, memoEdit, apptAsk, planRun, planOk, calIcons, talkRoom, tkLive, tkTopic, hudTalk, messenger, contactCard, clubMeet, clubOk, outsideSlot, promiseGifts, finale, gramMe, newPost, notifs, myNew, noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, mood, wardrobe, faceFx, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote, romanceBridge, romanceTranscript, romanceAllows, openFridge, fridgeHtml, buyLog, homeAct } };
+  return { boot, story, s2: S2API, _dbg: { moodPick, moodScene, afterOn, romEnd, afterView, kiss, badEnd, badMonth, badIdle, badEarly, badNight, badMark, badOtStop, badOtWarn, midBack, badAlbum, bakCode, bakParse, bakRestore, openBackup, collectRows, chiefMonth, specialGpt, exGpt, specialMenu, exgStats, exgEnding, EXG_KEY, EXG, get SPECIAL() { return SPECIAL; }, relState, relCands, relPick, relDirPick, s2Handover, relM, msg45, romcg, recall, recallOf, xendOffer, xendWho, xendAlbum, finale, arcRun, arcDue, arcEndKey, styleApp, choiceLog, ctxLine, ctxSay, metMark, addTr, topStyle, styleTitle, styleKey, cond, grade, meet, teamCards, slotPhase, amWork, night, idApp, guideApp, idCardGet, mailView, cafLunch, outLunch, pmTask, tripDay, tripGift, momCall, lunchActs, cafMenu, idcOf, ring, dailyApp, dailyNew, fortuneGet, fortHit, questState, questProg, questGoal, stampN, festOn, festsOf, festMeet, festSolo, chance, outside, dayPanel, planPick, memoEdit, apptAsk, planRun, planOk, calIcons, talkRoom, tkLive, tkTopic, hudTalk, messenger, contactCard, clubMeet, clubOk, outsideSlot, promiseGifts, finale, gramMe, newPost, notifs, myNew, noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, mood, wardrobe, faceFx, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote, romanceBridge, romanceTranscript, romanceAllows, openFridge, fridgeHtml, buyLog, homeAct } };
 })();
 const STORY = Game.story;
