@@ -1,0 +1,7 @@
+// 직장인 필수템 난이도: 사람 흉내 봇. env RT MISS N RELAX
+import path from 'path'; import { fileURLToPath } from 'url'; const HERE = path.dirname(fileURLToPath(import.meta.url)), E = process.env, N = +(E.N || 6), RT = +(E.RT || .6), MISS = +(E.MISS || .15);
+export default async page => { const errs = [], ts = []; page.on('pageerror', e => errs.push(String(e).slice(0, 200))); await page.setViewportSize({ width: 1280, height: 860 }); await page.waitForFunction(() => window.__toegun && window.__toegun.play, null, { timeout: 300000 }); await page.addScriptTag({ path: path.join(HERE, '../../weak-v119/tools/bot_merge.js') });
+  if (E.RELAX) await page.evaluate(() => document.querySelector('#b-relax').click()); let w = 0, lim = 0, spawn = [0, 0, 0];
+  for (let i = 0; i < N; i++) { await page.evaluate(i => { const T = window.__toegun; window.__mergeTest = { seed: 900 + i * 37 }; T.play('merge'); window.__mergeLast = null; T.state.practice = true; }, i); await page.waitForFunction(() => window.__toegun.merge && window.__toegun.state.ctx.started && window.__toegun.merge.info().started, null, { timeout: 60000 });
+    lim = await page.evaluate(([rt, m]) => { window.__bot_merge(true, rt, m); return window.__toegun.state.ctx.limit; }, [RT, MISS]); await page.waitForFunction(() => window.__mergeLast, null, { timeout: 130000 }); const l = await page.evaluate(() => window.__mergeLast); if (l.st === 'won') w++; ts.push(l.st[0] + ' 남은 ' + l.left + '초 ' + l.drops + '개' + (l.st === 'won' ? '' : ' ' + l.why)); }
+  return { win: w + '/' + N, limit: lim, ts, errs }; };

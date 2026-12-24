@@ -1,0 +1,18 @@
+/* 대리 서명(trace) 자동 플레이 봇 — 페이지 안에서 돎(addScriptTag 로 넣고 T.play('trace') 뒤에 한 번 부름, 그 판이 끝날 때까지)
+   window.__bot_trace = (good, 반응 초, 실수 확률, 씨앗) => …
+   good=true  : 초록 점을 누르고 연필 선을 따라감. 빠르기 = 420 / (1 + 5 × 반응 초) px/초(0.12 → 262, 0.3 → 168, 0.5 → 120), 손 떨림 = 2 + 22 × 반응 초 px(천천히 흔들림)
+                실수 확률은 "글자 조각 하나마다 선을 크게 놓칠 확률"(허용치의 0.8~1.5배까지 밀려났다가 돌아옴 — 1배를 넘으면 실패)
+   good=false 또는 'off' : 40% 쯤에서 일부러 선을 벗어남 / 'lift' : 40% 에서 손을 뗌 / 'slow' : 너무 느려 시간 초과 / 'warn' : 40% 에서 허용치의 0.85배만큼 밀린 채 멈춰 있음(경고 그림용) / 'hold' : 56% 에서 멈춤 / null : 아무것도 안 함
+   씨앗을 주면 손 떨림이 늘 같음(판끼리 견줄 때). 예전 판(v8.2)에서도 돌아감
+   배경 id: expense · leave · trip · buy · mou (window.__traceTest = { map, seed, staff }) */
+window.__bot_trace = (good, rt = .12, miss = 0, sd = 0) => {
+  const K = window.__toegun.trace; if (!K || good === null) return; const cv = document.querySelector('.trk-cv,.tr-cv'), P = K.pts(), N = P.length, L = (N - 1) * 6, tol = K.st().tol; let z = sd || 1 + Math.floor(Math.random() * 2e9); const rnd = () => { z = (z * 16807) % 2147483647; return z / 2147483647; }, ga = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.2832 * rnd());
+  let box = cv.getBoundingClientRect(); const live = () => window.__toegun && window.__toegun.trace === K, ev = (ty, x, y) => { const q = box; cv.dispatchEvent(new PointerEvent(ty, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, clientX: q.left + x * q.width / 852, clientY: q.top + y * q.height / 548 })); };
+  const v = good === 'slow' ? 55 : 420 / (1 + 5 * rt), sg = good === true ? 2 + 22 * rt : 1.5, at = s => { const k = Math.max(0, Math.min(N - 1.001, s / 6)), i = Math.floor(k), u = k - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * u, P[i][1] + (P[i + 1][1] - P[i][1]) * u]; };
+  /* 걸음은 5ms 로 잘게 셈(프레임이 느려도 같은 길) */
+  const H = .005, plan = []; { const slips = []; for (let i = 0; i < 6; i++) if (rnd() < miss) slips.push([L * (i + .2 + rnd() * .6) / 6, (.8 + rnd() * .7) * tol, rnd() * 6.28]); let nx = 0, ny = 0, sx = 0, sy = 0; for (let s = 0; s < L + 30; s += v * H) { const a = Math.exp(-H / .22), b = sg * Math.sqrt(1 - a * a); nx = nx * a + ga() * b; ny = ny * a + ga() * b; sx += (nx - sx) * H / .06; sy += (ny - sy) * H / .06; const [x, y] = at(s); let ox = sx, oy = sy; for (const [q, m, r] of slips) { const w = Math.max(0, 1 - Math.abs(s - q) / 60) * m; ox += Math.cos(r) * w; oy += Math.sin(r) * w; }
+      const f = s / L; if (good === false || good === 'off') { const w = Math.max(0, s - L * .4) * .5; ox += w; oy -= w * .8; } if (good === 'warn' && f > .4) { const k0 = Math.floor(s / 6), off = (a, m) => { let d = 1e9; for (let k = Math.max(0, k0 - 2); k < k0 + 15; k++) d = Math.min(d, Math.hypot(x + Math.cos(a) * m - P[k][0], y + Math.sin(a) * m - P[k][1])); return d; }; let ba = 0; for (let j = 0; j < 36; j++) if (off(j * .1745, tol) > off(ba, tol)) ba = j * .1745; for (let m = 0; m < 60 && off(ba, m) < tol * .85; m += .5) plan.push([x + Math.cos(ba) * m, y + Math.sin(ba) * m]); break; } if (good === 'lift' && f > .4) break; if (good === 'hold' && f > .56) break; plan.push([x + ox, y + oy]); } }
+  let i = 0, t0 = 0, dn = false; (function f() { if (!live()) return; requestAnimationFrame(f); if (!dn) box = cv.getBoundingClientRect(); const s = K.st(), now = performance.now() / 1000; if (s.st !== 'play' && s.st !== 'ready' && s.st !== 'draw') return;
+    if (!dn) { if (!t0) t0 = now; if (now - t0 < .1 + rt) return; dn = true; t0 = now; ev('pointerdown', ...P[0]); return; }
+    const g = Math.min(plan.length, Math.floor((now - t0) / H)); for (; i < g; i++) if (i % 2 === 0 || i === plan.length - 1) ev('pointermove', ...plan[i]); if (i >= plan.length && good === 'lift') ev('pointerup', ...plan[plan.length - 1]); })();
+};
