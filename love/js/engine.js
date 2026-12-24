@@ -37,7 +37,7 @@ const Game = (() => {
   // 이름표에 쓰는 팀명 · 직급 (role 예: '기획전략팀 사원 · 나의 사수', 지부장은 '지부장')
   const teamOf = c => c.team || (/팀/.test(c.role) ? c.role.split(' ')[0] : '지력상사');
   const rankOf = c => c.rank || (/팀/.test(c.role) ? c.role.split(' ')[1] : c.role.split(' ')[0]);
-  const standPath = (id, alt) => `img/ch/${id}/${alt ? 'a_' + alt : 'stand'}.webp`;
+  const standPath = (id, alt) => { const l = alt || 'stand', k = id + '/' + l; return `img/ch/${id}/${typeof STAND3 !== 'undefined' && STAND3.includes(k) ? 'a_v3_' : typeof STAND2 !== 'undefined' && STAND2.includes(k) ? 'a_v2_' : alt ? 'a_' : ''}${l}.webp`; };
   // v6.5.1: 다시 그린 컷인은 새 파일(c_v2_<이름>)을 쓴다. 목록은 data_v65.js 의 CUT2, 원래 파일은 그대로 남아 있다
   const cutFile = (id, key) => (typeof CUT2 !== 'undefined' && CUT2[id] && CUT2[id].includes(key) ? 'v2_' + key : key);
   const cutPath = (id, key) => (key && key.startsWith('f_') ? `img/ch/${id}/${key}.webp` : `img/ch/${id}/c_${cutFile(id, key || 'cg')}.webp`);
@@ -282,7 +282,7 @@ const Game = (() => {
       IMG.get(src, true).then(() => { if (st.src !== src || sprites[id] !== st) return; st.img.src = st.img2.src = src; st.lit.style.webkitMaskImage = st.lit.style.maskImage = `url("${src}")`; requestAnimationFrame(() => st.el.classList.add('in')); if (swap) { st.el.classList.remove('swap'); void st.el.offsetWidth; st.el.classList.add('swap'); } });
     }
     s.el.classList.remove('out');
-    const hpx = Math.round(900 * (170 + (c.h - 170) * .6) / 170 * (alt === 'sit' ? .74 : 1));
+    const hpx = Math.round(900 * (170 + (c.h - 170) * .6) / 170 * (alt === 'sit' ? .74 : 1) * (typeof LOOK_H !== 'undefined' && LOOK_H[id + '/' + look] || 1));
     s.el.style.height = hpx + 'px'; s.el.style.setProperty('--u', hpx / 100 + 'px');
     const A = OUTFIT_ANCH[id + '/' + look] || ANCH[id];
     ['cx', 'top', 'eye', 'chin', 'hw'].forEach((k, i) => s.el.style.setProperty('--' + k, A[i]));
@@ -304,16 +304,17 @@ const Game = (() => {
   function faceFx(id, expr) {
     const s = sprites[id]; if (!s || !s.mood) return;
     const hr = typeof HAIR !== 'undefined' && s.look === HAIR.look;   // v6.4 새 머리는 앞머리가 달라 전용 조각(x_hr1_<표정>.webp)만 쓴다
-    const reg = hr ? HAIR.facex && HAIR.facex[id] : typeof FACEX !== 'undefined' && FACEX[id], key = FACEX_OF[expr];
+    const f2 = typeof FACEX2 !== 'undefined' && FACEX2[id] && FACEX2[id].looks.includes(s.look || 'stand') ? FACEX2[id] : null;   // v6.7 얼굴까지 다시 그린 옷은 새 조각(x_v2_<표정>.webp)
+    const reg = f2 ? f2.reg : hr ? HAIR.facex && HAIR.facex[id] : typeof FACEX !== 'undefined' && FACEX[id], key = f2 && f2.reg[expr] ? expr : FACEX_OF[expr];
     // 얼굴 각도가 같은 그림(기본·외출복·옷장 옷)에만 붙인다. 손짓·앉은 자세 등 따로 그린 포즈는 제외
-    const okLook = hr || !s.look || ['casual', 'coat', 'date', 'party', 'sport', 'sm1', 'sm2'].includes(s.look) || (typeof WARDROBE !== 'undefined' && WARDROBE[id] && Object.values(WARDROBE[id]).some(l => l.some(([k]) => k === s.look)));
-    const box = reg && key && okLook && !s.alt && !(typeof FACEX_SKIP !== 'undefined' && FACEX_SKIP.includes(id + '/' + (s.look || 'stand'))) ? reg[key] : null;
+    const okLook = f2 || hr || !s.look || ['casual', 'coat', 'date', 'party', 'sport', 'sm1', 'sm2'].includes(s.look) || (typeof WARDROBE !== 'undefined' && WARDROBE[id] && Object.values(WARDROBE[id]).some(l => l.some(([k]) => k === s.look)));
+    const box = reg && key && okLook && !s.alt && (f2 || !(typeof FACEX_SKIP !== 'undefined' && FACEX_SKIP.includes(id + '/' + (s.look || 'stand')))) ? reg[key] : null;
     const [a, b] = s.mood.querySelectorAll('img.fx'), cur = a.classList.contains('on') ? a : b.classList.contains('on') ? b : null;
     if (!box) { if (cur) cur.classList.remove('on'); s.el.classList.remove('fxon'); s.fxKey = ''; return; }
-    if (s.fxKey === key && cur) return; s.fxKey = key;
-    const nx = cur === a ? b : a, src = `img/ch/${id}/x_${hr ? HAIR.look + '_' : ''}${key}.webp`;
+    const nx = cur === a ? b : a, src = `img/ch/${id}/x_${f2 ? 'v2_' : hr ? HAIR.look + '_' : ''}${key}.webp`;
+    if (s.fxKey === src && cur) return; s.fxKey = src;   // 파일 이름으로 비교해 늦게 받은 예전 옷의 조각이 새 옷에 붙지 않게 한다
     IMG.get(src, true).then(() => {
-      if (sprites[id] !== s || s.fxKey !== key) return;
+      if (sprites[id] !== s || s.fxKey !== src) return;
       nx.src = src; nx.style.setProperty('--dx', box[0]); nx.style.setProperty('--dy', box[1]); nx.style.setProperty('--pw', box[2]);
       nx.classList.add('on'); if (cur) cur.classList.remove('on'); s.el.classList.add('fxon');
     });
@@ -4297,7 +4298,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v6.6 · 4월 수습과 파티 뒤 히든 장면 · 처음 보는 얼굴 10편 · 5월 부서 선택 · 출장 · 움직이는 산책 지도와 새 머리 · 6월 장마와 여름 여행 · 번외 특별편 3편</div>`;
+      <div class="ver">v6.7 · 4월 수습과 파티 뒤 히든 장면 · 처음 보는 얼굴 10편 · 5월 부서 선택 · 출장 · 산책 지도 · 6월 여름 여행 · 번외 3편</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
