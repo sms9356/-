@@ -1,0 +1,13 @@
+/* 야근 모기 봇: 실제 화면(.stage)에 PointerEvent 를 보내 파리채를 휘두름.
+   o = { d: 반응 초(이만큼 옛날 위치를 침), gap: 한 번 치고 쉬는 초, e: 성급하게 나는 모기를 칠 확률(초당), j: 손 떨림(논리 단위), rest: 앉은 것만 치기, bad: 'miss'(빈 곳만) | 'bug'(방해 곤충만) | 'late'(두 마리 잡고 시간 다 씀) } */
+window.__bot.mosq = o => { const T = window.__toegun, A = T.mosq; if (!A) return; const root = document.querySelector('.stage'); const H = []; let wait = 1.2, last = performance.now(), n = 0, pen = 0;
+  const ev = (type, x, y) => { const r = root.getBoundingClientRect(), k = r.width / 852; root.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, clientX: r.left + x * 4 * k, clientY: r.top + y * 4 * k, button: 0, buttons: type === 'pointerdown' ? 1 : 0 })); };
+  const G = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5, hit = (x, y) => { x += G() * (o.j || 0); y += G() * (o.j || 0); ev('pointermove', x, y); ev('pointerdown', x, y); ev('pointerup', x, y); n++; wait = (o.gap || 1) * (.7 + Math.random() * .6); };
+  const step = () => { if (T.mosq !== A || A.st().st !== 'play') return; requestAnimationFrame(step); const now = performance.now(), dt = Math.min(.1, (now - last) / 1000), s = A.st(); last = now; if (!s.ready) return;
+    H.push([now, A.insects()]); while (H.length > 2 && now - H[1][0] > (o.d || 0) * 1000) H.shift(); if ((wait -= dt) > 0) return; const L = H[0][1].map((m, i) => ({ ...m, i })).filter(m => m.alive && A.insects()[m.i].alive);
+    if (o.bad === 'late' && s.got >= 1) { if (!pen && s.left > 9000) { pen = 1; T.state.ctx.penalty((s.left - 4500) / 1000); } const m = L[0]; ev('pointermove', m.x + 30, m.y + 14); return; }
+    if (o.bad === 'miss') { const m = L[n % L.length], a = Math.random() * 6.28, r = 11 + Math.random() * 14, x = m.x + Math.cos(a) * r, y = m.y + Math.sin(a) * r; if (x > 6 && x < 207 && y > 20 && y < 130 && A.insects().every(q => !q.alive || Math.hypot(q.x - x, q.y - y) > 10) && A.dists().every(q => Math.hypot(q.x - x, q.y - y) > 9)) hit(x, y); return; }
+    if (o.bad === 'bug') { const d = A.dists()[n % A.dists().length]; if (d && A.insects().every(q => !q.alive || Math.hypot(q.x - d.x, q.y - d.y) > 10)) hit(d.x, d.y); return; }
+    const r = L.find(m => m.st === 'rest' || m.st === 'land'); if (r) { hit(r.x, r.y); return; } if (!o.rest && L.length) { hit(L[0].x, L[0].y); return; } if (o.e && Math.random() < o.e * dt && L.length) hit(L[0].x, L[0].y); };
+  requestAnimationFrame(step); };
+window.__botSpec.mosq = { good: { d: 0, gap: 1.7 }, human: { d: .38, gap: .7, rest: true, e: .45, j: 9 }, bads: ['miss', 'bug', 'late'], shotAt: 2.6, idle: 80 };
