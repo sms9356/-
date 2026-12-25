@@ -342,13 +342,13 @@ const LoveS2UI = (() => {
     const cgs = A().s2cgInfo ? A().s2cgInfo() : [], cn = cgs.filter(c => c.on).length;
     // v5.8 그림을 때별로 묶고, 잠긴 칸에는 언제 볼 수 있는지만 적는다(제목은 숨김)
     const GRP = [['s2_', '🌿 5월 이야기'], ['s2ev_', '☀️ 5월 초여름 이벤트'], ['s2out_', '🏕️ 단체 야유회'], ['s3_', '🌧 6월 이야기'], ['s3pool_', '🏊 여름 여행']];
-    const cgHtml = GRP.map(([p, t]) => { const L = cgs.map((c, i) => [c, i]).filter(([c]) => c.id.startsWith(p)); return L.length ? `<div class="s2gal"><div class="hd"><b>${t} ${L.filter(([c]) => c.on).length} / ${L.length}</b></div><div class="rows s2cgs">${L.map(([c, i]) => c.on ? `<button data-cg="${i}"><img src="${c.src}" alt="" loading="lazy"><b>${esc(c.title)}</b></button>` : `<div class="lk"><i>🔒</i><b>${esc(cgHint(c))}</b></div>`).join('')}</div></div>` : ''; }).join('');
+    const cgHtml = GRP.map(([p, t]) => { const L = cgs.map((c, i) => [c, i]).filter(([c]) => c.id.startsWith(p)); return L.length ? `<div class="s2gal"><div class="hd"><b>${t} ${L.filter(([c]) => c.on).length} / ${L.length}</b></div><div class="rows s2cgs">${L.map(([c, i]) => c.on ? `<button data-cg="${i}"><img src="${c.show || c.src}" alt="" loading="lazy"><b>${esc(c.title)}</b></button>` : `<div class="lk"><i>🔒</i><b>${esc(cgHint(c))}</b></div>`).join('')}</div></div>` : ''; }).join('');
     const jn = june() ? june().album(s ? Object.values(s.runs) : []) : '';
     const TAB = [['cg', `📷 그림 ${cn} / ${cgs.length}`, cgHtml], ['end', `🎬 엔딩 ${n} / 52`, html + jn], ['dept', DP() ? `🏢 부서 ${DP().got(A().album())} / ${DP().total()}` : '', DP() ? DP().album(A().album()) : ''], ['walk', WK() ? `🗺️ 산책 ${WK().got(A().album())} / ${WK().total()}` : '', WK() ? WK().album(A().album()) : ''], ['play', '🏕️ 여행 · 놀이', smr]].filter(t => t[2]);
     return A().modal(`<h3>🖼 5월 · 6월 앨범<small>본 그림과 완주한 결말만 열려요</small></h3><div class="s2tabs" role="tablist">${TAB.map(([k, t], i) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${!i}">${t}</button>`).join('')}</div><div class="scroll">${TAB.map(([k, , h], i) => `<div data-pane="${k}"${i ? ' hidden' : ''}>${h}</div>`).join('')}</div>`, (m, done) => {
       m.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { m.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b)); m.querySelectorAll('[data-pane]').forEach(x => { x.hidden = x.dataset.pane !== b.dataset.tab; }); m.querySelector('.scroll').scrollTop = 0; SND.sfx('page'); }; });
       m.querySelectorAll('[data-cg]').forEach(b => { b.onclick = () => {
-        const c = cgs[+b.dataset.cg], v = document.createElement('div'); v.className = 's2cgv'; v.innerHTML = `<img src="${c.src}" alt="${esc(c.title)}"><span>${esc(c.title)} · 누르면 닫혀요</span>`;
+        const c = cgs[+b.dataset.cg], v = document.createElement('div'); v.className = 's2cgv'; v.innerHTML = `<img src="${c.show || c.src}" alt="${esc(c.title)}"><span>${esc(c.title)} · 누르면 닫혀요</span>`;
         v.onclick = e => { e.stopPropagation(); v.remove(); }; m.appendChild(v);
       }; });
       m.querySelectorAll('[data-walk]').forEach(b => { b.onclick = () => done({ walk: b.dataset.walk }); });

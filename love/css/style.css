@@ -79,7 +79,8 @@ button { font-family: inherit; cursor: pointer; border: 0; }
 #cg .main { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); height: 100%; }
 #cg .main img { height: 100%; display: block; animation: kenburns 14s ease-out forwards; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
 #cg.wide .main { left: 0; right: 0; top: 96px; bottom: auto; height: auto; transform: none; box-shadow: 0 20px 60px #000a; border-top: 5px solid #fff; border-bottom: 5px solid #fff; overflow: hidden; }
-#cg.wide .main img { width: 100%; height: auto; -webkit-mask-image: none; mask-image: none; animation: kenwide 16s ease-out forwards; }
+#cg.wide .main img { width: 100%; height: auto; -webkit-mask-image: none; mask-image: none; animation: kengroup 16s ease-out forwards; }
+@keyframes kengroup { from { transform: scale(1.03); } to { transform: scale(1); } }   /* v6.8 단체 사진은 열한 명이 처음부터 다 보이게 */
 @keyframes kenwide { from { transform: scale(1.12) translateX(-2%); } to { transform: scale(1.02) translateX(0); } }
 #cg .glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 40%, #0b122699 100%); }
 @keyframes kenburns { from { transform: scale(1.14) translateY(2%); } to { transform: scale(1) translateY(0); } }
@@ -1775,10 +1776,10 @@ button.idc.sm:hover { transform: translateY(-4px) rotate(-1.5deg); }
 .spr[data-mood="shy"] .mood .ck { opacity: .62; animation: cheekbeat 2.6s ease-in-out 1s infinite; }
 .spr[data-mood="shy"] .mood .fl { opacity: .75; }
 .spr[data-mood="glad"] .mood .ck { opacity: .3; }
-.spr[data-mood="glad"] .mood .gl { opacity: 1; }
+.spr[data-mood="glad"] .mood .gl { opacity: .35; }   /* v6.8 1 은 검은 머리가 회색으로 떠 보였다 */
 .spr[data-mood="warm"] .mood .ck { opacity: .16; }
 .spr[data-mood="blue"] .mood .sh { opacity: .8; }
-.spr[data-mood="surp"] .mood .gl { opacity: .6; transition-duration: .15s; }
+.spr[data-mood="surp"] .mood .gl { opacity: .3; transition-duration: .15s; }
 @keyframes cheekbeat { 0%, 100% { opacity: .62; } 50% { opacity: .78; } }
 /* 자세: 부끄러우면 고개를 살짝 숙이고 몸을 틀고, 기쁘면 가볍게 들리고, 걱정하면 어깨가 처진다 */
 .spr .body { transition: translate .9s cubic-bezier(.3, .8, .3, 1), rotate .9s cubic-bezier(.3, .8, .3, 1), scale .9s cubic-bezier(.3, .8, .3, 1); }

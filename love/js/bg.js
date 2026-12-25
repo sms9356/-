@@ -343,7 +343,7 @@ const BG = (() => {
     const hit = (NEAR[time] || NEAR.day).find(([t]) => have.includes(t));
     return hit ? { time: hit[0], tint: hit[1] } : null;
   }
-  const img = (key, time = 'day', thumb) => { const p = pick(key, time); return p ? `img/bg/${thumb ? 't_' : ''}${key}_${p.time}.webp` : null; };
+  const img = (key, time = 'day', thumb) => { const p = pick(key, time); const src = p && `img/bg/${thumb ? 't_' : ''}${key}_${p.time}.webp`; return !p ? null : typeof art68 === 'function' ? art68(src) : src; };
   function render(key, time = 'day', thumb) {
     const p = pick(key, time);
     if (p) return `<div class="bgimg${p.tint ? ' t-' + p.tint : ''}" style="background-image:url(${img(key, time, thumb)})"></div>`;

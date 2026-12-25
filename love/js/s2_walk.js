@@ -44,7 +44,7 @@ const LoveWalk = typeof LoveWalkV62 === 'undefined' ? undefined : (() => {
   function mark(A, k, c) { const al = A.album(); if (!obj(al.walk)) al.walk = {}; if (!obj(al.walk.seen)) al.walk.seen = {}; al.walk.seen[k] = (al.walk.seen[k] || 0) | (1 << c); return A.store(A.ALBUM_KEY, al); }
 
   // ── 고르기: 장소 → 사람 ──
-  const pic = k => { const [b, t] = bgOf(k); return `img/bg/t_${b}_${t}.webp`; };
+  const pic = k => { const [b, t] = bgOf(k); const src = `img/bg/t_${b}_${t}.webp`; return typeof art68 === 'function' ? art68(src) : src; };
   function choose(A, st) {
     const s = seenOf(A.album()), P = T().places;
     return A.modal(`<div class="wkm"><h3>🗺️ 5월 산책 지도<small>퇴근길에 하루 한 곳, 한 사람 · 점수는 바뀌지 않아요 · ${got(A.album())} / ${total()}</small></h3><div class="wkl"></div></div>`, (m, done) => {
