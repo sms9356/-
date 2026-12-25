@@ -1,0 +1,70 @@
+/* v5.8 편의 개선: 조작줄(5월 · 6월 · 번외) · 휴대폰 글씨 · 닫기 단추 · 수집 현황 · 앨범 탭 */
+
+/* 보이지 않는 HUD 는 눌리지도 않게 */
+#hud.off * { pointer-events: none !important; }
+
+/* ── 5월 · 6월 · 번외 조작줄 ── */
+#stage.playbar #hud-l, #stage.playbar #hud-btns [data-act=cal], #stage.playbar #hud-btns [data-act=note], #stage.playbar #hud-btns [data-act=photo], #stage.playbar #hud-btns [data-act=talk] { display: none; }
+#stage.playbar #hud { justify-content: flex-end; }
+#stage.playbar.cine #hud-btns { opacity: .6; }
+#stage.playbar.cine #hud-btns:hover { opacity: 1; }
+#stage.bigui.playbar #hud-btns { transform: scale(calc(var(--z) * .86)); transform-origin: 100% 0; }
+#stage.bigui.playbar.cine #hud-btns { opacity: .75; }
+
+/* ── 어두운 창(노트북 · 사진첩)의 닫기 단추 ── */
+.sheet.lapsheet .x, .sheet:has(.gal) .x, .sheet.galsheet .x { background: #fffdf9; color: #1f2440; border-color: #fff; box-shadow: 0 3px 10px #0008; z-index: 5; }
+
+/* ── 5월 · 6월 화면 제목 아래 글씨 ── */
+#s2 h2 small { color: #4f3440; text-shadow: 0 1px 0 #fff, 0 0 6px #fff, 0 0 12px #fff; }
+
+/* ── 타이틀 버전 줄: 얼굴 줄과 겹치지 않게 ── */
+#screen-title .ver { max-width: 640px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+
+/* ── 세로 화면 안내 ── */
+#rotate-hint { bottom: 26px; font-size: 15px; opacity: 1; }
+#rotate-hint button { pointer-events: auto; padding: 13px 22px; border-radius: 14px; font-size: 17px; color: #fff; background: linear-gradient(180deg, #d0607f, #a8405f); box-shadow: 0 6px 18px #0007; }
+
+/* ── 수집 현황 ── */
+.sheet h3.clt { margin: 4px 0 10px; font-size: 24px; }
+.collect { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.collect section { background: #fff; border-radius: 12px; padding: 9px 13px 10px; box-shadow: 0 3px 10px #0001; text-align: left; }
+.collect section > b { display: flex; justify-content: space-between; font-size: 16px; color: var(--navy); }
+.collect em { font-style: normal; color: #b8496a; }
+.collect i { display: block; height: 7px; margin: 6px 0 5px; border-radius: 4px; background: #f0e8ea; overflow: hidden; }
+.collect u { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #ffa8c0, #d95f80); }
+.collect small { display: block; font-size: 13px; line-height: 1.4; color: #5a6284; }
+.collect .full u { background: linear-gradient(90deg, #ffe08a, #f3a83f); } .collect .full small { color: #a06a10; }
+
+/* ── 5월 · 6월 앨범 탭 ── */
+.s2tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+.s2tabs button { min-height: 42px; padding: 8px 20px; border-radius: 12px; font-size: 16px; color: #5b3a48; background: #f5e8ea; }
+.s2tabs button[aria-selected=true] { color: #fff; background: #5b3047; }
+.s2cgs .lk b { font-size: 13.5px; line-height: 1.35; color: #6d5a62; }
+
+/* ── 백업 창 ── */
+.bak .bk-what { margin: 0 0 4px; padding: 8px 12px; border-radius: 10px; background: #fff; font-size: 14.5px; line-height: 1.5; text-align: left; }
+.bak label.bk-file { margin: 0; cursor: pointer; }
+
+/* ── 휴대폰: 4월의 설정 · 안내서 · 앨범 · 수첩 · 저장 · 기록 · 번외 창도 크게 ── */
+#stage.bigui #modal.zoomable { inset: auto; left: 0; top: 0; width: calc(100% / var(--z)); height: calc(100% / var(--z)); transform: scale(var(--z)); transform-origin: 0 0; }
+#stage.bigui #modal.zoomable .sheet { width: calc(100% - 16px); max-width: calc(100% - 16px); max-height: calc(100% - 12px); padding: 14px 18px; border-radius: 18px; }
+#stage.bigui #modal.zoomable .sheet h3 { font-size: 23px; margin-bottom: 8px; } #stage.bigui #modal.zoomable .sheet h3 small { font-size: 14px; }
+#stage.bigui #modal.zoomable .sheet .x { right: 10px; top: 8px; width: 40px; height: 40px; }
+#stage.bigui #modal.zoomable :is(.help, .set, .bak, .slots, .album, .achs, .note, .log) { width: 100%; }
+#stage.bigui #modal.zoomable .achs, #stage.bigui #modal.zoomable .collect { grid-template-columns: 1fr 1fr; }
+#stage.bigui #modal.zoomable .achs div { font-size: 13px; }
+#stage.bigui #modal.zoomable .note { grid-template-columns: 1fr; }
+#stage.bigui #modal.zoomable .album-hid { grid-template-columns: repeat(4, 1fr); }
+#stage.bigui #modal.zoomable .set { column-gap: 18px; font-size: 16px; } #stage.bigui #modal.zoomable .set label { padding: 7px 4px; gap: 8px; }
+#stage.bigui #modal.zoomable .set input[type=range] { width: 150px; height: 26px; } #stage.bigui #modal.zoomable .set .ck:not(.wide) select { width: 150px; }
+#stage.bigui #modal.zoomable .btn { padding: 9px 16px; font-size: 16px; min-width: 0; } #stage.bigui #modal.zoomable .row { margin-top: 8px; gap: 9px; }
+#stage.bigui #modal.zoomable .sheet:has(> .set) { overflow-y: auto; }
+#stage.bigui #modal.zoomable .bak textarea { height: 48px; }
+
+/* 다듬기 */
+.sheet .bak label.bk-file { font-size: inherit; color: var(--ink); } .bak .row > .btn { font-size: 19px; } #stage.bigui #modal.zoomable .bak .row > .btn { font-size: 16px; }
+#stage.playbar #hud-btns button span { font-size: 11.5px; opacity: 1; }
+#s2 h2 small { font-weight: 700; }
+.s2cgs .lk { min-height: 78px; aspect-ratio: auto; } .s2cgs .lk i { font-size: 20px; }
+#screen-title .menu .btn small { color: rgba(255, 248, 236, .86); }
+.s2cgs .lk i { aspect-ratio: auto; height: 46px; padding-top: 8px; }
