@@ -145,7 +145,7 @@ const KK_DATA = (() => {
       objs.push(...add); log.push({ p, tc: +tc.toFixed(2), n: add.length }); if (tc >= 3.2) pi++;
       last = p;
       const dur = add.reduce((m, o) => Math.max(m, o.dt), 0);
-      tc += dur + (opt.basic ? 1.1 : Math.max(.62, .84 - .02 * tc) + r() * .14);
+      tc += dur + (opt.basic ? 1.1 : Math.max(.62, .84 - .02 * tc) + (relax ? .29 : .18) + r() * .14);
     }
     /* 최종 구간 — 도착 1.2초 전쯤, 세 차선 막고 한 칸만 열어 둠 */
     if (!opt.basic) { let ok = false; for (let k = 0; k < 8 && !ok; k++) { const cur = pathLaneAt(objs, relax, T, T - 1.35); const add = patObjs(11, r, M, cur).map(o => Object.assign(o, { ta: Math.max(tc, T - 1.35) + o.dt, pat: 11 })); add.forEach(o => { o.D0 = o.r * S(o.ta, relax) + hitOf(o).H; }); if (gapOk(objs, add, relax, T) && verify(objs.concat(add), relax, T).ok) { objs.push(...add); log.push({ p: 11, tc: +(T - 1.35).toFixed(2), n: add.length }); ok = true; } } if (!ok) fallbacks++; }
