@@ -1435,6 +1435,8 @@ ul.clue li { margin: 4px 0; }
 .tkchips::-webkit-scrollbar { display: none; }
 .tkchips button { flex: none; padding: 6px 11px; border-radius: 16px; background: #f1f5fd; border: 1.5px solid #d4def2; font: 600 13px var(--ui); color: #2c3a66; white-space: nowrap; }
 .tkchips button:hover { background: #ffe36e; border-color: #f0c93a; }
+/* v6.9: 마우스로는 옆으로 밀 수 없어 끝 칩을 못 눌렀다 → 마우스 화면에서는 줄을 바꿔 모두 보인다(낮은 화면은 휠로 옆 이동) */
+@media (hover: hover) and (pointer: fine) and (min-height: 501px) { .tkchips { flex-wrap: wrap; } }
 .tkstk { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; padding: 6px 12px; background: #fffdf8; flex: none; }
 .tkstk.hidden { display: none; }
 .tkstk button { font-size: 26px; padding: 4px 0; border-radius: 10px; background: #f6f8fd; }
@@ -1830,3 +1832,6 @@ button.idc.sm:hover { transform: translateY(-4px) rotate(-1.5deg); }
 .spr[data-mood="mad"] .mood .fl { opacity: .6; }
 .spr[data-mood="mad"] .body { rotate: .5deg; translate: 0 -1px; }
 @media (prefers-reduced-motion: reduce) { .a-tears i, .a-rage i { animation: aurafade 2.2s ease both; } }
+
+/* v6.9 그림이 늦게 올 때의 안내 */
+#stage.picwait::after { content: '그림을 불러오는 중…'; position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 85; padding: 8px 18px; border-radius: 18px; background: rgba(20, 26, 54, .78); color: #fff; font: 600 15px var(--ui); pointer-events: none; }

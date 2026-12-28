@@ -148,7 +148,7 @@ byeong.think: 괜찮다고 해 줬지만, 그래도 한 번은 제대로 말하�
 byeong.flustered: 미안해. 회의에서 그렇게 말한 거. 네 안, 다음 분기 예산으로 다시 올려 보자.
 ? 뭐라고 할까?
 - 사과 받을게요. 같이 다시 올려요. | flag:rc_love2_byeong_repair_0
-byeong.happy: 좋아! 이번엔 내가 너 편에서 발표 박자 맞춰 줄게.
+byeong.happy: 좋아! 이번엔 내가 네 편에서 발표 박자 맞춰 줄게.
 - 다음엔 저도 이유를 먼저 물어볼게요. | flag:rc_love2_byeong_repair_1
 byeong.smile: 그래. 서로 이유부터. 그게 팀이지.
 ?end
@@ -232,7 +232,7 @@ ramu.smile: …기다려 준다니까 전화를 빨리 끝내고 싶어지네요
 @if flag:rc_love2_ramu_conflict_0
 ramu.smile: 괜찮지 않아도 된다고 해 줬잖아요. 그래서 오늘은 텐션 안 올릴래요.
 @else
-ramu.smile: 그날 기다려 줘서, 저 그날 처음으로 밥을 천천히 먹었어요.
+ramu.smile: 그날 기다려 줘서, 저 처음으로 밥을 천천히 먹었어요.
 @endif
 ramu.think: 여긴 별점 안 매기는 집이에요. 맛있는지 따지지 않고, 그냥 쉬러 오는 곳이요.
 ? 어떻게 할까?
@@ -250,7 +250,7 @@ mok.surprise: 앗, 이상한 소리 했다. 운영팀이 이러면 안 되는데
 ? 어떻게 할까?
 - 저는 기억해요. 풍선 개수까지요. | flag:rc_love2_mok_conflict_0
 mok.surprise: 개수까지요? …몇 개였는데요?
-mok.joy: 맞았어! 우와, 이건 추리보다 더 놀라워요.
+mok.joy: 맞았어요! 우와, 이건 추리보다 더 놀라워요.
 - 오늘은 아무것도 안 해도 되는 날이에요. | flag:rc_love2_mok_conflict_1
 mok.smile: …아무것도요? 그런 날, 저한테 있었나?
 mok.smile: 한번 해 볼게요. 아무것도 안 하기 행사.

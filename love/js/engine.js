@@ -34,6 +34,15 @@ const Game = (() => {
     const all = (list, urgent) => Promise.all(list.map(s => get(s, urgent)));
     return { get, all };
   })();
+  // v6.9: 그림 한 장이 늦게 와도 화면이 멈춘 듯 보이지 않게 한다. 1.2초 뒤 안내를 띄우고 7초가 지나면 기다리지 않고 이야기를 잇는다(그림은 뒤에서 계속 받는다)
+  let picWaits = 0;
+  async function picWait(src, ms = 7000) {
+    const st = document.querySelector('#stage'); let t1, t2; picWaits++;
+    t1 = setTimeout(() => st.classList.add('picwait'), 1200);
+    const r = await Promise.race([IMG.get(src, true), new Promise(z => { t2 = setTimeout(() => z('late'), typeof ms === 'number' ? ms : 7000); })]);
+    clearTimeout(t1); clearTimeout(t2); if (!--picWaits) st.classList.remove('picwait');
+    return r;
+  }
   // 이름표에 쓰는 팀명 · 직급 (role 예: '기획전략팀 사원 · 나의 사수', 지부장은 '지부장')
   const teamOf = c => c.team || (/팀/.test(c.role) ? c.role.split(' ')[0] : '지력상사');
   const rankOf = c => c.rank || (/팀/.test(c.role) ? c.role.split(' ')[1] : c.role.split(' ')[0]);
@@ -161,7 +170,7 @@ const Game = (() => {
     const id = key + '/' + time;
     if (curBg !== id) {
       curBg = id;
-      const pic = BG.img(key, time); if (pic) await IMG.get(pic, true);
+      const pic = BG.img(key, time); if (pic) await picWait(pic, true);
       const next = bgTop === 'A' ? 'B' : 'A', a = $('#bg' + bgTop), b = $('#bg' + next);
       if (mode === 'dip') { $('#fade').classList.add('on'); await sleep(fast() ? 60 : 480); }
       b.innerHTML = typeof LoveLive !== 'undefined' ? LoveLive.wrap(BG.render(key, time), key) : BG.render(key, time);   // v6.3 살아 있는 배경
@@ -408,7 +417,7 @@ const Game = (() => {
   // ── 호칭 변화(v2.9.2): 호감도가 ADDR_AT 을 넘으면 그 사람이 나를 부르는 말이 바뀐다(한 번 바뀌면 되돌아가지 않음) ──
   const hasBat = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 !== 0; };
   const givenName = () => { const n = G.name; return /^[가-힣]{3,4}$/.test(n) ? n.slice(1) : n; };
-  const JOSA = [['이에요', '예요'], ['이었', '였'], ['이니까', '니까'], ['이랑', '랑'], ['이야', '야'], ['이라', '라'], ['이지', '지'], ['이', '가'], ['은', '는'], ['을', '를'], ['과', '와']];
+  const JOSA = [['이에요', '예요'], ['이어서', '여서'], ['이었', '였'], ['이니까', '니까'], ['이랑', '랑'], ['이야', '야'], ['이라', '라'], ['이지', '지'], ['이', '가'], ['은', '는'], ['을', '를'], ['과', '와']];
   const JOSA_RE = JOSA.flat().sort((a, b) => b.length - a.length).join('|');
   const addrOf = (id, tier) => { const r = ADDR[id] && ADDR[id][0]; if (!r) return ''; const g = givenName(); return fmt(r[tier].replace('{given}', g).replace('{ya}', hasBat(g) ? '아' : '야')); };
   function addrize(t, id) {
@@ -444,6 +453,8 @@ const Game = (() => {
   const cntUp = k => { G.cnt = G.cnt || {}; G.cnt[k] = (G.cnt[k] || 0) + 1; };
   // 낱말 뒤 조사를 받침에 맞게: withJ('메루 씨', '이랑') → '메루 씨랑'
   const withJ = (w, j) => { const pr = JOSA.find(x => x.includes(j)); return pr ? w + (hasBat(w) ? pr[0] : pr[1]) : w + j; };
+  // 가로로 긴 줄(톡 칩 · 스토리)을 마우스 휠로 옆으로 넘긴다
+  const sideWheel = el => { if (el) el.addEventListener('wheel', e => { if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; const x = el.scrollLeft; el.scrollLeft += e.deltaY; if (el.scrollLeft !== x) e.preventDefault(); }, { passive: false }); };
   const putWord = (t, token, w) => t.replace(new RegExp(token.replace(/[{}]/g, '\\$&') + '(' + JOSA_RE + ')?', 'g'), (m, j) => (j ? withJ(w, j) : w));
   // ── 질투 이벤트(v2.9.3): id 와 이야기한 뒤, 나를 꽤 좋아하는 다른 동료(b)가 그 장면을 본다 ──
   // 고르기: 셋이 함께 / b를 따라간다 / id 곁에 남는다. 결과는 다음에 b를 만났을 때 한마디로 돌아온다
@@ -568,7 +579,7 @@ const Game = (() => {
     SND.bgm('calm'); await setBg('office', 'day', 'cut'); await fadeIn();
     await narr(`(아침 9시. ${CHARS[id].name} 자리가 비어 있다. 모니터도 꺼져 있다.)`);
     show(tw, 'center'); await sleep(200); await sayLine(tw, putWord(tl, '{who}', JNAME[id]));
-    for (const a of G.appts) if (a.id === id && a.day === G.day && !a.off) { a.off = 1; toast(`<span class="ico">🤒</span><span>${CHARS[id].name}와의 약속은 <b>다음으로</b></span>`); }
+    for (const a of G.appts) if (a.id === id && a.day === G.day && !a.off) { a.off = 1; toast(`<span class="ico">🤒</span><span>${withJ(CHARS[id].name, '과')}의 약속은 <b>다음으로</b></span>`); }
     hide(tw); await narr('(빈 의자가 유난히 커 보인다. 오늘은 하루 종일 마주칠 일이 없겠다.)');
     await fadeOut(); endScene();
   }
@@ -883,7 +894,7 @@ const Game = (() => {
     if (romcgKey) return;   // v4.6 로맨스 CG가 떠 있으면 그 장면의 일러스트는 건너뛴다(@romcg off 가 정리)
     const name = a[0]; if (!illOn(name)) return;
     const src = ap(`img/cg/ill_${name}.webp`); if (name.startsWith('af_') && ($('#cg .pic') || { style: {} }).style.backgroundImage?.includes(src)) return;   // 히든 장면: 이미 떠 있는 그림이면 그대로
-    await IMG.get(src, true);
+    await picWait(src, true);
     const al = album(), first = !al.ills[name]; al.ills[name] = 1; store(ALBUM_KEY, al);
     reelAdd(`img/cg/ill_${name}.webp`, STILLS[name].t); achCheck();
     $('#dlg').classList.add('hidden');
@@ -914,8 +925,8 @@ const Game = (() => {
   async function kiss(name) {
     const st = $('#stage'), pair = name.replace(/_b$/, '_a'), two = name.replace(/_b$/, '_c'), raw = k => `img/cg/ill_${k}.webp`, src = k => ap(raw(k)), on = illOn(pair) && (illOn(name) || illOn(two)), near = illOn(name) ? name : pair, both = on && illOn(two);   // 눈 감은 그림이 없으면 마주 보는 그림을 이어 쓴다
     $('#dlg').classList.add('hidden');
-    if (on) { await Promise.all([IMG.get(src(near), true), IMG.get(src(pair), true)]); if (near === name) { const al = album(); al.ills[name] = 1; store(ALBUM_KEY, al); reelAdd(raw(name), STILLS[name].t); } }
-    if (both) { await IMG.get(src(two), true); const al = album(); al.ills[two] = 1; store(ALBUM_KEY, al); reelAdd(raw(two), STILLS[two].t); }
+    if (on) { await Promise.all([picWait(src(near), true), picWait(src(pair), true)]); if (near === name) { const al = album(); al.ills[name] = 1; store(ALBUM_KEY, al); reelAdd(raw(name), STILLS[name].t); } }
+    if (both) { await picWait(src(two), true); const al = album(); al.ills[two] = 1; store(ALBUM_KEY, al); reelAdd(raw(two), STILLS[two].t); }
     // 두 사람 그림은 다음 @ill 이 나올 때까지 그대로 깔려 있다
     await kissAnim(st, src(pair), on && src(near), fast(), both && src(two), both && (async () => { const p = $('#cg .pic'), t = $('#cg .ttl'); if (p) p.style.backgroundImage = `url(${src(two)})`; if (t) t.textContent = '🎬 ' + STILLS[two].t; }));
   }
@@ -937,8 +948,8 @@ const Game = (() => {
   }
   async function afterView(id) {   // 앨범 다시 보기: 그림과 눈꺼풀 연출만
     const st = $('#stage'), a = ap(`img/cg/ill_af_${id}_a.webp`), b = illOn(`af_${id}_b`) ? ap(`img/cg/ill_af_${id}_b.webp`) : a, c = ap(`img/cg/ill_af_${id}_c.webp`), on = illOn(`af_${id}_a`), both = on && illOn(`af_${id}_c`);
-    if (both) await IMG.get(c, true);
-    if (on) await Promise.all([IMG.get(a, true), IMG.get(b, true)]);
+    if (both) await picWait(c, true);
+    if (on) await Promise.all([picWait(a, true), picWait(b, true)]);
     const v = document.createElement('div'); v.className = 'afterview'; st.appendChild(v); await kissAnim(v, a, on && b, false, both && c); v.remove();
   }
   // v4.6: @romcg <키> [움직임] [효과] — 승인·등록된 로맨스 CG만(LoveRomanceCG.resolve). 파일이 없거나 못 읽으면 조용히 건너뛰고 원래 배경·스탠딩으로 진행
@@ -967,8 +978,9 @@ const Game = (() => {
     if (!id) return romcg(['off']);
     const c = S2_CG[id] || (typeof LoveSummer !== 'undefined' && LoveSummer.cg(id)); if (!c) return false;
     const box = $('#cg'), st = $('#stage'), src0 = 'img/cg/' + c[0] + '.webp', src = ap(src0), gen = sceneGen;
-    if (!await IMG.get(src, true) || gen !== sceneGen) return false;
+    const got = await picWait(src); if (!got || gen !== sceneGen) return false;
     const al = album(); al.s2cg = al.s2cg || {}; const first = !al.s2cg[id]; al.s2cg[id] = 1; store(ALBUM_KEY, al);
+    if (got === 'late') return false;   // 그림이 너무 늦으면 앨범에만 남기고 이야기를 잇는다
     reelAdd(src0, c[1]); romcgKey = 's2:' + id;
     $('#dlg').classList.add('hidden');
     box.className = 'ill romcg ' + (c[3] ? 'hd' : 'mv-breathe'); box.innerHTML = `<div class="pic" style="background-image:url(${src})"></div><div class="shine"></div><div class="vig"></div><div class="bar t"></div><div class="bar b"></div><div class="ttl">📷 ${fmt(c[1])}</div>`;
@@ -982,8 +994,9 @@ const Game = (() => {
     const box = $('#cg'), st = $('#stage');
     if (a[0] === 'off' || !a[0]) { if (!romcgKey) return; romcgKey = null; illFxOff(); st.classList.remove('cine'); box.classList.remove('on'); await sleep(fast() ? 50 : 700); if (!romcgKey) { box.innerHTML = ''; box.className = ''; } return; }
     const key = a[0], src0 = romcgSrc(key), src = ap(src0); if (!src) return;
-    const gen = sceneGen; if (!await IMG.get(src, true) || gen !== sceneGen) return;
+    const gen = sceneGen, got = await picWait(src); if (!got || gen !== sceneGen) return;
     const al = album(); al.romcg = al.romcg || {}; const first = !al.romcg[key]; al.romcg[key] = 1; store(ALBUM_KEY, al);
+    if (got === 'late') return;
     reelAdd(src0, LoveRomanceCG.title(key)); romcgKey = key;
     $('#dlg').classList.add('hidden');
     const mv = ILL_MOVE.includes(a[1]) ? a[1] : '', fx = ILL_FX[a[2]] || ILL_FX[a[1]] || null;
@@ -1733,7 +1746,7 @@ const Game = (() => {
       if (pk && illOn(pk[0]) && (!seen[pk[0]] || Math.random() < .35)) {   // 그 장소다운 모습: 처음엔 꼭, 그다음엔 가끔
         seen[pk[0]] = 1; await ill([pk[0]]); await sayLine(id, pk[1]); await ill(['off']); addAff(id, 1); greeted = true;
       }
-      if (o.promise) { o.promise.kept = 1; cntUp('kept'); await narr(`(약속대로 ${c.name}${id === 'gpt' ? ' 지부장님' : ' 씨'}이(가) 먼저 와 있었다.)`); addAff(id, 2); }
+      if (o.promise) { o.promise.kept = 1; cntUp('kept'); await narr(`(약속대로 ${c.name}${id === 'gpt' ? ' 지부장님이' : ' 씨가'} 먼저 와 있었다.)`); addAff(id, 2); }
       const h = HOBBY[id];
       if (o.out && !greeted && await placeTalk(id, loc)) greeted = true;
       if (o.out && !greeted) await sayLine(id, loc === h.main && G.hob[id] ? pickVar('again.' + id, h.again) : h.say[loc] && Math.random() < .6 ? h.say[loc] : pickVar('outhi.' + id, isWk() ? [WK_HI[id], ...OUT_HI[id]] : OUT_HI[id]));
@@ -1810,7 +1823,7 @@ const Game = (() => {
     for (let turn = 0; turn < TALK_TURNS; turn++) {
       const left = keys.filter(k => !used.has(k)); if (!left.length) break;
       const mark = k => (k + '.' + id in G0 ? (G0[k + '.' + id] === 2 ? ' 💗' : G0[k + '.' + id] < 0 ? ' 💧' : '') : '');
-      const q = turn ? `${CHARS[id].name}와(과) 조금 더 이야기할까? (남은 기회 ${TALK_TURNS - turn}번)` : `${CHARS[id].name}에게 무엇을 해 볼까? (대화 기회 ${TALK_TURNS}번)`;
+      const q = turn ? `${withJ(CHARS[id].name, '과')} 조금 더 이야기할까? (남은 기회 ${TALK_TURNS - turn}번)` : `${CHARS[id].name}에게 무엇을 해 볼까? (대화 기회 ${TALK_TURNS}번)`;
       const i = await ask(q, [...left.map(k => ACTS[k] + mark(k)), turn ? '👋 이만 인사하고 간다' : '👋 가볍게 인사만 하고 간다']);
       if (i >= left.length) { await narr(turn ? '(「다음에 또 얘기해요」 손을 흔들고 돌아섰다.)' : '(가볍게 눈인사를 하고 돌아섰다.)'); return; }
       if (left[i] === 'talk' && typeof CHAT !== 'undefined' && CHAT[id]) {
@@ -1925,7 +1938,7 @@ const Game = (() => {
     G.today._appr = 1;
     const A = G.appr = G.appr || {}, n = A[id] = (A[id] || 0) + 1, [open, opts, fact] = APPROACH[id][(n - 1) % APPROACH[id].length];
     await setBg(loc, timeOf(), 'cut'); show(id, 'center'); await fadeIn();
-    SND.sfx('pop'); await narr(pickVar('apn', [`(${CHARS[id].name}이(가) 먼저 다가와 말을 걸었다.)`, '(누군가 어깨를 톡톡 두드린다.)', `(「${G.name} 씨!」 ${CHARS[id].name}이(가) 손을 흔들며 다가온다.)`]));
+    SND.sfx('pop'); await narr(pickVar('apn', [`(${withJ(CHARS[id].name, '이')} 먼저 다가와 말을 걸었다.)`, '(누군가 어깨를 톡톡 두드린다.)', `(「${G.name} 씨!」 ${withJ(CHARS[id].name, '이')} 손을 흔들며 다가온다.)`]));
     await sayLine(id, open);
     const i = await ask(`${CHARS[id].name}에게 뭐라고 대답할까?`, opts.map(o => `「${o[0]}」`)), [me, tier, re] = opts[i];
     await say({ who: 'me', text: me }); await sayLine(id, re);
@@ -1966,14 +1979,14 @@ const Game = (() => {
   function addAppt(a) {
     const clash = G.appts.find(x => x.day === a.day && x.slot === a.slot && !x.off && x.id !== a.id && (x.kind === 'lunch') === (a.kind === 'lunch'));
     G.appts.push(a); SND.sfx('heart');
-    toast(`<span class="ico">📅</span><span>${CHARS[a.id].name}와 ${a.day + 1}일 ${apptLabel(a)} <b>약속</b></span>`);
-    if (clash) toast(`<span class="ico">⚠️</span><span>${CHARS[clash.id].name}와의 약속과 <b>겹친다</b> · 그날 고르기</span>`, 'minus');
+    toast(`<span class="ico">📅</span><span>${withJ(CHARS[a.id].name, '과')} ${a.day + 1}일 ${apptLabel(a)} <b>약속</b></span>`);
+    if (clash) toast(`<span class="ico">⚠️</span><span>${withJ(CHARS[clash.id].name, '과')}의 약속과 <b>겹친다</b> · 그날 고르기</span>`, 'minus');
   }
   const apptLabel = a => a.kind === 'lunch' ? '점심' : WD(a.day) >= 5 ? ['오전 10시', '오후 2시', '저녁 6시'][a.slot] : '퇴근 후 6시';
   // 함께 하기: 회사 밖에서 만나면 그곳에서 같이 할 수 있는 것
   async function together(id, loc) {
     const t = TOGETHER[loc]; if (!t || G.money < t[1]) return;
-    if (await ask(`${CHARS[id].name}와(과) 여기서 같이 뭔가 해 볼까?`, [t[0], '👋 오늘은 여기서 헤어진다']) !== 0) return;
+    if (await ask(`${withJ(CHARS[id].name, '과')} 여기서 같이 뭔가 해 볼까?`, [t[0], '👋 오늘은 여기서 헤어진다']) !== 0) return;
     if (t[1]) addMoney(-t[1]);
     SND.sfx('coin'); await narr(t[2]); await sayLine(id, TOGETHER_SAY[id]); emote(id, 'heart'); addAff(id, 3);
     if (Math.random() < .5) unlockFact(id);
@@ -2010,7 +2023,7 @@ const Game = (() => {
     const lt = G.locTalk = G.locTalk || {}, done = new Set();
     for (let n = 0; n < 3; n++) {
       const opts = [];
-      if (!done.has('talk') && L.talk.length) opts.push(['talk', `💬 ${L.npc}와(과) 이야기한다`]);
+      if (!done.has('talk') && L.talk.length) opts.push(['talk', `💬 ${withJ(L.npc, '과')} 이야기한다`]);
       if (loc === 'store' && !done.has('shop')) opts.push(['shop', '🛒 진열대를 둘러본다']);
       if (!done.has('buy')) L.buy.forEach((b, i) => { if (G.money >= b[1]) opts.push(['buy' + i, b[0]]); });
       if (loc === 'downtown' && !done.has('gacha') && G.money >= MONEY.gacha) opts.push(['gacha', `🎰 캡슐 뽑기 (${won(MONEY.gacha)})`]);
@@ -2024,7 +2037,7 @@ const Game = (() => {
         if (i === 3) { SND.sfx('fanfare'); toast(`<span class="ico">${L.ic}</span><span>${L.npc}의 <b>단골</b>이 되었다</span>`); effOf('fresh'); }
         else if (i > 3 && Math.random() < .35) { await say({ who: null, name: m ? m[1] : L.npc, text: '단골이니까 이건 서비스!' }); effOf(L.buy.length ? 'fresh' : 'money:1000'); }
       } else if (k === 'shop') { done.add('shop'); await shop(); }
-      else if (k === 'gacha') { done.add('gacha'); addMoney(-MONEY.gacha); const it = any(Object.keys(ITEMS)); SND.sfx('fanfare'); await narr(`(데구루루… 캡슐 안에서 ${ITEMS[it].name}이(가) 나왔다!)`); addItem(it); }
+      else if (k === 'gacha') { done.add('gacha'); addMoney(-MONEY.gacha); const it = any(Object.keys(ITEMS)); SND.sfx('fanfare'); await narr(`(데구루루… 캡슐 안에서 ${withJ(ITEMS[it].name, '이')} 나왔다!)`); addItem(it); }
       else { done.add('buy'); const b = L.buy[+k.slice(3)]; addMoney(-b[1]); SND.sfx('coin'); await narr(b[3]); effOf(b[2]); }
     }
   }
@@ -2035,7 +2048,7 @@ const Game = (() => {
     const hm = G.home;
     const i = await ask(wk ? '집에서 무엇을 할까?' : '일찍 들어왔다. 저녁에 무엇을 할까?', ['📚 자격증 공부 (업무 +2)', '🍳 냉장고 털어 간식 만들기', '🛌 푹 쉬기 (내일 첫 만남 ♥+1)', '🎮 게임 한 판']);
     if (i === 0) { await narr('(책상에 앉아 무역 실무 문제집을 풀었다. 「신용장」이라는 단어가 이제 덜 무섭다.)'); addWork(2); }
-    else if (i === 1) { const it = any(['honeybread', 'macaron', 'herbtea', 'yujatea']); await narr(`(남은 재료로 ${ITEMS[it].name}을(를) 만들었다. 모양은 서툴러도 마음은 들어갔다.)`); addItem(it); }
+    else if (i === 1) { const it = any(['honeybread', 'macaron', 'herbtea', 'yujatea']); await narr(`(남은 재료로 ${withJ(ITEMS[it].name, '을')} 만들었다. 모양은 서툴러도 마음은 들어갔다.)`); addItem(it); }
     else if (i === 2) { await narr(wk ? '(아무것도 안 하기로 했다. 창으로 들어오는 볕이 이불 위를 천천히 지나간다.)' : '(씻고 일찍 누웠다. 몸이 하루치 피로를 천천히 내려놓는다.)'); G.fresh = G.day + (wk && G.slot < 2 ? 0 : 1); toast('<span class="ico">🌿</span><span>푹 쉬었다 · 다음 만남 <b>♥+1</b></span>'); }
     else {
       if (G.hob.quokka) { await narr('(게임에 접속하자마자 길드 초대가 왔다. 보낸 사람: 「고양이귀마스터」.)'); await sayLine('quokka', 'joy|{name} 님 접속하셨다! 파티 자리 비워 놨어요, 힐러 부탁드려요!'); addAff('quokka', 2); }
@@ -2165,7 +2178,7 @@ const Game = (() => {
   async function night() {
     romanceBridge()?.expireNight(); // optional dates never incur a legacy missed-appointment penalty
     refreshHud(); achCheck();
-    for (const a of G.appts.filter(a => a.day === G.day && !a.kept && !a.off)) { toast(`<span class="ico">⌛</span><span>${CHARS[a.id].name}와의 ${a.kind === 'lunch' ? '점심 ' : ''}약속을 <b>못 지켰다</b></span>`, 'minus'); addAff(a.id, -3); (G.miss = G.miss || []).push([G.day, a.id]); badNew.miss = 1; }
+    for (const a of G.appts.filter(a => a.day === G.day && !a.kept && !a.off)) { toast(`<span class="ico">⌛</span><span>${withJ(CHARS[a.id].name, '과')}의 ${a.kind === 'lunch' ? '점심 ' : ''}약속을 <b>못 지켰다</b></span>`, 'minus'); addAff(a.id, -3); (G.miss = G.miss || []).push([G.day, a.id]); badNew.miss = 1; }
     G.appts = G.appts.filter(a => a.day > G.day);
     const wd = WD(G.day), sig = signals();
     romanceBridge()?.remindTomorrow(); romanceBridge()?.followUps();   // v4.5 내일 데이트 약속 확인 메시지
@@ -2258,6 +2271,7 @@ const Game = (() => {
         m.querySelector('.sheet').classList.add('gramsheet');
         const like = k => { if (S.like[k]) return; S.like[k] = 1; const b = m.querySelector('[data-like="' + k + '"]'); if (b) b.classList.add('on'); const p = ps.find(x => x.k === k); const lc = m.querySelector('#gp-' + k + ' .lc b'); if (lc && p) lc.textContent = gramLikes(p, S); SND.sfx('heart'); if (p) addAff(p.id, 1); };
         m.querySelectorAll('[data-st]').forEach(b => { b.onclick = () => done('st:' + b.dataset.st); });
+        sideWheel(m.querySelector('.gst'));
         m.querySelectorAll('[data-like]').forEach(b => { b.onclick = () => like(b.dataset.like); });
         m.querySelectorAll('[data-dbl]').forEach(b => { b.ondblclick = () => { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); like(b.dataset.dbl); }; });
         m.querySelectorAll('[data-cm]').forEach(b => { b.onclick = () => done('cm:' + b.dataset.cm); });
@@ -2601,6 +2615,7 @@ const Game = (() => {
         form.onsubmit = e => { e.preventDefault(); send(inp.value); };
         inp.addEventListener('keydown', e => e.stopPropagation());
         m.querySelectorAll('[data-chip]').forEach(b => { b.onclick = () => send(b.textContent); });
+        sideWheel(m.querySelector('.tkchips'));
         m.querySelector('[data-emo]').onclick = () => { stk.classList.toggle('hidden'); box.scrollTop = box.scrollHeight; };
         m.querySelectorAll('[data-stk]').forEach(b => { b.onclick = () => send('stk:' + b.dataset.stk); });
         setTimeout(() => { if (!matchMedia('(pointer: coarse)').matches) inp.focus(); }, 80);
@@ -3216,7 +3231,7 @@ const Game = (() => {
   const tripToday = () => typeof TRIP !== 'undefined' && G.day === TRIP_DAY && !(G.trip && G.trip.done);
   async function tripDay() {
     refreshHud(); G.slot = 0; shipCheck();
-    for (const a of (G.appts || []).filter(x => x.day === G.day && !x.kept && !x.off)) { a.off = 1; toast(`<span class="ico">🚄</span><span>출장이라 ${CHARS[a.id].name}와의 약속을 <b>미뤘다</b></span>`); }
+    for (const a of (G.appts || []).filter(x => x.day === G.day && !x.kept && !x.off)) { a.off = 1; toast(`<span class="ico">🚄</span><span>출장이라 ${withJ(CHARS[a.id].name, '과')}의 약속을 <b>미뤘다</b></span>`); }
     const met = CHAR_IDS.filter(id => TRIP[id] && metOf(id) && !away(id)).sort((a, b) => G.aff[b] - G.aff[a]);
     const cands = met.slice(0, 3); for (const x of ['ramu', 'meru']) if (cands.length < 4 && met.includes(x) && !cands.includes(x)) cands.push(x);
     if (!cands.length) cands.push('meru');
@@ -3245,7 +3260,7 @@ const Game = (() => {
     await narr('(오후 2시, 거래처 미팅. 명함을 처음으로 내밀었다. 손이 조금 떨렸지만 상대는 웃으며 받아 줬다.)'); addWork(1);
     // 바닷가
     await go('coast', 'eve', id); SND.bgm('calm');
-    await narr('(오후 5시. 기차 시간까지 한 시간이 남았다. 방파제 끝으로 노을이 내려온다.)');
+    await narr('(오후 5시 40분. 기차 시간까지 한 시간이 남았다. 방파제 끝으로 노을이 내려온다.)');
     for (const l of T.coast) await sayLine(id, l);
     const co = [['walk', '🌊 방파제 끝까지 같이 걷는다'], ['photo', '📸 노을 앞에서 둘이 사진을 찍는다']];
     const others = CHAR_IDS.filter(x => x !== id && metOf(x));
@@ -3479,8 +3494,8 @@ const Game = (() => {
         G.appts = G.appts.filter(a => !(a.day === day && a.kind === 'lunch' && a.id === id));
         G.appts.push({ kind: 'lunch', id, day, slot: 0, loc: 'cafe' });
         await phone(['close']);
-        toast(`<span class="ico">🤝</span><span>${CHARS[id].name}와 ${day + 1}일 점심 <b>약속</b> · 로비 카페</span>`); addAff(id, hi ? 1 : 0);
-        if (other) await narr(`(…가만, 그날은 ${CHARS[other.id].name}와도 점심 약속이 있다. 그날 가서 정해야겠다.)`);
+        toast(`<span class="ico">🤝</span><span>${withJ(CHARS[id].name, '과')} ${day + 1}일 점심 <b>약속</b> · 로비 카페</span>`); addAff(id, hi ? 1 : 0);
+        if (other) await narr(`(…가만, 그날은 ${withJ(CHARS[other.id].name, '과')}도 점심 약속이 있다. 그날 가서 정해야겠다.)`);
         return;
       }
       // 한 번 더 주고받기
@@ -3496,8 +3511,8 @@ const Game = (() => {
             await msg({ a: [id], rest: id + ' ' + fmt(id === 'gpt' ? `좋습니다. 토요일 오후 2시, ${ELOCS[loc].name}. 계획표에 적어 두겠습니다.` : id === 'aryeon' || id === 'byeong' ? `…그래. 토요일 2시, ${ELOCS[loc].name}. 늦지 마.` : `좋아요! 토요일 오후 2시, ${ELOCS[loc].name}에서 봐요!`) });
             const other = G.appts.find(a => a.day === sat && a.slot === 1 && !a.off);
             G.appts.push({ kind: 'wk', id, day: sat, slot: 1, loc });
-            toast(`<span class="ico">📅</span><span>${CHARS[id].name}와 토요일 오후 <b>약속</b> · 달력에 표시</span>`); SND.sfx('heart');
-            if (other) { await phone(['close']); await narr(`(…아, 토요일 오후엔 ${CHARS[other.id].name}와도 약속이 있다. 그날 둘 중 하나를 골라야 한다.)`); addAff(id, 2); return; }
+            toast(`<span class="ico">📅</span><span>${withJ(CHARS[id].name, '과')} 토요일 오후 <b>약속</b> · 달력에 표시</span>`); SND.sfx('heart');
+            if (other) { await phone(['close']); await narr(`(…아, 토요일 오후엔 ${withJ(CHARS[other.id].name, '과')}도 약속이 있다. 그날 둘 중 하나를 골라야 한다.)`); addAff(id, 2); return; }
           }
         }
       }
@@ -3747,7 +3762,7 @@ const Game = (() => {
     await msg({ a: ['me'], rest: 'me ' + (yes ? '좋아요! 바로 준비해서 나갈게요.' : '미안해요, 오늘은 선약이 있어서… 다음에 꼭이요!') });
     await phone(['close']); await fadeOut(); endScene();
     if (!yes) { addAff(id, -1); return false; }
-    for (const a of clash) { a.off = 1; toast(`<span class="ico">🙏</span><span>${CHARS[a.id].name}와의 약속은 <b>미뤘다</b></span>`, 'minus'); addAff(a.id, -1); }
+    for (const a of clash) { a.off = 1; toast(`<span class="ico">🙏</span><span>${withJ(CHARS[a.id].name, '과')}의 약속은 <b>미뤘다</b></span>`, 'minus'); addAff(a.id, -1); }
     G.flags['date_' + id] = 1;
     await fadeIn(); await run(id + '_date'); await fadeOut(); endScene();
     return true;
@@ -3793,7 +3808,7 @@ const Game = (() => {
     if (!k) return;
     G.items[k]--; (G.giftDay = G.giftDay || {})[id] = G.day; addTr('warm');
     const c = CHARS[id], tier = c.love === k ? 'love' : c.like.includes(k) ? 'like' : 'ok';
-    await say({ who: null, text: `${ITEMS[k].icon} ${ITEMS[k].name}을(를) 건넸다.` });
+    await say({ who: null, text: `${ITEMS[k].icon} ${withJ(ITEMS[k].name, '을')} 건넸다.` });
     if (tier === 'love') { cntUp('gift'); emote(id, 'heart'); fx(['sparkle']); } else if (tier === 'like') emote(id, 'music');
     await say({ who: id, expr: tier === 'love' ? 'joy' : tier === 'like' ? 'happy' : 'smile', text: c.gift[tier] });
     const bd = BIRTHDAY[G.day] === id ? 2 : 1; if (bd > 1) toast('<span class="ico">🎂</span><span>생일 선물 <b>두 배</b></span>');
@@ -4000,7 +4015,7 @@ const Game = (() => {
     if (list.length < 4) { const al = album(); list = Object.keys(STILLS).filter(k => al.ills[k] && illOn(k)).map(k => [`img/cg/ill_${k}.webp`, null, STILLS[k].t]); }
     if (list.length < 3) return;
     list = list.map(r => [ap(r[0]), ...r.slice(1)]);
-    await Promise.all(list.slice(0, 4).map(r => IMG.get(r[0], true)));
+    await Promise.all(list.slice(0, 4).map(r => picWait(r[0], true)));
     list.slice(4).forEach(r => IMG.get(r[0]));
     const c = id && CHARS[id], n = list.length, W = 1280, CW = 400, GAP = 440, START = W + CW / 2 + 20;
     const tilt = i => (((i * 7919) % 13) / 13 * 2 - 1) * 4;   // 장마다 정해진 기울기(-4~4도)
@@ -4057,7 +4072,7 @@ const Game = (() => {
     const c = CHARS[k], mine = n => STILLS[n] && STILLS[n].who === k && (!n.startsWith('mood_') || !!G.flags[n]);
     const pics = [...new Set(['end_' + k, k === 'normal' ? 'ill_fin' : 'ill_' + k + '3', ...Object.keys(STILLS).filter(mine).map(n => 'ill_' + n), ...(k === 'normal' ? ['ill_hands', 'ill_fri1', 'ill_fri2', 'ill_rnd4'] : [])])].filter(n => CG_IMG.includes(n));
     if (!pics.length) return;
-    await Promise.all(pics.slice(0, 2).map(n => IMG.get(ap(`img/cg/${cgFile(n)}.webp`), true)));
+    await Promise.all(pics.slice(0, 2).map(n => picWait(ap(`img/cg/${cgFile(n)}.webp`), true)));
     const tr = id => `<dd><b>${CHARS[id].name}</b>${teamOf(CHARS[id])} · ${rankOf(CHARS[id])}</dd>`;
     const cast = (c ? [k] : []).concat(CHAR_IDS.filter(x => x !== k));
     const el = document.createElement('div'); el.id = 'credits';
@@ -4249,7 +4264,7 @@ const Game = (() => {
     if (k === 'fridge') {
       if (night && !isWk() && G.day % 2 === 0 && h.fridge !== G.day) {
         h.fridge = G.day; const it = any(Object.keys(ITEMS));
-        await narr(`(냉장고 문 칸에 ${ITEMS[it].name}이(가) 하나 있다. 내일 누군가에게 건네야겠다.)`); addItem(it); await openFridge(); return false;
+        await narr(`(냉장고 문 칸에 ${withJ(ITEMS[it].name, '이')} 하나 있다. 내일 누군가에게 건네야겠다.)`); addItem(it); await openFridge(); return false;
       }
       const has = Object.values(G.items || {}).some(n => n > 0) || Object.values(G.goods || {}).some(n => n > 0);
       if (!has) await narr(night ? '(냉장고에는 물과 김치, 그리고 다짐뿐이다. 내일은 편의점에 들르자.)' : '(냉장고에서 물을 꺼내 한 컵 마셨다. 정신이 든다.)');
@@ -4270,7 +4285,7 @@ const Game = (() => {
   async function hidden(name, min = 0) {
     if (!HIDDEN[name] || (CHARS[name] && G.aff[name] < min)) return;
     const al = album(); al.cgs = al.cgs || {}; const first = !al.cgs[name]; al.cgs[name] = 1; store(ALBUM_KEY, al); achCheck();
-    if (CG_IMG.includes(name)) { await IMG.get(ap(`img/cg/${name}.webp`), true); reelAdd(`img/cg/${name}.webp`, (CHARS[name] ? CHARS[name].name + ' · ' : '') + '히든 컷'); }
+    if (CG_IMG.includes(name)) { await picWait(ap(`img/cg/${name}.webp`), true); reelAdd(`img/cg/${name}.webp`, (CHARS[name] ? CHARS[name].name + ' · ' : '') + '히든 컷'); }
     const box = $('#cg'); box.className = 'hid'; box.innerHTML = hiddenHtml(name);
     void box.offsetWidth; box.classList.add('on'); fx(['flash', 'pink']); SND.sfx('fanfare');
     await sleep(fast() ? 50 : 900);
@@ -4301,14 +4316,14 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v6.8 · 4월 수습과 파티 뒤 히든 장면 · 처음 보는 얼굴 10편 · 5월 부서 선택 · 출장 · 산책 지도 · 6월 여름 여행 · 번외 3편</div>`;
+      <div class="ver">v6.9 · 4월 수습과 파티 뒤 히든 장면 · 처음 보는 얼굴 10편 · 5월 부서 선택 · 출장 · 산책 지도 · 6월 여름 여행 · 번외 3편</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
     const feature = async i => {
       cur = (i + CHAR_IDS.length) % CHAR_IDS.length; const my = ++turn;
       const ids = [CHAR_IDS[cur], CHAR_IDS[(cur + 1) % CHAR_IDS.length]];
-      await Promise.all(ids.map(id => IMG.get(standPath(id, ''), true)));
+      await Promise.all(ids.map(id => picWait(standPath(id, ''), true)));
       if (my !== turn || !el.isConnected || el.classList.contains('hidden')) return;
       slots.forEach((sl, n) => {
         const c = CHARS[ids[n]], [a, b] = sl.querySelectorAll('img'), nx = a.classList.contains('on') ? b : a, old = nx === a ? b : a;

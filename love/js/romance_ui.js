@@ -24,7 +24,7 @@
       const met=R.isMet(g,id), memories=R.listMemories(g,id), stage=R.stage(g,id), label=met?name(roster,id):'???';
       return `<article class="rom-card ${met?'':'locked'}">${met?face(faceFor,id,label):'<span class="rom-face rom-placeholder" aria-hidden="true">?</span>'}<div class="rom-sub"><b>${esc(label)}</b><small>${met?esc(roster[id]?.role||''):'아직 만나지 않은 동료'}</small><span class="rom-tag">${esc(stage)}</span><small>${met?`추억 ${memories.length}개`:'만나면 정보가 열려요'}</small></div>${met?`<button class="rom-button" data-rom-who="${esc(id)}">추억 보기</button>`:''}</article>`;
     }).join('');
-    return shell('마음 수첩','지금까지 함께한 순간을 기록해요. 기존 호감도 및 엔딩 조건은 그대로입니다.',`<div class="rom-grid">${cards}</div>`,'수첩으로');
+    return shell('마음 수첩','지금까지 함께한 순간을 기록해요. 호감도와 엔딩 조건에는 영향이 없어요.',`<div class="rom-grid">${cards}</div>`,'수첩으로');
   }
   function detail(g,who,roster,faceFor,ctx){
     const title=name(roster,who), stage=R.stage(g,who);let list=R.listMemories(g,who);

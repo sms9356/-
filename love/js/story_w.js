@@ -404,8 +404,8 @@ STORY(`
 @bg coast day dip
 @dress sport
 @ill bike0
-아침 8시, 회사 앞. 대여 자전거 열 대가 줄지어 서 있었다. 버스로 한 시간을 달려 바다가 보이는 해안도로 입구에 내렸다.
-(앞에서부터 메루 선배, 신규 씨, 지부장님, 라무 씨… 알록달록한 헬멧이 바닷가 길을 따라 한 줄로 늘어섰다.)
+아침 8시, 회사 앞. 대여 자전거 열한 대가 줄지어 서 있었다. 버스로 한 시간을 달려 바다가 보이는 해안도로 입구에 내렸다.
+(앞에서부터 메루 선배, 싱유 씨, 지부장님, 라무 씨… 알록달록한 헬멧이 바닷가 길을 따라 한 줄로 늘어섰다.)
 @ill off
 @show mok center
 @act mok hop
@@ -529,7 +529,7 @@ meru.wink: 신호는 마음으로 줬어! …에이, 같이 도착하자. 아이
 # bike_singyu
 @show singyu center
 singyu.think: 바람이 맞바람이라 제 뒤에 붙으면 힘이 18퍼센트 덜 들어요.
-me: 그럼 신규 씨 뒤에 붙을게요.
+me: 그럼 싱유 씨 뒤에 붙을게요.
 @emo singyu blush
 singyu.flustered: …그 계산엔 뒤에서 들리는 숨소리가 신경 쓰인다는 변수가 없었네요.
 
@@ -537,7 +537,7 @@ singyu.flustered: …그 계산엔 뒤에서 들리는 숨소리가 신경 쓰�
 @show byeong center
 @emo byeong fire
 byeong.proud: 나란히 달리는 거면 내가 바깥쪽. 차 오면 내가 먼저 보니까.
-me: 병살 씨, 의외로 세심하네요.
+me: 선배, 의외로 세심하네요.
 @act byeong jolt
 byeong.flustered: 의외는 빼. …그냥 직구로 말하면, 옆에 있는 게 좋아서 그래.
 

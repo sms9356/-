@@ -264,7 +264,7 @@ aryeon.surprise: 내 시안 위에 앉지 마. …아, 털. 시안에 털.
 ? 어떻게 할까?
 - 모나양 씨와 고양이를 조심히 안아 1층으로 데려간다 | mona+3
 @emo mona heart
-mona.happy: 결재가 {name} 씨 품에서 얌전해요… 이건 진짜 승인이에요.
+mona.happy: 결재가 {name} 님 품에서 얌전해요… 이건 진짜 승인이에요.
 - 아련 씨 시안에서 털을 떼어 준다 | aryeon+3
 @emo aryeon blush
 aryeon.flustered: …테이프로 하나씩. 꼼꼼하네. 고마워.

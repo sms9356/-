@@ -68,3 +68,12 @@
 .s2cgs .lk { min-height: 78px; aspect-ratio: auto; } .s2cgs .lk i { font-size: 20px; }
 #screen-title .menu .btn small { color: rgba(255, 248, 236, .86); }
 .s2cgs .lk i { aspect-ratio: auto; height: 46px; padding-top: 8px; }
+
+/* ── v6.9 휴대폰: 4월 상단 단추 이름 · 장소 설명 글씨 ── */
+#stage.bigui:not(.playbar) #hud-btns button { gap: 2px; }
+#stage.bigui:not(.playbar) #hud-btns button svg { width: 24px; height: 24px; }
+#stage.bigui:not(.playbar) #hud-btns button span { font-size: 15px; line-height: 1.15; letter-spacing: -1px; opacity: 1; }
+#stage.bigui .loc .nm { top: 5px; font-size: 24px; }
+#stage.bigui .loc .ds { top: 38px; font-size: 15.5px; letter-spacing: -.6px; }
+#stage.bigui .loc .who:has(.chip:nth-child(3)) { gap: 0; }
+#stage.bigui .loc .who:has(.chip:nth-child(3)) .chip + .chip { margin-left: -17px; }

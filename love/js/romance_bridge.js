@@ -213,7 +213,7 @@
       for(const x of base){
         if(x.receipt){
           if(runs.some(r=>r.rec.eventId===x.event.id&&r.rec.who===x.who&&r.rec.choice===x.receipt.choice))continue;
-          out.push({...x,legacy:true,runKey:'legacy',runLabel:'이전 기록 · 맥락 미확인',playerName:'',flagOn:X?X.none:()=>false});
+          out.push({...x,legacy:true,runKey:'legacy',runLabel:'이전 기록 · 자세한 내용 없음',playerName:'',flagOn:X?X.none:()=>false});
         }else{
           const a=al?.romanceV2, rid=a?.endRun?.[x.who], run=rid&&a.runs?.[rid];
           out.push({...x,runKey:run?rid:'',runLabel:run?(run.at||'')+'회차 엔딩 · '+(run.playerName||'신입'):'',playerName:run?run.playerName:'',flagOn:run&&X?X.flagFromRun(run):()=>false});
