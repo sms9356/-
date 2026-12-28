@@ -122,10 +122,16 @@ W={
  "나는 이런 색 조합이 좋더라고요. 아련 씨 취향은 좀 더 차분하네요.": "저는 이런 색 조합이 좋더라고요. 아련 씨 취향은 좀 더 차분하네요.",
  "아, 그렇구나! 네가 좋아할 줄 알고 신나서 골랐는데, 취향은 진짜 사람마다 다르죠.": "아, 그렇구나! 좋아하실 줄 알고 신나서 골랐는데, 취향은 진짜 사람마다 다르죠.",
  "제가 위쪽 상자를 내려드리면 모나 씨는 목록 확인만 해 줄 수 있어요?": "제가 위쪽 상자를 내려 드리면 모나양 씨는 목록 확인만 해 줄 수 있어요?"
+},
+E={
+ "지부장은 프로젝트 결과에 승인 도장을 찍는다. 주인공은 신뢰받는 정규직 사원으로 다음 프로젝트의 책임을 맡는다.": "지부장이 프로젝트 결과에 승인 도장을 찍는다. 이제 나는 신뢰받는 정규직 사원으로 다음 프로젝트의 책임을 맡는다.",
+ "지부장의 조언을 참고해 주인공은 자신만의 업무 기준과 성장 계획을 세운다. 각자의 역할에 충실한 동료로 일한다.": "지부장의 조언을 참고해 나만의 업무 기준과 성장 계획을 세운다. 각자의 역할에 충실한 동료로 일한다.",
+ "러닝 모임을 마치고 팀원들과 헤어진다. 지부장과 주인공은 직장 밖에서도 서로를 존중하는 선후배 친구가 되었다.": "러닝 모임을 마치고 팀원들과 헤어진다. 지부장과 나는 직장 밖에서도 서로를 존중하는 선후배 친구가 되었다."
 };
 const scene=e=>{const v=e&&S[e.id];return v?Object.assign({},e,{intro:v.i||e.intro,line:v.l||e.line,choices:e.choices.map((c,i)=>Object.assign({},c,{reply:v.r?v.r[i]:c.reply,label:v.c?v.c[i]:c.label}))}):e;};
 const text=t=>Object.prototype.hasOwnProperty.call(W,t)?W[t]:t;
 const list=l=>(l||[]).map(x=>[x[0],x[1],text(x[2])]);
 const depth=d=>d?Object.assign({},d,{pre:list(d.pre),branches:d.branches.map(list),after:list(d.after)}):d;
-const V=Object.freeze({scene,depth,ids:()=>Object.keys(S),get:id=>S[id]||null,swaps:()=>Object.assign({},W)});
+const ending=e=>e&&Object.prototype.hasOwnProperty.call(E,e.text)?Object.assign({},e,{text:E[e.text]}):e;
+const V=Object.freeze({scene,depth,ending,ids:()=>Object.keys(S),get:id=>S[id]||null,swaps:()=>Object.assign({},W)});
 if(typeof module==="object"&&module.exports)module.exports=V;else root.LoveS2VoiceV69=V;})(typeof globalThis!=="undefined"?globalThis:this);

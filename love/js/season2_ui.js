@@ -121,7 +121,7 @@ const LoveS2UI = (() => {
     const others = Object.values(s.runs).filter(x => x.id !== r.id && x.phase === 'playing');
     let today;
     if (r.phase === 'finished') {
-      const end = S2().ending(r);
+      const end = VO().ending(S2().ending(r));
       today = `<div class="s2today end"><small>5월 완주 · ${X().CAT_NAME[r.category]}</small><h3>${ICON[rel]} ${esc(end.title)}</h3><p>${esc(end.text)}</p><div class="s2btns">${june() ? june().entry(r) : ''}<button data-act="replay">🎬 엔딩 다시 보기</button><button data-act="again" data-t="${esc(r.transferId)}">↻ 새 회차</button></div></div>`;
     } else {
       const e = VO().scene(S2().dayScene(r.route, r.day)), dp = dpToday(r), ev = e.kind === 'free' ? evOf(r.day) || (dp ? { t: DP().titleOf(DP().of(localStorage, r), dp), dept: DP().icon(dp) } : null) : null;
@@ -193,7 +193,7 @@ const LoveS2UI = (() => {
     }
   }
   // LOVE_V52 장면 보강 원고: v5.1(67편)과 v5.2(90편)는 서로 겹치지 않는다
-  const VO = () => (typeof LoveS2VoiceV69 !== 'undefined' ? LoveS2VoiceV69 : { scene: e => e, depth: d => d });   // LOVE_V69 말투 다듬기(표시만)
+  const VO = () => (typeof LoveS2VoiceV69 !== 'undefined' ? LoveS2VoiceV69 : { scene: e => e, depth: d => d, ending: e => e });   // LOVE_V69 말투 다듬기(표시만)
   const depthOf = id => VO().depth((typeof LoveS2DepthV51 !== 'undefined' && LoveS2DepthV51.get(id)) || (typeof LoveS2DepthV52 !== 'undefined' && LoveS2DepthV52.get(id)) || null);
   // LOVE_V51_DEPTH_START
   async function depthV51(list, sp) {
@@ -298,7 +298,7 @@ const LoveS2UI = (() => {
   }
   async function playEnding(run, replay) {
     if (!run || run.phase !== 'finished') return;
-    const end = S2().ending(run), rel = run.relationshipType, id = CHARS[run.characterId] ? run.characterId : null;
+    const end = VO().ending(S2().ending(run)), rel = run.relationshipType, id = CHARS[run.characterId] ? run.characterId : null;
     A().setMode(true, run.name, typeof LoveDept !== 'undefined' ? LoveDept.team(localStorage, run) : null); A().setDress('party'); sun(true, 'eve');
     await A().setBg('rooftop', 'eve', 'cut'); SND.bgm('ed'); await A().fadeIn();
     if (!replay) await A().card('5월 31일 · 완주', '정규직의 첫 한 달이 끝났다', '', 1600);
@@ -336,7 +336,7 @@ const LoveS2UI = (() => {
     const order = ['gpt', ...C().femaleIds, 'normal'];
     const n = Object.keys(got).length;
     const html = order.filter(id => by[id]).map(id => `<div class="s2gal"><div class="hd"><img src="${faceOf(id, 'happy')}" alt=""><b>${esc(nameOf(id))}</b></div><div class="rows">${by[id].map(rt => Object.keys(rt.endings).map(k => {
-      const on = got[rt.id + ':' + k], en = rt.endings[k];
+      const on = got[rt.id + ':' + k], en = VO().ending(rt.endings[k]);
       return on ? `<div class="en on"><span class="rb rb-${rt.relationship}">${ICON[rt.relationship]} ${REL[rt.relationship]}</span><b>${esc(en.title)}</b><small>${X().CAT_NAME[k]}</small><p>${esc(en.text)}</p></div>` : `<div class="en"><span class="rb rb-${rt.relationship}">${ICON[rt.relationship]} ${REL[rt.relationship]}</span><b>🔒 ???</b><small>${X().CAT_NAME[k]}</small></div>`;
     }).join('')).join('')}</div></div>`).join('');
     // LOVE_V53 5월 CG 칸: 본 그림만 열리고, 누르면 크게 본다
