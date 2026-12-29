@@ -1,0 +1,5 @@
+/* 오탈자 찾기 봇: 화면의 실제 단추(.tyb-b[data-i])를 누름. o = { d: 찾는 데 걸리는 초, j: 흔들림, e: 잘못 누를 확률(쪽마다), bad: 'wrong'(첫 쪽에서 멀쩡한 글자) | 'late'(두 쪽 고친 뒤 멀쩡한 글자) | 'slow'(한 쪽만 고치고 시간 초과) } */
+window.__bot = window.__bot || {}; window.__botSpec = window.__botSpec || {};
+window.__botSpec.typo = { good: { d: 1.3, j: .2 }, human: { d: 5.6, j: 3, e: .06 }, bads: ['wrong', 'late', 'slow'], shotAt: 3.4, idle: 50 };
+window.__bot.typo = o => { o = o || {}; const K = window.__toegun && window.__toegun.typo; if (!K) return; let last = -1, due = 0;
+  (function f() { if (!window.__toegun || window.__toegun.typo !== K) return; const S = K.st(); if (S.st === 'won' || S.st === 'fail') return; requestAnimationFrame(f); if (S.st !== 'play') return; if (S.n !== last) { last = S.n; due = S.t + Math.max(.4, (o.d == null ? 1.3 : o.d) + (Math.random() - .5) * 2 * (o.j || 0)); } if (S.t < due || o.bad === 'slow' && S.n >= 1) return; due = 1e9; const miss = o.bad === 'wrong' || o.bad === 'late' && S.n >= 2 || o.e && Math.random() < o.e, i = miss ? (S.at + 1 + Math.floor(Math.random() * (S.N - 1))) % S.N : S.at, b = document.querySelector(`.tyb-b[data-i="${i}"]`); b && b.click(); })(); };
