@@ -1,0 +1,5 @@
+/* 점심 주문 봇: 화면의 실제 단추(.lub-b[data-o])를 누름. o = { d: 답하는 초, j: 흔들림, e: 틀릴 확률, bad: 'wrong'(첫 질문을 틀림) | 'late'(두 번째를 틀림) | 'slow'(하나 맞히고 가만히) } */
+window.__bot = window.__bot || {}; window.__botSpec = window.__botSpec || {};
+window.__botSpec.lunch = { good: { d: .9, j: .2 }, human: { d: 1.8, j: .6, e: .06 }, bads: ['wrong', 'late', 'slow'], shotAt: 1.4, idle: 40 };
+window.__bot.lunch = o => { o = o || {}; const K = window.__toegun && window.__toegun.lunch; if (!K) return; let last = -1, due = 0;
+  (function f() { if (!window.__toegun || window.__toegun.lunch !== K) return; const S = K.st(); if (S.st === 'won' || S.st === 'fail') return; requestAnimationFrame(f); if (S.st !== 'ask') return; if (S.qn !== last) { last = S.qn; due = S.t + Math.max(.3, (o.d == null ? .9 : o.d) + (Math.random() - .5) * 2 * (o.j || 0)); } if (S.t < due || o.bad === 'slow' && S.qn >= 1) return; due = 1e9; const miss = o.bad === 'wrong' || o.bad === 'late' && S.qn >= 1 || o.e && Math.random() < o.e, k = miss ? (S.good + 1 + Math.floor(Math.random() * 3)) % 4 : S.good, b = document.querySelector(`.lub-b[data-o="${k}"]`); b && b.click(); })(); };

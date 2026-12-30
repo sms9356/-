@@ -1,0 +1,5 @@
+/* 머그컵 야바위 봇: 화면에 실제 pointerdown 을 보냄. o = { d: 고르는 초, e: 틀릴 확률, bad: 'wrong'(빈 컵) | 'slow'(가만히) } */
+window.__bot = window.__bot || {}; window.__botSpec = window.__botSpec || {};
+window.__botSpec.shell = { good: { d: .7 }, human: { d: 1.4, e: .08 }, bads: ['wrong', 'slow'], shotAt: 3, idle: 40 };
+window.__bot.shell = o => { o = o || {}; const K = window.__toegun && window.__toegun.shell; if (!K) return; const cv = document.querySelector('.shb-cv'); let due = 0;
+  (function f() { if (!window.__toegun || window.__toegun.shell !== K) return; const S = K.st(); if (/won|fail|done/.test(S.st)) return; requestAnimationFrame(f); if (S.st !== 'pick' || o.bad === 'slow') return; if (!due) due = S.t + (o.d || .7); if (S.t < due) return; due = 1e9; const miss = o.bad === 'wrong' || o.e && Math.random() < o.e, k = miss ? (S.slot + 1 + Math.floor(Math.random() * 2)) % 3 : S.slot, r = cv.getBoundingClientRect(), q = r.width / 852; cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, clientX: r.left + S.sx[k] * q, clientY: r.top + 400 * q })); })(); };
