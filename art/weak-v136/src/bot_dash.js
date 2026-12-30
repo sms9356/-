@@ -1,0 +1,6 @@
+/* 복도 탈출 봇: 화살표 키를 실제로 누름. o = { d: 앞을 보는 거리, e: 줄마다 늦을 확률, bad: 'box' | 'boss'(부딪힘) | 'slow' } */
+window.__bot = window.__bot || {}; window.__botSpec = window.__botSpec || {};
+window.__botSpec.dash = { good: { d: 9 }, human: { d: 7, e: .03 }, bads: ['box', 'boss'], shotAt: 3, idle: 40 };
+window.__bot.dash = o => { o = o || {}; const K = window.__toegun && window.__toegun.dash; if (!K) return; let row = -1, go = 1, late = 0, due = 0;
+  (function f() { if (!window.__toegun || window.__toegun.dash !== K) return; const S = K.st(); if (S.st !== 'play') return; requestAnimationFrame(f); const i = S.rows.findIndex(r => S.cz - r.z > .8); if (i < 0) return; const r = S.rows[i]; if (i !== row) { row = i; late = o.e && Math.random() < o.e ? 5 : 0; const free = [0, 1, 2].filter(l => !r.block.includes(l)); go = free.sort((a, b) => Math.abs(a - S.lane) - Math.abs(b - S.lane))[0]; const hit = o.bad === 'boss' ? r.boss : o.bad === 'box' ? r.block.filter(l => !r.boss.includes(l)) : []; if (i >= 2 && hit.length) go = hit[0]; }
+    if (S.cz - r.z > (o.d || 9) - late || S.t < due || S.lane === go) return; due = S.t + .09; window.dispatchEvent(new KeyboardEvent('keydown', { code: go < S.lane ? 'ArrowLeft' : 'ArrowRight', bubbles: true, cancelable: true })); })(); };
