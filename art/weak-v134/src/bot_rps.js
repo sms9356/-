@@ -1,0 +1,5 @@
+/* 접대 가위바위보 봇: 화면의 실제 단추(.rpb-b[data-h])를 누름. o = { d: 고르는 데 걸리는 초, j: 흔들림, e: 잘못 누를 확률(판마다), bad: 'wrong'(첫 판에서 다른 손) | 'late'(세 판 맞힌 뒤 다른 손) | 'slow'(두 판 맞히고 가만히) } */
+window.__bot = window.__bot || {}; window.__botSpec = window.__botSpec || {};
+window.__botSpec.rps = { good: { d: .8, j: .2 }, human: { d: 1.15, j: .35, e: .03 }, bads: ['wrong', 'late', 'slow'], shotAt: 3.9, idle: 20 };
+window.__bot.rps = o => { o = o || {}; const K = window.__toegun && window.__toegun.rps; if (!K) return; let last = 0, due = 0;
+  (function f() { if (!window.__toegun || window.__toegun.rps !== K) return; const S = K.st(); if (S.st !== 'play') return; requestAnimationFrame(f); if (S.wait) return; if (S.r !== last) { last = S.r; due = S.t + Math.max(.3, (o.d == null ? .8 : o.d) + (Math.random() - .5) * 2 * (o.j || 0)); } if (S.t < due || o.bad === 'slow' && S.r >= 3) return; due = 1e9; const miss = o.bad === 'wrong' || o.bad === 'late' && S.r >= 4 || o.e && Math.random() < o.e, i = miss ? (S.good + 1 + Math.floor(Math.random() * 2)) % 3 : S.good, b = document.querySelector(`.rpb-b[data-h="${i}"]`); b && b.click(); })(); };
