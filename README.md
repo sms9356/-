@@ -87,6 +87,7 @@
 - v11.0: 초기 저해상도 도트 업무의 2차 리마스터 시작. 「야근 벽 깨기」(`brick`) · 「업무 떠넘기기」(`pong`) · 「스팸 메일 격추」(`invade`) · 「연차 신청서 날리기」(`plane`)를 852×548 고해상도로 새로 그리고 배경 5곳씩, 직원 전신 그림 · 지부장 상반신 · 효과를 넣음. 보통 난이도는 조금 올림(완화는 원래 비율). 원고 `art/arcade-v110/src`, 시험 `art/arcade-v110/tools`.
 - v11.1: 초기 도트 업무 2차 리마스터 이어서. 「서류 수거」(`snake`) · 「로봇청소기 조종」(`vacuum`) · 「택배 정리」(`boxes`) · 「복도 건너기」(`cross`)를 852×548로 새로 그리고 배경 5곳씩과 효과를 넣음. 택배 정리는 풀이를 확인한 새 배치 15개 · 되돌리기(Z) · 막힌 상자 알림. 보통 난이도는 조금 올림(완화는 원래대로). 원고 `art/office-v111/src`, 시험 `art/office-v111/tools`.
 - v11.2: 초기 도트 업무 2차 리마스터 마지막 3종. 「머그컵 야바위」(`shell`) · 「도장 타이밍」(`seal`) · 「복합기 폭주」(`catch`)를 852×548로 새로 그리고 배경 5곳씩과 효과를 넣음. 이로써 v3.x의 213×137 도트 업무 11종이 모두 끝남. 보통 난이도는 조금 올림(완화는 원래대로). 원고 `art/last-v112/src`, 시험 `art/last-v112/tools`.
+- v13.7: 「드론 택배」(`lander`) · 「지부장님, 이제 퇴근하겠습니다!」(`bossfight`) · 숨은 미션 「즉석복권」(`lotto`) · 「정전된 창고」(`dark`) 효과 보강과 결과 카드. 판정은 그대로. `python art/weak-v137/tools/apply.py <업무>`, 시험 `tools/all137.mjs` · `det.mjs` · `exetest106.mjs`.
 - v13.6: 「캐비닛 자물쇠」(`lock`) · 「출입카드」(`card`) · 「인형뽑기」(`claw`) · 「3D 복도 탈출」(`dash`) 효과 보강. 판정은 그대로. `python art/weak-v136/tools/apply.py <업무>`, 시험 `tools/all136.mjs` · `exetest105.mjs`.
 - v13.5: 「접대 퍼팅」(`golf`) · 「점심 주문 받기」(`lunch`) · 「연차 신청서 날리기」(`plane`) · 「머그컵 야바위」(`shell`) 효과 보강. 판정은 그대로. `python art/weak-v135/tools/apply.py <업무>`, 시험 `tools/all135.mjs` · `exetest104.mjs`.
 - v13.4: 「접대 가위바위보」(`rps`) · 「사다리 타기」(`ladder`) · 「야근 벽 깨기」(`brick`) · 「징검다리 연휴」(`bridge`) 효과 보강. 판정은 그대로. `python art/weak-v134/tools/apply.py <업무>`, 시험 `tools/all134.mjs` · `exetest103.mjs`.
