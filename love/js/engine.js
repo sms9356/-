@@ -96,7 +96,7 @@ const Game = (() => {
   const EMO = { heart: '♥', sweat: '💦', '!': '!', '?': '?', music: '♪', anger: '💢', sparkle: '✨', zzz: 'Zz', dots: '…', idea: '💡', flower: '🌸', shock: '⚡', tear: '💧', fire: '🔥' };
   let G = null, opt = { cps: 42, on: true, bgm: .5, sfx: .7, skipAll: false, fz: 0, dlgA: 100, autoS: 3, live: 1 };
   const AUTO_X = [0, 1.8, 1.35, 1, .75, .55];   // 자동 진행 속도 1~5단계 → 기다리는 시간 배수
-  function applyOpt() { const st = $('#stage'); if (!st) return; st.style.setProperty('--dlg-a', Math.max(.4, Math.min(1, opt.dlgA / 100))); st.classList.toggle('fz1', +opt.fz === 1); st.classList.toggle('fz2', +opt.fz === 2); st.classList.toggle('lvoff', +opt.live === 0); }
+  function applyOpt() { const st = $('#stage'); if (!st) return; st.style.setProperty('--dlg-a', Math.max(.4, Math.min(1, opt.dlgA / 100))); st.classList.toggle('fz1', +opt.fz === 1); st.classList.toggle('fz2', +opt.fz === 2); st.classList.toggle('lvoff', +opt.live === 0); if (typeof LoveVN !== 'undefined' && Game.vn) LoveVN.opt(st); }
   let waiter = null, typing = false, skipType = false, auto = false, skip = false, ctrl = false;
   let phoneGroup = false, sprites = {}, bgTop = 'A', ambient = null, curBg = null, logs = [], phoneOpen = false, busyModal = 0;
 
@@ -140,7 +140,7 @@ const Game = (() => {
   function newState(name) {
     const z = () => Object.fromEntries(CHAR_IDS.map(id => [id, 0]));
     return { name, day: 0, phase: 'interview', slot: 0, aff: z(), ev: z(), talk: z(), items: {}, msg: {}, today: {}, flags: {}, home: { plant: 0 }, focus: null,
-      money: MONEY.start, work: 0, goods: {}, hob: {}, sig: {}, met: {}, know: {}, texted: {}, diary: {}, promise: null, fresh: 0, appts: [], calKnown: Object.fromEntries(CAL_KNOWN0.map(d => [d, 1])), facts: {}, vars: {} };
+      money: MONEY.start, work: 0, goods: {}, hob: {}, sig: {}, met: {}, know: {}, texted: {}, diary: {}, promise: null, fresh: 0, appts: [], calKnown: Object.fromEntries(CAL_KNOWN0.map(d => [d, 1])), facts: {}, vars: {}, v71mv: 1 };
   }
   const album = () => { const a = load(ALBUM_KEY) || { ends: {} }; a.cgs = a.cgs || {}; a.ills = a.ills || {}; return a; };
   // 읽은 대사(v2.9): 빨리 넘기기는 기본으로 한 번 읽은 대사만 넘기고, 처음 보는 대사에서 멈춘다(설정에서 「전부」로 바꿀 수 있음)
@@ -196,6 +196,7 @@ const Game = (() => {
     SND.amb(rainy ? 'rain' : (PLACE_AMB[key] && (PLACE_AMB[key][time] || PLACE_AMB[key].all)) || null);
     const pa = PLACE_FX[key] ? (PLACE_FX[key][time] || PLACE_FX[key].all || null) : null;
     if (plAmb !== pa) { if (plAmb) FX.off(plAmb); plAmb = pa; if (pa) FX.on(pa); }
+    if (typeof LoveVN !== 'undefined') LoveVN.place(key, time);   // v7.1 장소 자막
   }
   let wxAmb = null, plAmb = null;
   const OFFICE_AMB = { day: 'office', eve: 'office' };
@@ -398,17 +399,17 @@ const Game = (() => {
     txt.classList.toggle('th', text[0] === '(');
     speaker(c ? o.who : (o.who === 'me' ? null : undefined));
     if (c && sprites[o.who] && sprites[o.who].expr !== o.expr) { sprites[o.who].expr = o.expr; mood(o.who, o.expr); if (!fast()) { if (MOOD_ACT[o.expr]) anim(o.who, MOOD_ACT[o.expr]); if (AURA_BY_EXPR[o.expr]) aura(o.who, AURA_BY_EXPR[o.expr]); } }
-    logs.push({ n: name, t: text }); if (logs.length > 160) logs.shift();
+    logs.push({ n: name, t: text, w: o.who, e: o.expr }); if (logs.length > 160) logs.shift();
     fitText(d, txt, text);
     typing = true; skipType = false;
     const step = 1000 / opt.cps;
     for (let i = 1; i <= text.length; i++) {
       if (skipType || fast()) break;
       txt.textContent = text.slice(0, i);
-      if (i % 3 === 0) SND.sfx('tick');
+      if (i % 3 === 0) { if (typeof LoveVN !== 'undefined') LoveVN.tick(o.who); else SND.sfx('tick'); }
       await sleep(/[.,!?…~]/.test(text[i - 1]) ? step * 3 : step);
     }
-    txt.textContent = text; typing = false; d.classList.add('done');
+    txt.textContent = text; typing = false; d.classList.add('done'); if (typeof LoveVN !== 'undefined') LoveVN.lined(o, txt, text);
     for (const k in sprites) sprites[k].el.classList.remove('talk');   // 말이 끝나면 들썩임도 멈춘다
     await advance(text.length);
     SND.sfx('click');
@@ -444,7 +445,7 @@ const Game = (() => {
   }
   // ── 업적(v2.9.2): 앨범에 남는다. 상황이 바뀔 때마다 확인하고, 처음 달성하면 알림 ──
   function achCheck() {
-    if (typeof ACH === 'undefined') return;
+    if (typeof ACH === 'undefined' || SPECIAL === 'replay') return;
     const al = album(); al.ach = al.ach || {}; let got = 0;
     for (const a of ACH) { if (al.ach[a.k]) continue; let ok = false; try { ok = a.ok(G, al); } catch (e) { ok = false; }
       if (ok) { al.ach[a.k] = new Date().toISOString().slice(0, 10); got++; setTimeout(() => { toast(`<span class="ico">${a.ic}</span><span>🏆 업적 달성 · <b>${a.t}</b></span>`, 'ach'); SND.sfx('fanfare'); }, 900 + got * 700); } }
@@ -825,32 +826,32 @@ const Game = (() => {
     toast(`<img src="${facePath(id)}"><span>관계 방향 <b>${pick === 'undecided' ? '미정' : pick === 'romance' ? '연애 희망' : REL_LABEL[pick]}</b></span>`);
   }
   function addAff(id, n) {
-    if (!CHARS[id] || !n) return;
+    if (!CHARS[id] || !n || SPECIAL === 'replay') return;
     G.aff[id] = Math.max(0, G.aff[id] + n); G.today[id] = (G.today[id] || 0) + n; relMeter(id, n);
     addrCheck(id); secretCheck(id); achCheck();
     toast(`<img src="${facePath(id, n > 0 ? 'happy' : 'worry')}"><span>${CHARS[id].name} <b>${n > 0 ? '♥ +' + n : '♡ ' + n}</b></span>`, n < 0 ? 'minus' : '');
     if (n > 0) { SND.sfx('heart'); const s = sprites[id]; FX.burst(s ? 1280 * s.pos / 100 : 640, 260, 'heart', 6 + n * 2); } else SND.sfx('down');
   }
-  function addItem(k, n = 1) { if (!ITEMS[k]) return; G.items[k] = (G.items[k] || 0) + n; if (n > 0) { toast(`<span class="ico">${ITEMS[k].icon}</span><span>${ITEMS[k].name} <b>획득</b></span>`); SND.sfx('pop'); } }
+  function addItem(k, n = 1) { if (!ITEMS[k] || SPECIAL === 'replay') return; G.items[k] = (G.items[k] || 0) + n; if (n > 0) { toast(`<span class="ico">${ITEMS[k].icon}</span><span>${ITEMS[k].name} <b>획득</b></span>`); SND.sfx('pop'); } }
   function applyEff(list) {
     for (const e of list) {
       let m = e.match(/^([a-z]+)([+-]\d+)$/);
       if (m) { addAff(m[1], parseInt(m[2], 10)); continue; }
       m = e.match(/^item:(\w+)$/); if (m) { addItem(m[1]); continue; }
       m = e.match(/^flag:(\w+)$/); if (m) { G.flags[m[1]] = 1; continue; }
-      m = e.match(/^tr:(dil|warm|wit)([+-]\d+)$/); if (m) addTr(m[1], parseInt(m[2], 10), true);
+      m = e.match(/^tr:(dil|warm|wit)([+-]\d+)$/); if (m && SPECIAL !== 'replay') addTr(m[1], parseInt(m[2], 10), true);
     }
   }
   async function choose(o) {
     skip = false; refreshHud();
     const box = $('#choices');
     box.style.zIndex = phoneOpen ? 47 : ''; box.classList.toggle('phone', phoneOpen);
-    const opts = o.opts.filter(needOk), badge = p => { const n = needOf(p); return n && typeof STYLE !== 'undefined' ? `<em class="nd" style="--c:${STYLE[n[0]].color}">${STYLE[n[0]].ic} ${STYLE[n[0]].name}</em>` : ''; };
-    box.innerHTML = (o.q ? `<div class="q">${fmt(o.q)}</div>` : '<div class="q"></div>') + opts.map((p, i) => `<button data-i="${i}"${needOf(p) ? ' class="need"' : ''}>${badge(p)}${fmt(p.text)}</button>`).join('');
+    const opts = SPECIAL === 'replay' ? o.opts : o.opts.filter(needOk), badge = p => { const n = needOf(p); return n && typeof STYLE !== 'undefined' ? `<em class="nd" style="--c:${STYLE[n[0]].color}">${STYLE[n[0]].ic} ${STYLE[n[0]].name}</em>` : ''; };
+    box.innerHTML = (o.q ? `<div class="q">${fmt(o.q)}</div>` : '<div class="q"></div>') + opts.map((p, i) => `<button data-i="${i}" class="${needOf(p) ? 'need' : ''}${typeof LoveVN !== 'undefined' && LoveVN.optSeen(p) ? ' was' : ''}">${badge(p)}${fmt(p.text)}</button>`).join('');
     box.classList.add('on'); $('#dlg').classList.remove('done');
     const i = await new Promise(r => { box.onclick = e => { const b = e.target.closest('button'); if (b) r(+b.dataset.i); }; choiceKey = r; });
     choiceKey = null; box.classList.remove('on'); box.innerHTML = ''; SND.sfx('choice');
-    logs.push({ n: '▶ 선택', t: fmt(opts[i].text) });
+    logs.push({ n: '▶ 선택', t: fmt(opts[i].text) }); if (typeof LoveVN !== 'undefined') LoveVN.optMark(opts[i]);
     applyEff(opts[i].eff);
     await runOps(opts[i].ops);
   }
@@ -880,7 +881,7 @@ const Game = (() => {
   // 컷신 일러스트: 화면 가득 그림 + 위아래 검은 띠 + 자막식 대사. 그림 파일이 아직 없으면 조용히 건너뛴다
   const illOn = name => CG_IMG.includes('ill_' + name) && !!STILLS[name];
   // 이번 회차에 본 컷을 본 순서대로 모아 둔다 → 엔딩 뒤 「4월의 앨범」(albumReel)이 이 순서로 흘려 보낸다
-  function reelAdd(src, t) { if (!G || !G.aff) return; G.reel = G.reel || []; if (!G.reel.some(r => r[0] === src)) G.reel.push([src, G.day, t]); }
+  function reelAdd(src, t) { if (!G || !G.aff || SPECIAL === 'replay') return; G.reel = G.reel || []; if (!G.reel.some(r => r[0] === src)) G.reel.push([src, G.day, t]); }
   // v4.5: @ill <이름> [움직임] [효과] — 움직임 zoom·pan·rise·breathe, 효과는 그림 위에 뜨는 입자(그림이 내려가면 같이 꺼짐)
   const ILL_MOVE = ['zoom', 'pan', 'rise', 'breathe'];
   const ILL_FX = { petal: 'sakura', bokeh: 'bokeh', firefly: 'firefly', dust: 'dust', notes: 'notes', stars: 'stars', rain: 'rain', snow: 'snow', steam: 'steam', leaves: 'leaves' };
@@ -1064,10 +1065,11 @@ const Game = (() => {
   async function run(id) { const ops = SCENES[id]; if (!ops) { console.error('장면 없음:', id); return; } await preload([...assetsOf(ops)]); await runOps(ops); }
   async function exec(o) {
     const a = o.a || [];
+    if (SPECIAL === 'replay' && LoveHub.skip(o)) return;   // v7.1
     switch (o.op) {
       case 'say': return say(o);
       case 'choice': return choose(o);
-      case 'if': return runOps(cond(o.cond) ? o.a : o.b);
+      case 'if': return runOps((SPECIAL === 'replay' ? LoveHub.branch(o, cond(o.cond)) : cond(o.cond)) ? o.a : o.b);
       case 'bg': return setBg(a[0], a[1], a[2]);
       case 'show': show(a[0], a[1], a[2]); return sleep(fast() ? 0 : 260);
       case 'hide': hide(a[0]); return sleep(fast() ? 0 : 200);
@@ -1104,11 +1106,14 @@ const Game = (() => {
       case 'tour': return guideApp(true);
       case 'work': addWork(parseInt(a[0], 10) || 1); return sleep(fast() ? 0 : 300);
       case 'money': addMoney(parseInt(a[0], 10) || 0); return sleep(fast() ? 0 : 300);
+      case 'radio': return LoveRadio.op(a, o.rest);
+      case 'chat': return LoveRadio.chat(o.rest);
       default: console.warn('모르는 명령:', o.op);
     }
   }
   function endScene() {
     romcgKey = null; sceneGen++; if (typeof LoveSummer !== 'undefined') LoveSummer.clear();
+    if (typeof LoveRadio !== 'undefined') LoveRadio.off(true);
     dress = null; wxAmb = null; hide('all'); cut(['off']); $('#cg').classList.remove('on'); $('#cg').innerHTML = ''; $('#cg').className = ''; $('#stage').classList.remove('cine', 'hideui');
     FX.clear(true); ambient = null; $('#world').classList.remove('zoom'); $('#dim').className = ''; $('#dlg').classList.add('hidden');
     if (phoneOpen) phone(['close']);
@@ -1122,7 +1127,7 @@ const Game = (() => {
       busyModal++;
       const m = $('#modal'); m.classList.remove('hidden');
       m.innerHTML = `<div class="sheet">${closable ? '<button class="x" data-close>✕</button>' : ''}${html}</div>`;
-      m.classList.toggle('zoomable', !!m.querySelector('.set, .help, .bak, .slots, .album, .note, .log, .rom-box'));   // v5.8 휴대폰에서 글씨를 키울 창
+      m.classList.toggle('zoomable', !!m.querySelector('.set, .help, .bak, .slots, .album, .note, .log, .log2, .look, .rom-box'));   // v5.8 휴대폰에서 글씨를 키울 창
       const done = v => { busyModal = Math.max(0, busyModal - 1); m.classList.add('hidden'); m.innerHTML = ''; m.onclick = null; modalClose = null; SND.sfx('click'); res(v); };
       modalClose = closable ? () => done(null) : null;
       m.onclick = e => { if (e.target.closest('[data-close]') || (closable && e.target === m)) done(null); };
@@ -1183,7 +1188,7 @@ const Game = (() => {
     const b = m.querySelector('[data-romance-panel]');
     if (b) b.onclick = async () => { done(); await romanceBridge().openNotes(); openNote(); };
   });
-  const openLog = () => modal(`<h3>📜 대화 기록</h3><div class="scroll"><div class="log">${logs.map(l => `<div>${l.n ? `<b>${l.n}</b>` : ''}${l.t}</div>`).join('') || '<div>아직 기록이 없어요</div>'}</div></div>`, m => { const s = m.querySelector('.scroll'); s.scrollTop = s.scrollHeight; });
+  const openLog = () => typeof LoveVN !== 'undefined' ? LoveVN.log(logs) : modal(`<h3>📜 대화 기록</h3><div class="scroll"><div class="log">${logs.map(l => `<div>${l.n ? `<b>${l.n}</b>` : ''}${l.t}</div>`).join('') || '<div>아직 기록이 없어요</div>'}</div></div>`, m => { const s = m.querySelector('.scroll'); s.scrollTop = s.scrollHeight; });
   // 전체 화면(v2.9.4): 설정 단추 · F 키
   function toggleFs() { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { if (matchMedia('(pointer: coarse)').matches && screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape'); }).catch(() => {}); } catch (e) { /* 지원 안 함 */ } }
   // 백업 · 복원(v2.9.4): 저장·슬롯·앨범·업적·읽은 대사를 글자 코드 하나로 묶어 옮긴다(브라우저 저장소가 지워져도 되살릴 수 있게)
@@ -1258,8 +1263,9 @@ const Game = (() => {
       ${sec('📈', '수습 평가', [`평가 점수 = 업무 점수 + 알게 된 취미 × 2 (S ${GRADE.S} · A ${GRADE.A} 이상)`, '아침 일찍 출근 · 내 자리 업무 · 야근으로 업무 점수가 올라요', '4월 15일 중간 면담에서 정한 목표는 평가 날 지부장님이 확인해요'])}
       ${sec('🎋', '사내 생활', ['🎵 장소와 시간마다 배경음과 주변 소리(사무실 · 카페 · 빗소리 · 밤 풀벌레 · 물결 · 거리)가 달라요. ⚙ 설정에서 배경음과 효과음 크기를 따로 맞출 수 있어요', '⚡ 평일 점심·퇴근 전에는 돌발 상황(${SUDDEN.length}가지)이 가끔 끼어들어요', '누군가와 이야기할 때, 나를 좋아하는 다른 동료가 질투할 때가 있어요', '꽤 가까워지면 사내 익명 게시판에 소문이 날 수도…', '가까운 동료가 몸살로 쉬는 날엔, 퇴근길에 챙겨 줄 수 있어요', '아침 책상에 이름 없는 포스트잇이 붙어 있으면, 단서를 보고 주인을 맞혀 보세요', '💬 밤마다 「지력상사 수다방」 단톡방에 새 대화가 올라와요. 대화가 실시간으로 이어지고, 가끔 약속 제안도 와요', '💻 집 책상 위 노트북으로 지력그램(스토리) · 오늘 일정 · 이메일 · 단톡방을 볼 수 있어요', '🏋️ 새 장소: 헬스장 · 미술관 · 꽃집', '💌 가까워지면 동료가 밤에 먼저 개인톡을 보내요. 사진이 올 때도, 약속을 잡자고 할 때도 있어요', '🛍️ 노트북 「지력몰」에서 선물을 주문하면 다음 날 아침 도착 · 🃏 「짝 맞추기」는 하루 한 번 기분 전환', '📢 메신저 맨 위 「사내 공지」방: 공지 확인 · 가끔 퀴즈 이벤트(상품권)', '📱 휴대폰 홈 화면과 💻 노트북은 같은 앱 · 같은 기록이에요. 메신저 「연락처」 탭에서 상태 메시지와 프로필을 볼 수 있어요', '📸 지력그램 「👤 내 계정」에서 사진첩 사진으로 하루 한 번 글을 올려요. 다음 날 아침 동료 댓글 · ♥ 답글로 호감 +1', '🪪 점심 지도 아래의 「구내식당」(식권) · 「밖에서 먹기」, 오후 3시의 업무 고르기, 4월 13일 당일 출장이 생겼어요. 휴대폰 「사원증」 앱에서 식단표와 사내 안내도를 볼 수 있어요', '🔀 고른 선택지는 「나의 스타일」(성실 · 다정 · 재치)로 쌓이고, 점수가 높으면 그 스타일만 고를 수 있는 선택지가 생겨요. 오후 3시에 가끔 이어지는 「견적서 사건」은 앞에서 고른 대로 장면이 달라지고, 동료들은 날씨 · 요일 · 어제 있었던 일에 맞춰 다른 인사를 해요. 「사원증」 앱 → 나의 스타일', '🍀 휴대폰 · 노트북의 「데일리」 앱: 오늘의 운세(행운의 동료를 만나면 ♥+1) · 주간 미션(보상) · 동네 스탬프 북(가 본 곳 수만큼 보상)', '🎉 동네 축제 기간엔 그 장소에 동료가 자주 나와요. 만나면 「함께 즐기기」로 호감이 더 올라요 (달력 · 지도에 표시)', '⛰️ 새 야외 장소: 뒷산 둘레길 · 도심 캠핑장(주말) · 강변 자전거길 · 야시장', '📅 달력에서 날짜를 누르면 그날의 일정이 모두 보여요. 평일 퇴근 후 「내 일정」(공부 · 헬스 · 부업 · 안부 전화)을 등록하고, 메모를 남기고, 약속도 바로 신청할 수 있어요', '💬 화면 위 톡 버튼으로 언제든 메신저를 열고, 동료에게 먼저 톡을 보낼 수 있어요(직접 입력 · 빠른 답장 · 이모티콘). 낮에 먼저 온 톡에 바로 답하면 더 좋아해요', '🎽 4월 15일 사내 공지에서 동호회(러닝 · 보드게임 · 사진 · 그림)에 가입할 수 있어요. 매주 정해진 요일, 퇴근 지도에서 「동호회 모임」', '🔔 휴대폰 홈과 노트북에 같은 알림이 모여요 · 아주 가까워지면 세 번째 개인톡이 와요', '💰 돈 버는 법: 💼 부업(하루 한 번 오탈자 찾기) · 🏷️ 중고 장터(물건 팔기) · 🏅 업무 ' + BONUS_STEP + '점마다 성과급 · 🃏 짝 맞추기 상금 · 📢 퀴즈 상품권', '4월 23일은 첫 월급날 · 4월 26일엔 내가 만든 「지력 위클리」 창간호', '창립기념일 전날 밤, 마음 결재 서류를 써 둘 수 있어요'])}
       ${sec('🌿', '4월이 끝난 뒤', ['4월 엔딩을 본 사람과의 관계로 타이틀의 「5월 이야기」가 열려요. 하루에 한 장면씩, 고르는 즉시 저장돼요', '5월을 완주한 회차에서 6월 이야기가 이어져요', '🏕️ 5월 21일은 단체 야유회, 🏊 6월 26일은 여름 여행이에요. 한 번에 세 사람을 만나고, 못 만난 사람은 앨범의 「다시 가기」로 만날 수 있어요', '🖼 5월 · 6월 앨범의 잠긴 그림에는 언제 볼 수 있는지 적혀 있어요', '🎬 「번외 특별편」은 지부장의 눈으로 보는 이야기예요. 언제든 시작할 수 있고 본편에 영향이 없어요'])}
+      ${sec('🎙', '보이는 라디오 · 감상실 (v7.1)', ['평일 점심에 가끔 「보이는 지력 라디오」가 열려요. 진행자는 방송마다 바뀌고, 나는 채팅을 올리는 막내 작가예요. 방송을 들어도 점심시간은 그대로 남아요', '타이틀의 「감상실」에서 본 장면 다시 보기 · 영상 · 음악 · 인물 도감 · 용어 사전을 볼 수 있어요. 다시 보기는 저장과 호감도를 바꾸지 않아요', '대사에서 밑줄 친 말을 누르면 뜻이 나와요. ⚙ 설정 → 🎨 화면 꾸미기에서 대사창 모양 · 글꼴 · 말소리를 바꿀 수 있어요'])}
       ${sec('⌨️', '조작', ['Space · Enter · 클릭: 다음 대사 / 숫자 1~9: 선택지', 'Ctrl 누르고 있기: 빨리 넘기기 / H 또는 우클릭: 대화창 숨기기 / F: 전체 화면', '휴대폰: 화면 위 단추로 자동 · 스킵 · 기록 · 숨기기 (5월 · 6월 · 번외에서도 똑같이 쓸 수 있어요)', '진행은 장면마다 자동 저장 · 설정의 「백업 · 복원」 하나로 4월부터 6월, 번외 기록까지 모두 옮길 수 있어요'])}
-      </div></div><div class="row"><button class="btn" data-close>닫기</button></div>`);
+      <p class="fic">등장인물의 이야기와 대사는 모두 이 게임을 위해 지은 거예요.</p></div></div><div class="row"><button class="btn" data-close>닫기</button></div>`);
   }
   function openSettings(inGame) {
     return modal(`<h3>⚙ 설정</h3><div class="set">
@@ -1271,14 +1277,14 @@ const Game = (() => {
       <label>자동 진행 속도 <input type="range" min="1" max="5" step="1" value="${opt.autoS}" data-o="autoS"></label>
       <label class="ck">배경 움직임 <select data-o="live">${[[1, '켜기'], [0, '끄기 (느린 PC)']].map(([v, t]) => `<option value="${v}"${+opt.live === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label class="ck wide">빨리 넘기기 <select data-k="skipAll"><option value="0"${opt.skipAll ? '' : ' selected'}>읽은 대사만 (처음 보는 대사에서 멈춤)</option><option value="1"${opt.skipAll ? ' selected' : ''}>전부</option></select></label>
-      </div><div class="row">${inGame === 'play' ? '<button class="btn sub" data-go="leave">🏠 타이틀로</button>' : inGame ? '<button class="btn sub" data-go="slots">💾 저장 · 불러오기</button><button class="btn sub" data-go="title">타이틀로</button>' : '<button class="btn sub" data-go="wipe">저장 지우기</button>'}<button class="btn" data-close>닫기</button></div>
-      <div class="row"><button class="btn sub" data-go="fs">⛶ 전체 화면${document.fullscreenElement ? ' 끄기' : ''}</button><button class="btn sub" data-go="bak">📦 백업 · 복원</button><button class="btn sub" data-go="help">📖 수습 안내서</button></div>
+      </div><div class="row">${inGame === 'play' ? '<button class="btn sub" data-go="leave">' + (SPECIAL === 'replay' ? '↩ 감상실로' : '🏠 타이틀로') + '</button>' : inGame ? '<button class="btn sub" data-go="slots">💾 저장 · 불러오기</button><button class="btn sub" data-go="title">타이틀로</button>' : '<button class="btn sub" data-go="wipe">저장 지우기</button>'}<button class="btn" data-close>닫기</button></div>
+      <div class="row"><button class="btn sub" data-go="fs">⛶ 전체 화면${document.fullscreenElement ? ' 끄기' : ''}</button><button class="btn sub" data-go="bak">📦 백업 · 복원</button><button class="btn sub" data-go="help">📖 수습 안내서</button>${typeof LoveVN !== 'undefined' ? '<button class="btn sub" data-go="look">🎨 화면 꾸미기</button>' : ''}</div>
       <p style="font-size:14px;opacity:.7">진행은 장면이 바뀔 때마다 자동으로 저장됩니다 · Space/Enter 다음 · Ctrl 누르고 있으면 빨리 넘기기 · F 전체 화면</p>`,
       (m, done) => {
         m.querySelectorAll('[data-o]').forEach(i => { i[i.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => { opt[i.dataset.o] = +i.value; applyOpt(); store(OPT_KEY, opt); }; });
         m.querySelectorAll('input[data-k]').forEach(i => { i.oninput = () => { const k = i.dataset.k; opt[k] = k === 'cps' ? +i.value : i.value / 100; if (k !== 'cps') SND.set(k, opt[k]); store(OPT_KEY, opt); }; });
         m.querySelectorAll('select[data-k]').forEach(i => { i.onchange = () => { opt[i.dataset.k] = i.value === '1'; store(OPT_KEY, opt); }; });
-        m.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { if (b.dataset.go === 'fs') { toggleFs(); done(); } else if (b.dataset.go === 'help') { done(); openHelp(); } else if (b.dataset.go === 'bak') { done(); openBackup(); } else if (b.dataset.go === 'slots') { done(); openSlots(true); } else if (b.dataset.go === 'leave') { if (confirm('타이틀로 나갈까요? 지금 보던 장면은 다음에 처음부터 다시 나와요. 이미 끝낸 날은 저장돼 있어요.')) { readFlush(); location.reload(); } } else if (b.dataset.go === 'title') { save(); location.reload(); } else if (confirm('4월 진행 · 저장 슬롯 · 앨범(엔딩 · 그림 · 여행 기록) · 읽은 대사를 모두 지울까요?\n5월 · 6월 진행과 번외 특별편 기록은 지우지 않아요. 되돌릴 수 없으니 먼저 「백업 · 복원」에서 백업해 두세요.')) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(ALBUM_KEY); localStorage.removeItem(READ_KEY); ['eve', 1, 2, 3].forEach(n => localStorage.removeItem(SLOT_KEY(n))); location.reload(); } }; });
+        m.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { if (b.dataset.go === 'look') { done(); LoveVN.look(); } else if (b.dataset.go === 'fs') { toggleFs(); done(); } else if (b.dataset.go === 'help') { done(); openHelp(); } else if (b.dataset.go === 'bak') { done(); openBackup(); } else if (b.dataset.go === 'slots') { done(); openSlots(true); } else if (b.dataset.go === 'leave') { if (confirm(SPECIAL === 'replay' ? '다시 보기를 그만두고 감상실로 돌아갈까요?' : '타이틀로 나갈까요? 지금 보던 장면은 다음에 처음부터 다시 나와요. 이미 끝낸 날은 저장돼 있어요.')) { readFlush(); location.reload(); } } else if (b.dataset.go === 'title') { save(); location.reload(); } else if (confirm('4월 진행 · 저장 슬롯 · 앨범(엔딩 · 그림 · 여행 기록) · 읽은 대사를 모두 지울까요?\n5월 · 6월 진행과 번외 특별편 기록은 지우지 않아요. 되돌릴 수 없으니 먼저 「백업 · 복원」에서 백업해 두세요.')) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(ALBUM_KEY); localStorage.removeItem(READ_KEY); ['eve', 1, 2, 3].forEach(n => localStorage.removeItem(SLOT_KEY(n))); location.reload(); } }; });
       });
   }
   // v4.7 엔딩 앨범 「또 다른 마무리」: 잠긴 칸은 제목을 숨긴다(스포일러 없음). 기존 엔딩 수(n / 11)에는 넣지 않는다
@@ -1345,7 +1351,7 @@ const Game = (() => {
   function refreshHud() {
     const hb = $('#hud-btns');
     hb.querySelector('[data-act=auto]').classList.toggle('on', auto);
-    hb.querySelector('[data-act=skip]').classList.toggle('on', skip);
+    hb.querySelector('[data-act=skip]').classList.toggle('on', skip); if (typeof LoveVN !== 'undefined') LoveVN.hud(auto, skip);
     hb.querySelector('[data-act=sound]').classList.toggle('mute', !opt.on);
     { const tb = hb.querySelector('[data-act=talk]'); if (tb) { let k = 0; try { k = G ? gcUnread() + dmUnread() + tkUnread() : 0; } catch (e) { k = 0; } tb.querySelector('.bd').textContent = k ? (k > 9 ? '9+' : k) : ''; tb.classList.toggle('has', !!k); tb.classList.toggle('gone', !G || G.phase === 'interview'); } }
     if (G) {
@@ -1443,8 +1449,8 @@ const Game = (() => {
     if (typeof CAF_MENU !== 'undefined') LOCS.cafeteria.desc = '오늘의 메뉴는 ' + cafMenu(G.day);
     if (G.slot === 1 && G.day > 0 && !G.today._pt) { G.today._pt = 1; if (arcDue()) await arcRun(); else await pmTask(); save(); }
     await moodScene('day');   // v6.6 처음 보는 얼굴(낮)
-    await sudden();
-    if (!G.today._sud) await approach(G.slot ? 'office' : 'pantry');
+    if (typeof LoveRadio !== 'undefined') await LoveRadio.lunch();   // v7.1 보이는 라디오
+    if (G.slot || !G.today._radio) { await sudden(); if (!G.today._sud) await approach(G.slot ? 'office' : 'pantry'); }   // 방송한 점심에는 다른 일이 겹치지 않는다
     if (G.slot === 0) await apptClash('lunch', '점심 약속이 겹쳤다! 누구와 점심을 먹을까?');
     const pl = placement(G.slot), time = timeOf();
     const groups = FLOORS.map(f => [f, Object.entries(LOCS).filter(([, l]) => l.floor === f && l.slots.includes(G.slot)).map(([k, l]) => {
@@ -1955,7 +1961,8 @@ const Game = (() => {
     if (ids.length < 2) return;
     const [a, b] = [...ids].sort(() => Math.random() - .5).slice(0, 2), key = BANTER[a + '.' + b] ? a + '.' + b : BANTER[b + '.' + a] ? b + '.' + a : null;
     await setBg(loc, time, 'cut'); show(a, 'left'); show(b, 'right'); await fadeIn();
-    if (key) { for (const [w, l] of pickVar('bt.' + key, BANTER[key])) await sayLine(w, l); }
+    const H = G.bts = G.bts || {}, again = key && !key.includes('gpt') && (H[key] || 0) >= BANTER[key].length && Math.random() < .6;   // v7.1 다 들은 짝은 짧은 잡담(CHAT_ANY)도 섞는다
+    if (key && !again) { H[key] = (H[key] || 0) + 1; for (const [w, l] of pickVar('bt.' + key, BANTER[key])) await sayLine(w, l); }
     else {
       const to = x => CHARS[x].name + (x === 'gpt' ? ' 지부장' : '');
       await sayLine(a, pickVar('ca.' + a, CHAT_ANY[a]).replace('{to}', to(b)).replace(/ 지부장 씨/, ' 지부장님'));
@@ -2105,7 +2112,7 @@ const Game = (() => {
   }
 
   // ── 돌발 상황: 평일 점심·퇴근 전에 가끔 끼어든다(하루 한 번, 같은 일은 한 번만) ──
-  const SUDDEN = ['sud1', 'sud2', 'sud3', 'sud4', 'sud5', 'sud6', 'sud7', 'sud8', 'sud9', 'sud10', 'sud11', 'sud12', 'sud13', 'sud14', 'sud15', 'sud16', 'sud17', 'sud18', 'sud19', 'sud20', 'sud21', 'sud22', 'sud23', 'sud24', 'sud25', 'sud26', 'sud27', 'sud28'];
+  const SUDDEN = ['sud1', 'sud2', 'sud3', 'sud4', 'sud5', 'sud6', 'sud7', 'sud8', 'sud9', 'sud10', 'sud11', 'sud12', 'sud13', 'sud14', 'sud15', 'sud16', 'sud17', 'sud18', 'sud19', 'sud20', 'sud21', 'sud22', 'sud23', 'sud24', 'sud25', 'sud26', 'sud27', 'sud28', 'sud29', 'sud30', 'sud31', 'sud32', 'sud33'];
   async function sudden() {
     if (G.today._sud || G.day < 2 || (CAL[G.day] && CAL[G.day].am && !/^int/.test(CAL[G.day].am)) || Math.random() > .4) return;
     const left = SUDDEN.filter(k => !G.flags[k] && SCENES[k] && (k !== 'sud9' || wxOf() === 'r')); if (!left.length) return;
@@ -3771,7 +3778,7 @@ const Game = (() => {
   const WK_INTRO = { bike: '일요일 아침 6시 반. 알람보다 먼저 휴대폰이 울렸다. 「사내 자전거 동호회 — 오늘 8시, 회사 앞 집결! 자전거는 대여해 둠!」 …맞다, 오늘이 해안도로 라이딩이다.' };
   async function mainLoop() {
     for (;;) {
-      const p = G.phase;
+      const p = G.phase, d0 = G.day;
       if (!G.appts) G.appts = [];
       if (!G.calKnown) G.calKnown = Object.fromEntries(Object.keys(CAL).map(d => [d, 1]));   // 예전 저장: 일정은 모두 아는 것으로
       if (G.promise) { G.appts.push({ kind: 'lunch', id: G.promise.id, day: G.promise.day, slot: 0, loc: 'cafe', kept: G.promise.kept }); G.promise = null; }   // 예전 저장
@@ -3794,6 +3801,8 @@ const Game = (() => {
       else if (p === 'night') { await night(); G.day++; G.today = {}; G.slot = 0; G.phase = isWk() ? 'wk_home' : 'morning'; }
       else G.phase = 'morning';
       badMark(); save();
+      if (p === 'pro' && typeof LoveCine !== 'undefined') await LoveCine.openingOnce();
+      if (p === 'night' && G.day === d0 + 1 && typeof VN_NEXT !== 'undefined' && VN_NEXT[d0]) await LoveCine.preview(d0);
       if (G.day === TOTAL_DAYS - 1 && G.phase === 'morning') store(SLOT_KEY('eve'), Object.assign(JSON.parse(JSON.stringify(G)), { savedAt: stamp() }));
     }
   }
@@ -4083,7 +4092,7 @@ const Game = (() => {
         <dt>함께한 곳</dt><dd>지력상사 본사 · 옥상 정원</dd><dd>회사 앞 24시 편의점</dd><dd>동네 빵집 · 서점 · 번화가</dd><dd>한강공원 · 포장마차 · 재즈 바</dd>
         <dt>특별히 고마운 것들</dt><dd>탕비실 커피 머신</dd><dd>4월의 벚꽃</dd><dd>야근하던 날의 형광등</dd><dd>답장을 기다리던 휴대폰</dd>
         <dt>최종 결재</dt><dd><b>${c ? c.name : '지피티'}</b>${c ? '승인 — 마음 결재의 건' : '승인 — 정규직 전환의 건'}</dd></dl>
-        <p class="thx">그리고, 4월 한 달을 함께해 준 당신에게</p></div></div>
+        <p class="thx">그리고, 4월 한 달을 함께해 준 당신에게</p><p class="fic">이야기와 대사는 모두 이 게임을 위해 지은 것입니다</p></div></div>
       <div class="last"><q>${fmt(ec[1])}</q><b>— ${c ? c.name : '지력상사 일동'}</b></div><div class="hint">누르면 빨리 넘어갑니다</div>`;
     $('#stage').appendChild(el); $('#hud').classList.add('off'); SND.bgm('ed');
     const phs = [...el.querySelectorAll('.ph')]; let i = 0;
@@ -4313,10 +4322,10 @@ const Game = (() => {
         ${sv ? '<button class="btn sub" data-go="new"><span>💌</span>4월 새 이야기</button>' : ''}
         ${typeof LoveS2UI !== 'undefined' ? (() => { const i = LoveS2UI.titleInfo(); return `<button class="btn sub${i.locked ? ' lockd' : ''}" data-go="may"><span>🌿</span>5월 이야기<small>${i.sub}</small></button>`; })() : ''}
         ${anySlot() ? '<button class="btn sub" data-go="slots"><span>💾</span>불러오기</button>' : ''}
-        <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
+        <button class="btn sub" data-go="album"><span>📖</span>${typeof LoveHub !== 'undefined' ? '감상실' : '관계·CG 회상'}<small>${typeof LoveHub !== 'undefined' ? (c => '장면 ' + c[0] + ' / ' + c[1])(LoveHub.reset() || LoveHub.count()) : Object.keys(al.ends).length + ' / ' + (CHAR_IDS.length + 1)}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v7.0 · 매일 만나는 하루 끝 장면 · 함께한 지 50일 · 4월 수습과 파티 뒤 히든 장면 · 처음 보는 얼굴 10편 · 5월 부서 선택 · 출장 · 산책 지도 · 6월 여름 여행 · 번외 3편</div>`;
+      <div class="ver">v7.1 · 감상실 · 오프닝 · 보이는 라디오 · 매일 만나는 하루 끝 장면 · 함께한 지 50일 · 4월 수습과 파티 뒤 히든 장면 · 처음 보는 얼굴 10편 · 5월 부서 선택 · 출장 · 산책 지도 · 6월 여름 여행 · 번외 3편</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -4331,7 +4340,7 @@ const Game = (() => {
         old.classList.remove('on'); void nx.offsetWidth; nx.classList.add('on');
       });
       const c = CHARS[ids[0]];
-      bub.style.setProperty('--c', c.color); bub.querySelector('p').textContent = TITLE_SAY[ids[0]] || '';
+      bub.style.setProperty('--c', c.color); bub.querySelector('p').textContent = (typeof TITLE71 !== 'undefined' && Math.random() < .5 && TITLE71[ids[0]]) || TITLE_SAY[ids[0]] || '';
       bub.querySelector('b').textContent = c.name; const r0 = c.role.split(' · ')[0]; bub.querySelector('small').textContent = c.tag.includes(r0) ? c.tag : `${r0} · ${c.tag}`;
       bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('pop');
       el.querySelectorAll('.roster button').forEach(b => b.classList.toggle('on', b.dataset.who === ids[0]));
@@ -4344,12 +4353,14 @@ const Game = (() => {
     let s2o = null; try { s2o = sessionStorage.getItem('jr-s2-open'); sessionStorage.removeItem('jr-s2-open'); } catch (e) { /* */ }
     if (s2o && !ac) setTimeout(() => { const b = el.querySelector('[data-go=may]'); if (b) b.click(); }, 300);
     el.classList.remove('hidden'); FX.on('sakura'); SND.bgm('title'); SND.amb(null); refreshHud();
+    if (typeof LoveHub !== 'undefined') LoveHub.resume();   // v7.1 다시 보기 도중 나온 경우 보던 자리로
     el.onclick = async e => {
       SND.init();
       const w = e.target.closest('[data-who]'); if (w && !busyModal) { SND.sfx('choice'); feature(CHAR_IDS.indexOf(w.dataset.who)); spin(); return; }
       const b = e.target.closest('[data-go]'); if (!b || b.disabled || busyModal) return;
       SND.sfx('choice');
       const go = b.dataset.go;
+      if (go === 'album' && typeof LoveHub !== 'undefined') return LoveHub.open();
       if (go === 'album') return openAlbum().then(() => { if (!G) SND.bgm('title'); });
       if (go === 'set') return openSettings(false);
       if (go === 'slots') return openSlots(false);
@@ -4374,6 +4385,7 @@ const Game = (() => {
         if (mem && Object.keys(album().ends).length && await modal(`<h3>📝 지난 회차의 기억<small>엔딩을 본 적이 있어요</small></h3><p style="line-height:1.7">지난 회차에 알아낸 <b>수첩 사실 · 취미 · 일정</b>을 「지난 회차 메모」로 흐리게 보여 줄까요?<br><small style="opacity:.7">이야기와 호감도는 처음부터 시작합니다. 생일을 기억하고 있으면 당일 먼저 축하할 수 있어요.</small></p><div class="row"><button class="btn" data-v="1">메모 이어받기</button><button class="btn sub" data-v="0">완전히 처음부터</button></div>`,
           (m, done) => m.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => done(b.dataset.v === '1'); }), false)) G.mem = JSON.parse(JSON.stringify(mem));
       } else G = sv;
+      if (typeof moveSeen71 === 'function') moveSeen71(G);   // v7.1
       el.onclick = null; clearInterval(titleTimer); await fadeOut(); el.classList.add('hidden'); el.innerHTML = ''; $('#stage').classList.remove('on-title'); FX.clear(true); logs = [];
       if (go === 'cont' && !['pro', 'home0', 'interview'].includes(G.phase)) { await fadeIn(); await card('이어하기', dayLabel(G), recap(), 3400); await fadeOut(); }
       if (location.hash !== "#hold") mainLoop();   // #hold: 점검 도구용(본편 흐름을 시작하지 않는다)
@@ -4602,6 +4614,7 @@ const Game = (() => {
     Object.assign(opt, load(OPT_KEY) || {}); applyOpt();
     SND.set('on', opt.on); SND.set('bgm', opt.bgm); SND.set('sfx', opt.sfx);
     FX.init($('#fx')); fit(); addEventListener('resize', fit);
+    if (typeof LoveVN !== 'undefined') LoveVN.init();   // v7.1
     addEventListener('pagehide', readFlush);
     // v5.8 세로 화면: 되는 기기(안드로이드)에서는 한 번 눌러 가로 전체 화면으로, 아이폰은 안내만
     { const rh = $('#rotate-hint'); if (rh && screen.orientation && screen.orientation.lock && document.documentElement.requestFullscreen) { rh.innerHTML = '<button type="button">📱 가로 전체 화면으로 보기</button>'; rh.querySelector('button').onclick = toggleFs; } }
@@ -4688,6 +4701,15 @@ const Game = (() => {
     setMode: (v, nm, team) => { s2Hair = false; s2Mode = !!v; s2Name = v ? (nm || null) : null; s2Team = v ? (team || null) : null; if (!v) skip = false; refreshHud(); if (!v && !SPECIAL) $('#hud').classList.add('off'); }, fx: a => fx(a), log: (who, t) => logs.push({ n: who, t }), clearLog: () => { logs = []; }, openLog: () => openLog(),
     bgHas: (k, tm) => !!(BG.img(k, tm) || (typeof BG.has === 'function' && BG.has(k))), title: () => location.reload()
   };
-  return { boot, story, s2: S2API, _dbg: { moodPick, moodScene, afterOn, romEnd, afterView, kiss, badEnd, badMonth, badIdle, badEarly, badNight, badMark, badOtStop, badOtWarn, midBack, badAlbum, bakCode, bakParse, bakRestore, openBackup, collectRows, chiefMonth, specialGpt, exGpt, specialMenu, exgStats, exgEnding, EXG_KEY, EXG, get SPECIAL() { return SPECIAL; }, relState, relCands, relPick, relDirPick, s2Handover, relM, msg45, romcg, recall, recallOf, xendOffer, xendWho, xendAlbum, finale, arcRun, arcDue, arcEndKey, styleApp, choiceLog, ctxLine, ctxSay, metMark, addTr, topStyle, styleTitle, styleKey, cond, grade, meet, teamCards, slotPhase, amWork, night, idApp, guideApp, idCardGet, mailView, cafLunch, outLunch, pmTask, tripDay, tripGift, momCall, lunchActs, cafMenu, idcOf, ring, dailyApp, dailyNew, fortuneGet, fortHit, questState, questProg, questGoal, stampN, festOn, festsOf, festMeet, festSolo, chance, outside, dayPanel, planPick, memoEdit, apptAsk, planRun, planOk, calIcons, talkRoom, tkLive, tkTopic, hudTalk, messenger, contactCard, clubMeet, clubOk, outsideSlot, promiseGifts, finale, gramMe, newPost, notifs, myNew, noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, mood, wardrobe, faceFx, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote, romanceBridge, romanceTranscript, romanceAllows, openFridge, fridgeHtml, buyLog, homeAct } };
+  // v7.1 미연시 화면 보강(js/vn_*.js · js/radio_v71.js)이 쓰는 묶음. 새 파일은 여기 적힌 것만 꺼내 쓴다
+  const VN = {
+    SCENES, READ, readKey, readMark: k => { if (!READ.has(k)) { READ.add(k); readDirty++; } }, ap, cgFile, standPath, bustPath, facePath, sleep, album, store, load, ALBUM_KEY, OPT_KEY, SAVE_KEY, modal, toast, card, say, ask, setBg, show, hide, emote, anim, fx, run, fadeIn, fadeOut, endScene, fmt, sayLine, narr, addAff, save,
+    placeName, openAlbum, openSettings, openLog: () => openLog(), openSlots, albumReel, titleScreen, newState, refreshHud, spEnter, applyOpt, advance, illOn, hearts, wxOf, any,
+    fast: () => fast(), picGet: src => IMG.get(src, true), picWait, clearLog: () => { logs = []; }, logAdd: (n, t, w) => { logs.push({ n, t, w }); if (logs.length > 160) logs.shift(); },
+    stopAuto: () => { auto = false; skip = false; ctrl = false; }, setDress: v => { dress = v || null; }, s2cgOff: () => romcg(['off']), away: id => away(id),
+    leaveTitle: async () => { const el = $('#screen-title'); el.onclick = null; clearInterval(titleTimer); await fadeOut(); el.classList.add('hidden'); el.innerHTML = ''; $('#stage').classList.remove('on-title'); FX.clear(true); logs = []; },
+    get opt() { return opt; }, get G() { return G; }, set G(v) { G = v; }, get SPECIAL() { return SPECIAL; }, set SPECIAL(v) { SPECIAL = v; }, get busy() { return busyModal; }, get s2() { return s2Mode; }, get spr() { return sprites; }
+  };
+  return { boot, story, s2: S2API, vn: VN, _dbg: { moodPick, moodScene, afterOn, romEnd, afterView, kiss, badEnd, badMonth, badIdle, badEarly, badNight, badMark, badOtStop, badOtWarn, midBack, badAlbum, bakCode, bakParse, bakRestore, openBackup, collectRows, chiefMonth, specialGpt, exGpt, specialMenu, exgStats, exgEnding, EXG_KEY, EXG, get SPECIAL() { return SPECIAL; }, relState, relCands, relPick, relDirPick, s2Handover, relM, msg45, romcg, recall, recallOf, xendOffer, xendWho, xendAlbum, finale, arcRun, arcDue, arcEndKey, styleApp, choiceLog, ctxLine, ctxSay, metMark, addTr, topStyle, styleTitle, styleKey, cond, grade, meet, teamCards, slotPhase, amWork, night, idApp, guideApp, idCardGet, mailView, cafLunch, outLunch, pmTask, tripDay, tripGift, momCall, lunchActs, cafMenu, idcOf, ring, dailyApp, dailyNew, fortuneGet, fortHit, questState, questProg, questGoal, stampN, festOn, festsOf, festMeet, festSolo, chance, outside, dayPanel, planPick, memoEdit, apptAsk, planRun, planOk, calIcons, talkRoom, tkLive, tkTopic, hudTalk, messenger, contactCard, clubMeet, clubOk, outsideSlot, promiseGifts, finale, gramMe, newPost, notifs, myNew, noticeRoom, ntNew, sideJob, market, phoneHome, contactCard, gramOc, messenger, dmArrive, dmPlay, dmLog, mall, memGame, shipCheck, msgrNew, gram, dream, gramPosts, townMap, storyList, storyView, gchatPlay, gchatOpen, gchatLog, gcList, gcUnread, mailApp, mailList, laptop, schedHtml, homeHub, lapNew, SCENES, get G() { return G; }, set G(v) { G = v; }, run, credits, meet, dateOffer, bulgeum, cookie, setBg, show, save, mainLoop, endScene, emote, wear, fx, hide, dress: v => { dress = v || null; }, mood, wardrobe, faceFx, shop, morning, outsideSlot, slotPhase, incomingCall, openNote, openCal, phoneMenu, refreshHud, amWork, overtime, solo, apptClash, interact, approach, banter, planAppt, together, tellCal, birthdayTalk, inviteMaybe, deepTalk, albumReel, ill, openBackup, openSettings, openSlots, jealousy, jealousyAfter, openGallery, meet, addAff, addrize, achCheck, giftPrompt, openAlbum, memSave, openNote, say, midReview, rumor, recap, grade, card, fitText, applyOpt, opt, rumorAfter, letterWrite, letterGive, payday, weekly, weeklyBuild, openHelp, sickStart, sickEve, sickAfter, postit, chat, interact, secretView, openNote, romanceBridge, romanceTranscript, romanceAllows, openFridge, fridgeHtml, buyLog, homeAct } };
 })();
 const STORY = Game.story;

@@ -168,6 +168,7 @@ const SND = (() => {
     sigh: t => noise(t, .9, .07, 600),
     thunder: t => { noise(t, .5, .2, 260); noise(t + .18, 1.5, .26, 110); noise(t + .7, 1.9, .16, 75); tone(sfxGain, 58, t, 1.6, 'sine', .16, .6); },   // v5.5
   };
+  const blip = (f, type) => { if (ac && st.on) tone(sfxGain, f * (.97 + Math.random() * .06), ac.currentTime, .05, type || 'sine', type === 'triangle' ? .05 : .06); };   // v7.1
   function sfx(name) { if (!ac || !st.on) return; (SFX[name] || SFX.click)(ac.currentTime); }
 
   // 배경음: 코드 진행 + 아르페지오를 그때그때 예약한다.
@@ -307,5 +308,5 @@ const SND = (() => {
     if (ac) ambPlay(name);
   }
   const status = () => ({ amb: ambName, ambOn: ambCur && ambCur.name, ambBad: { ...ambBad }, mood, playing: cur && cur.name, lv: cur ? +cur.g.gain.value.toFixed(3) : 0, kind: cur && cur.kind, at: cur && cur.at, len: cur && cur.len, loop: !!(cur && (cur.src ? cur.src.loop : cur.el && cur.el.loop)), pos: cur && cur.el ? +cur.el.currentTime.toFixed(2) : null, bad: { ...bad }, cached: [...dec.keys()], ac: ac && ac.state, vol: ac ? { master: master.gain.value, music: musicVol.gain.value, sfx: sfxGain.gain.value } : null });
-  return { init, sfx, bgm, amb, set, st, mood: () => mood, status, SONGS, SFX_NAMES: () => Object.keys(SFX) };
+  return { init, sfx, blip, bgm, amb, set, st, mood: () => mood, status, SONGS, SFX_NAMES: () => Object.keys(SFX) };
 })();
