@@ -13,7 +13,7 @@ const LoveJuneUI = (() => {
     life: '(돌아보니 이번 달은 나를 잘 돌봤다. 잠도 잤고, 복숭아도 먹었고, 비도 실컷 봤다.)',
     even: '(돌아보니 어느 하나로 기울지 않은 달이었다. 일도, 사람도, 쉬는 날도 저마다 자리가 있었다.)' };
 
-  function create({ A, X, esc, faceOf, nameOf, routeOf, REL, ICON, bar, lifeBtn, pick, showHubAfter, download }) {
+  function create({ A, X, esc, faceOf, nameOf, routeOf, REL, ICON, bar, lifeBtn, pick, showHubAfter, download, NR, nearPlay, fiftyPlay, ddayTag }) {
     const state = r => { try { return K().canOpen(r) ? { v: K().view(localStorage, r) } : {}; } catch (e) { return { err: String(e.message || e) }; } };
     const name = (t, r) => esc(String(t).replace(/\{name\}/g, r.name));
     const inProgress = r => { const { v } = state(r); return !!v && !v.finished; };
@@ -36,7 +36,7 @@ const LoveJuneUI = (() => {
       const done = {}; for (const a of v.log) done[a.day] = a;
       const cells = ['<i class="pad"></i>'];   // 6월 1일이 화요일
       for (let d = 1; d <= K().DAYS; d++) {
-        const s = J().scene(r.route, d), a = done[d], ic = s.kind === 'common' ? '🏢' : s.kind === 'route' ? ICON[r.relationshipType] : typeof LoveTrip !== 'undefined' && LoveTrip.on(6, d) ? '🏊' : s.bg[2] ? '☔' : '';
+        const s = J().scene(r.route, d), a = done[d], ic = d === NR().FIFTY && NR().fifty(r.characterId) && r.relationshipType === 'romance' ? '💞' : s.kind === 'common' ? '🏢' : s.kind === 'route' ? ICON[r.relationshipType] : typeof LoveTrip !== 'undefined' && LoveTrip.on(6, d) ? '🏊' : s.bg[2] ? '☔' : '';
         cells.push(`<i class="${d === v.day ? 'now' : ''}${a ? ' ok' : ''} k-${s.kind}" title="${esc(`6월 ${d}일 · ${a || d === v.day ? s.title : kindName(s, r)}${a ? ' — ' + a.memory : ''}`)}"><b>${d}</b><span>${a ? '✓' : ic}</span></i>`);
       }
       return `<div class="s2cal"><div class="wd">${['월', '화', '수', '목', '금', '토', '일'].map(w => `<u>${w}</u>`).join('')}</div><div class="gd">${cells.join('')}</div><div class="lg">🏢 공통 · ${ICON[r.relationshipType]} 관계 장면 · ☔ 비 오는 날${typeof LoveTrip !== 'undefined' ? ' · 🏊 여름 여행' : ''}</div></div>`;
@@ -51,11 +51,11 @@ const LoveJuneUI = (() => {
         today = `<div class="s2today end"><small>6월 완주 · 6월의 마무리</small><h3>${ICON[rel]} ${esc(e.title)}</h3><p>서른 날의 기록이 모두 남았어요. 7월 이야기는 아직 준비 중이에요.</p><div class="s2btns"><button data-act="jend">🎬 마무리 다시 보기</button></div></div>`;
       } else {
         const s = J().scene(r.route, v.day), first = s.pre[0], trip = typeof LoveTrip !== 'undefined' && LoveTrip.on(6, v.day);
-        today = `<div class="s2today"><small>6월 ${v.day}일 ${WD(v.day)}요일 · ${trip ? LoveTrip.label(trip) + ' + ' : ''}${kindName(s, r)}${SM() ? ' · ' + SM().info(6, v.day).text : s.bg[2] ? ' · ☔' : ''}</small><h3>${esc(s.title)}</h3><p>${trip ? '짐은 가볍게, 수건은 넉넉히. 세 사람을 골라 만날 수 있어요.' : name(first[2].replace(/^\(|\)$/g, ''), r)}</p><button class="go" data-act="jplay">▶ 6월 ${v.day}일 진행</button></div>`;
+        today = `<div class="s2today"><small>6월 ${v.day}일 ${WD(v.day)}요일 · ${trip ? LoveTrip.label(trip) + ' + ' : ''}${rel === 'romance' && v.day === NR().FIFTY ? '💞 함께한 지 50일 + ' : ''}${kindName(s, r)}${SM() ? ' · ' + SM().info(6, v.day).text : s.bg[2] ? ' · ☔' : ''}</small><h3>${esc(s.title)}</h3><p>${trip ? '짐은 가볍게, 수건은 넉넉히. 세 사람을 골라 만날 수 있어요.' : name(first[2].replace(/^\(|\)$/g, ''), r)}</p><button class="go" data-act="jplay">▶ 6월 ${v.day}일 진행</button></div>`;
       }
       const d = Math.min(v.day, K().DAYS);
       return `<div class="s2wrap june"><div class="s2head"><h2>🌧 6월 ${d}일 <small>${esc(r.name)} 사원 · 장마와 반년</small></h2>${btns(`${lifeBtn(r)}<button data-act="jlog">📜 대사 회상</button>`)}</div>
-        <div class="s2cols run"><div class="s2box who" style="--c:${C0 ? C0.color : '#7bb07b'}"><img class="bust" src="${faceOf(r.characterId, 'smile')}" alt=""><b>${esc(nameOf(r.characterId))}</b><span class="rb rb-${rel}">${ICON[rel]} ${REL[rel]}</span><small>「${esc(rt.title)}」 그다음</small>
+        <div class="s2cols run"><div class="s2box who" style="--c:${C0 ? C0.color : '#7bb07b'}"><img class="bust" src="${faceOf(r.characterId, 'smile')}" alt=""><b>${esc(nameOf(r.characterId))}</b><span class="rb rb-${rel}">${ICON[rel]} ${REL[rel]}</span>${ddayTag(rel, 6, d, v.day > NR().FIFTY && !!NR().fifty(r.characterId))}<small>「${esc(rt.title)}」 그다음</small>
           ${bar('📈 업무', v.stats.work, 'w')}${bar(`${ICON[rel]} ${RELN[rel]}`, v.stats.relation, 'r')}${bar('🌿 생활', v.stats.life, 'b')}<p class="hint">6월 점수는 5월과 따로 세요. 점수로 성공 · 실패를 가르지 않아요.</p><p class="hint auto">💾 하루가 끝날 때마다 자동 저장돼요</p></div>
         <div class="s2box">${today}${cal(r, v)}</div></div></div>`;
     }
@@ -89,6 +89,7 @@ const LoveJuneUI = (() => {
       A().setMode(true, r.name, typeof LoveDept !== 'undefined' ? LoveDept.team(localStorage, r) : null); A().clearLog(); await A().fadeOut();
       const tr = typeof LoveTrip !== 'undefined' ? LoveTrip.on(6, day) : null;   // LOVE_V57 여름 여행
       if (tr) { await LoveTrip.play(tr, { who: r.characterId, rel, route: r.route }, A()); await A().fadeOut(); }
+      const fifty = day === NR().FIFTY && rel === 'romance' && NR().fifty(r.characterId); if (fifty) { await fiftyPlay(r); await A().fadeOut(); }   // LOVE_V70 오십 일
       const sun = document.getElementById('s2sun'); if (sun) { if (s.bg[2]) sun.remove(); else sun.className = s.bg[1]; }
       await setScene(s.bg, WORK.includes(s.bg[0]) && day !== 19 ? null : 'casual', s.kind === 'common' ? B.common : s.kind === 'free' ? B.free : (B[rel] || 'calm'), day, r.route);
       const f0 = s.bg[3] ? null : firstFace(s.pre, r), ready = f0 && A().standReady ? A().standReady(f0) : null;
@@ -104,7 +105,8 @@ const LoveJuneUI = (() => {
       const v2 = K().commit(localStorage, r, day, i), ch = s.choices[i];   // 고르는 즉시 확정. 저장된 날짜와 다르면 쓰지 않는다
       await act(ch.lines);
       if (s.kind === 'route' && ch.effect[1] >= 3) A().fx([rel === 'romance' ? 'hearts' : 'sparkle']);
-      await act(s.after);
+      await act(s.after); act.off();
+      await nearPlay(NR().beat({ rel, id: r.characterId, month: 6, day }), r, 6, day);   // LOVE_V70
       const dh = delta(v.stats, v2.stats, rel); if (dh) A().toast(dh);
       A().toast(`<span class="ico">📒</span><span>추억 <b>${esc(ch.memory)}</b></span>`);
       A().hide('all');
@@ -131,7 +133,7 @@ const LoveJuneUI = (() => {
     function recall(r) {
       const v = K().view(localStorage, r), who = (w, r) => w === 'me' ? r.name : w === '@' ? nameOf(r.characterId) : w ? nameOf(w) : '내레이션';
       const ls = a => (a || []).map(([w, , t]) => `<p${w === 'me' ? ' class="me"' : ''}><em>${esc(who(w, r))}</em> ${name(t, r)}</p>`).join('');
-      const rows = v.log.slice().reverse().map(a => { const s = a.scene, c = s.choices[a.choice], l = s.kind === 'free' ? J().say(r.characterId, a.day) : null; return `<div class="s2log"><b>6월 ${a.day}일 · ${esc(s.title)}</b>${ls(s.pre)}${l ? ls([[r.characterId, l[0], l[1]]]) : ''}<p class="me">▶ ${esc(c.label)}</p>${ls(c.lines)}${ls(s.after)}<small>📒 ${esc(c.memory)}</small></div>`; }).join('');
+      const rows = v.log.slice().reverse().map(a => { const s = a.scene, c = s.choices[a.choice], l = s.kind === 'free' ? J().say(r.characterId, a.day) : null; return `<div class="s2log"><b>6월 ${a.day}일 · ${esc(s.title)}</b>${ls(s.pre)}${l ? ls([[r.characterId, l[0], l[1]]]) : ''}<p class="me">▶ ${esc(c.label)}</p>${ls(c.lines)}${ls(s.after)}${ls((NR().beat({ rel: r.relationshipType, id: r.characterId, month: 6, day: a.day }) || {}).lines)}<small>📒 ${esc(c.memory)}</small></div>`; }).join('');
       return A().modal(`<h3>📜 6월 대사 회상<small>${esc(nameOf(r.characterId))} · ${REL[r.relationshipType]} · 지나간 ${v.log.length}일 (최근 순 · 내가 고른 쪽만)</small></h3><div class="scroll"><div class="s2logs">${rows || '<p>아직 지나간 날이 없어요</p>'}</div></div>`);
     }
     function album(runs) {
@@ -146,6 +148,7 @@ const LoveJuneUI = (() => {
       if (a === 'jplay') return play(r);
       if (a === 'jlog') return recall(r);
       if (a === 'jend') return showHubAfter(async () => { await A().fadeOut(); await ending(r, true); });
+      if (a === 'j50') return showHubAfter(async () => { A().setMode(true, r.name, typeof LoveDept !== 'undefined' ? LoveDept.team(localStorage, r) : null); A().clearLog(); await A().fadeOut(); await fiftyPlay(r); });
       if (a === 'jraw') return download('jiryeok-love-phone-june-raw.json', rawSide());
     }
     return { entry, list, begin, hub, act, album, inProgress, label, isBackup, backup, restore };

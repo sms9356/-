@@ -3845,7 +3845,7 @@ const Game = (() => {
     return L.length;
   }
   // v4.7 또 다른 마무리: 「모두의 동료」 뒤, 가장 가까운 한 사람에게 우정 또는 「천천히」를 전한다. 기존 엔딩(G.ended·al.ends)은 그대로, 기록은 al.xends 에만.
-  const XEND_HON = { gpt: '지부장님', meru: '메루 선배', byeong: '병살 씨', quokka: '쿼카 씨', mok: '츄리 씨', aryeon: '아련 씨', mona: '모나 씨' };
+  const XEND_HON = { gpt: '지부장님', meru: '메루 선배', byeong: '병살 씨', quokka: '쿼카 씨', mok: '츄리 씨', aryeon: '아련 씨', mona: '모나양 씨' };
   const xendName = id => XEND_HON[id] || CHARS[id].name + ' 씨';
   const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? a : b; };
   function xendWho() {
@@ -4316,7 +4316,7 @@ const Game = (() => {
         <button class="btn sub" data-go="album"><span>📖</span>관계·CG 회상<small>${Object.keys(al.ends).length} / ${CHAR_IDS.length + 1} · 🏆 ${ACH.filter(a => (al.ach || {})[a.k]).length}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v6.9.1 · 4월 수습과 파티 뒤 히든 장면 · 처음 보는 얼굴 10편 · 5월 부서 선택 · 출장 · 산책 지도 · 6월 여름 여행 · 번외 3편</div>`;
+      <div class="ver">v7.0 · 매일 만나는 하루 끝 장면 · 함께한 지 50일 · 4월 수습과 파티 뒤 히든 장면 · 처음 보는 얼굴 10편 · 5월 부서 선택 · 출장 · 산책 지도 · 6월 여름 여행 · 번외 3편</div>`;
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');

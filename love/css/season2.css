@@ -320,3 +320,10 @@
 .s2gal .hd.wkh img { width: 84px; height: 48px; border-radius: 8px; object-fit: cover; } .s2gal .hd.wkh i { width: 84px; height: 48px; display: grid; place-items: center; border-radius: 8px; background: #eef1ee; font-style: normal; } .s2gal .rows button.en.wk { display: flex; flex-direction: row; align-items: center; border: 0; gap: 10px; font: inherit; text-align: left; cursor: pointer; } .s2gal .rows button.en.wk span { min-width: 0; } .s2gal .rows button.en.wk span b, .s2gal .rows button.en.wk span small { display: block; } .s2gal .rows button.en.wk img { flex: none; width: 40px; height: 40px; margin: 0; border-radius: 50%; object-fit: cover; object-position: top; } .s2gal .wkd { grid-column: 1 / -1; margin: 2px 0 6px; font-size: 14.5px; color: #4b5f52; }
 #stage.bigui #s2 .who:has(.s2walk) .hint.auto { display: none; } #stage.bigui #s2 .who:has(.s2walk) .bust { width: 62px; height: 62px; } #modal [data-pane=walk] .s2gal .rows { grid-template-columns: repeat(4, 1fr); } #stage.bigui #modal [data-pane=walk] .s2gal .rows { grid-template-columns: repeat(2, 1fr); }
 #stage.bigui .wkp img { max-height: 180px; }
+
+/* LOVE_V70 함께한 날 수 */
+#s2 .dday { display: inline-block; margin: 6px 0 2px; padding: 2px 12px; border-radius: 999px; font-size: 14px; color: #a83a63; background: #fff; border: 1px solid #ffc4d6; }
+#s2 .dday b { display: inline; font-size: inherit; margin: 0; }
+#stage.bigui #s2 .dday { font-size: 13.5px; margin: 4px 0 0; }
+#s2 .d50 { display: block; margin: 4px auto 2px; padding: 5px 12px; border: none; border-radius: 999px; font: inherit; font-size: 13px; color: #a83a63; background: #ffe3ec; cursor: pointer; }
+#stage.bigui #s2 .who:has(.s2walk):has(.dday) .hint { display: none; }
