@@ -1402,8 +1402,17 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 <!-- patch notes: the single source. build/build.mjs copies this block to dist/web/version.json, which every running copy of the game polls -->
 <script type="application/json" id="patch-data">
 {
- "ver": "13.9",
+ "ver": "13.9.1",
  "notes": [
+  {
+   "v": "13.9.1",
+   "d": "2027.01.01",
+   "t": "퇴근길 비상계단 화면 수정",
+   "n": [
+    "그림이 너무 크게 나와 오른쪽과 아래가 잘리던 문제를 고쳤습니다.",
+    "다음 계단과 결과 판이 이제 다 보입니다."
+   ]
+  },
   {
    "v": "13.9",
    "d": "2027.01.01",
@@ -1589,7 +1598,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <button id="b-set" class="btn sun" type="button">설정</button>
       </div>
     </div>
-    <p class="t-credit">ver 13.9 · © JOSEPH GAME STUDIO</p>
+    <p class="t-credit">ver 13.9.1 · © JOSEPH GAME STUDIO</p>
 
     <div class="modal" id="d-record" hidden><div class="m-card">
       <h2>퇴근 기록</h2>
@@ -34833,7 +34842,7 @@ add({ id: 'stairs', name: '퇴근길 비상계단', cmd: '엘리베이터 점검
 
     function draw() {
       const dt = state === 'FAIL' && failKind === 'miss' && ft > .16 && ft < .46 ? 0 : frameDt;   /* 헛디딘 순간 정지 */
-      g.setTransform(3, 0, 0, 3, 0, 0); g.imageSmoothingEnabled = false;
+      g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false;
       const cp = charPose(), play1 = state === 'PLAY', lv = lvOf(combo);
       /* 카메라: 캐릭터가 화면 가운데보다 조금 위 · 가로는 제한적으로 */
       const ty = state === 'FAIL' ? stepW(failAt).y : state === 'WIN' ? cp.y - 88 : cp.y - sink(CT.idx) * (CT.moving ? 0 : 1), tx = (state === 'FAIL' ? stepW(failAt).x : cp.x) * .3;
