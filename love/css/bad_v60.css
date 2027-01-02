@@ -1,0 +1,34 @@
+/* v6.0 배드 엔딩: 색이 빠진 배경 · 결말 서류 · 이른 고백 칸 · 앨범 */
+#stage.badend .bg { filter: grayscale(.5) brightness(.8) saturate(.8); transition: filter 1.2s; }
+#screen-end.bad { background: linear-gradient(180deg, #141a26, #2b3444 60%, #5a6474); }
+#screen-end.bad .doc { transform: rotate(1.2deg); background: #f6f5f0; }
+#screen-end.bad .doc h2 { letter-spacing: 8px; }
+#screen-end.bad .doc td small { color: #6b7280; font-size: 15px; }
+#screen-end.bad .seal { border-color: #4b5a75; color: #4b5a75; }
+.early { margin-top: 14px; padding: 10px 12px; border-radius: 14px; background: #eef0f5; border: 1px dashed #a9b2c5; }
+.early h4 { margin: 0 0 8px; font-size: 16px; color: #46506a; } .early h4 small { margin-left: 8px; font-weight: 400; font-size: 13px; color: #6b7280; }
+.early > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.early button { display: grid; grid-template-columns: 44px 1fr; column-gap: 10px; align-items: center; text-align: left; min-height: 56px; padding: 6px 12px; border-radius: 12px; border: 2px solid #c3cadb; background: #fff; font: inherit; cursor: pointer; }
+.early button img { grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: top; filter: saturate(.7); }
+.early button b { font-size: 16px; } .early button small { font-size: 12px; color: #6b7280; }
+.early button:hover, .early button:focus-visible { border-color: #6f7d9c; background: #f7f8fb; }
+.reelbtns.bads .xend { align-items: center; } .reelbtns.bads .xend span { min-width: 0; text-align: left; } .reelbtns.bads .xend img { filter: saturate(.55); }
+/* v6.0 파티가 끝난 뒤: 1인칭 키스 연출 */
+.kissfx { position: absolute; inset: 0; z-index: 40; overflow: hidden; opacity: 0; transition: opacity .6s; background: #0000; }
+.kissfx.on { opacity: 1; } .kissfx.bye { opacity: 0; }
+.kissfx .k { position: absolute; inset: 0; background: center 30% / cover; transition: opacity 1.8s ease-in-out, transform 5s ease-in-out, filter 1.6s; transform: scale(1.05); transform-origin: 50% 34%; }
+.kissfx .kb { opacity: 0; } .kissfx.near .kb { opacity: 1; } .kissfx.near .k { transform: scale(1.32); }
+.kissfx.shut .k { filter: blur(9px); } .kissfx.back .kb { opacity: 0; transition: opacity .1s; } .kissfx.back .k { transform: scale(1.12); }
+.kissfx .kg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, #ffd6df00 30%, #ff8fab66 100%); opacity: 0; transition: opacity 1.4s; animation: kissbeat 1.1s ease-in-out infinite; }
+.kissfx.near .kg { opacity: 1; }
+@keyframes kissbeat { 0%, 100% { transform: scale(1.12); } 18% { transform: scale(1.02); } 34% { transform: scale(1.1); } 50% { transform: scale(1.04); } }
+.kissfx .lid { position: absolute; left: -14%; right: -14%; top: 50%; height: 300%; transform: translateY(-50%); border-radius: 50%; box-shadow: 0 0 46px 1400px #0a0710; transition: height .95s cubic-bezier(.5, 0, .3, 1); }
+.kissfx .kc { position: absolute; inset: 0; background: center 30% / cover; opacity: 0; transform: scale(1.12); transform-origin: 50% 36%; transition: transform 6s ease-out; }
+.kissfx.pair .kc { opacity: 1; transform: scale(1); } .kissfx.pair .kg { opacity: .55; } .kissfx.calm .kc { transform: none; transition: none; }
+.kissfx.half .lid { height: 62%; }
+.kissfx.shut .lid { height: 0; box-shadow: 0 0 0 1400px #0a0710; }
+.kissfx .kw { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s; background: radial-gradient(circle at 50% 45%, #ffb9a8aa, #ff7f9c44 34%, #0000 66%); } .kissfx.warm .kw { opacity: 1; animation: kissbeat 1.1s ease-in-out infinite; }
+.kissfx.calm .lid, .kissfx.calm .kg { display: none; } .kissfx.calm .k { transform: none !important; filter: none !important; } .kissfx.calm .kw { animation: none !important; }
+.afterview { position: absolute; inset: 0; z-index: 60; background: #0a0710; }
+.reelbtns.afters button { text-align: left; } .reelbtns.afters small { display: block; font-size: 12px; color: #6b7280; margin-top: 2px; } .reelbtns.afters .lock { background: #f3f4f6; opacity: .75; cursor: default; }
+.reelbtns.afters .lk { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #e5e7eb; font-size: 20px; }

@@ -1,0 +1,90 @@
+/* v6.3 살아 있는 배경 (js/live_v63.js). 위치 이동 · 회전 · 투명도만 움직여 느린 PC에서도 가볍게 */
+.bgimg.lvon { isolation: isolate; }
+.lv { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.lv i { position: absolute; display: block; font-style: normal; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+.bg:not(.on) .lv, #stage.lvoff .lv { display: none; }
+/* 배경 조각 흔들기 */
+.lv .pt { background-repeat: no-repeat; -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent 100%); mask-image: radial-gradient(closest-side, #000 52%, transparent 100%); animation-direction: alternate; will-change: transform; }
+.lv .sw { animation-name: lvsw; } .lv .sw2 { animation-name: lvsw2; } .lv .fl { animation-name: lvfl; } .lv .pd { animation-name: lvpd; } .lv .gr { animation-name: lvgr; } .lv .wt { animation-name: lvwt; } .lv .cd { animation-name: lvcd; }
+@keyframes lvsw { 0% { transform: skewX(-.9deg); } 55% { transform: skewX(.5deg); } 100% { transform: skewX(1.2deg) scaleY(1.004); } }
+@keyframes lvsw2 { 0% { transform: rotate(-.6deg); } 60% { transform: rotate(.35deg); } 100% { transform: rotate(.75deg); } }
+@keyframes lvfl { 0% { transform: skewX(-1.1deg) scaleY(.985); } 50% { transform: skewX(.6deg) scaleY(1.02); } 100% { transform: skewX(1.3deg) scaleY(.995); } }
+@keyframes lvpd { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+@keyframes lvgr { 0% { transform: skewX(1.2deg); } 45% { transform: skewX(-2.2deg) scaleY(.992); } 100% { transform: skewX(-3.4deg) scaleY(.984); } }
+@keyframes lvwt { 0% { transform: translate(-.35%, 0) scaleY(1); } 50% { transform: translate(.3%, 1.6%) scaleY(1.03); } 100% { transform: translate(-.2%, -1.2%) scaleY(.98); } }
+@keyframes lvcd { from { transform: translateX(-1.6%); } to { transform: translateX(1.8%); } }
+/* 전구 · 등불 */
+.lv .gl { border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); mix-blend-mode: screen; animation-name: lvgl; animation-direction: alternate; }
+@keyframes lvgl { 0% { opacity: .2; } 40% { opacity: .48; } 62% { opacity: .36; } 100% { opacity: .62; } }
+.lv .nn { animation-name: lvnn; animation-direction: normal; animation-timing-function: linear; }
+@keyframes lvnn { 0%, 88%, 100% { opacity: .22; } 90% { opacity: .06; } 91% { opacity: .24; } 93% { opacity: .1; } 95% { opacity: .22; } }
+/* 물빛 · 마을 불빛 */
+.lv .gn { border-radius: 50%; background: var(--c); opacity: 0; animation-name: lvgn; mix-blend-mode: screen; }
+@keyframes lvgn { 0%, 100% { opacity: 0; transform: scaleX(.4); } 50% { opacity: .9; transform: scaleX(1.25); } }
+/* 레코드 · 물레 */
+.lv .ds b { position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 1; transform: translateY(-50%) scaleY(var(--k)); border-radius: 50%; overflow: hidden; }
+.lv .ds { overflow: visible; }
+.lv .ds u { position: absolute; inset: 0; border-radius: 50%; animation: lvrot 2s linear infinite; }
+.lv .vi u { background: conic-gradient(transparent 0 8%, rgba(255, 236, 205, .34) 13%, transparent 19% 56%, rgba(255, 236, 205, .26) 62%, transparent 68%); }
+.lv .wh u { background: conic-gradient(transparent 0 6%, rgba(255, 255, 255, .5) 11%, transparent 17% 48%, rgba(90, 80, 70, .22) 55%, transparent 62%); -webkit-mask-image: radial-gradient(closest-side, transparent 40%, #000 46%); mask-image: radial-gradient(closest-side, transparent 40%, #000 46%); }
+@keyframes lvrot { to { transform: rotate(360deg); } }
+/* 세탁기 안에서 도는 빨래 */
+.lv .dr { border-radius: 50%; overflow: hidden; opacity: .5; box-shadow: inset 0 0 10px 4px rgba(20, 30, 60, .8); filter: hue-rotate(var(--hue)); }
+.lv .dr u { position: absolute; left: -45%; right: -45%; top: 50%; aspect-ratio: 1; margin-top: -95%; border-radius: 50%; animation: lvrot 2s linear infinite;
+  background: radial-gradient(ellipse 17% 9% at 36% 73%, #dfe6f2 0 88%, transparent 100%), radial-gradient(ellipse 11% 15% at 57% 76%, #5d80bd 0 88%, transparent 100%), radial-gradient(ellipse 15% 8% at 68% 64%, #d8a3ab 0 88%, transparent 100%), radial-gradient(ellipse 9% 13% at 46% 64%, #e6d6a8 0 88%, transparent 100%), radial-gradient(ellipse 12% 9% at 28% 60%, #7fa3b3 0 88%, transparent 100%); }
+.lv .lc { background: #cfe6ff; border-radius: 2px; mix-blend-mode: screen; animation: lvlc 1.6s steps(2) infinite; }
+@keyframes lvlc { 50% { opacity: .1; } }
+/* 창밖을 지나가는 자동차 불빛 */
+.lv .cw { left: 60%; top: 33%; width: 40%; height: 26%; overflow: hidden; }
+.lv .cw u { position: absolute; left: 0; top: 30%; width: 34%; height: 80%; background: radial-gradient(closest-side, rgba(255, 238, 196, .75), rgba(255, 226, 170, .22) 45%, transparent); mix-blend-mode: screen; animation: lvcar 15s linear infinite; }
+@keyframes lvcar { 0%, 62% { transform: translateX(320%); } 84%, 100% { transform: translateX(-120%); } }
+/* 김 · 물줄기 · 물결 */
+.lv .sm { border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .6), transparent); opacity: 0; animation: lvsm 4.5s ease-out infinite; }
+@keyframes lvsm { 0% { opacity: 0; transform: translateY(45%) scale(.5, .4); } 30% { opacity: .55; } 100% { opacity: 0; transform: translate(30%, -45%) scale(1.5, 1.2); } }
+.lv .dp { background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .85) 0 3px, rgba(255, 255, 255, .15) 3px 8px); border-radius: 3px; animation: lvdp .5s linear infinite; }
+@keyframes lvdp { from { background-position: 0 0; } to { background-position: 0 8px; } }
+.lv .rp { border: 1.5px solid rgba(255, 255, 255, .75); border-radius: 50%; box-sizing: border-box; animation: lvrp 2.4s ease-out infinite; }
+@keyframes lvrp { from { transform: scale(.12); opacity: .9; } to { transform: scale(1); opacity: 0; } }
+/* 꽃잎 · 나비 · 음표 · 새 */
+.lv .pe { top: -6%; width: 11px; height: 9px; animation-name: lvpe; animation-timing-function: linear; }
+.lv .pe b { position: absolute; inset: 0; background: var(--c); border-radius: 80% 20% 70% 30%; animation: lvpe2 2.6s ease-in-out infinite alternate; }
+@keyframes lvpe { from { transform: translate(0, 0); } to { transform: translate(-150px, 840px); } }
+@keyframes lvpe2 { from { transform: translateX(-16px) rotate(-30deg) rotateY(0); } to { transform: translateX(18px) rotate(110deg) rotateY(60deg); } }
+.lv .bf { width: 18px; height: 14px; animation-name: lvbf; }
+.lv .bf b { position: absolute; top: 0; width: 9px; height: 14px; background: radial-gradient(circle at 50% 35%, var(--c) 0 60%, rgba(120, 100, 160, .55) 100%); border-radius: 80% 60% 50% 70%; animation: lvwing .24s ease-in-out infinite alternate; }
+.lv .bf b:first-child { left: 0; transform-origin: 100% 50%; } .lv .bf b:last-child { left: 9px; transform-origin: 0 50%; }
+@keyframes lvwing { from { transform: scaleX(1); } to { transform: scaleX(.22); } }
+@keyframes lvbf { 0%, 100% { transform: translate(0, 0) rotate(-8deg); } 22% { transform: translate(70px, -52px) rotate(12deg); } 46% { transform: translate(150px, -14px) rotate(-6deg); } 70% { transform: translate(84px, 26px) rotate(-16deg); } }
+.lv .nt { top: 58%; font-size: 24px; color: #ffe2b0; text-shadow: 0 0 8px rgba(255, 170, 80, .8); opacity: 0; animation: lvnt 7.6s ease-out infinite; }
+@keyframes lvnt { 0% { opacity: 0; transform: translate(0, 10px) rotate(-8deg); } 15% { opacity: .85; } 60%, 100% { opacity: 0; transform: translate(26px, -120px) rotate(14deg); } }
+.lv .bd { left: -10%; width: 90px; height: 40px; animation-name: lvbd; animation-timing-function: linear; }
+.lv .bd svg { position: absolute; width: 20px; height: 9px; overflow: visible; }
+.lv .bd path { fill: none; stroke: rgba(70, 45, 70, .75); stroke-width: 1.8; stroke-linecap: round; transform-origin: 50% 70%; transform-box: fill-box; animation: lvflap .55s ease-in-out infinite alternate; }
+@keyframes lvflap { from { transform: scaleY(1); } to { transform: scaleY(-.35); } }
+@keyframes lvbd { from { transform: translate(0, 40px); } to { transform: translate(1560px, -50px); } }
+/* 보리밭을 지나가는 바람 · 공방 햇살 */
+.lv .wv { left: -45%; top: 50%; width: 42%; height: 50%; background: linear-gradient(100deg, transparent, rgba(255, 244, 190, .26) 50%, transparent); -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%); mask-image: linear-gradient(180deg, transparent, #000 30%); mix-blend-mode: soft-light; animation: lvwv 9s linear infinite; }
+@keyframes lvwv { to { transform: translateX(360%); } }
+.lv .ry { top: -12%; width: 7%; height: 130%; background: linear-gradient(180deg, rgba(255, 246, 214, .42), transparent 82%); transform: rotate(24deg); transform-origin: 50% 0; mix-blend-mode: screen; animation: lvry 9s ease-in-out infinite; }
+@keyframes lvry { 0%, 100% { opacity: .25; } 50% { opacity: .8; } }
+/* 야구장: 관중석 카메라 플래시 · 조명 빛줄기 · 날벌레 */
+.lv .fs { background: radial-gradient(closest-side, #fff, rgba(210, 230, 255, .6) 40%, transparent); opacity: 0; animation: lvfs 8s linear infinite; }
+@keyframes lvfs { 0%, 96%, 100% { opacity: 0; transform: scale(.4); } 97.5% { opacity: 1; transform: scale(1.7); } }
+.lv .bm { width: 13%; height: 90%; margin-left: -6.5%; transform-origin: 50% 0; background: linear-gradient(180deg, rgba(220, 236, 255, .3), transparent 78%); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); mix-blend-mode: screen; animation: lvbm 11s ease-in-out infinite; }
+@keyframes lvbm { 0%, 100% { transform: rotate(calc(var(--a) * -1 - 5deg)); opacity: .5; } 50% { transform: rotate(calc(var(--a) * -1 + 7deg)); opacity: .95; } }
+.lv .mt { width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: .7; animation-name: lvmt; }
+@keyframes lvmt { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(22px, -14px); } 60% { transform: translate(-12px, 16px); } }
+/* 별똥별 */
+.lv .mt2 { width: 150px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff, rgba(190, 210, 255, .5) 30%, transparent); opacity: 0; transform-origin: 0 50%; animation: lvmeteor 11s linear infinite; }
+@keyframes lvmeteor { 0%, 91% { opacity: 0; transform: rotate(-28deg) translateX(0) scaleX(.2); } 93% { opacity: 1; transform: rotate(-28deg) translateX(-130px) scaleX(1); } 97%, 100% { opacity: 0; transform: rotate(-28deg) translateX(-430px) scaleX(.7); } }
+/* 유람선은 배경 전체가 물결을 따라 천천히 흔들린다 */
+#stage:not(.lvoff) #world[data-bg="ferry"] .bg.on { animation: drift 46s ease-in-out infinite alternate, lvboat 7s ease-in-out infinite alternate; }
+@keyframes lvboat { from { rotate: -.24deg; } to { rotate: .26deg; } }
+/* 작은 전구가 많은 곳은 섞기(blend) 없이 그려 가볍게 */
+.lv-ferry .gl, .lv-ferry .gn, .lv-star .gn { mix-blend-mode: normal; }
+/* 카메라: 도착하면 뒤로 물러나고, 연인의 말에는 천천히 다가간다 */
+#world.lvcome { animation: lvcome 3.4s cubic-bezier(.2, .7, .2, 1); }
+@keyframes lvcome { from { transform: scale(1.1); } to { transform: scale(1); } }
+#world.lvnear { transform: scale(1.075); transition: transform 7s cubic-bezier(.3, .1, .3, 1); }
+#stage.lvoff #world.lvcome { animation: none; } #stage.lvoff #world.lvnear { transform: none; }
+@media (prefers-reduced-motion: reduce) { .lv { display: none; } #world.lvcome { animation: none; } #world[data-bg="ferry"] .bg.on { rotate: none; } #world.lvnear { transform: none; } }

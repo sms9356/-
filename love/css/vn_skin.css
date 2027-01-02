@@ -1,0 +1,117 @@
+/* ── v5.1.1 VN 스킨: 웹게임 느낌(둥근 만화 글꼴·분홍 알약 버튼·이모지 메뉴)을 실제 미연시 느낌으로 ──
+   정갈한 명조 제목(고운바탕) · 담백한 본문(고운돋움) · 얇은 테두리의 반투명 유리 패널 · 아이보리/짙은 남색/차분한 장미색.
+   기존 style.css 는 그대로 두고 이 파일이 마지막에 덮는다(이 파일 링크만 빼면 예전 모습으로 돌아간다). */
+:root {
+  --title: 'Gowun Batang', 'Nanum Myeongjo', 'Batang', serif;
+  --rose: #c8607a; --rose2: #a9485f; --ink: #1d2a44; --ivory: #fbf7f0; --hair: #d8c6ab;
+}
+/* 휴대폰·노트북 앱 화면은 앱답게 고딕 유지 */
+#phone, #lap, #laptop { --title: 'Gowun Dodum', 'Malgun Gothic', sans-serif; }
+
+/* ── 공통 버튼 ── */
+.btn { background: linear-gradient(180deg, var(--rose), var(--rose2)); color: #fff; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .55);
+  box-shadow: 0 6px 16px rgba(20, 16, 40, .28), inset 0 1px 0 rgba(255, 255, 255, .35); letter-spacing: .5px; transition: transform .14s, filter .14s, box-shadow .14s; }
+.btn:hover { transform: translateY(-2px); filter: brightness(1.07); }
+.btn.sub { background: linear-gradient(180deg, #fffdf9, #f2ebe1); color: var(--ink); border-color: var(--hair); box-shadow: 0 4px 12px rgba(20, 16, 40, .16), inset 0 1px 0 #fff; }
+
+/* ── 모달 ── */
+#modal { background: rgba(12, 14, 28, .62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.sheet { background: var(--ivory); border-radius: 16px; border: 1px solid #fff; box-shadow: 0 24px 60px rgba(0, 0, 0, .55), inset 0 0 0 6px var(--ivory), inset 0 0 0 7px var(--hair); }
+.sheet h3 { color: var(--ink); letter-spacing: 1px; }
+.sheet .x { background: transparent; box-shadow: none; border: 1px solid var(--hair); color: var(--ink); }
+
+/* ── 대사창: 얇은 테두리의 반투명 상자 + 리본형 이름표 ── */
+#dlg { background: linear-gradient(180deg, rgba(255, 253, 249, .9), rgba(250, 244, 236, .95)); border-radius: 14px; border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 12px 30px rgba(10, 16, 44, .32), inset 0 0 0 5px rgba(255, 253, 249, .0), inset 0 0 0 1px color-mix(in srgb, var(--who) 40%, transparent); }
+#dlg-name { border: 0; border-radius: 4px 14px 4px 14px; letter-spacing: 1.5px; font-size: 22px; padding: 6px 26px 7px; box-shadow: 0 4px 12px rgba(0, 0, 0, .25), inset 0 0 0 1px rgba(255, 255, 255, .45); }
+#dlg-text { color: #2a2c3c; }
+#dlg-next { color: var(--rose); }
+#dlg.narr { background: linear-gradient(180deg, rgba(22, 28, 52, .88), rgba(14, 18, 38, .92)); border-color: rgba(201, 180, 140, .45); }
+
+/* ── 선택지 ── */
+#choices { background: rgba(10, 14, 30, .38); }
+#choices .q { background: none; border-radius: 0; padding: 4px 26px 8px; border-bottom: 1px solid rgba(255, 255, 255, .4); letter-spacing: 1px; }
+#choices button { border-radius: 10px; border: 1px solid rgba(255, 255, 255, .85); background: linear-gradient(90deg, rgba(255, 252, 247, .94), rgba(250, 243, 234, .9)); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); color: var(--ink); }
+#choices button:hover, #choices button:focus { transform: translateX(6px); background: linear-gradient(90deg, var(--rose), var(--rose2)); color: #fff; }
+
+/* ── HUD: 같은 배치, 덜 쨍한 색 ── */
+#hud-date { background: linear-gradient(135deg, rgba(20, 24, 46, .78), rgba(46, 52, 88, .66)); border-color: rgba(255, 255, 255, .22); }
+#hud-date .cal { border-radius: 6px; }
+#hud-date .cal small { background: var(--rose); }
+#hud-btns { background: linear-gradient(180deg, rgba(20, 24, 46, .66), rgba(20, 24, 46, .52)); border-radius: 14px; }
+#hud-btns button { border-radius: 10px; }
+.toast { border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, .3), inset 0 0 0 1px var(--hair); }
+
+/* ════════ 타이틀: 키 비주얼 + 글자 메뉴 ════════ */
+#screen-title .back { filter: blur(1.2px) saturate(1.05) brightness(.96); }
+#screen-title .veil { background:
+  linear-gradient(90deg, rgba(14, 16, 34, .78) 0%, rgba(14, 16, 34, .52) 30%, rgba(14, 16, 34, .08) 54%, rgba(14, 16, 34, 0) 70%),
+  linear-gradient(0deg, rgba(14, 16, 34, .55) 0%, rgba(14, 16, 34, 0) 26%),
+  radial-gradient(ellipse at 78% 30%, rgba(255, 214, 170, .22), transparent 60%); }
+/* 하트·별 → 부드러운 빛 입자 */
+#screen-title .deco i { color: transparent !important; text-shadow: none; width: .32em; height: .32em; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 246, 228, .95), rgba(255, 220, 190, .35) 45%, transparent 70%); filter: blur(.5px); }
+#screen-title .deco i.sp { background: radial-gradient(circle, rgba(255, 255, 255, .9), transparent 65%); }
+
+#screen-title .logo { left: 72px; top: 54px; transform: none; width: 640px; }
+#screen-title .co { background: none; border-radius: 0; padding: 0 0 8px; font-family: var(--ui); font-size: 13px; letter-spacing: 6px; color: #e9d7b6; border-bottom: 1px solid rgba(233, 215, 182, .5); }
+#screen-title h1 { margin-top: 16px; font-size: 76px; line-height: 1.12; color: #fffaf3; -webkit-text-stroke: 0; letter-spacing: 2px;
+  filter: none; text-shadow: 0 2px 2px rgba(10, 10, 30, .35), 0 8px 30px rgba(10, 10, 30, .45); }
+#screen-title h1 span { animation-name: rise; animation-duration: 1s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+#screen-title h1 span:nth-child(1) { font-size: 50px; letter-spacing: 6px; color: #f4e6d4; }
+#screen-title h1 span:nth-child(2) { margin-left: 0; }
+#screen-title h1 i { color: #f3a6b6; }
+#screen-title .tagline { margin: 14px 0 0 2px; font-family: var(--ui); font-size: 15px; letter-spacing: 3px; color: #f3c3cd; }
+#screen-title .tagline em { font-family: var(--title); font-size: 18px; letter-spacing: 1px; color: #fdf6ec; margin-top: 6px; }
+/* 결재 도장 → 붉은 인주 낙관 */
+#screen-title .stamp { left: 512px; top: 44px; width: 62px; height: 62px; border-radius: 8px; border: 3px solid #c8323f; color: #c8323f; background: rgba(255, 246, 240, .12);
+  font-size: 17px; line-height: 1.05; transform: rotate(8deg); box-shadow: inset 0 0 0 2px rgba(200, 50, 63, .35); opacity: .88; mix-blend-mode: normal; }
+
+/* 메뉴: 알약 버튼 대신 글자 줄 + 영문 머리표 */
+#screen-title .menu { left: 64px; top: 356px; width: 400px; gap: 2px; }
+#screen-title .menu:has(> :nth-child(6)) { top: 330px; gap: 0; }
+#screen-title .menu .btn, #screen-title .menu:has(> :nth-child(6)) .btn { position: relative; display: flex; align-items: baseline; gap: 0; width: 100%; padding: 9px 16px 9px 8px;
+  background: none; border: 0; border-radius: 0; box-shadow: none; color: #fdf6ec; font-family: var(--title); font-size: 23px; letter-spacing: 1px; text-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+  transition: transform .18s, color .18s; }
+#screen-title .menu .btn::before { content: attr(data-en); flex: 0 0 104px; font-family: var(--ui); font-size: 11px; letter-spacing: 3px; color: #d9bf94; text-shadow: none; transform: translateY(-3px); }
+#screen-title .menu [data-go=cont]::before { content: 'CONTINUE'; }
+#screen-title .menu [data-go=new]::before { content: 'NEW GAME'; }
+#screen-title .menu [data-go=may]::before { content: 'MAY'; }
+#screen-title .menu [data-go=slots]::before { content: 'LOAD'; }
+#screen-title .menu [data-go=album]::before { content: 'GALLERY'; }
+#screen-title .menu [data-go=spmenu]::before { content: 'EXTRA'; }
+#screen-title .menu [data-go=set]::before { content: 'CONFIG'; }
+#screen-title .menu .btn::after, #screen-title .menu .btn:nth-child(1)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; margin: 0; animation: none;
+  background: linear-gradient(90deg, rgba(233, 215, 182, .55), rgba(233, 215, 182, .12) 70%, transparent); }
+#screen-title .menu .btn > span { display: none; }
+#screen-title .menu .btn small { margin-left: auto; padding-left: 12px; font-family: var(--ui); font-size: 13px; letter-spacing: 0; color: rgba(253, 246, 236, .66); white-space: nowrap; }
+#screen-title .menu .btn:nth-child(1), #screen-title .menu:has(> :nth-child(6)) .btn:nth-child(1) { font-size: 27px; padding-top: 11px; padding-bottom: 11px; color: #fff; }
+#screen-title .menu .btn:hover { transform: translateX(10px); box-shadow: none; color: #fff;
+  background: linear-gradient(90deg, rgba(200, 96, 122, .55), rgba(200, 96, 122, .18) 60%, transparent); }
+#screen-title .menu .btn:hover::before { color: #ffe3b0; }
+#screen-title .menu .btn.lockd { opacity: .5; }
+#screen-title .menu .pair, #screen-title .menu:has(> :nth-child(6)) .pair { display: flex; gap: 0; }
+#screen-title .menu .pair .btn, #screen-title .menu:has(> :nth-child(6)) .pair .btn { flex: 1 1 0; font-size: 20px; padding: 9px 10px 9px 8px; }
+#screen-title .menu .pair .btn::before { flex-basis: auto; margin-right: 12px; }
+#screen-title .menu .pair .btn:first-child { flex: 0 0 236px; }
+#screen-title .menu .pair .btn:last-child { flex: 1 1 auto; }
+
+/* 인물 대사: 만화 말풍선 → 영화 자막 같은 인용 패널 */
+#screen-title .bubble { left: auto; right: 548px; top: 330px; width: 268px; padding: 14px 18px 12px; border-radius: 4px; border: 0; border-left: 3px solid var(--c);
+  background: linear-gradient(90deg, rgba(16, 18, 38, .72), rgba(16, 18, 38, .5)); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 10px 28px rgba(0, 0, 0, .3); }
+#screen-title .bubble::after { display: none; }
+#screen-title .bubble p { color: #fdf6ec; font-family: var(--title); font-size: 19px; line-height: 1.55; margin-bottom: 8px; }
+#screen-title .bubble p::before { content: '「'; color: #d9bf94; } #screen-title .bubble p::after { content: '」'; color: #d9bf94; }
+#screen-title .bubble b { background: none; padding: 0; border-radius: 0; color: #fff; font-size: 16px; letter-spacing: 2px; border-bottom: 1px solid var(--c); }
+#screen-title .bubble small { color: rgba(253, 246, 236, .7); font-size: 12px; }
+
+/* 인물 고르기 줄: 얇은 유리 띠 */
+#screen-title .roster { right: 26px; bottom: 20px; gap: 6px; padding: 6px 10px; border-radius: 10px; background: rgba(16, 18, 38, .45); border: 1px solid rgba(255, 255, 255, .18); box-shadow: 0 8px 22px rgba(0, 0, 0, .3); }
+#screen-title .roster button { width: 42px; height: 42px; border: 1px solid rgba(255, 255, 255, .6); box-shadow: none; filter: saturate(.85) brightness(.92); }
+#screen-title .roster button:hover { filter: none; }
+#screen-title .roster button.on { filter: none; transform: translateY(-6px) scale(1.12); box-shadow: 0 0 0 2px var(--c), 0 6px 12px rgba(0, 0, 0, .35); }
+#screen-title .ver { left: 72px; bottom: 14px; font-size: 11px; letter-spacing: .5px; color: rgba(253, 246, 236, .55); }
+/* HUD 달력: 숫자가 아래로 밀려 잘리던 것(이전 버전부터) — 위 월 표시는 고정 높이, 날짜는 남은 칸 정중앙 */
+#hud-date .cal { display: grid; grid-template-rows: 17px 1fr; justify-items: stretch; gap: 0; }   /* 달력 창의 .cal { gap: 18px } 가 HUD 달력에도 먹어 숫자가 18px 밀려 있었다 */
+#hud-date .cal small { display: block; height: 17px; line-height: 17px; padding: 0; }
+#hud-date .cal b { display: flex; align-items: center; justify-content: center; margin: 0; padding: 0 0 1px; font: 700 26px/1 var(--title); letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
