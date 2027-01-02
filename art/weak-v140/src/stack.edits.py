@@ -35,10 +35,10 @@ E=SH+[
       P.plant(3.42, 0, -1.72, 1.3, { day: 0xf1ece2, night: 0x6a78a0, rain: 0x8fa0ac, snow: 0xb8463a, dusk: 0xd8b48a }[id], 3, 19); k3.ao(3.42, .014, -1.72, 1.9, 1.9, .55);
       if (id === 'snow') P.bulbs([[-4.9, 3.66], [-4.3, 3.5], [-3.72, 3.44], [-3.1, 3.5], [-2.5, 3.66], [-1.9, 3.56], [-1.2, 3.5], [.1, 3.5], [.8, 3.56], [1.4, 3.66], [2, 3.5], [2.62, 3.44], [3.2, 3.5], [3.8, 3.66]], -2.34);
       if (id === 'day' || id === 'dusk') { const s = P.sun(id === 'day' ? '255,232,180' : '255,150,84', id === 'day' ? .3 : .38, 3.3, 4.6); s.rotation.set(-Math.PI / 2, 0, .42); s.position.set(-1.9, .0165, .5); const s2 = P.sun(id === 'day' ? '255,232,180' : '255,150,84', id === 'day' ? .22 : .28, 2.6, 3.8); s2.rotation.set(-Math.PI / 2, 0, .42); s2.position.set(2.9, .0165, .3); }
-      P.bake(); stampG = P.stamper(.98); stampG.position.set(1.3, .11, 2.02); k3.scene.add(stampG);
+      P.bake(1.3, 2.5, 7.8); stampG = P.stamper(.98); stampG.position.set(1.3, .11, 2.02); k3.scene.add(stampG);
       sealP = new T3.Mesh(new T3.PlaneGeometry(.74, .74), new T3.MeshBasicMaterial({ map: k3.ctex(160, 160, q => { q.clearRect(0, 0, 160, 160); q.strokeStyle = '#c8281c'; q.lineWidth = 11; q.beginPath(); q.arc(80, 80, 68, 0, 7); q.stroke(); q.lineWidth = 4; q.beginPath(); q.arc(80, 80, 55, 0, 7); q.stroke(); P.txt(q, '결재', 80, 84, 52, '#c8281c', 'center', 900); }), transparent: true, depthWrite: false })); sealP.rotation.x = -Math.PI / 2; sealP.visible = false; k3.scene.add(sealP); }
     /* 책상 · 소품 · 서류 열 종류(v3.4 그대로) */"""),
-(SCN,"""  box(30, 14, .2, M(LT.wall), 0, 6, -2.7); k.ao(0, .0135, 0, 4.2, 3.2, .45);
+(SCN,"""  box(30, 14, .2, M(LT.wall, { bumpMap: null }), 0, 6, -2.7).renderOrder = 2; desk.renderOrder = 1; /* 벽과 책상은 맨 나중에: 앞에 가려질 곳을 칠하지 않게 */ k.ao(0, .0135, 0, 4.2, 3.2, .45);
 """),
 ("k3.ao(0, .013, 0, 3.2, 2.4, .5);","k3.ao(0, .0145, 0, 3.2, 2.4, .5); hist.push([left, w, 'binder', 0, false]);"),
 ("if (st === 'play') setSt(`쌓은 서류 ${n} / ${need} · 속도 ${tier() + 1}단계`, tier() === 3 ? 'hot' : '');","if (lcd) lcd(`${n}/${need}`, st === 'fail' ? '#e6a898' : n >= need ? '#f6dc8a' : '#b9cfae'); if (st === 'play') setSt(`쌓은 서류 ${n} / ${need} · 속도 ${tier() + 1}단계`, tier() === 3 ? 'hot' : '');"),
