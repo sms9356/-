@@ -1,12 +1,13 @@
 // v7.1 감상실: 이야기 지도(장면 다시 보기) · 영상 · 음악실 · 인물 도감 · 용어 사전 · 앨범을 한 화면에 모은다. 타이틀의 GALLERY 에서 연다.
 // 무엇을 봤는지는 엔진이 예전부터 적어 온 「읽은 대사」 기록으로 알아낸다. 그래서 옛 저장도 본 장면이 바로 열린다.
+// v7.2 이야기 지도는 4월 · 5월 · 6월로 나뉜다. 5월과 6월의 칸은 js/vn_hub_s2.js 가 만든다.
 // 다시 보기는 임시 상태(SPECIAL='replay')로만 재생한다: 저장 · 호감도 · 업적 · 소지품을 건드리지 않는다.
 'use strict';
 const LoveHub = (() => {
   const A = () => Game.vn, $ = s => document.querySelector(s), esc = t => LoveVN.esc(t);
   const TABS = [['map', '이야기 지도', 'STORY MAP'], ['movie', '영상', 'MOVIE'], ['music', '음악실', 'SOUND'], ['chara', '인물 도감', 'CHARACTER'], ['tips', '용어 사전', 'TIPS'], ['album', '앨범 · 업적', 'ALBUM']];
-  const S = { tab: 'map', who: 'all', cw: 'meru', look: '', face: 'smile', tip: '문서', top: {} };
-  let el = null, seenC = new Map(), closing = null, playing = false;   // playing: 다시 보기 · 앨범 재생이 겹쳐 시작되지 않게
+  const S = { tab: 'map', mon: 4, who: 'all', cw: 'meru', look: '', face: 'smile', tip: '문서', top: {} };
+  let el = null, seenC = new Map(), closing = null, playing = false, turn = 0;   // playing: 다시 보기 · 앨범 재생이 겹쳐 시작되지 않게
 
   // ───────── 본 장면 ─────────
   const says = ops => (ops || []).filter(o => o.op === 'say');
@@ -79,15 +80,20 @@ const LoveHub = (() => {
     return '4월의 어느 날';
   }
   const all = () => [...new Set([...COMMON().flatMap(r => r[1].map(x => (Array.isArray(x) ? x[0] : x))), ...CHAR_IDS.flatMap(id => TRACK(id).flatMap(r => r[1]))])];
+  const s2on = () => typeof LoveHubS2 !== 'undefined' && LoveHubS2.ready();
+  // 달마다 같은 모양의 묶음을 넘겨받아 그린다: rows [[제목, [{ id, lb, t, why, on }]]] · n 본 칸 · all 모든 칸 · pr(사람) 본 비율
+  function map4() {
+    const L = all(), pr = id => { const l = TRACK(id).flatMap(r => r[1]); return Math.round(l.filter(seen).length / l.length * 100); };
+    const node = (x, i) => { const id = Array.isArray(x) ? x[0] : x, d = Array.isArray(x) ? x[1] : undefined, on = seen(id); return { id, lb: d !== undefined ? '4/' + (d + 1) : i + 1, on, t: on ? title(id) : '', why: on ? '' : hint(id, d, x[2]) }; };
+    return { rows: (S.who === 'all' ? COMMON() : TRACK(S.who)).map(([t, l]) => [t, l.map(node)]), n: L.filter(seen).length, all: L.length, pr, sub: '본 장면을 누르면 다시 볼 수 있어요. 저장과 호감도는 바뀌지 않아요.' };
+  }
   function mapHtml() {
-    const rows = S.who === 'all' ? COMMON() : TRACK(S.who), L = all(), n = L.filter(seen).length;
-    const pr = id => { const l = TRACK(id).flatMap(r => r[1]); return Math.round(l.filter(seen).length / l.length * 100); };
-    const node = (x, i) => { const id = Array.isArray(x) ? x[0] : x, d = Array.isArray(x) ? x[1] : undefined, on = seen(id);
-      return on ? `<button type="button" class="nd on" data-sc="${id}"><small>${d !== undefined ? '4/' + (d + 1) : i + 1}</small><b>${esc(title(id))}</b><em>▶ 다시 보기</em></button>` : `<div class="nd"><small>${d !== undefined ? '4/' + (d + 1) : i + 1}</small><b>???</b><em>${esc(hint(id, d, x[2]))}</em></div>`; };
-    return `<div class="hd"><div><h3>이야기 지도</h3><p>본 장면을 누르면 다시 볼 수 있어요. 저장과 호감도는 바뀌지 않아요.</p></div><div class="cnt"><b>${n}</b> / ${L.length}<i><u style="width:${n / L.length * 100}%"></u></i></div></div>
-      <div class="fcs"><button type="button" data-w="all" class="${S.who === 'all' ? 'on' : ''}"><span>공통</span><small>4월 달력</small></button>${CHAR_IDS.map(id => `<button type="button" data-w="${id}" class="${S.who === id ? 'on' : ''}" style="--c:${CHARS[id].color};--p:${pr(id)}%"><i><img src="${A().facePath(id, 'smile')}" alt=""></i><small>${CHARS[id].name}</small></button>`).join('')}</div>
-      <div class="scr" data-top="map"><div class="trks"${S.who === 'all' ? '' : ` style="--c:${CHARS[S.who].color}"`}>${rows.map(([t, l]) => `<section><h4>${t}<small>${l.filter(x => seen(Array.isArray(x) ? x[0] : x)).length} / ${l.length}</small></h4><div class="nds">${l.map(node).join('')}</div></section>`).join('')}
-      <section class="may"><h4>5월 · 6월</h4><p>5월과 6월 이야기는 날짜별로 따로 모여 있어요.</p><button type="button" class="hb" data-may>5월 · 6월 앨범 열기</button></section></div></div>`;
+    if (S.mon !== 4 && !s2on()) S.mon = 4;
+    let v; try { v = S.mon === 4 ? map4() : LoveHubS2.map(S.mon, S.who); } catch (e) { console.warn('[감상실]', e); v = { rows: [], n: 0, all: 0, pr: () => 0, sub: '본 장면을 누르면 다시 볼 수 있어요.', note: '⚠ 기록을 읽을 수 없어요. 원본은 지우지 않고 그대로 두었어요.' }; }
+    const node = x => (x.on ? `<button type="button" class="nd on${x.fr ? ' unseen' : ''}" data-sc="${x.id}"><small>${x.lb}</small><b>${esc(x.t)}</b><em>${x.fr ? '✦ 처음 보기' : '▶ 다시 보기'}</em></button>` : `<div class="nd"><small>${x.lb}</small><b>???</b><em>${esc(x.why)}</em></div>`);
+    return `<div class="hd"><div><h3>이야기 지도</h3><p>${v.sub}</p></div>${s2on() ? `<div class="mns">${[4, 5, 6].map(m => `<button type="button" data-mon="${m}" class="${S.mon === m ? 'on' : ''}"${S.mon === m ? ' aria-current="true"' : ''}>${m}월</button>`).join('')}</div>` : ''}<div class="cnt"><b>${v.n}</b> / ${v.all}<i><u style="width:${v.all ? v.n / v.all * 100 : 0}%"></u></i></div></div>
+      <div class="fcs"><button type="button" data-w="all" class="${S.who === 'all' ? 'on' : ''}"><span>공통</span><small>${S.mon}월 달력</small></button>${CHAR_IDS.map(id => `<button type="button" data-w="${id}" class="${S.who === id ? 'on' : ''}" style="--c:${CHARS[id].color};--p:${v.pr(id)}%"><i><img src="${A().facePath(id, 'smile')}" alt=""></i><small>${CHARS[id].name}</small></button>`).join('')}</div>
+      <div class="scr" data-top="map"><div class="trks"${S.who === 'all' ? '' : ` style="--c:${CHARS[S.who].color}"`}>${v.note ? `<p class="nte">${v.note}</p>` : ''}${v.rows.map(([t, l]) => `<section><h4>${t}<small>${l.filter(x => x.on && !x.fr).length} / ${l.length}</small></h4><div class="nds">${l.map(node).join('')}</div></section>`).join('')}</div></div>`;
   }
 
   // ───────── 장면 다시 보기 ─────────
@@ -114,18 +120,38 @@ const LoveHub = (() => {
     if (who && !/_call$/.test(id) && !ops.slice(0, j).some(o => o.op === 'show')) A().show(who, 'center');
   }
   const dayOf = id => { for (const [d, c] of Object.entries(CAL)) if (['am', 'lunch', 'wk', 'eve'].some(k => c[k] === id)) return +d; return /^sud9$|^rnd4$/.test(id) ? 5 : /^mood_|^rom_|^date_|_date$/.test(id) ? 16 : 6; };
-  async function replay(id) {
-    if (playing || !has(id) || !seen(id)) return; playing = true;
-    keepTop(); const back = { ...S, top: { ...S.top } }, sv = A().load(A().SAVE_KEY);
-    await A().leaveTitle(); shut();
-    A().SPECIAL = 'replay'; A().G = A().newState((sv && sv.name) || (A().load('jr-love-slot-eve') || {}).name || Object.values(A().album().ends || {}).map(e => e && e.name).filter(Boolean).pop() || '김신입'); A().G.phase = 'special'; A().G.day = dayOf(id); A().spEnter();
-    try { sessionStorage.setItem('jr-hub', JSON.stringify(S)); } catch (e) { /* */ }   // 도중에 타이틀로 나가도 이 자리로 돌아온다
-    await A().fadeIn(); await A().card('🎞 다시 보기', title(id), '저장과 호감도에는 영향이 없어요', 1500); await A().fadeOut();
-    await stage(id); await A().fadeIn(); await A().run(id); await A().fadeOut(); A().endScene(); await A().s2cgOff();
+  const hold = () => { try { sessionStorage.setItem('jr-hub', JSON.stringify(S)); } catch (e) { /* */ } };   // 도중에 타이틀로 나가도 이 자리로 돌아온다
+  async function homeward(back) {   // 막이 내려온 뒤: 임시 상태를 지우고 보던 자리로
     A().G = null; A().SPECIAL = null; A().clearLog(); A().stopAuto(); A().refreshHud();
     try { sessionStorage.removeItem('jr-hub'); } catch (e) { /* */ }
     Object.assign(S, back); playing = false; A().titleScreen(); open(); await A().sleep(280); await A().fadeIn();   // 감상실이 다 덮인 뒤에 막을 걷는다
   }
+  async function replay(id) {
+    if (/^[56]/.test(id)) return replay2(id);
+    if (playing || !has(id) || !seen(id)) return; playing = true;
+    keepTop(); const back = { ...S, top: { ...S.top } }, sv = A().load(A().SAVE_KEY);
+    await A().leaveTitle(); shut();
+    A().SPECIAL = 'replay'; A().G = A().newState((sv && sv.name) || (A().load('jr-love-slot-eve') || {}).name || Object.values(A().album().ends || {}).map(e => e && e.name).filter(Boolean).pop() || '김신입'); A().G.phase = 'special'; A().G.day = dayOf(id); A().spEnter(); hold();
+    await A().fadeIn(); await A().card('🎞️ 다시 보기', title(id), '저장과 호감도에는 영향이 없어요', 1500); await A().fadeOut();
+    await stage(id); await A().fadeIn(); await A().run(id); await A().fadeOut(); A().endScene(); await A().s2cgOff();
+    await homeward(back);
+  }
+  // v7.2 5월 · 6월: 4월 상태(G) 없이 5월 화면의 연출로 보여 준다. 장면이 도중에 멈춰도 감상실로 돌아온다
+  async function replay2(id) {
+    const n = s2on() && LoveHubS2.find(id); if (playing || !n || !n.on) return; playing = true; const mine = ++turn;
+    keepTop(); const back = { ...S, top: { ...S.top } };
+    await A().leaveTitle(); shut(); A().SPECIAL = 'replay'; hold();
+    try {
+      LoveHubS2.begin(n);
+      if (n.own) setTimeout(() => { if (playing && mine === turn) A().toast('<span class="ico">🎞️</span><span>' + (n.fr ? '새 장면' : '다시 보기') + ' · <b>저장과 점수에는 영향이 없어요</b></span>'); }, 4300);   // 제목 카드가 따로 나오는 장면은 카드가 걷힌 뒤에 알린다
+      else { await A().fadeIn(); await A().card(n.fr ? '✦ 지나간 날의 새 장면' : '🎞️ 다시 보기', n.t, '저장과 점수에는 영향이 없어요', 1500); await A().fadeOut(); }
+      await n.go();
+    } catch (e) { console.warn('[다시 보기]', id, e); A().toast('<span class="ico">⚠</span><span>이 장면을 끝까지 보여 주지 못했어요</span>'); }
+    await A().fadeOut(); A().endScene(); await A().s2cgOff(); A().SPECIAL = null; LoveHubS2.end();
+    await homeward(back);
+  }
+  // 5월 · 6월 앨범의 「다시 보기」 · 「다시 가기」를 감상실에서 눌렀을 때
+  const again = v => replay2(v.walk ? '5w:' + v.walk : v.trip === 'outing' ? '5t' : '6t');
 
   // ───────── 영상 ─────────
   function movieHtml() {
@@ -200,11 +226,12 @@ const LoveHub = (() => {
 
   // ───────── 화면 ─────────
   const HTML = { map: mapHtml, movie: movieHtml, music: musicHtml, chara: charaHtml, tips: tipsHtml, album: albumHtml };
-  function keepTop() { const s = el && el.querySelector('.pg .scr'); if (s) S.top[s.dataset.top + (S.tab === 'map' ? S.who : '')] = s.scrollTop; }
+  const topKey = s => s.dataset.top + (S.tab === 'map' ? S.mon + S.who : '');
+  function keepTop() { const s = el && el.querySelector('.pg .scr'); if (s) S.top[topKey(s)] = s.scrollTop; }
   function paint() {
     if (!el) return; const pg = el.querySelector('.pg'), f = document.activeElement, was = f && f !== el && pg.contains(f) && Object.keys(f.dataset)[0], wv = was && f.dataset[was]; pg.className = 'pg p-' + S.tab; pg.innerHTML = HTML[S.tab]();
     el.querySelectorAll('.nv [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
-    const s = pg.querySelector('.scr'); if (s) s.scrollTop = S.top[s.dataset.top + (S.tab === 'map' ? S.who : '')] || 0;
+    const s = pg.querySelector('.scr'); if (s) s.scrollTop = S.top[topKey(s)] || 0;
     if (was) { const b = [...pg.querySelectorAll(`[data-${was}]`)].find(x => x.dataset[was] === wv); if (b) b.focus({ preventScroll: true }); }
   }
   const back0 = v => { const s = $('#screen-title'); if (s) s.inert = v; };
@@ -215,6 +242,7 @@ const LoveHub = (() => {
     if (A().busy || playing) return; const t = q => e.target.closest(q); let b;
     if (t('[data-x]')) return close();
     if ((b = t('[data-t]'))) { keepTop(); SND.sfx('choice'); S.tab = b.dataset.t; return paint(); }
+    if ((b = t('[data-mon]'))) { keepTop(); SND.sfx('choice'); S.mon = +b.dataset.mon; return paint(); }
     if ((b = t('[data-w]'))) { keepTop(); SND.sfx('choice'); S.who = b.dataset.w; return paint(); }
     if ((b = t('[data-sc]'))) { SND.sfx('choice'); return replay(b.dataset.sc); }
     if ((b = t('[data-mv]'))) { SND.sfx('choice'); mStop(); await (b.dataset.mv === 'op' ? LoveCine.opening() : LoveCine.preview(+b.dataset.mv, true)); if (el) { SND.bgm('off'); SND.bgm('title'); } return; }
@@ -229,7 +257,7 @@ const LoveHub = (() => {
     if (t('[data-may]')) { SND.sfx('choice'); return LoveS2UI.gallery(); }
   }
   function open(tab) {
-    if (el) return Promise.resolve(); if (tab) S.tab = tab; seenC = new Map();
+    if (el) return Promise.resolve(); if (tab) S.tab = tab; reset();
     el = document.createElement('div'); el.id = 'hub';
     el.innerHTML = `<div class="bk" style="background-image:url(${A().ap('img/bg/rooftop_night.webp')})"></div><div class="fr"><nav class="nv"><h2><small>GALLERY</small>감상실</h2>${TABS.map(([k, t, e]) => `<button type="button" data-t="${k}"><small>${e}</small>${t}</button>`).join('')}<button type="button" class="ex" data-x>← 돌아가기</button></nav><div class="pg"></div></div>`;
     $('#stage').appendChild(el); back0(true); el.tabIndex = -1; el.focus({ preventScroll: true }); el.onclick = click; addEventListener('keydown', key, true); M.timer = setInterval(mTick, 250);
@@ -239,5 +267,7 @@ const LoveHub = (() => {
   // 다시 보기 도중 타이틀로 나온 경우 보던 자리로
   function resume() { let v = null; try { v = JSON.parse(sessionStorage.getItem('jr-hub')); sessionStorage.removeItem('jr-hub'); } catch (e) { /* */ } if (v && v.tab) { Object.assign(S, v); open(); } }
   const count = () => { const L = all(); return [L.filter(seen).length, L.length]; };
-  return { open, close, resume, replay, seen, title, hint, all, count, skip, branch, stage, TRACK, COMMON, S, M, has, reset: () => { seenC = new Map(); }, get on() { return !!el; } };
+  const countAll = () => { const a = count(); let b = [0, 0]; try { if (s2on()) b = LoveHubS2.count(); } catch (e) { console.warn('[감상실]', e); } return [a[0] + b[0], a[1] + b[1]]; };   // 타이틀에 적는 4월 ~ 6월 합계. 5월 기록에 문제가 있어도 타이틀은 열린다
+  const reset = () => { seenC = new Map(); if (s2on()) LoveHubS2.reset(); };
+  return { open, close, resume, replay, again, seen, title, hint, all, count, countAll, skip, branch, stage, TRACK, COMMON, S, M, has, reset, get on() { return !!el; } };
 })();

@@ -69,7 +69,7 @@
   }
   function lineHtml(l,roster,faceFor,me){
     if(l.ask!==undefined)return '';
-    if(l.ill)return /^img\/cg\/(?:ill|rom)_[a-z0-9_]+\.webp$/.test(l.ill)?`<figure class="rom-ill"><img src="${esc(l.ill)}" alt="${esc(l.title||'')}" loading="lazy" onerror="this.parentNode.remove()"><figcaption>🎬 ${esc(l.title||'')}</figcaption></figure>`:'';
+    if(l.ill)return /^img\/cg\/(?:ill|rom)_[a-z0-9_]+\.webp$/.test(l.ill)?`<figure class="rom-ill"><img src="${esc(l.ill)}" alt="${esc(l.title||'')}" loading="lazy" onerror="this.loading='eager';this.parentNode.hidden=true" onload="this.parentNode.hidden=false"><figcaption>🎬 ${esc(l.title||'')}</figcaption></figure>`:'';
     if(l.pick)return `<p class="rom-choice-record">나의 선택: ${esc(l.pick)}</p>`;
     if(l.who==='me')return `<p class="rom-line me"><b>${esc(me||'나')}</b><span>${esc(l.text)}</span></p>`;
     if(l.who&&roster[l.who]){const src=safePath(faceFor?.(l.who,l.expr));

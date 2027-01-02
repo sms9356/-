@@ -39,7 +39,7 @@ const LoveTrip = (() => {
   }
 
   // k: outing | pool, who: 이번 회차의 사람, rel: 관계. 다시 보기에서도 같은 함수를 쓴다
-  async function play(k, { who, rel, route }, A) {
+  async function play(k, { who, rel, route, only }, A) {
     const trip = T()[k], month = trip.month, day = k === 'outing' ? 21 : 26; let cg = null, cur = [];
     const off = () => { A.hide('all'); cur = []; };
     async function runOps(ops) {
@@ -67,16 +67,22 @@ const LoveTrip = (() => {
       mark(A, k, m => { m.play[key] = Math.max(m.play[key] || 0, r.star); }); if (r.star >= 3) A.fx(['sparkle']);
       await A.say({ who: null, text: r.text });
     }
+    // 연인에게만 이어지는 한 줄
+    async function ours(w) { if (w === who && rel === 'romance') { A.fx(['hearts']); await A.say({ who: null, text: k === 'outing' ? '(돌아서려는데 옷자락이 살짝 붙잡혔다. 「이따 버스에서 옆자리.」 작은 목소리였다. 고개를 끄덕이는 데 한참 걸렸다.)' : '(다들 저쪽에서 떠드는 사이, 새끼손가락이 잠깐 걸렸다가 풀렸다. 물보다 손끝이 더 오래 시원했다.)' }); } }
     async function meet() {
       const met = [];
       while (met.length < PICKS) {
         off(); if (cg) { await A.s2cg(null); cg = null; }
         const w = await choose(A, k, PICKS - met.length, met); if (!w || w === 'end') break;
         met.push(w); await runOps(trip.who[w].ops);
-        if (w === who && rel === 'romance') { A.fx(['hearts']); await A.say({ who: null, text: k === 'outing' ? '(돌아서려는데 옷자락이 살짝 붙잡혔다. 「이따 버스에서 옆자리.」 작은 목소리였다. 고개를 끄덕이는 데 한참 걸렸다.)' : '(다들 저쪽에서 떠드는 사이, 새끼손가락이 잠깐 걸렸다가 풀렸다. 물보다 손끝이 더 오래 시원했다.)' }); }
+        await ours(w);
         mark(A, k, m => { m.who[w] = 1; }); off(); if (cg) { await A.s2cg(null); cg = null; }
         A.toast(`<span class="ico">📷</span><span>${NAME[k]} <b>${CHARS[w].name}</b> · ${trip.who[w].title}</span>`);
       }
+    }
+    if (only) {   // LOVE_V72 감상실: 사람을 고르던 자리에서 그 사람 장면만. 앨범에도 적지 않는다
+      const at = trip.ops.findIndex(o => o[0] === 'pick'); await runOps(trip.ops.slice(0, at).filter(o => o[0] === 'bg').slice(-1));
+      await runOps(trip.who[only].ops); await ours(only); off(); if (cg) { await A.s2cg(null); cg = null; } return;
     }
     await A.card(`${month}월 ${day}일 ${k === 'outing' ? '금' : '토'}요일`, `${IC[k]} ${trip.title}`, k === 'outing' ? '상반기 단체 야유회' : '가고 싶은 사람만, 결국 열한 명', 1900);
     await runOps(trip.ops); off(); if (cg) { await A.s2cg(null); cg = null; }

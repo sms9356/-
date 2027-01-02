@@ -85,33 +85,40 @@ const LoveJuneUI = (() => {
     }
     const play = r => showHubAfter(async () => {
       const v = K().view(localStorage, r); if (!v || v.finished) return;
-      const day = v.day, rel = r.relationshipType, s0 = J().scene(r.route, day), s = SM() ? Object.assign({}, s0, { bg: SM().bgFor(6, r.route, day, s0.bg) }) : s0, B = X().BGM;
+      const day = v.day, rel = r.relationshipType;
       A().setMode(true, r.name, typeof LoveDept !== 'undefined' ? LoveDept.team(localStorage, r) : null); A().clearLog(); await A().fadeOut();
       const tr = typeof LoveTrip !== 'undefined' ? LoveTrip.on(6, day) : null;   // LOVE_V57 여름 여행
       if (tr) { await LoveTrip.play(tr, { who: r.characterId, rel, route: r.route }, A()); await A().fadeOut(); }
       const fifty = day === NR().FIFTY && rel === 'romance' && NR().fifty(r.characterId); if (fifty) { await fiftyPlay(r); await A().fadeOut(); }   // LOVE_V70 오십 일
+      const v2 = await dayShow(r, day, { v, trip: !!tr, commit: i => K().commit(localStorage, r, day, i) });   // 고르는 즉시 확정. 저장된 날짜와 다르면 쓰지 않는다
+      if (v2.finished) { await A().fadeOut(); A().endScene(); await ending(r, false); }
+    });
+    // LOVE_V72 그날의 이야기. o.commit 이 있으면 진행, 없으면 감상실의 다시 보기(놀이 · 점수 · 알림 · 하루 끝 장면 없이 이야기만)
+    async function dayShow(r, day, o) {
+      const live = !!o.commit, rel = r.relationshipType, s0 = J().scene(r.route, day), s = SM() ? Object.assign({}, s0, { bg: SM().bgFor(6, r.route, day, s0.bg) }) : s0, B = X().BGM;
       const sun = document.getElementById('s2sun'); if (sun) { if (s.bg[2]) sun.remove(); else sun.className = s.bg[1]; }
       await setScene(s.bg, WORK.includes(s.bg[0]) && day !== 19 ? null : 'casual', s.kind === 'common' ? B.common : s.kind === 'free' ? B.free : (B[rel] || 'calm'), day, r.route);
       const f0 = s.bg[3] ? null : firstFace(s.pre, r), ready = f0 && A().standReady ? A().standReady(f0) : null;
       await A().fadeIn();
-      if (!tr) await A().card(`6월 ${day}일 ${WD(day)}요일`, s.title, s.kind === 'route' ? `${ICON[rel]} ${kindName(s, r)}` : kindName(s, r), 1500);
+      if (live && !o.trip) await A().card(`6월 ${day}일 ${WD(day)}요일`, s.title, s.kind === 'route' ? `${ICON[rel]} ${kindName(s, r)}` : kindName(s, r), 1500);
       if (ready) await Promise.race([ready, new Promise(ok => setTimeout(ok, 1500))]);
       const act = stage(r, s.bg[3]);
       const cid = SM() && SM().juneCg(r.route, day), cgOn = cid ? await A().s2cg(cid) : false;   // 새 CG 는 선택지 전에 닫는다
       await act(s.pre, cgOn); if (cgOn) { act.off(); await A().s2cg(null); }
       if (s.kind === 'free') { const l = J().say(r.characterId, day); if (l) await act([[r.characterId, l[0], l[1]]]); }
-      if (SM() && SM().has(6, day)) { act.off(); await SM().play(6, day, r.characterId, A()); act.off(); }
-      const i = await A().ask(s.kind === 'free' ? '오늘은 어떻게 보낼까?' : '어떻게 할까?', s.choices.map(c => c.label));
-      const v2 = K().commit(localStorage, r, day, i), ch = s.choices[i];   // 고르는 즉시 확정. 저장된 날짜와 다르면 쓰지 않는다
+      if (live && SM() && SM().has(6, day)) { act.off(); await SM().play(6, day, r.characterId, A()); act.off(); }
+      const i = await A().ask(s.kind === 'free' ? '오늘은 어떻게 보낼까?' : '어떻게 할까?', s.choices.map(c => c.label), o.was);
+      const v2 = live ? o.commit(i) : null, ch = s.choices[i];
       await act(ch.lines);
       if (s.kind === 'route' && ch.effect[1] >= 3) A().fx([rel === 'romance' ? 'hearts' : 'sparkle']);
       await act(s.after); act.off();
-      await nearPlay(NR().beat({ rel, id: r.characterId, month: 6, day }), r, 6, day);   // LOVE_V70
-      const dh = delta(v.stats, v2.stats, rel); if (dh) A().toast(dh);
-      A().toast(`<span class="ico">📒</span><span>추억 <b>${esc(ch.memory)}</b></span>`);
-      A().hide('all');
-      if (v2.finished) { await A().fadeOut(); A().endScene(); await ending(r, false); }
-    });
+      if (live) {
+        await nearPlay(NR().beat({ rel, id: r.characterId, month: 6, day }), r, 6, day);   // LOVE_V70
+        const dh = delta(o.v.stats, v2.stats, rel); if (dh) A().toast(dh);
+        A().toast(`<span class="ico">📒</span><span>추억 <b>${esc(ch.memory)}</b></span>`);
+      }
+      A().hide('all'); return v2;
+    }
     async function ending(r, replay) {
       const v = K().view(localStorage, r); if (!v || !v.finished) return;
       const e = J().ending(r.route), rel = r.relationshipType, f0 = firstFace(e.lines, r);
@@ -151,7 +158,7 @@ const LoveJuneUI = (() => {
       if (a === 'j50') return showHubAfter(async () => { A().setMode(true, r.name, typeof LoveDept !== 'undefined' ? LoveDept.team(localStorage, r) : null); A().clearLog(); await A().fadeOut(); await fiftyPlay(r); });
       if (a === 'jraw') return download('jiryeok-love-phone-june-raw.json', rawSide());
     }
-    return { entry, list, begin, hub, act, album, inProgress, label, isBackup, backup, restore };
+    return { entry, list, begin, hub, act, album, inProgress, label, isBackup, backup, restore, show: { day: dayShow, ending: r => ending(r, true) } };   // show: 감상실의 다시 보기(LOVE_V72)
   }
   return { create };
 })();

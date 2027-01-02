@@ -10,7 +10,7 @@ const FX = (() => {
   function init(canvas) { cv = canvas; ctx = cv.getContext('2d'); }
   function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
   function on(m) { modes.add(m); kick(); }
-  function off(m) { modes.delete(m); }
+  function off(m) { modes.delete(m); if (m === 'gust') for (const p of parts) if (p.t === 'leaf') p.life = Math.min(p.life, R() * .45); }   // 바람(v7.2)은 그치면 잎도 바로 사라진다
   function clear(all) { modes.clear(); if (all) parts.length = 0; }   // all: 이미 날리던 입자까지 지운다(화면이 가려졌을 때만)
 
   const spawn = {

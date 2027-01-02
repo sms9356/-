@@ -10,7 +10,7 @@ const Game = (() => {
 
   // ───────── 이미지 불러오기 (동시 6개, 실패하면 다시 시도, 한 번 받은 그림은 계속 보관) ─────────
   const IMG = (() => {
-    const cache = new Map(), queue = []; let active = 0;
+    const cache = new Map(), queue = []; let active = 0, onFail = null;   // onFail: 끝내 못 받은 그림을 알릴 곳(v7.2, IMG.watch)
     const pump = () => { while (active < 6 && queue.length) { const job = queue.shift(); active++; job().then(() => { active--; pump(); }); } };
     function get(src, urgent) {
       let e = cache.get(src);
@@ -22,7 +22,7 @@ const Game = (() => {
           const go = () => {
             const im = new Image(); im.decoding = 'async';
             im.onload = () => { const fin = () => { e.img = im; res(true); done(); }; im.decode ? im.decode().then(fin, fin) : fin(); };
-            im.onerror = () => { if (++tries < 4) setTimeout(go, 300 * tries); else { cache.delete(src); res(false); done(); } };
+            im.onerror = () => { if (++tries < 4) setTimeout(go, 300 * tries); else { cache.delete(src); res(false); done(); if (onFail) onFail(src); } };
             im.src = src;
           };
           e.job = null; go();
@@ -32,14 +32,33 @@ const Game = (() => {
       cache.set(src, e); pump(); return e.p;
     }
     const all = (list, urgent) => Promise.all(list.map(s => get(s, urgent)));
-    return { get, all };
+    // v7.2: 끝내 못 받은 그림은 뒤에서 더 기다렸다가 다시 받아 본다(2 · 4 · 8 · 16 · 30 · 30초 뒤). 받으면 true, 끝까지 못 받으면 false
+    const waits = new Map();
+    function later(src) {
+      let w = waits.get(src); if (w) return w;
+      w = new Promise(res => { let n = 0; const again = () => setTimeout(() => get(src, true).then(ok => { if (ok || ++n >= 6) { waits.delete(src); res(ok); } else again(); }), Math.min(30000, 2000 * 2 ** n)); again(); });
+      waits.set(src, w); return w;
+    }
+    // 그림을 받아서 붙인다: 받으면 draw(), 못 받으면 miss() 를 하고, 그 그림을 아직 원하는 동안(want()) 뒤에서 계속 다시 받아 본다
+    function put(src, want, draw, miss) { const go = ok => { if (!want()) return; if (ok) { draw(); return; } if (miss) miss(); later(src).then(go); }; get(src, true).then(go); }
+    return { get, all, later, put, has: src => !!(cache.get(src) || {}).img, watch(f) { onFail = f; } };
   })();
   // v6.9: 그림 한 장이 늦게 와도 화면이 멈춘 듯 보이지 않게 한다. 1.2초 뒤 안내를 띄우고 7초가 지나면 기다리지 않고 이야기를 잇는다(그림은 뒤에서 계속 받는다)
+  // v7.2: 장소 배경 · 컷신 · 앨범처럼 CSS 배경으로 그리는 그림은 못 받아도 브라우저가 알려 주지 않고, 다시 받지도 않는다.
+  // 못 받은 그림이 뒤늦게 오면, 아직 그 그림을 쓰는 칸의 주소 끝에 #r 을 붙여 새로 그리게 한다(같은 주소를 다시 넣으면 실패한 그림을 그대로 쓴다)
+  const bgUsers = src => (src ? [...document.querySelectorAll('[style*="background-image"]')].filter(el => el.style.backgroundImage.includes(src)) : []);
+  const bgRedraw = src => { for (const el of bgUsers(src)) { const v = el.style.backgroundImage; if (!v.includes(src + '#r')) el.style.backgroundImage = v.replace(src, () => src + '#r'); } };
+  const bgWait = new Map();   // 그림 주소 → 기다리는 동안 같은 그림을 또 청했는지
+  function bgHeal(src) { if (!src) return; if (bgWait.has(src)) { bgWait.set(src, true); return; } bgWait.set(src, false); IMG.later(src).then(ok => { const again = bgWait.get(src); bgWait.delete(src); if (ok) bgRedraw(src); else if (again || bgUsers(src).length) bgHeal(src); }); }
+  // 받기 전에 먼저 그려 두는 CSS 배경(엔딩 자막 · 흐르는 앨범): 받으면 그 칸을 다시 그리고(브라우저 쪽 받기만 실패했을 수 있다), 못 받으면 뒤에서 기다린다. 이미 받아 둔 그림이면 다시 그리지 않는다
+  const bgNeed = (src, urgent) => { if (!src) return; const had = IMG.has(src), g = IMG.get(src, urgent); g.then(ok => { if (!ok) bgHeal(src); else if (!had) bgRedraw(src); }); };
+  IMG.watch(src => setTimeout(() => { if (!bgWait.has(src) && bgUsers(src).length) bgHeal(src); }, 1500));   // 그 밖의 곳에서 끝내 못 받은 그림: 잠시 뒤에도 그 그림을 쓰는 칸이 있으면 다시 받아서 그린다. 이미 기다리는 줄이 있으면 그 줄이 끝날 때 쓰는 칸을 다시 본다
   let picWaits = 0;
   async function picWait(src, ms = 7000) {
     const st = document.querySelector('#stage'); let t1, t2; picWaits++;
     t1 = setTimeout(() => st.classList.add('picwait'), 1200);
-    const r = await Promise.race([IMG.get(src, true), new Promise(z => { t2 = setTimeout(() => z('late'), typeof ms === 'number' ? ms : 7000); })]);
+    let late = false; const g = IMG.get(src, true); g.then(ok => { if (!ok) bgHeal(src); else if (late) bgRedraw(src); });   // 못 받았으면 뒤에서 다시 받아 그 그림을 쓰는 칸에 그린다(칸을 나중에 그려도 놓치지 않는다). 7초 넘게 걸려 먼저 그려 둔 뒤에 왔으면 그 칸을 다시 그린다(브라우저 쪽 받기는 그사이 실패했을 수 있다)
+    const r = await Promise.race([g, new Promise(z => { t2 = setTimeout(() => z('late'), typeof ms === 'number' ? ms : 7000); })]); late = r === 'late';
     clearTimeout(t1); clearTimeout(t2); if (!--picWaits) st.classList.remove('picwait');
     return r;
   }
@@ -134,7 +153,7 @@ const Game = (() => {
   // ───────── 저장 ─────────
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   let storeWarned = false;
-  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { if (!storeWarned) { storeWarned = true; try { toast('<span class="ico">⚠</span><span>저장하지 못했어요. 브라우저 저장 공간이나 시크릿 모드를 확인하고, <b>설정 → 백업</b>을 받아 두세요</span>', 'minus'); } catch (x) { /* 화면이 아직 없음 */ } } return false; } };
+  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { if (!storeWarned && !document.hidden) { storeWarned = true; try { toast('<span class="ico">⚠</span><span>저장하지 못했어요. 브라우저 저장 공간이나 시크릿 모드를 확인하고, <b>설정 → 백업</b>을 받아 두세요</span>', 'minus'); } catch (x) { /* 화면이 아직 없음 */ } } return false; } };
   let SPECIAL = null;   // LOVE_V511_SP: 특별편 재생 중에는 본편 저장을 건드리지 않는다
   const save = () => { readFlush(); return G && !SPECIAL && store(SAVE_KEY, G); };
   function newState(name) {
@@ -142,9 +161,9 @@ const Game = (() => {
     return { name, day: 0, phase: 'interview', slot: 0, aff: z(), ev: z(), talk: z(), items: {}, msg: {}, today: {}, flags: {}, home: { plant: 0 }, focus: null,
       money: MONEY.start, work: 0, goods: {}, hob: {}, sig: {}, met: {}, know: {}, texted: {}, diary: {}, promise: null, fresh: 0, appts: [], calKnown: Object.fromEntries(CAL_KNOWN0.map(d => [d, 1])), facts: {}, vars: {}, v71mv: 1 };
   }
-  const album = () => { const a = load(ALBUM_KEY) || { ends: {} }; a.cgs = a.cgs || {}; a.ills = a.ills || {}; return a; };
+  const album = () => { let a = load(ALBUM_KEY); if (!a || typeof a !== 'object' || Array.isArray(a)) a = {}; if (!a.ends || typeof a.ends !== 'object') a.ends = {}; a.cgs = a.cgs || {}; a.ills = a.ills || {}; return a; };
   // 읽은 대사(v2.9): 빨리 넘기기는 기본으로 한 번 읽은 대사만 넘기고, 처음 보는 대사에서 멈춘다(설정에서 「전부」로 바꿀 수 있음)
-  const READ_KEY = 'jr-love-read-v1', READ = new Set(load(READ_KEY) || []);
+  const READ_KEY = 'jr-love-read-v1', READ = new Set((a => (Array.isArray(a) ? a : []))(load(READ_KEY)));
   let readDirty = 0;
   const readKey = o => { const t = (o.who || o.name || '') + '|' + o.text; let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
   const readFlush = () => { if (readDirty) { readDirty = 0; store(READ_KEY, [...READ]); } };
@@ -291,7 +310,7 @@ const Game = (() => {
     }
     if (s.src !== src) {
       const swap = !!s.src; s.src = src; const st = s;
-      IMG.get(src, true).then(() => { if (st.src !== src || sprites[id] !== st) return; st.img.src = st.img2.src = src; st.lit.style.webkitMaskImage = st.lit.style.maskImage = `url("${src}")`; requestAnimationFrame(() => st.el.classList.add('in')); if (swap) { st.el.classList.remove('swap'); void st.el.offsetWidth; st.el.classList.add('swap'); } });
+      const rq = st.rq = (st.rq || 0) + 1; IMG.put(src, () => st.rq === rq && st.src === src && sprites[id] === st, () => { st.img.src = st.img2.src = src; st.lit.style.webkitMaskImage = st.lit.style.maskImage = `url("${src}")`; requestAnimationFrame(() => st.el.classList.add('in')); if (swap) { st.el.classList.remove('swap'); void st.el.offsetWidth; st.el.classList.add('swap'); } });
     }
     s.el.classList.remove('out');
     const hpx = Math.round(900 * (170 + (c.h - 170) * .6) / 170 * (alt === 'sit' ? .74 : 1) * (typeof LOOK_H !== 'undefined' && LOOK_H[id + '/' + look] || 1));
@@ -322,14 +341,15 @@ const Game = (() => {
     const okLook = f2 || hr || !s.look || ['casual', 'coat', 'date', 'party', 'sport', 'sm1', 'sm2'].includes(s.look) || (typeof WARDROBE !== 'undefined' && WARDROBE[id] && Object.values(WARDROBE[id]).some(l => l.some(([k]) => k === s.look)));
     const box = reg && key && okLook && !s.alt && (f2 || !(typeof FACEX_SKIP !== 'undefined' && FACEX_SKIP.includes(id + '/' + (s.look || 'stand')))) ? reg[key] : null;
     const [a, b] = s.mood.querySelectorAll('img.fx'), cur = a.classList.contains('on') ? a : b.classList.contains('on') ? b : null;
-    if (!box) { if (cur) cur.classList.remove('on'); s.el.classList.remove('fxon'); s.fxKey = ''; return; }
+    if (!box) { a.classList.remove('on'); b.classList.remove('on'); s.el.classList.remove('fxon'); s.fxKey = ''; return; }
     const nx = cur === a ? b : a, src = ap(`img/ch/${id}/x_${f2 ? 'v2_' : hr ? HAIR.look + '_' : ''}${key}.webp`);
     if (s.fxKey === src && cur) return; s.fxKey = src;   // 파일 이름으로 비교해 늦게 받은 예전 옷의 조각이 새 옷에 붙지 않게 한다
-    IMG.get(src, true).then(() => {
-      if (sprites[id] !== s || s.fxKey !== src) return;
+    const rq = s.fxRq = (s.fxRq || 0) + 1;
+    IMG.put(src, () => sprites[id] === s && s.fxKey === src && s.fxRq === rq, () => {
+      const cur = a.classList.contains('on') ? a : b.classList.contains('on') ? b : null, nx = cur === a ? b : a;   // 붙일 칸은 그림이 온 지금 고른다(늦게 온 조각이 두 칸에 다 켜지지 않게)
       nx.src = src; nx.style.setProperty('--dx', box[0]); nx.style.setProperty('--dy', box[1]); nx.style.setProperty('--pw', box[2]);
       nx.classList.add('on'); if (cur) cur.classList.remove('on'); s.el.classList.add('fxon');
-    });
+    }, () => { a.classList.remove('on'); b.classList.remove('on'); s.el.classList.remove('fxon'); });   // 못 받은 동안에는 앞 표정 조각을 떼고 기본 얼굴로 둔다(깨진 조각 · 지난 표정이 남지 않게)
   }
   function mood(id, expr) {
     const s = sprites[id]; if (!s) return; const m = MOOD_LAYER[expr] || '';
@@ -385,7 +405,7 @@ const Game = (() => {
     d.classList.toggle('narr', !o.who && !o.name);
     d.classList.toggle('face', !!c);
     let name = '';
-    if (c) { name = c.name; d.style.setProperty('--who', c.color); const f = $('#dlg-face'); const im = f.querySelector('img'); const lk = sprites[o.who] ? sprites[o.who].look : dress, p = bustPath(o.who, o.expr, lk); f.classList.toggle('dressed', c.outfits.includes(lk)); if (f.dataset.src !== p) { f.dataset.src = p; IMG.get(p, true).then(() => { if (f.dataset.src !== p) return; const same = im.dataset.who === o.who; if (same && im.src && !fast()) { const old = im.cloneNode(); old.className = 'old'; f.appendChild(old); setTimeout(() => old.remove(), 420); } im.src = p; im.dataset.who = o.who; if (!same) { f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); } else { im.classList.remove('xin'); void im.offsetWidth; im.classList.add('xin'); } }); const md = $('#dlg-mood'); md.textContent = MOOD[o.expr] || ''; md.classList.remove('go'); void md.offsetWidth; if (md.textContent) md.classList.add('go'); } }
+    if (c) { name = c.name; d.style.setProperty('--who', c.color); const f = $('#dlg-face'); const im = f.querySelector('img'); const lk = sprites[o.who] ? sprites[o.who].look : dress, p = bustPath(o.who, o.expr, lk); f.classList.toggle('dressed', c.outfits.includes(lk)); if (f.dataset.src !== p) { f.dataset.src = p; const rq = f.rq = (f.rq || 0) + 1; IMG.put(p, () => f.rq === rq && f.dataset.src === p, () => { const same = im.dataset.who === o.who; if (same && im.src && !fast()) { const old = im.cloneNode(); old.className = 'old'; f.appendChild(old); setTimeout(() => old.remove(), 420); } im.src = p; im.dataset.who = o.who; if (!same) { f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); } else { im.classList.remove('xin'); void im.offsetWidth; im.classList.add('xin'); } }, () => { im.removeAttribute('src'); im.dataset.who = ''; }); const md = $('#dlg-mood'); md.textContent = MOOD[o.expr] || ''; md.classList.remove('go'); void md.offsetWidth; if (md.textContent) md.classList.add('go'); } }
     else if (o.who === 'me') { name = G ? G.name : (s2Name || '신입'); d.style.setProperty('--who', '#ff6f91'); }
     else if (o.name) { name = o.name; d.style.setProperty('--who', '#5b6a8f'); }
     // 이름표: 위에 호감도 하트, 아래에 이름과 팀명 · 직급
@@ -1012,7 +1032,7 @@ const Game = (() => {
   function hideUi(on) { $('#stage').classList.toggle('hideui', on); }
   async function card(big, sub = '', mini = '', hold = 1700) {
     const c = $('#card');
-    c.className = ''; c.innerHTML = `<div class="big">${fmt(big)}</div><div class="line"></div><div class="sub">${fmt(sub)}</div>${mini ? `<div class="mini">${fmt(mini)}</div>` : ''}`;
+    c.className = $('#fade').classList.contains('on') ? 'top' : ''; c.innerHTML = `<div class="big">${fmt(big)}</div><div class="line"></div><div class="sub">${fmt(sub)}</div>${mini ? `<div class="mini">${fmt(mini)}</div>` : ''}`;
     void c.offsetWidth; c.classList.add('on'); SND.sfx('page');
     await Promise.race([sleep(fast() ? 300 : hold), waitInput()]); waiter = null;
     c.classList.add('bye'); await sleep(420); c.className = ''; c.innerHTML = '';
@@ -1114,8 +1134,8 @@ const Game = (() => {
   function endScene() {
     romcgKey = null; sceneGen++; if (typeof LoveSummer !== 'undefined') LoveSummer.clear();
     if (typeof LoveRadio !== 'undefined') LoveRadio.off(true);
-    dress = null; wxAmb = null; hide('all'); cut(['off']); $('#cg').classList.remove('on'); $('#cg').innerHTML = ''; $('#cg').className = ''; $('#stage').classList.remove('cine', 'hideui');
-    FX.clear(true); ambient = null; $('#world').classList.remove('zoom'); $('#dim').className = ''; $('#dlg').classList.add('hidden');
+    dress = null; wxAmb = null; plAmb = null; illFxOff(); hide('all'); cut(['off']); $('#cg').classList.remove('on'); $('#cg').innerHTML = ''; $('#cg').className = ''; $('#stage').classList.remove('cine', 'hideui');
+    FX.clear(true); ambient = null; $('#world').classList.remove('zoom', 'lvcome', 'lvnear'); $('#dim').className = ''; $('#dlg').classList.add('hidden');
     if (phoneOpen) phone(['close']);
   }
   async function fadeOut() { $('#fade').classList.add('on'); await sleep(fast() ? 80 : 520); }
@@ -1127,7 +1147,7 @@ const Game = (() => {
       busyModal++;
       const m = $('#modal'); m.classList.remove('hidden');
       m.innerHTML = `<div class="sheet">${closable ? '<button class="x" data-close>✕</button>' : ''}${html}</div>`;
-      m.classList.toggle('zoomable', !!m.querySelector('.set, .help, .bak, .slots, .album, .note, .log, .log2, .look, .rom-box'));   // v5.8 휴대폰에서 글씨를 키울 창
+      m.classList.toggle('zoomable', !!m.querySelector('.set, .help, .bak, .slots, .album, .note, .log, .log2, .look, .rom-box') || (!!m.querySelector('.s2gal') && !$('#s2:not(.hidden)')));   // v5.8 휴대폰에서 글씨를 키울 창
       const done = v => { busyModal = Math.max(0, busyModal - 1); m.classList.add('hidden'); m.innerHTML = ''; m.onclick = null; modalClose = null; SND.sfx('click'); res(v); };
       modalClose = closable ? () => done(null) : null;
       m.onclick = e => { if (e.target.closest('[data-close]') || (closable && e.target === m)) done(null); };
@@ -1263,7 +1283,7 @@ const Game = (() => {
       ${sec('📈', '수습 평가', [`평가 점수 = 업무 점수 + 알게 된 취미 × 2 (S ${GRADE.S} · A ${GRADE.A} 이상)`, '아침 일찍 출근 · 내 자리 업무 · 야근으로 업무 점수가 올라요', '4월 15일 중간 면담에서 정한 목표는 평가 날 지부장님이 확인해요'])}
       ${sec('🎋', '사내 생활', ['🎵 장소와 시간마다 배경음과 주변 소리(사무실 · 카페 · 빗소리 · 밤 풀벌레 · 물결 · 거리)가 달라요. ⚙ 설정에서 배경음과 효과음 크기를 따로 맞출 수 있어요', '⚡ 평일 점심·퇴근 전에는 돌발 상황(${SUDDEN.length}가지)이 가끔 끼어들어요', '누군가와 이야기할 때, 나를 좋아하는 다른 동료가 질투할 때가 있어요', '꽤 가까워지면 사내 익명 게시판에 소문이 날 수도…', '가까운 동료가 몸살로 쉬는 날엔, 퇴근길에 챙겨 줄 수 있어요', '아침 책상에 이름 없는 포스트잇이 붙어 있으면, 단서를 보고 주인을 맞혀 보세요', '💬 밤마다 「지력상사 수다방」 단톡방에 새 대화가 올라와요. 대화가 실시간으로 이어지고, 가끔 약속 제안도 와요', '💻 집 책상 위 노트북으로 지력그램(스토리) · 오늘 일정 · 이메일 · 단톡방을 볼 수 있어요', '🏋️ 새 장소: 헬스장 · 미술관 · 꽃집', '💌 가까워지면 동료가 밤에 먼저 개인톡을 보내요. 사진이 올 때도, 약속을 잡자고 할 때도 있어요', '🛍️ 노트북 「지력몰」에서 선물을 주문하면 다음 날 아침 도착 · 🃏 「짝 맞추기」는 하루 한 번 기분 전환', '📢 메신저 맨 위 「사내 공지」방: 공지 확인 · 가끔 퀴즈 이벤트(상품권)', '📱 휴대폰 홈 화면과 💻 노트북은 같은 앱 · 같은 기록이에요. 메신저 「연락처」 탭에서 상태 메시지와 프로필을 볼 수 있어요', '📸 지력그램 「👤 내 계정」에서 사진첩 사진으로 하루 한 번 글을 올려요. 다음 날 아침 동료 댓글 · ♥ 답글로 호감 +1', '🪪 점심 지도 아래의 「구내식당」(식권) · 「밖에서 먹기」, 오후 3시의 업무 고르기, 4월 13일 당일 출장이 생겼어요. 휴대폰 「사원증」 앱에서 식단표와 사내 안내도를 볼 수 있어요', '🔀 고른 선택지는 「나의 스타일」(성실 · 다정 · 재치)로 쌓이고, 점수가 높으면 그 스타일만 고를 수 있는 선택지가 생겨요. 오후 3시에 가끔 이어지는 「견적서 사건」은 앞에서 고른 대로 장면이 달라지고, 동료들은 날씨 · 요일 · 어제 있었던 일에 맞춰 다른 인사를 해요. 「사원증」 앱 → 나의 스타일', '🍀 휴대폰 · 노트북의 「데일리」 앱: 오늘의 운세(행운의 동료를 만나면 ♥+1) · 주간 미션(보상) · 동네 스탬프 북(가 본 곳 수만큼 보상)', '🎉 동네 축제 기간엔 그 장소에 동료가 자주 나와요. 만나면 「함께 즐기기」로 호감이 더 올라요 (달력 · 지도에 표시)', '⛰️ 새 야외 장소: 뒷산 둘레길 · 도심 캠핑장(주말) · 강변 자전거길 · 야시장', '📅 달력에서 날짜를 누르면 그날의 일정이 모두 보여요. 평일 퇴근 후 「내 일정」(공부 · 헬스 · 부업 · 안부 전화)을 등록하고, 메모를 남기고, 약속도 바로 신청할 수 있어요', '💬 화면 위 톡 버튼으로 언제든 메신저를 열고, 동료에게 먼저 톡을 보낼 수 있어요(직접 입력 · 빠른 답장 · 이모티콘). 낮에 먼저 온 톡에 바로 답하면 더 좋아해요', '🎽 4월 15일 사내 공지에서 동호회(러닝 · 보드게임 · 사진 · 그림)에 가입할 수 있어요. 매주 정해진 요일, 퇴근 지도에서 「동호회 모임」', '🔔 휴대폰 홈과 노트북에 같은 알림이 모여요 · 아주 가까워지면 세 번째 개인톡이 와요', '💰 돈 버는 법: 💼 부업(하루 한 번 오탈자 찾기) · 🏷️ 중고 장터(물건 팔기) · 🏅 업무 ' + BONUS_STEP + '점마다 성과급 · 🃏 짝 맞추기 상금 · 📢 퀴즈 상품권', '4월 23일은 첫 월급날 · 4월 26일엔 내가 만든 「지력 위클리」 창간호', '창립기념일 전날 밤, 마음 결재 서류를 써 둘 수 있어요'])}
       ${sec('🌿', '4월이 끝난 뒤', ['4월 엔딩을 본 사람과의 관계로 타이틀의 「5월 이야기」가 열려요. 하루에 한 장면씩, 고르는 즉시 저장돼요', '5월을 완주한 회차에서 6월 이야기가 이어져요', '🏕️ 5월 21일은 단체 야유회, 🏊 6월 26일은 여름 여행이에요. 한 번에 세 사람을 만나고, 못 만난 사람은 앨범의 「다시 가기」로 만날 수 있어요', '🖼 5월 · 6월 앨범의 잠긴 그림에는 언제 볼 수 있는지 적혀 있어요', '🎬 「번외 특별편」은 지부장의 눈으로 보는 이야기예요. 언제든 시작할 수 있고 본편에 영향이 없어요'])}
-      ${sec('🎙', '보이는 라디오 · 감상실 (v7.1)', ['평일 점심에 가끔 「보이는 지력 라디오」가 열려요. 진행자는 방송마다 바뀌고, 나는 채팅을 올리는 막내 작가예요. 방송을 들어도 점심시간은 그대로 남아요', '타이틀의 「감상실」에서 본 장면 다시 보기 · 영상 · 음악 · 인물 도감 · 용어 사전을 볼 수 있어요. 다시 보기는 저장과 호감도를 바꾸지 않아요', '대사에서 밑줄 친 말을 누르면 뜻이 나와요. ⚙ 설정 → 🎨 화면 꾸미기에서 대사창 모양 · 글꼴 · 말소리를 바꿀 수 있어요'])}
+      ${sec('🎙', '보이는 라디오 · 감상실', ['평일 점심에 가끔 「보이는 지력 라디오」가 열려요. 진행자는 방송마다 바뀌고, 나는 채팅을 올리는 막내 작가예요. 방송을 들어도 점심시간은 그대로 남아요', '타이틀의 「감상실」에서 본 장면 다시 보기 · 영상 · 음악 · 인물 도감 · 용어 사전을 볼 수 있어요. 다시 보기는 저장과 호감도를 바꾸지 않아요', '감상실의 「이야기 지도」는 4월 · 5월 · 6월로 나뉘어요. 다시 볼 때는 다른 답도 마음껏 골라 볼 수 있고, 전에 고른 답에는 대부분 「골라 본 말」이 붙어요', '이야기 지도의 「처음 보기」는 이미 지나간 날에 새로 생긴 장면이에요. 보고 나면 본 장면으로 남아요', '대사에서 밑줄 친 말을 누르면 뜻이 나와요. ⚙ 설정 → 🎨 화면 꾸미기에서 대사창 모양 · 글꼴 · 말소리를 바꿀 수 있어요'])}
       ${sec('⌨️', '조작', ['Space · Enter · 클릭: 다음 대사 / 숫자 1~9: 선택지', 'Ctrl 누르고 있기: 빨리 넘기기 / H 또는 우클릭: 대화창 숨기기 / F: 전체 화면', '휴대폰: 화면 위 단추로 자동 · 스킵 · 기록 · 숨기기 (5월 · 6월 · 번외에서도 똑같이 쓸 수 있어요)', '진행은 장면마다 자동 저장 · 설정의 「백업 · 복원」 하나로 4월부터 6월, 번외 기록까지 모두 옮길 수 있어요'])}
       <p class="fic">등장인물의 이야기와 대사는 모두 이 게임을 위해 지은 거예요.</p></div></div><div class="row"><button class="btn" data-close>닫기</button></div>`);
   }
@@ -1388,11 +1408,11 @@ const Game = (() => {
   const nextWorkday = d => { let x = d + 1; while (x < TOTAL_DAYS && WD(x) >= 5) x++; return x; };
 
   // 선택지 화면(대본의 ? 선택지와 같은 모양). 고른 번호를 돌려준다
-  async function ask(q, texts) {
+  async function ask(q, texts, was) {   // was(v7.2): 다시 보기에서 「골라 본 말」로 표시할 번호
     skip = false; refreshHud();
     const box = $('#choices');
     box.style.zIndex = phoneOpen ? 47 : ''; box.classList.toggle('phone', phoneOpen);
-    box.innerHTML = `<div class="q">${fmt(q || '')}</div>` + texts.map((t, i) => `<button data-i="${i}">${fmt(t)}</button>`).join('');
+    box.innerHTML = `<div class="q">${fmt(q || '')}</div>` + texts.map((t, i) => `<button data-i="${i}"${was && was.includes(i) ? ' class="was"' : ''}>${fmt(t)}</button>`).join('');
     box.classList.add('on'); $('#dlg').classList.remove('done');
     const i = await new Promise(r => { box.onclick = e => { const b = e.target.closest('button'); if (b) r(+b.dataset.i); }; choiceKey = r; });
     choiceKey = null; box.classList.remove('on'); box.innerHTML = ''; SND.sfx('choice');
@@ -4025,7 +4045,7 @@ const Game = (() => {
     if (list.length < 3) return;
     list = list.map(r => [ap(r[0]), ...r.slice(1)]);
     await Promise.all(list.slice(0, 4).map(r => picWait(r[0], true)));
-    list.slice(4).forEach(r => IMG.get(r[0]));
+    list.slice(4).forEach(r => bgNeed(r[0]));   // v7.2: 받기 전에 그려 두는 사진. 받으면 그 칸을 다시 그리고, 못 받으면 뒤에서 다시 받는다
     const c = id && CHARS[id], n = list.length, W = 1280, CW = 400, GAP = 440, START = W + CW / 2 + 20;
     const tilt = i => (((i * 7919) % 13) / 13 * 2 - 1) * 4;   // 장마다 정해진 기울기(-4~4도)
     const el = document.createElement('div'); el.id = 'reel';
@@ -4096,7 +4116,7 @@ const Game = (() => {
       <div class="last"><q>${fmt(ec[1])}</q><b>— ${c ? c.name : '지력상사 일동'}</b></div><div class="hint">누르면 빨리 넘어갑니다</div>`;
     $('#stage').appendChild(el); $('#hud').classList.add('off'); SND.bgm('ed');
     const phs = [...el.querySelectorAll('.ph')]; let i = 0;
-    pics.slice(2).forEach(n => IMG.get(ap(`img/cg/${cgFile(n)}.webp`)));
+    pics.slice(2).forEach(n => bgNeed(ap(`img/cg/${cgFile(n)}.webp`)));   // v7.2: 위와 같다
     const tm = setInterval(() => { if (phs.length < 2) return; phs[i].classList.remove('on'); i = (i + 1) % phs.length; phs[i].classList.add('on'); }, 4600);
     await sleep(60); el.classList.add('go');
     const roll = el.querySelector('.in');
@@ -4313,7 +4333,7 @@ const Game = (() => {
     const el = $('#screen-title'), sv = load(SAVE_KEY), al = album();
     const week = sv ? dayLabel(sv) : '';
     const deco = Array.from({ length: 14 }, (_, n) => `<i class="${n % 3 ? 'ht' : 'sp'}" style="left:${4 + (n * 37) % 92}%;animation-delay:${-(n * 1.7) % 9}s;animation-duration:${8 + (n * 5) % 7}s;font-size:${16 + (n * 11) % 22}px">${n % 3 ? '♥' : '✦'}</i>`).join('');
-    el.innerHTML = `<div class="back">${BG.render('rooftop', 'eve')}</div><div class="veil"></div><div class="deco">${deco}</div>
+    el.innerHTML = `<div class="back"></div><div class="veil"></div><div class="deco">${deco}</div>
       <div class="cast"><div class="slot s1"><img alt=""><img alt=""></div><div class="slot s0"><img alt=""><img alt=""></div></div>
       <div class="bubble"><p></p><div class="who"><b></b><small></small></div></div>
       <div class="logo"><div class="co">JIRYEOK TRADING CO. · 지력상사</div><h1><span>내 마음,</span><span><i>결재</i> 바랍니다</span></h1><div class="tagline">직장인 연애 시뮬레이션<em>수습 한 달, 오늘은 누구와 퇴근하시겠습니까?</em></div><div class="stamp">결재<br>대기</div></div>
@@ -4322,10 +4342,12 @@ const Game = (() => {
         ${sv ? '<button class="btn sub" data-go="new"><span>💌</span>4월 새 이야기</button>' : ''}
         ${typeof LoveS2UI !== 'undefined' ? (() => { const i = LoveS2UI.titleInfo(); return `<button class="btn sub${i.locked ? ' lockd' : ''}" data-go="may"><span>🌿</span>5월 이야기<small>${i.sub}</small></button>`; })() : ''}
         ${anySlot() ? '<button class="btn sub" data-go="slots"><span>💾</span>불러오기</button>' : ''}
-        <button class="btn sub" data-go="album"><span>📖</span>${typeof LoveHub !== 'undefined' ? '감상실' : '관계·CG 회상'}<small>${typeof LoveHub !== 'undefined' ? (c => '장면 ' + c[0] + ' / ' + c[1])(LoveHub.reset() || LoveHub.count()) : Object.keys(al.ends).length + ' / ' + (CHAR_IDS.length + 1)}</small></button>
+        <button class="btn sub" data-go="album"><span>📖</span>${typeof LoveHub !== 'undefined' ? '감상실' : '관계·CG 회상'}<small>${typeof LoveHub !== 'undefined' ? (c => '장면 ' + c[0] + ' / ' + c[1])(LoveHub.reset() || LoveHub.countAll()) : Object.keys(al.ends).length + ' / ' + (CHAR_IDS.length + 1)}</small></button>
         <div class="pair">${SCENES.ex_gpt_01 || SCENES.sp_gpt_1 ? `<button class="btn sub" data-go="spmenu" title="지피티 시점 · 본편 저장과 무관"><span>🎬</span>번외 특별편</button>` : ''}<button class="btn sub" data-go="set"><span>⚙️</span>설정</button></div></div>
       <div class="roster">${CHAR_IDS.map(id => `<button data-who="${id}" title="${CHARS[id].name}" style="--c:${CHARS[id].color}"><img src="${facePath(id, 'smile')}" alt="${CHARS[id].name}"></button>`).join('')}</div>
-      <div class="ver">v7.1 · 감상실 · 오프닝 · 보이는 라디오 · 매일 만나는 하루 끝 장면 · 함께한 지 50일 · 4월 수습과 파티 뒤 히든 장면 · 처음 보는 얼굴 10편 · 5월 부서 선택 · 출장 · 산책 지도 · 6월 여름 여행 · 번외 3편</div>`;
+      <div class="ver">v7.2 · 5월과 6월 장면 다시 보기 · 감상실 · 오프닝 · 보이는 라디오 · 매일 만나는 하루 끝 장면 · 함께한 지 50일 · 4월 수습과 파티 뒤 히든 장면 · 처음 보는 얼굴 10편 · 5월 부서 선택 · 출장 · 산책 지도 · 6월 여름 여행 · 번외 3편</div>`;
+    // v7.2: 타이틀 배경은 그림을 받은 뒤에 붙인다(먼저 붙이면 브라우저 쪽 받기가 실패해도 알 길이 없다). 못 받으면 타이틀이 떠 있는 동안 뒤에서 계속 다시 받는다
+    { const bk = el.querySelector('.back'), p = BG.img('rooftop', 'eve'), draw = () => { bk.innerHTML = BG.render('rooftop', 'eve'); }; if (p) IMG.put(p, () => bk.isConnected, draw); else draw(); }
     // 주인공 자리: 5초마다 다음 사람으로 넘어간다. 아래 얼굴을 누르면 그 사람이 나온다
     let cur = Math.floor(Math.random() * CHAR_IDS.length), turn = 0;
     const slots = [...el.querySelectorAll('.slot')].reverse(), bub = el.querySelector('.bubble');
@@ -4615,10 +4637,14 @@ const Game = (() => {
     SND.set('on', opt.on); SND.set('bgm', opt.bgm); SND.set('sfx', opt.sfx);
     FX.init($('#fx')); fit(); addEventListener('resize', fit);
     if (typeof LoveVN !== 'undefined') LoveVN.init();   // v7.1
-    addEventListener('pagehide', readFlush);
+    addEventListener('pagehide', readFlush); document.addEventListener('visibilitychange', () => { if (document.hidden) readFlush(); });   // 휴대폰은 뒤로 간 화면을 소리 없이 닫기도 한다(v7.2)
+    // v7.2: 어디서든 그림 한 장이 깨지면 깨진 그림 표시를 숨기고, 2 · 4 · 8 · 16 · 30초 뒤에 다시 받아 본다(사이트가 새로 올라가는 동안 · 잠깐 끊긴 통신). 받으면 다시 보이고, 같은 그림을 배경으로 쓰는 칸(컷 뒤의 흐린 바탕)도 다시 그린다
+    document.addEventListener('error', e => { const im = e.target; if (!im || im.tagName !== 'IMG' || !im.getAttribute('src')) return; const n = +(im.dataset.retry || 0), src = im.getAttribute('src'); im.dataset.retry = n + 1; im.style.visibility = 'hidden'; if (n < 5) setTimeout(() => { if (im.isConnected && im.getAttribute('src') === src) { im.removeAttribute('src'); im.setAttribute('src', src); } }, Math.min(30000, 2000 * 2 ** n)); }, true);
+    document.addEventListener('load', e => { const im = e.target; if (im && im.tagName === 'IMG' && im.dataset.retry) { delete im.dataset.retry; im.style.visibility = ''; bgRedraw(im.getAttribute('src')); } }, true);
     // v5.8 세로 화면: 되는 기기(안드로이드)에서는 한 번 눌러 가로 전체 화면으로, 아이폰은 안내만
     { const rh = $('#rotate-hint'); if (rh && screen.orientation && screen.orientation.lock && document.documentElement.requestFullscreen) { rh.innerHTML = '<button type="button">📱 가로 전체 화면으로 보기</button>'; rh.querySelector('button').onclick = toggleFs; } }
     $('#stage').addEventListener('scroll', e => { e.target.scrollTop = 0; e.target.scrollLeft = 0; });
+    { const p = BG.img('rooftop', 'eve'); if (p) IMG.get(p, true); }   // v7.2: 타이틀 배경을 맨 먼저 받는다(타이틀은 이 그림을 받은 뒤에 붙인다)
     IMG.all([ap('img/group.webp'), ...CHAR_IDS.flatMap(id => [facePath(id), standPath(id), bustPath(id)])]).then(() => {
       for (const id of CHAR_IDS) { const c = CHARS[id]; IMG.all([...new Set((typeof FACE2 !== 'undefined' && FACE2.on && FACE2.ids.includes(id) ? FACE2.faces.filter(k => !(FACE2.not && FACE2.not[id] || []).includes(k)) : c.faces).flatMap(k => [bustPath(id, k), facePath(id, k)])), ...c.alts.map(k => standPath(id, k)), ...c.cuts.map(k => cutPath(id, k))]); }
     });
@@ -4678,7 +4704,7 @@ const Game = (() => {
       f.classList.toggle('dressed', c.outfits.includes(st.dress));
       d.classList.remove('hidden', 'narr'); d.classList.add('face', 'done'); d.style.setProperty('--who', c.color);
       $('#dlg-name').textContent = c.name; $('#dlg-text').textContent = sample[st.expr] || sample.smile;
-      f.dataset.src = p; IMG.get(p, true).then(() => { if (f.dataset.src === p) f.querySelector('img').src = p; });
+      f.dataset.src = p; IMG.put(p, () => f.dataset.src === p, () => { f.querySelector('img').src = p; }, () => f.querySelector('img').removeAttribute('src'));
       const md = $('#dlg-mood'); md.textContent = MOOD[st.expr] || ''; md.classList.remove('go'); void md.offsetWidth; if (md.textContent) md.classList.add('go');
       speaker(st.a); mood(st.a, st.expr); if (AURA_BY_EXPR[st.expr]) aura(st.a, AURA_BY_EXPR[st.expr]);
     };

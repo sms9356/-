@@ -70,9 +70,9 @@ const LoveDept = (() => {
         list(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       }, false);
   }
-  function player(run, day, A, st) {
+  function player(run, day, A, st, rec) {   // rec(v7.2): 감상실에서 다시 볼 때의 부서와 답. 기록은 읽지도 쓰지도 않는다
     const who = run.characterId, love = run.relationshipType === 'romance'; let cur = [], bg = null, wx = null, picked = null, call = false;
-    const r = of(st, run), d = r.dept ? T().depts[r.dept] : null;
+    const r = rec || of(st, run), d = r.dept ? T().depts[r.dept] : null;
     const off = () => { A.hide('all'); cur = []; };
     const sky = () => { if (SM() && bg) SM().weather(5, day, bg, { route: run.route, wet: false, force: wx || (bg[1] === 'night' ? 'clear' : 'sun') }); };
     async function place(b, t, dress, bgm) {
@@ -96,8 +96,8 @@ const LoveDept = (() => {
           const n = T().night[who] || T().night.normal, s = who === 'normal' ? n.here_pal : n[(same(d, who) ? 'here' : 'away') + (love ? '_love' : '_pal')] || n.away_pal;
           await place(...NIGHT[d.city], 'casual', love ? 'love' : 'calm'); call = !same(d, who); await ops(s); call = false;
         } else if (o[0] === 'ask') {
-          const c = K[await A.ask(o[1], o[2].map(x => x.t))];
-          if (PICK.includes(day)) { picked = c; A.toast(`<span class="ico">${STYLE[c][0]}</span><span>나의 방식 <b>${STYLE[c][1]}</b></span>`); }
+          const c = K[await A.ask(o[1], o[2].map(x => x.t), rec && rec.mine && rec.picks[day] ? [K.indexOf(rec.picks[day])] : null)];
+          if (!rec && PICK.includes(day)) { picked = c; A.toast(`<span class="ico">${STYLE[c][0]}</span><span>나의 방식 <b>${STYLE[c][1]}</b></span>`); }
           await ops(o[2][K.indexOf(c)].ops);
         }
       }
@@ -105,25 +105,38 @@ const LoveDept = (() => {
     return { ops, off, say, place, get picked() { return picked; } };
   }
   const WD = d => ['월', '화', '수', '목', '금', '토', '일'][(d + 4) % 7];
+  const head = (day, r, A) => A.card(`5월 ${day}일 ${WD(day)}요일`, `${icon(day)} ${titleOf(r, day)}`, day === 4 ? '부서 배치 면담' : T().depts[r.dept].name + (icon(day) === '🚄' ? ` · ${T().depts[r.dept].city} 출장 ${day === 17 ? '첫날' : '둘째 날'}` : ''), 1700);
+  async function placed(p, run, d, A) {   // 희망 부서를 적은 뒤
+    A.setMode(true, run.name, d.name);
+    await A.say({ who: null, text: `(빈칸에 적었다. 「${d.name}」. 글씨가 생각보다 또박또박했다.)` });
+    await p.ops(T().after); p.off();
+    const w = T().pick[run.characterId]; if (w) await p.ops(d.lead === run.characterId ? w.same : w.away);
+  }
+  async function curtain(d, s, A) {   // 부서의 결말
+    const e = d.ends[s]; A.fx(['confetti']); await A.card(`${d.name}의 5월`, `「${e[0]}」`, `${STYLE[s][0]} ${STYLE[s][1]}의 결말`, 2600); await A.say({ who: null, text: `(${e[1]})` }); A.fx(['confetti', 'off']);
+  }
+  // LOVE_V72 감상실의 다시 보기: 같은 장면을 보여 주고 아무것도 적지 않는다. rec = { dept, picks, mine(내가 실제로 고른 답인가) }
+  async function again(run, day, rec, A) {
+    const d = T().depts[rec.dept], p = player(run, day, A, null, rec); await head(day, rec, A);
+    if (day === 4) { await p.ops(T().intro); p.off(); await placed(p, run, d, A); }
+    else { await p.ops(d.days[day].ops); if (day === 27) { p.off(); await curtain(d, style(rec.picks), A); } }
+    p.off(); A.setDress(null);
+  }
   // 하루치를 끝까지 보여 주고 나서 적는다. 중간에 닫으면 그날은 처음부터 다시 볼 수 있다
   async function play(run, day, A, st = localStorage) {
     const r = of(st, run); if (next(r) !== day) return false;
-    const p = player(run, day, A, st);
-    await A.card(`5월 ${day}일 ${WD(day)}요일`, `${icon(day)} ${titleOf(r, day)}`, day === 4 ? '부서 배치 면담' : T().depts[r.dept].name + (icon(day) === '🚄' ? ` · ${T().depts[r.dept].city} 출장 ${day === 17 ? '첫날' : '둘째 날'}` : ''), 1700);
+    const p = player(run, day, A, st); await head(day, r, A);
     if (day === 4) {
       const seen = obj(A.album().dept) && A.album().dept.seen;
       await p.ops(seen ? T().intro.filter(o => o[0] === 'bg').concat(T().intro.filter(o => o[0] === 'l').slice(0, 2)) : T().intro); p.off();
-      const k = await pickDept(A), d = T().depts[k]; choose(st, run, k); mark(A, m => { m.seen = 1; }); A.setMode(true, run.name, d.name);
-      await A.say({ who: null, text: `(빈칸에 적었다. 「${d.name}」. 글씨가 생각보다 또박또박했다.)` });
-      await p.ops(T().after); p.off();
-      const w = T().pick[run.characterId]; if (w) await p.ops(d.lead === run.characterId ? w.same : w.away);
+      const k = await pickDept(A), d = T().depts[k]; choose(st, run, k); mark(A, m => { m.seen = 1; }); await placed(p, run, d, A);
       A.toast(`<span class="ico">📁</span><span>5월의 자리 <b>${d.name}</b> · 사수 ${CHARS[d.lead].name}</span>`);
     } else {
       const d = T().depts[r.dept]; await p.ops(d.days[day].ops); finish(st, run, day, p.picked);
       if (day === 27) {
         const s = style(r.picks), e = d.ends[s], first = !(endsOf(A.album())[r.dept] || {})[s];
-        p.off(); A.fx(['confetti']); await A.card(`${d.name}의 5월`, `「${e[0]}」`, `${STYLE[s][0]} ${STYLE[s][1]}의 결말`, 2600); await A.say({ who: null, text: `(${e[1]})` }); A.fx(['confetti', 'off']);
-        mark(A, m => { (m.ends[r.dept] = m.ends[r.dept] || {})[s] = 1; });
+        mark(A, m => { (m.ends[r.dept] = m.ends[r.dept] || {})[s] = 1; });   // 결말 제목이 떠 있을 때 닫아도 앨범에 남는다
+        p.off(); await curtain(d, s, A);
         A.toast(`<span class="ico">🏢</span><span>${first ? '새 부서 결말' : '부서 결말'} <b>${e[0]}</b> · ${got(A.album())}/${total()}</span>`);
       }
     }
@@ -144,6 +157,6 @@ const LoveDept = (() => {
     const e = endsOf(al);
     return T().order.map(k => { const d = T().depts[k], g = e[k] || {}; return `<div class="s2gal"><div class="hd"><img src="${Game.s2.facePath(d.lead)}" alt=""><b>${d.name} ${Object.keys(g).length} / 3</b></div><div class="rows">${K.split('').map(s => (g[s] ? `<div class="en on"><span class="rb">${STYLE[s][0]} ${STYLE[s][1]}</span><b>${d.ends[s][0]}</b><p>${d.ends[s][1]}</p></div>` : `<div class="en"><span class="rb">${STYLE[s][0]} ${STYLE[s][1]}</span><b>🔒 ???</b><small>이 방식을 가장 많이 고르면 열려요</small></div>`)).join('')}</div></div>`; }).join('');
   }
-  return { KEY, DAYS, PICK, STYLE, check, read, of, choose, finish, restart, style, next, today, behind, team, titleOf, icon, play, row, askNew, album, got, total, nightBg: (st, run) => { const r = of(st, run); return r.dept ? NIGHT[T().depts[r.dept].city] : null; } };
+  return { KEY, DAYS, PICK, STYLE, check, read, of, choose, finish, restart, style, next, today, behind, team, titleOf, icon, play, again, row, askNew, album, got, total, nightBg: (st, run) => { const r = of(st, run); return r.dept ? NIGHT[T().depts[r.dept].city] : null; } };
 })();
 if (typeof module === 'object' && module.exports) module.exports = LoveDept;

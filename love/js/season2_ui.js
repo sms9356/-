@@ -105,10 +105,10 @@ const LoveS2UI = (() => {
     const cells = [];
     for (let i = 0; i < 5; i++) cells.push('<i class="pad"></i>');   // 5월 1일이 토요일
     for (let d = 1; d <= 31; d++) {
-      const e = S2().dayScene(r.route, d), ev = e.kind === 'free' ? evOf(d) : null;
+      const e = VO().scene(S2().dayScene(r.route, d)), ev = e.kind === 'free' ? evOf(d) : null, mem = a => (e.choices[a.choice] || a).memory;   // LOVE_V72 말투 파일의 제목 · 추억
       const dp = !!DP() && DP().DAYS.includes(d), ic = e.kind === 'common' ? '🏢' : e.kind === 'route' ? ICON[r.relationshipType] : ev ? evIc(ev) : dp ? DP().icon(d) : '';
       const tip = e.kind === 'free' ? (ev ? ev.t : dp ? (DP().icon(d) === '🚄' ? '출장' : '부서 이야기') : '자유 일정') : e.title;
-      cells.push(`<i class="${d === r.day ? 'now' : ''}${done[d] ? ' ok' : ''} k-${e.kind}" title="${esc(`5월 ${d}일 · ${tip}${done[d] ? ' — ' + done[d].memory : ''}`)}"><b>${d}</b><span>${done[d] ? '✓' : ic}</span></i>`);
+      cells.push(`<i class="${d === r.day ? 'now' : ''}${done[d] ? ' ok' : ''} k-${e.kind}" title="${esc(`5월 ${d}일 · ${tip}${done[d] ? ' — ' + mem(done[d]) : ''}`)}"><b>${d}</b><span>${done[d] ? '✓' : ic}</span></i>`);
     }
     return `<div class="s2cal"><div class="wd">${['월', '화', '수', '목', '금', '토', '일'].map(w => `<u>${w}</u>`).join('')}</div><div class="gd">${cells.join('')}</div><div class="lg">🏢 공통 · ${ICON[r.relationshipType]} 관계 장면 · ☀️ 초여름 이벤트${TR() ? ' · 🏕️ 야유회' : ''}${DP() ? ' · 📁 부서 · 🚄 출장' : ''}</div></div>`;
   }
@@ -198,7 +198,7 @@ const LoveS2UI = (() => {
   const NR = () => (typeof LoveNearV70 !== 'undefined' ? LoveNearV70 : { evening: e => e, beat: () => null, fifty: () => null, dday: () => 0, FIFTY: 0 });
   const awayOn = (r, day) => { try { return day === 17 && !!(DP() && DP().nightBg(localStorage, r)) && DP().of(localStorage, r).done.includes(17); } catch (e) { return false; } };   // 출장을 실제로 간 밤만
   const tripMate = r => { try { const d = LoveDeptV61.depts[DP().of(localStorage, r).dept]; return !!d && (d.lead === r.characterId || d.mate === r.characterId); } catch (e) { return false; } };   // 상대가 출장 동행이면 밤 장면에서 이미 만났다
-  const nearOf = (r, day, i) => { const away = awayOn(r, day); return away && tripMate(r) ? null : NR().beat({ rel: r.relationshipType, id: r.characterId, month: 5, day, pick: i, away }); };
+  const nearOf = (r, day, i, aw) => { const away = aw === undefined ? awayOn(r, day) : aw; return aw === undefined && away && tripMate(r) ? null : NR().beat({ rel: r.relationshipType, id: r.characterId, month: 5, day, pick: i, away }); };
   const DESK = ['office', 'meeting', 'chief', 'server', 'hall', 'pantry', 'cafeteria', 'rooftop', 'lobby', 'copy', 'stairs', 'studio'];
   const ddayTag = (rel, m, d, again) => { const n = NR().dday(rel, m, d), t = `💞 함께한 지 <b>${n}일째</b>`; return !n ? '' : `<span class="dday">${t}</span>${again ? '<button class="d50" data-act="j50">↻ 오십 일 다시 보기</button>' : ''}`; };
   async function nearLines(list, id, far) {
@@ -209,6 +209,7 @@ const LoveS2UI = (() => {
     }
   }
   // 장면 하나: 자리를 옮기고(bg) 상대와 몇 마디. far 는 전화 · 메시지라 서 있는 그림 없이
+  const calmWind = () => { if (SM() && SM().now() === 'wind') SM().clear(); };   // LOVE_V72 자리를 옮기기 전에 바람을 재운다
   async function nearPlay(b, r, month, day) {
     if (!b) return;
     A().hide('all');
@@ -216,7 +217,7 @@ const LoveS2UI = (() => {
       for (const f of ['confetti', 'steam']) A().fx([f, 'off']);   // 낮 행사의 효과는 두고 온다
       const ready = !b.far && A().standReady ? (A().setDress(DESK.includes(b.bg[0]) ? null : 'casual'), A().standReady(r.characterId)) : null;
       const s = document.getElementById('s2sun'); if (s) s.className = b.bg[1];
-      await A().setBg(b.bg[0], b.bg[1], 'dip'); if (SM()) SM().weather(month, day, b.bg, { route: r.route });
+      calmWind(); await A().setBg(b.bg[0], b.bg[1], 'dip'); if (SM()) SM().weather(month, day, b.bg, { route: r.route });
       if (ready) await Promise.race([ready, new Promise(ok => setTimeout(ok, 1500))]);
     }
     await nearLines(b.lines, r.characterId, b.far);
@@ -245,10 +246,10 @@ const LoveS2UI = (() => {
   }
   // LOVE_V51_DEPTH_END
   const pick = (list, n) => list[n % list.length];
-  async function playEvent(ev, r) {
+  async function playEvent(ev, r, day, live) {
     const fx = (ev.fx || []).filter(f => !(SM() && f === 'rain'));   // 소나기는 LoveSummer 의 날씨가 맡는다
     for (const f of fx) A().fx([f]);
-    const me = r.characterId === 'normal' ? CHAR_IDS[r.day % CHAR_IDS.length] : r.characterId;
+    const me = r.characterId === 'normal' ? CHAR_IDS[day % CHAR_IDS.length] : r.characterId;
     const [nid, nx, nt] = ev.npc, evCg = 's2ev_' + ev.k, cgOn = SM() && SM().cg(evCg) ? await A().s2cg(evCg) : false;   // LOVE_V55 이벤트 CG
     await lines(ev.lines);
     if (nid !== me) { if (!cgOn) A().show(nid, 'left'); await A().say({ who: nid, expr: nx, text: nt }); if (cgOn) await A().s2cg(null); }
@@ -256,8 +257,8 @@ const LoveS2UI = (() => {
     if (sy) { if (!cgOn || nid !== me) A().show(me, nid !== me && !cgOn ? 'right' : 'center'); await A().say({ who: me, expr: sy[0], text: sy[1] }); }
     if (cgOn && nid === me) await A().s2cg(null);
     if (WK()) { A().hide('all'); await WK().event(ev.k, A()); }   // LOVE_V62 여러 명이 함께하는 뒷장면
-    if (SM()) { if (SM().has(5, r.day)) A().hide('all'); await SM().play(5, r.day, r.characterId, A()); }   // LOVE_V55 짧은 놀이(건너뛰기 가능)
-    await A().say({ who: null, text: pick(X().REL_NOTE[r.relationshipType] || X().REL_NOTE.team, r.day) });
+    if (live && SM()) { if (SM().has(5, day)) A().hide('all'); await SM().play(5, day, r.characterId, A()); }   // LOVE_V55 짧은 놀이(건너뛰기 가능). 다시 보기에서는 쉰다
+    await A().say({ who: null, text: pick(X().REL_NOTE[r.relationshipType] || X().REL_NOTE.team, day) });
     for (const f of fx) if (['sakura', 'rain', 'bokeh', 'firefly', 'confetti', 'leaves', 'steam'].includes(f)) A().fx([f, 'off']);
     A().hide('all');
   }
@@ -281,55 +282,91 @@ const LoveS2UI = (() => {
     return showHubAfter(async () => {
       let { s, err } = readS(); if (err) throw new Error(err);
       const r = s.runs[s.active]; if (!r || r.phase !== 'playing') return;
-      const rel = r.relationshipType, day = r.day, e = NR().evening(VO().scene(S2().dayScene(r.route, day))), ev = e.kind === 'free' ? evOf(day) : null;
-      A().setMode(true, r.name, typeof LoveDept !== 'undefined' ? LoveDept.team(localStorage, r) : null); A().clearLog();
+      const day = r.day; A().setMode(true, r.name, teamOf(r)); A().clearLog();
       await A().fadeOut();
-      if (ev && ev.trip) { await TR().play(ev.trip, { who: r.characterId, rel, route: r.route }, A()); await A().fadeOut(); }
-      const dpd = dpToday(r); if (dpd) { await DP().play(r, dpd, A()); await A().fadeOut(); }   // LOVE_V61
-      const dbg = dpd === 17 ? DP().nightBg(localStorage, r) : null;   // 출장 첫날 저녁은 집이 아니라 출장지
-      const [bk, tm] = dbg ? dbg : SM() ? SM().bgFor(5, r.route, day, ev ? ev.bg : (X().PLACE[e.place] || ['office', 'day'])) : ev ? ev.bg : (X().PLACE[e.place] || ['office', 'day']);
-      A().setDress(ev ? ev.dress : (X().OUTSIDE.includes(e.place) || dbg ? 'casual' : null));
-      sun(true, tm); await A().setBg(bk, tm, 'cut'); if (SM()) SM().weather(5, day, [bk, tm], { route: r.route, wet: ev && ev.k === 'shower' ? undefined : false });
-      SND.bgm(ev ? X().BGM.event : e.kind === 'common' ? X().BGM.common : e.kind === 'free' ? X().BGM.free : (X().BGM[rel] || 'calm'));
-      const sp0 = e.speaker !== 'me' && CHARS[e.speaker] ? e.speaker : null, ready = sp0 && A().standReady ? A().standReady(sp0) : null;   // LOVE_V52 그림 미리 받기
-      await A().fadeIn();
-      if (!(ev && ev.trip) && !dpd) await A().card(`5월 ${day}일 ${WD(day)}요일`, e.kind === 'free' ? (ev ? '☀️ ' + ev.t : '퇴근 후, 나의 선택') : e.title, e.kind === 'common' ? '공통 이야기' : e.kind === 'route' ? `${ICON[rel]} ${REL[rel]} 이야기` : '자유 일정', 1500);
-      if (ev && !ev.trip) await playEvent(ev, r);
-      const cx = X().COMMON[e.id]; if (cx) { for (const f of cx.fx || []) A().fx([f]); await lines(cx.pre); }
-      await A().say({ who: null, text: `(${e.intro.replace(/목추리/g, '목츄리')})` });
-      let near = null;
-      const sp = e.speaker !== 'me' && CHARS[e.speaker] ? e.speaker : null;
-      const cgOn = A().s2cg ? await A().s2cg(e.id) : false;   // LOVE_V511_S2CG 대표 대사 동안 CG
-      if (ready) await Promise.race([ready, new Promise(r => setTimeout(r, 1500))]);
-      if (sp) { A().show(sp, 'center'); await A().say({ who: sp, expr: e.expression || 'smile', text: e.line }); }
-      else await A().say({ who: null, text: e.line });
-      const depth = depthOf(e.id);
-      await depthV51(depth?.pre, sp);
-      if (cgOn) { A().hide('all'); await A().s2cg(null); }   // 선택지 전에 CG를 닫는다
-      const before = Object.assign({}, r.stats);
-      const i = await A().ask(e.kind === 'free' ? '오늘 저녁은 어떻게 보낼까?' : '어떻게 할까?', e.choices.map(c => c.label));
       // 고르는 즉시 확정: 최신 기록과 revision 이 같을 때만 쓴다(다른 탭에서 바뀌었으면 쓰지 않는다)
-      s = S2().commitDay(localStorage, r.id, day, i, s.revision);
-      const r2 = s.runs[r.id], ch = e.choices[i];
-      near = nearOf(r, day, i);   // LOVE_V70
-      if (sp) await A().say({ who: sp, expr: ['worry', 'think'].includes(e.expression) ? 'smile' : (e.expression || 'smile'), text: ch.reply });
-      else if (!(near && near.together)) await A().say({ who: null, text: `(${ch.reply})` });
-      await depthV51(depth?.branches[i], sp);
-      await depthV51(depth?.after, sp);
-      const dh = deltaHtml(before, r2.stats, rel); if (dh) A().toast(dh);
-      A().toast(`<span class="ico">📒</span><span>추억 <b>${esc(ch.memory)}</b></span>`);
-      if (e.kind === 'route') await A().say({ who: null, text: pick(X().AFTER[rel] || X().AFTER.team, day) });
-      await nearPlay(near, r, 5, day);
-      if (lifeOn()) { const got = LoveLifeUI.arrived(r.route, day); if (got.length) A().toast(`<span class="ico">📱</span><span>${got.join(' · ')} <b>도착</b></span>`); }   // LOVE_V54
-      A().hide('all');
+      const r2 = await dayShow(r, day, { commit: i => { s = S2().commitDay(localStorage, r.id, day, i, s.revision); return s.runs[r.id]; } });
       if (r2.phase === 'finished') { await A().fadeOut(); A().endScene(); await playEnding(r2, false); }
     });
   }
+  // LOVE_V72 하루의 이야기(여행 · 부서 → 이벤트 → 본편 → 선택 → 하루 끝 장면). o.commit(고른 번호)이 있으면 진행이고, 바뀐 회차를 돌려준다.
+  // 없으면 감상실의 다시 보기: 이야기만 흐르고 놀이 · 점수 · 알림 · 기록은 없다. o.near 는 하루 끝 장면까지, o.was 는 전에 고른 답
+  // 저녁은 글에 나오는 자리에서 보낸다: [시작, 혼자 하는 일, 동료와, 나만의 저녁]. 빈칸은 있던 자리 그대로. 행사 날의 시작은 행사가 끝난 뒤의 자리다(21일은 야유회에서 돌아온 정류장)
+  // 그날 부서 이야기가 밤에 끝났으면(late) 저녁과 만남도 밤으로 이어진다: LATE 표의 자리로, 표에 없는 날은 저녁 그림을 밤 그림으로
+  // 연인과 만나는 저녁은 그 장면의 장소가 따로 있고, 메시지는 집에 와서 받는다
+  const EVENING = {
+    2: ['downtown/eve', 'home/night', 'store/night', 'home/night'], 4: ['office/eve', '', 'busstop/eve', 'home/night'], 6: ['busstop/eve', 'home/night', 'cafe/eve', 'home/night'],
+    7: ['lobby/eve', 'home/night', 'pocha/night', 'home/night'], 9: ['downtown/eve', 'home/night', '', 'home/night'], 11: ['office/eve', '', 'pub/night', 'home/night'],
+    12: ['downtown/eve', 'office/night', '', 'home/night'], 13: ['lobby/eve', 'home/night', 'downtown/eve', 'home/night'], 16: ['rooftop/eve', '', '', 'home/night'],
+    17: ['office/eve', '', 'pocha/night', 'busstop/night'], 18: ['busstop/eve', 'home/night', 'cafe/eve', 'home/night'], 19: ['busstop/eve', 'home/night', 'pub/night', 'home/night'], 21: ['busstop/night', 'home/night', 'store/night', 'home/night'],
+    23: ['', '', 'sriver/night', 'sriver/night'], 24: ['office/eve', '', 'busstop/night', 'home/night'], 26: ['pantry/night', 'office/night', '', ''],
+    27: ['busstop/eve', 'home/night', 'store/night', 'home/night'], 28: ['', 'home/night', '', 'home/night'], 30: ['office/eve', '', '', 'home/night'] };
+  const LATE = { 13: ['lobby/night', 'home/night', 'busstop/night', 'home/night'] };   // 밤에 끝난 부서 이야기 뒤의 저녁: 밤 그림이 따로 있는 자리로(회사 근처 한 바퀴는 회사 앞 정류장 거리)
+  async function dayShow(r, day, o) {
+    const live = !!o.commit, rel = r.relationshipType, e = NR().evening(VO().scene(S2().dayScene(r.route, day))), ev = e.kind === 'free' ? evOf(day) : null;
+    if (live && ev && ev.trip) { await TR().play(ev.trip, { who: r.characterId, rel, route: r.route }, A()); await A().fadeOut(); }
+    const dpd = live ? dpToday(r) : null; if (dpd) { await DP().play(r, dpd, A()); await A().fadeOut(); }   // LOVE_V61
+    const late = !!dpd && (document.getElementById('world').dataset || {}).time === 'night';
+    const dbg = (o.away === undefined ? awayOn(r, day) : o.away) ? DP().nightBg(localStorage, r) : null;   // 출장 첫날 저녁은 집이 아니라 출장지. o.away 는 다시 보기에서 정해 준다
+    const eve = e.kind === 'free' && !dbg && EVENING[day] ? (late ? LATE[day] || EVENING[day].map(p => p.replace('/eve', '/night')) : EVENING[day]) : [], at = ev && !ev.trip ? ev.bg : eve[0] ? eve[0].split('/') : ev ? ev.bg : X().PLACE[e.place] || ['office', 'day'], [bk, tm] = dbg || (SM() ? SM().bgFor(5, r.route, day, at) : at);
+    const move = async (p, force) => { const [k, t] = p.split('/'); calmWind(); await A().fadeOut(); sun(true, t); await A().setBg(k, t, 'cut'); if (SM()) SM().weather(5, day, [k, t], { route: r.route, wet: false, force }); await A().fadeIn(); };   // 저녁의 다음 자리로. 그림과 날씨는 막이 내려온 사이에 바꾼다
+    A().setDress(ev ? ev.dress : (X().OUTSIDE.includes(e.place) || dbg ? 'casual' : null));
+    sun(true, tm); await A().setBg(bk, tm, 'cut'); if (SM()) SM().weather(5, day, [bk, tm], { route: r.route, wet: ev && ev.k === 'shower' ? undefined : false });
+    SND.bgm(ev ? X().BGM.event : e.kind === 'common' ? X().BGM.common : e.kind === 'free' ? X().BGM.free : (X().BGM[rel] || 'calm'));
+    const sp = e.speaker !== 'me' && CHARS[e.speaker] ? e.speaker : null, ready = sp && A().standReady ? A().standReady(sp) : null;   // LOVE_V52 그림 미리 받기
+    await A().fadeIn();
+    if (live && !(ev && ev.trip) && !dpd) await A().card(`5월 ${day}일 ${WD(day)}요일`, e.kind === 'free' ? (ev ? '☀️ ' + ev.t : '퇴근 후, 나의 선택') : e.title, e.kind === 'common' ? '공통 이야기' : e.kind === 'route' ? `${ICON[rel]} ${REL[rel]} 이야기` : '자유 일정', 1500);
+    if (ev && !ev.trip) { await playEvent(ev, r, day, live); if (eve[0]) await move(eve[0], ev.k === 'shower' ? 'rainbow' : ''); }   // 해가 지고, 소나기는 무지개를 남기고 그친다
+    const cx = X().COMMON[e.id]; if (cx) { for (const f of cx.fx || []) A().fx([f]); await lines(cx.pre); }
+    await A().say({ who: null, text: `(${e.intro.replace(/목추리/g, '목츄리')})` });
+    const cgOn = A().s2cg ? await A().s2cg(e.id) : false;   // LOVE_V511_S2CG 대표 대사 동안 CG
+    if (ready) await Promise.race([ready, new Promise(ok => setTimeout(ok, 1500))]);
+    if (sp) { A().show(sp, 'center'); await A().say({ who: sp, expr: e.expression || 'smile', text: e.line }); }
+    else await A().say({ who: null, text: e.line });
+    const depth = depthOf(e.id);
+    await depthV51(depth?.pre, sp);
+    if (cgOn) { A().hide('all'); await A().s2cg(null); }   // 선택지 전에 CG를 닫는다
+    const before = Object.assign({}, r.stats);
+    const i = await A().ask(e.kind === 'free' ? '오늘 저녁은 어떻게 보낼까?' : '어떻게 할까?', e.choices.map(c => c.label), o.was);
+    const r2 = live ? o.commit(i) : null, ch = e.choices[i]; let near = live || o.near ? nearOf(r, day, i, o.away) : null;   // LOVE_V70
+    if (eve[i + 1] && !(near && near.together)) await move(eve[i + 1]);
+    if (near && near.far && eve[0]) near = Object.assign({}, near, { bg: ['home', 'night'] });
+    if (late && near && near.together && near.bg && near.bg[1] === 'eve') near = Object.assign({}, near, { bg: [near.bg[0], 'night'] });
+    if (sp) await A().say({ who: sp, expr: ['worry', 'think'].includes(e.expression) ? 'smile' : (e.expression || 'smile'), text: ch.reply });
+    else if (!(near && near.together)) await A().say({ who: null, text: `(${ch.reply})` });
+    await depthV51(depth?.branches[i], sp);
+    await depthV51(depth?.after, sp);
+    if (live) {
+      const dh = deltaHtml(before, r2.stats, rel); if (dh) A().toast(dh);
+      A().toast(`<span class="ico">📒</span><span>추억 <b>${esc(ch.memory)}</b></span>`);
+    }
+    if (e.kind === 'route') await A().say({ who: null, text: pick(X().AFTER[rel] || X().AFTER.team, day) });
+    await nearPlay(near, r, 5, day);
+    if (live && lifeOn()) { const got = LoveLifeUI.arrived(r.route, day); if (got.length) A().toast(`<span class="ico">📱</span><span>${got.join(' · ')} <b>도착</b></span>`); }   // LOVE_V54
+    A().hide('all'); return r2;
+  }
+  const teamOf = r => (typeof LoveDept !== 'undefined' ? LoveDept.team(localStorage, r) : null);
+  // ───────── LOVE_V72 감상실의 다시 보기(js/vn_hub_s2.js 가 부른다) ─────────
+  // 「하루 끝, 우리」만 따로. 장소가 없는 전화 · 메시지는 bg0 에서 받는다([장소, 시간, 비])
+  async function nearShow(r, month, day, bg0) {
+    const b = NR().beat({ rel: r.relationshipType, id: r.characterId, month, day, pick: 0, away: false }); if (!b) return;
+    const [k, tm, wet] = b.bg || (bg0 && SM() ? SM().bgFor(month, r.route, day, bg0) : bg0) || ['home', 'night']; A().setDress(DESK.includes(k) ? null : 'casual'); sun(!(bg0 && bg0[2]), tm);   // 비 오는 날에는 햇빛을 걷는다
+    const ready = !b.far && A().standReady ? A().standReady(r.characterId) : null;
+    await A().setBg(k, tm, 'cut'); if (SM()) SM().weather(month, day, [k, tm, wet], { route: r.route, wet: b.bg ? undefined : !!wet }); SND.bgm(r.relationshipType === 'romance' ? 'love' : 'calm');
+    if (ready) await Promise.race([ready, new Promise(ok => setTimeout(ok, 1500))]);
+    await A().fadeIn(); await nearPlay(Object.assign({}, b, { bg: null }), r, month, day);
+  }
+  // 장면만 보여 준다: 5월 · 6월 진행, 부서, 산책한 날을 적지 않는다. 막을 내리고 무대를 치우는 일은 감상실이 한다
+  const show = {
+    begin: (r, team) => { A().setMode(true, r.name, team === undefined ? teamOf(r) : team); A().clearLog(); sun(true, 'day'); }, end: () => { sun(false); A().setMode(false); },
+    day: dayShow, near: nearShow, nearOf, away: (r, day) => awayOn(r, day) && !tripMate(r), fifty: fiftyPlay, ending: run => playEnding(run, true, true), june: () => june().show
+  };
   // LOVE_V53 엔딩 뒤 6월 초의 짧은 장면(js/s2_epilogue_v53.js). 저장 · 점수 · 해금은 건드리지 않는다
+  const GREEN = { 'park/day': ['spark', 'day'], 'park/eve': ['spark', 'eve'], 'market/day': ['smarket', 'day'], 'street/night': ['store', 'night'] };   // LOVE_V72
   async function epilogue(run, id) {
     const ep = typeof S2Epilogue !== 'undefined' ? S2Epilogue.get(run.route, run.category) : null; if (!ep) return;
     const work = ['office', 'meeting', 'chief', 'server', 'hall', 'pantry', 'cafeteria', 'rooftop'].includes(ep.bg[0]);
-    A().setDress(work ? null : 'casual'); sun(true, ep.bg[1]); await A().setBg(ep.bg[0], ep.bg[1], 'dip');
+    const at = (SM() && SM().ART && GREEN[ep.bg.join('/')]) || ep.bg; A().setDress(work ? null : 'casual'); sun(true, at[1]); await A().setBg(at[0], at[1], 'dip');
     const f0 = ep.lines.map(l => l[0] === '@' ? id : l[0]).find(w => w && w !== 'me' && CHARS[w]);
     let on = null; if (!ep.far && f0) { A().show(f0, 'center'); on = f0; }   // 제목이 떠 있는 동안 그림을 미리 불러 둔다
     await A().card('후일담', '6월의 어느 날', '', 1300);
@@ -340,7 +377,7 @@ const LoveS2UI = (() => {
     }
     A().hide('all');
   }
-  async function playEnding(run, replay) {
+  async function playEnding(run, replay, gal) {   // gal: 감상실에서 다시 볼 때(다음 달 안내 없이)
     if (!run || run.phase !== 'finished') return;
     const end = VO().ending(S2().ending(run)), rel = run.relationshipType, id = CHARS[run.characterId] ? run.characterId : null;
     A().setMode(true, run.name, typeof LoveDept !== 'undefined' ? LoveDept.team(localStorage, run) : null); A().setDress('party'); sun(true, 'eve');
@@ -354,7 +391,7 @@ const LoveS2UI = (() => {
     A().fx(['fireworks', 'off']); A().hide('all');
     await epilogue(run, id);   // LOVE_V53 후일담
     await A().say({ who: null, text: '(6월의 달력을 넘겼다. 다음 결재는 아직 비어 있다.)' });
-    await A().card('6월 — 다음 결재 대기 중', '「수습 딱지를 떼고」 그 다음 이야기', june() ? '이제 6월 이야기를 시작할 수 있어요' : '6월 이야기는 준비 중이에요', 2000);
+    if (!gal) await A().card('6월 — 다음 결재 대기 중', '「수습 딱지를 떼고」 그 다음 이야기', june() ? '이제 6월 이야기를 시작할 수 있어요' : '6월 이야기는 준비 중이에요', 2000);
   }
 
   // ───────── 대사 회상 · 앨범 · 백업 ─────────
@@ -401,8 +438,9 @@ const LoveS2UI = (() => {
       m.querySelectorAll('[data-trip]').forEach(b => { b.onclick = () => done({ trip: b.dataset.trip }); });
     }).then(v => {   // LOVE_V57 다시 가기: 점수 · 날짜는 그대로 두고 장면만 다시 본다
       if (!v || !(v.trip || v.walk)) return;
+      if (typeof LoveHub !== 'undefined' && LoveHub.on) return LoveHub.again(v);   // LOVE_V72 감상실에서 열었으면 그 자리에서 다시 본다
       const { s: s2 } = readS(), r = s2 && s2.runs[s2.active];
-      if (busy || !el || el.classList.contains('hidden') || !r) return A().toast('<span class="ico">🏕️</span><span>5월 · 6월 화면의 앨범에서 다시 갈 수 있어요</span>');
+      if (busy || !el || el.classList.contains('hidden') || !r) return A().toast('<span class="ico">🏕️</span><span>타이틀의 감상실이나 5월 · 6월 화면의 앨범에서 다시 갈 수 있어요</span>');
       if (v.walk) { const [place, who] = v.walk.split(':'); return walkGo(r, { place, who }, true); }
       return showHubAfter(async () => { A().setMode(true, r.name, typeof LoveDept !== 'undefined' ? LoveDept.team(localStorage, r) : null); A().clearLog(); await A().fadeOut(); await TR().play(v.trip, { who: r.characterId, rel: r.relationshipType, route: r.route }, A()); });
     });
@@ -445,5 +483,5 @@ const LoveS2UI = (() => {
       }; });
     });
   }
-  return { titleInfo, albumInfo, open, gallery, _t: { readS, sources, proofAlbum, render, playDay, playEnding } };
+  return { titleInfo, albumInfo, open, gallery, show, _t: { readS, sources, proofAlbum, render, playDay, playEnding } };
 })();

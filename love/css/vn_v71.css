@@ -179,6 +179,10 @@
 #hub .cnt { min-width: 170px; text-align: right; font-size: 14px; color: #d9bf94; } #hub .cnt b { font: 700 25px/1 var(--title); color: #fff; } #hub .cnt i { display: block; height: 4px; margin-top: 7px; border-radius: 2px; background: rgba(255, 255, 255, .16); overflow: hidden; } #hub .cnt u { display: block; height: 100%; background: linear-gradient(90deg, #f3a6b6, #d9bf94); }
 #hub .scr { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 14px 14px 2px; scrollbar-width: thin; scrollbar-color: rgba(236, 217, 182, .5) transparent; }
 /* 얼굴 고르기 줄: 테두리가 본 만큼 차오른다 */
+#hub .nd.on.unseen { border-color: rgba(255, 224, 150, .86); box-shadow: 0 0 0 1px rgba(255, 224, 150, .18); } #hub .nd.on.unseen > em { color: #ffe9a8; font-weight: 700; }
+#toasts { top: 80px; } #stage.bigui.playbar #toasts { top: 104px; }   /* v7.2 알림이 오른쪽 위 단추의 글씨를 덮지 않게 */
+#hub .mns { display: flex; margin: 0 6px 0 auto; padding: 3px; border-radius: 12px; border: 1px solid rgba(236, 217, 182, .42); background: rgba(10, 12, 28, .42); } #hub .mns button { min-width: 70px; padding: 8px 16px 9px; border: 0; border-radius: 9px; background: none; font: 700 17.5px/1.25 var(--title); letter-spacing: 1px; color: rgba(251, 244, 232, .74); transition: color .15s, background .15s; } #hub .mns button:hover { color: #fff; } #hub .mns button.on { color: #1a1d38; background: #ecd9b6; }
+#hub .trks .nte { margin: 0; padding: 11px 16px; border-radius: 10px; font-size: 14.5px; line-height: 1.5; color: rgba(251, 244, 232, .82); background: rgba(236, 217, 182, .1); word-break: keep-all; }
 #hub .fcs { display: grid; grid-template-columns: repeat(11, 1fr); gap: 6px; margin-bottom: 14px; } #hub .fcs.sm { grid-template-columns: repeat(10, 1fr); }
 #hub .fcs button { padding: 0 0 2px; border: 0; background: none; text-align: center; opacity: .74; transition: opacity .15s, transform .15s; } #hub .fcs button:hover { opacity: 1; transform: translateY(-2px); } #hub .fcs button.on { opacity: 1; }
 #hub .fcs i { display: block; width: 58px; height: 58px; margin: 0 auto 4px; padding: 3px; border-radius: 50%; background: conic-gradient(var(--c) var(--p), rgba(255, 255, 255, .18) 0); } #hub .fcs i img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; display: block; background: #2a2f4e; }
@@ -219,6 +223,8 @@
 #stage.bigui #hub { inset: auto; left: 0; top: 0; width: calc(100% / var(--z)); height: calc(100% / var(--z)); transform: scale(var(--z)); transform-origin: 0 0; }
 #stage.bigui #hub .fr { grid-template-columns: 132px 1fr; } #stage.bigui #hub .nv { padding: 12px 0 8px 10px; } #stage.bigui #hub .nv h2 { margin-bottom: 6px; font-size: 21px; letter-spacing: 2px; } #stage.bigui #hub .nv h2 small { display: none; } #stage.bigui #hub .nv button { min-height: 44px; padding: 6px 4px 6px 10px; font-size: 15.5px; letter-spacing: 0; } #stage.bigui #hub .nv button small { display: none; }
 #stage.bigui #hub .pg { padding: 12px 14px 8px 14px; } #stage.bigui #hub .hd { margin-bottom: 8px; } #stage.bigui #hub .hd h3 { font-size: 20px; } #stage.bigui #hub .hd p { margin-top: 1px; font-size: 13px; } #stage.bigui #hub .cnt { min-width: 112px; } #stage.bigui #hub .cnt b { font-size: 20px; }
+#stage.bigui .s2tabs { gap: 6px; } #stage.bigui .s2tabs button { padding: 8px 9px; word-break: keep-all; }   /* v7.2 휴대폰 앨범 탭 */
+#stage.bigui #hub .mns { margin-right: 0; padding: 2px; } #stage.bigui #hub .mns button { min-width: 50px; min-height: 40px; padding: 6px 8px; font-size: 16px; letter-spacing: 0; } #stage.bigui #hub .trks .nte { font-size: 14px; padding: 9px 12px; }
 #stage.bigui #hub .fcs { gap: 2px; margin-bottom: 8px; } #stage.bigui #hub .fcs i, #stage.bigui #hub .fcs button > span { width: 44px; height: 44px; margin-bottom: 2px; } #stage.bigui #hub .fcs i { padding: 2px; } #stage.bigui #hub .fcs i img { width: 40px; height: 40px; } #stage.bigui #hub .fcs small { font-size: 11.5px; letter-spacing: -.3px; } #stage.bigui #hub .fcs button > span { font-size: 13px; }
 #stage.bigui #hub .nds { grid-template-columns: repeat(auto-fill, minmax(182px, 1fr)); gap: 8px 14px; } #stage.bigui #hub .nd { min-height: 60px; padding: 7px 9px; } #stage.bigui #hub .nd:not(:last-child)::after { width: 14px; right: -14px; } #stage.bigui #hub .nd > b { font-size: 14.5px; } #stage.bigui #hub .scr { padding-right: 6px; }
 #stage.bigui #hub .mvs { gap: 10px; } #stage.bigui #hub .mv { min-height: 128px; } #stage.bigui #hub .mv.big { min-height: 168px; } #stage.bigui #hub .msc { grid-template-columns: 208px 1fr; gap: 14px; } #stage.bigui #hub .now .cv { width: 128px; height: 128px; margin-bottom: 14px; } #stage.bigui #hub .now > b { font-size: 17px; } #stage.bigui #hub .now > small { min-height: 34px; } #stage.bigui #hub .sgs button { grid-template-columns: 24px 1fr auto; gap: 4px 8px; padding: 9px 8px; } #stage.bigui #hub .sgs small { grid-column: 2; grid-row: 2; }
@@ -258,5 +264,7 @@
 /* 지은 이야기라는 한 줄: 안내서 끝 · 크레딧 끝 */
 .help .fic { margin: 14px 0 2px; text-align: center; font-size: 13px; opacity: .72; } #credits .fic { margin-top: 26px; font-size: 14px; letter-spacing: 1px; opacity: .66; }
 #hub { outline: none; }
+/* v7.2 막이 내려온 동안 나오는 제목 카드는 막 위에 선다 */
+#card.top { z-index: 81; }
 /* 휴대폰에는 빠른 메뉴가 없으니 그 줄도 감춘다 */
 #stage.bigui .look .nq, #stage.bigui .look .seg[data-k=qm] { display: none; }
